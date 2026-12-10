@@ -1,19 +1,24 @@
 {
-  "time_of_evidence": "2026-12-09T02:48:40+08:00",
-  "title": "扩大样例库之前",
+  "time_of_evidence": "2026-12-09T02:52:15+08:00",
+  "title": "样例更新/另存入口之前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
       "name": "editor.html",
-      "sha256": "5d6ff40d5901cc88f01528348004f2c9cef3b1a9cb605381764a17c3afeb9d15"
+      "sha256": "be620a97f87c728257dcef91ca372c531705557ddf1693393337a4f7de74a490"
+    },
+    {
+      "name": "editor_gallery.html",
+      "sha256": "45afbd9d7cd1c7b1d9453b9234b419b5a785d009801328126f4a623e4ef82eab"
     },
     {
       "name": "index.html",
-      "sha256": "1ad6cd95caabb39bf0921f3c8b98cf0e1e6ec22c277376ad1ea2d4fcfe97eb0d"
+      "sha256": "c0df2df6d53c8d7ea5fa102d9be258b1e43e40d230fca6fb1c23ee533cacbcee"
     }
   ],
   "changed_since_prior_capture": [
     "editor.html",
+    "editor_gallery.html",
     "index.html"
   ]
 }

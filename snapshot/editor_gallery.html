@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嘉立创 AI · 专业仿真样例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#1b2e44;background:#f2f5f8}header{padding:16px 5%;background:#15283e;color:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#d6e9ff}main{max-width:1280px;margin:0 auto;padding:30px clamp(16px,4vw,42px)}h1{font-size:clamp(26px,5vw,39px);margin:0}p{margin:.55em 0;color:#43546b}section{margin:24px 0}h2{margin-bottom:8px}article{background:#fff;border:1px solid #cfd9e4;border-radius:12px;padding:20px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:5px}h3{margin:0;font-size:20px}small{color:#4c647e}details{margin:8px 0 12px}summary{cursor:pointer;font-weight:bold}nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}nav a,.actions a{padding:7px 11px;border-radius:5px;border:1px solid #c5d3e3;color:#164b80;text-decoration:none;background:#eef4fa}.actions a:first-child{background:#174e86;color:#fff;border-color:#174e86}.actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}.fold{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}li{margin:5px 0}a:focus-visible,summary:focus-visible{outline:3px solid #1873d2;outline-offset:2px}.pill{font-family:monospace}
+</style><header><strong>RC LAB / 测试样例</strong><span><a href="/editor">原理图编辑</a> · <a href="/">仿真工作台</a></span></header>
+<main><h1>专业仿真样例</h1><p>按真实电器元件数分档。每张图给出测点、建议分析和验收参考。打开的是独立副本，可以改元件、拖表笔或导出，不影响原始样例或已有工程。</p><nav id="tiers" aria-label="按元件数定位"></nav><div id="examples" aria-live="polite">正在读取样例…</div></main>
+<script>
+const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+async function main(){
+const r=await fetch('/editor/examples.json');if(!r.ok)throw Error('样例正在整理，暂未上线。');const {items}=await r.json();
+const grid=document.getElementById('examples'),nav=document.getElementById('tiers');grid.replaceChildren();
+for(const count of [40,50,60,70,80,90,100]){
+ const list=items.filter(x=>x.count===count);if(!list.length)continue;
+ const section=el('section');section.id='n'+count;section.append(el('h2',count+' 个元件'));
+ const jump=el('a',String(count));jump.href='#'+section.id;nav.append(jump);
+ const row=el('div');row.className='fold';section.append(row);
+ for(const item of list){
+  const card=el('article'),title=el('h3',item.title);
+  card.append(el('small',item.slug.toUpperCase()+' / '+item.category),title,el('p',item.description));
+  const details=el('details');details.append(el('summary','测点、分析与验收值'));
+  for(const [label,values] of [['分析',item.analyses],['测点',item.probes],['参考',item.checks]]){
+   if(!Array.isArray(values)||!values.length)continue;
+   details.append(el('strong',label));const ul=el('ul');for(const v of values)ul.append(el('li',String(v)));details.append(ul);
+  }
+  card.append(details);const buttons=el('div');buttons.className='actions';
+  const a=el('a','打开编辑副本');a.href='/editor?example='+encodeURIComponent(item.slug);a.target='_blank';a.rel='noopener';
+  const b=el('a','下载工程');b.href='/editor/examples/'+encodeURIComponent(item.slug)+'.rceda.json';b.download=item.slug+'.rceda.json';
+  buttons.append(a,b);card.append(buttons);row.append(card);
+ }
+ grid.append(section);
+}
+if(!items.length)grid.textContent='样例正在整理，暂未上线。';
+}
+main().catch(e=>document.getElementById('examples').textContent=e.message);
+</script></html>

@@ -835,6 +835,7 @@ $('eCheck').onclick=async()=>{if(checking)return;checking=true;$('eCheck').disab
 $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
  try{const g=await request('/editor/project',{doc});
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
+   g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
    sessionStorage.setItem('rc-editor-transfer-v1',JSON.stringify({name:doc.name,graph:g,sample:window.RCExampleRecord&&window.RCExampleRecord.docName===doc.name?{settings:window.RCExampleRecord.setup||{},measure:(window.RCExampleRecord.probes||[]).join(' · ')}:null}));location.href='/?editor=1';
  }catch(e){note(e.message,true);}finally{b.disabled=false;}
 };
