@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind
+from instrument_sources import build_sources
 
 # Constant decks. No netlist elements or code come from the project; an exact lookup
 # selects the model and user node names have already been translated to ASCII IDs.
@@ -72,19 +73,19 @@ def parse_meters(raw,graph):
         if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,23}',key) or key in names:
             raise ValueError('仪表编号必须唯一，使用字母、数字、横线或下划线')
         names.add(key)
-        if kind=='voltage':
+        meter=dict(id=key,type=kind)
+        if kind in ('voltage','power'):
             plus=item.get('plus');minus=item.get('minus')
             if not isinstance(plus,str) or not isinstance(minus,str) or plus not in graph['nets'] or minus not in graph['nets']:
                 raise ValueError(key+'：请选择有效的电压表正、负节点')
-            meters.append(dict(id=key,type=kind,plus=plus,minus=minus))
-        elif kind=='current':
+            meter.update(plus=plus,minus=minus)
+        if kind in ('current','power'):
             part=item.get('part');pin=item.get('pin')
             if not isinstance(part,str) or part not in parts or type(pin) is not int or not 0<=pin<len(parts[part]['nets']):
                 raise ValueError(key+'：请选择有效的元件引脚')
-            meters.append(dict(id=key,type=kind,part=part,pin=pin))
-        elif kind=='supply':
-            meters.append(dict(id=key,type=kind))
-        else:raise ValueError(key+'：无效的仪表类型')
+            meter.update(part=part,pin=pin)
+        if kind not in ('voltage','current','supply','power'):raise ValueError(key+'：无效的仪表类型')
+        meters.append(meter)
     return meters
 
 def meter_rows(item,axis,xs,values,note=None):
@@ -98,9 +99,8 @@ def meter_rows(item,axis,xs,values,note=None):
     if note:result['note']=note
     return result
 
-def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines):
+def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,drive,axis_name,xname):
     if not meters:return []
-    axis_name,xname= {'tran':('time_s','time'),'dc':('drive_V','v-sweep'),'ac':('frequency_Hz','frequency')}[mode]
     xs=[v.real for v in vectors[xname]]
     analog_note='教学运放/比较器内部供电电流及输出级功耗没有建模。' if using_generic_u else ''
     def net_voltage(vectors,net,size):
@@ -129,6 +129,17 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines):
                 results.append(meter_rows(item,axis_name,xs,delivered(vectors,len(xs)),
                     '电流、功率以电源向电路送出为正。'+analog_note))
             continue
+        if kind=='power':
+            if mode=='ac':
+                results.append(dict(id=item['id'],type=kind,axis='frequency_Hz',point=None,readings=[],series=[],
+                                    note='负载表显示瞬时/直流功率，请使用瞬态或直流扫描；未从小信号幅值推算功率。'))
+            else:
+                a=net_voltage(vectors,item['plus'],len(xs));b=net_voltage(vectors,item['minus'],len(xs))
+                i=vectors[probes[item['part'],item['pin']]]
+                p=[(vp.real-vn.real)*amps.real for vp,vn,amps in zip(a,b,i)]
+                results.append(meter_rows(item,axis_name,xs,[('功率','W',p)],
+                    '功率＝（正节点 − 负节点）× 流入所选引脚的电流。电压和电流必须取自同一负载才可解释为其耗散。'))
+            continue
         if kind=='voltage':
             a=net_voltage(vectors,item['plus'],len(xs));b=net_voltage(vectors,item['minus'],len(xs))
             values=[x-y for x,y in zip(a,b)];label,unit,sense='电压','V','电压取正节点减负节点。'
@@ -136,16 +147,21 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines):
             values=vectors[probes[item['part'],item['pin']]]
             label,unit,sense='支路电流','A','电流正值表示流入选定引脚。'
         if mode=='ac':
-            readings=[(label+'幅值',unit,[abs(v) for v in values]),
-                      ('相位','°',[math.degrees(math.atan2(v.imag,v.real)) if abs(v)>1e-30 else 0.0 for v in values])]
-            sense+='幅相以 1 V 小信号激励为参考；读数默认取末频点。'
+            reference=vectors[nodes[drive]]
+            phase=[math.degrees(math.atan2(rot.imag,rot.real)) if abs(rot)>1e-30 else 0.0
+                   for v,r in zip(values,reference) for rot in (v*r.conjugate()/abs(r),)]
+            readings=[(label+'幅值',unit,[abs(v) for v in values]),('相位','°',phase)]
+            sense+='相位以所选输入节点为参考；读数默认取末频点。'
         else:
             readings=[(label,unit,[v.real for v in values])]
         results.append(meter_rows(item,axis_name,xs,readings,sense))
     return results
 
-def run(task):
+def run(task, *, build_ac_only=False):
     graph=task['graph']
+    if 'bench_lab' in task:
+        from instrument_lab import run_lab
+        return run_lab(task,graph)
     if graph['issues']:
         raise ValueError('；'.join(graph['issues']))
     drive,probe,ground=[task.get(k) for k in ('input','output','ground')]
@@ -160,7 +176,12 @@ def run(task):
     nodes={n:f'n{i}' for i,n in enumerate(graph['nets'])}
     nodes[ground]='0'
     meters=parse_meters(task.get('meters',[]),graph)
-    probes={(m['part'],m['pin']):None for m in meters if m['type']=='current'}
+    probes={(m['part'],m['pin']):None for m in meters if m['type']=='current' or (m['type']=='power' and mode!='ac')}
+    source_mode=task.get('source_mode','add')
+    if source_mode not in ('add','replace'):raise ValueError('独立激励模式需为 add 或 replace')
+    legacy_drive=source_mode=='add'
+    time_axis={'tran':('time_s','time'),'dc':('drive_V','v-sweep'),'ac':('frequency_Hz','frequency')}
+    duration=0.0
     bias=number('bias',0,-1000,1000)
     excitation=f'DC {bias:g} AC 1'
     if mode=='tran':
@@ -173,25 +194,58 @@ def run(task):
         elif task.get('wave','sin')=='sin':
             excitation=f'SIN({bias:g} {amp:g} {hz:g})'
         else:raise ValueError('请选择正弦或脉冲激励')
-        command=f'tran {period/200:.12g} {period*cycles:.12g} 0 {period/200:.12g}'
+        duration=number('tran_stop',period*cycles,1e-12,2000) if 'tran_stop' in task else period*cycles
+        step=number('tran_step',period/200,1e-15,duration) if 'tran_step' in task else min(period/200,duration/100)
+        if 'tran_step' not in task and 'tran_stop' not in task:step=period/200
+        if ('tran_step' in task or 'tran_stop' in task) and duration/step>20000:
+            raise ValueError('自定时域最多允许 20,000 个输出步长；请缩短时间或增大步长')
+        command=f'tran {step:.12g} {duration:.12g} 0 {step:.12g}'
     elif mode=='dc':
         low=number('dc_start',0,-1000,1000);high=number('dc_stop',5,-1000,1000)
         if low>=high: raise ValueError('扫描终值应大于起值')
-        command=f'dc Vtest {low:.12g} {high:.12g} {(high-low)/400:.12g}'
+        command=None
     else:
         start=number('start',10,1e-6,1e12);stop=number('stop',1e5,1e-6,1e12)
         if start>=stop: raise ValueError('请检查扫频范围')
         command=f'ac dec 100 {start:.12g} {stop:.12g}'
-    lines=['Schematic Lab '+mode,f'Vtest {nodes[drive]} 0 {excitation}']
+    lines=['Schematic Lab '+mode]
     supply=task.get('supply','')
     volts=None
-    seen={ground,drive}
+    seen={ground}
+    legacy_pairs=set()
+    if legacy_drive:
+        lines.append(f'Vtest {nodes[drive]} 0 {excitation}')
+        legacy_pairs.add(frozenset((drive,ground)))
+        seen.add(drive)
+    rails={}
     if supply:
         if supply not in nodes or supply in seen:raise ValueError('供电节点与输入、地应互相独立')
         volts=number('supply_V',5,-1000,1000)
         lines.append(f'Vsupply {nodes[supply]} 0 DC {volts:g}')
         seen.add(supply)
+        legacy_pairs.add(frozenset((supply,ground)))
+        rails[supply]=volts
+    placed=build_sources(task.get('sources',[]),nodes,mode,duration,legacy_pairs)
+    if not legacy_drive and not placed:raise ValueError('关闭内置输入后，至少添加一个独立信号源')
+    if mode=='ac' and not legacy_drive and not any(p.ac for p in placed):
+        raise ValueError('交流扫频需至少一个独立源的小信号 AC 幅值非零')
+    if mode=='dc':
+        key=task.get('sweep_source')
+        sweep=next((p for p in placed if p.id==key),None) if key is not None else None
+        if key is not None and not sweep:raise ValueError('请选择一个有效的独立源进行直流扫描')
+        if not legacy_drive and sweep is None:raise ValueError('请选择用于直流扫描的独立源')
+        target=sweep.name if sweep else 'Vtest'
+        if sweep and sweep.type=='current':time_axis['dc']=('drive_A','i-sweep')
+        command=f'dc {target} {low:.12g} {high:.12g} {(high-low)/400:.12g}'
+    axis_name,axis_vector=time_axis[mode]
     neighbours={n:set() for n in nodes}
+    for source in placed:
+        lines.extend(source.deck(nodes).splitlines())
+        neighbours[source.plus].add(source.minus)
+        neighbours[source.minus].add(source.plus)
+        if source.type=='voltage' and source.kind=='dc' and not source.ac and source.id!=task.get('sweep_source'):
+            if source.minus==ground:rails[source.plus]=source.dc
+            elif source.plus==ground:rails[source.minus]=-source.dc
     models={}
     bound_pins={}
     currents=[]
@@ -238,8 +292,8 @@ def run(task):
             if kind=='U':
                 # This first powered workflow intentionally has one explicit positive source.
                 _,_,vp,vn,_=pins
-                if volts is None or not 2<=volts<=15 or vp!=supply or vn!=ground:
-                    raise ValueError(p['ref']+'：VP 接所选 2–15 V 正电源，VN 接所选参考地')
+                if not 2<=rails.get(vp,0)<=15 or vn!=ground:
+                    raise ValueError(p['ref']+'：VP 接独立的 2–15 V 恒定正电源，VN 接所选参考地')
                 spice_id='X'+str(i+1)
                 parameters=name
             else:
@@ -272,24 +326,29 @@ def run(task):
         seen.update(fresh);queue.extend(fresh)
     if set(nodes)-seen: raise ValueError('发现浮空网络：'+', '.join(sorted(set(nodes)-seen)))
     lines+=['.'+command,'.end']
-    names=['time' if mode=='tran' else 'v-sweep' if mode=='dc' else 'frequency']
+    names=[axis_vector]
     names.extend([nodes[drive],nodes[probe]])
     if mode!='ac':
         names.extend(v for _,v in currents)
         for part in graph['parts']:
             if part['kind'] in ('Q','M','U'):names.extend(nodes[n] for n in bound_pins[part['id']] if n!=ground)
     for m in meters:
-        if m['type']=='voltage':names.extend(nodes[n] for n in (m['plus'],m['minus']) if nodes[n]!='0')
+        if m['type']=='voltage' or (m['type']=='power' and mode!='ac'):
+            names.extend(nodes[n] for n in (m['plus'],m['minus']) if nodes[n]!='0')
         elif m['type']=='supply' and supply and mode!='ac':names.extend([nodes[supply],'vsupply#branch'])
     names.extend(probes.values())
+    if build_ac_only and mode=='ac':
+        return {'netlist':'\n'.join(lines),'nodes':nodes}
     vectors,logs=solve_deck(lines,set(names))
     vector=vectors.__getitem__
     def append_meters(result):
         if 'meters' in task:
-            result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),probes,vectors,lines)
+            result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),
+                                           probes,vectors,lines,drive,axis_name,axis_vector)
+        if axis_name=='drive_A':result['axis_unit']='A'
         return result
     if mode!='ac':
-        axis=vector('time' if mode=='tran' else 'v-sweep')
+        axis=vector(axis_vector)
         series=[('输入','V',vector(nodes[drive])),('输出','V',vector(nodes[probe]))]
         series.extend((label,'mA',[x*1000 for x in vector(v)]) for label,v in currents)
         def terminal(net):
@@ -307,9 +366,11 @@ def run(task):
         samples=[[x.real,*[vals[i].real for _,_,vals in series]] for i,x in enumerate(axis)]
         if not all(math.isfinite(v) for row in samples for v in row):raise ValueError('波形包含无效值')
         return append_meters(dict(analysis=mode,samples=samples,channels=[{'name':label,'unit':unit} for label,unit,_ in series],
-                    columns=['time_s' if mode=='tran' else 'drive_V']+[label+'_'+unit for label,unit,_ in series],
+                    columns=[axis_name]+[label+'_'+unit for label,unit,_ in series],
                     netlist='\n'.join(lines),nodes=nodes,log=logs))
     freq=vector('frequency');vin=vector(nodes[drive]);vout=vector(nodes[probe])
+    if not legacy_drive and any(abs(x)<1e-24 for x in vin):
+        raise ValueError('所选输入节点在某个频点没有有效小信号；请选择有激励的输入节点')
     data=[[f.real,20*math.log10(max(abs(y/x),1e-30)),x.real,x.imag,y.real,y.imag] for f,x,y in zip(freq,vin,vout)]
     if len(data)<2 or any(not math.isfinite(v) for row in data for v in row):raise ValueError('有效频点不足')
     target=data[0][1]-10*math.log10(2)
