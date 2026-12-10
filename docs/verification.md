@@ -1,0 +1,24 @@
+# 可复验验收
+
+先按 [启动说明](../README.md) 配好兼容的 ngspice DLL。从仓库根目录执行：
+
+```powershell
+python -m unittest verify
+python verification/contest-circuit/test_measurements.py
+python verification/contest-eda/test_contest_eda.py
+python verification/contest-divider/guards.py
+```
+
+第三条核对本地样例与已保存的原生 Protel2 网络记录，不代表重新跑了嘉立创原生客户端；第四条包含缺少条件、不匹配拓扑及无合格标准阻值的拒绝路径。脚本写出的本地证明文件与运行日志默认忽略。
+
+## 三个闭环从浏览器复跑
+
+脚本直接驱动 Windows 版 Microsoft Edge（默认安装路径）并核对实际 HTTP 结果、ngspice 数值、ZIP 与修订项目拓扑。先安装 `python -m pip install playwright`；另开一个 PowerShell 启动 `python launch_preview.py --port 8799`（不影响 8771 的预览）。
+
+| 命令 | 独立核对 | 预期 |
+| --- | --- | --- |
+| `python verification/contest-i2c-closure/live_test.py 8799` | 一阶充电曲线的 30%–70% 上升时间；复验包重导入 | 4.7 kΩ → 2.4 kΩ；最坏上升时间约 501.77 ns → 256.22 ns，低于 300 ns；核对灌电流预算。 |
+| `python verification/contest-rc-closure/test_rc.py 8799` | 公式 1/(2πRC) 与温度/容差独立对照；重导入 | 100 nF → 160 nF；温度 −20 至 70 °C 下约 927.97–1070.19 Hz，落入 900–1100 Hz。 |
+| `python verification/contest-divider/browser_test.py 8799` | 独立算带载输出和空载电流；重导入 | 10 kΩ/10 kΩ → 1.5 kΩ/1.5 kΩ；10–100 kΩ 负载约 2.256–2.556 V，最大空载 1.717 mA。 |
+
+上述浏览器测试使用规则解析。另选本地 Qwen 才能核验模型调用，必须区分模型实际被调用和规则回退。表中给出的全是软件比较，不是台架实测。其他项目只在拓扑受支持并且条件齐全时执行；对用户导入的工程，推荐值是在临时仿真副本里验证，不会回写上传的原文件。
