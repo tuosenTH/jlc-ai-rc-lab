@@ -39,6 +39,24 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/editor':
+            return self.reply(200,(ROOT/'editor.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/editor/examples':
+            return self.reply(200,(ROOT/'editor_gallery.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/editor/examples.json':
+            f=ROOT/'editor_examples'/'manifest.json'
+            return self.reply(200,f.read_bytes() if f.is_file() else b'{"items":[]}', 'application/json')
+        if path.startswith('/editor/examples/'):
+            from re import fullmatch
+            name=path.rsplit('/',1)[-1]
+            if fullmatch(r'(?:0[4-9]0|100)[ab][.]rceda[.]json',name):
+                f=ROOT/'editor_examples'/name
+                if f.is_file():
+                    return self.reply(200,f.read_bytes(),'application/json')
+            return self.reply(404,b'{}','application/json')
+        if path=='/editor/catalog':
+            from editor_interop import catalog
+            return self.reply(200,json.dumps({'catalog':catalog()},ensure_ascii=False).encode(),'application/json')
         if path=='/model-lab':
             return self.reply(200,(ROOT/'model_lab.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/model-lab/capabilities':
@@ -72,7 +90,34 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
             raw=self.rfile.read(size)
             with post_lock:
-                if self.path=='/import':
+                if self.path in ('/editor/validate','/editor/project','/editor/report','/editor/import-spice','/editor/import-eprj'):
+                    if len(raw)>8*1024*1024:
+                        raise ValueError('原理图编辑输入最大 8 MB')
+                    path=self.path
+                    if path=='/editor/import-eprj':
+                        from editor_interop import import_eprj
+                        result={'doc':import_eprj(raw)}
+                    else:
+                        task=json.loads(raw.decode('utf-8-sig'))
+                        if not isinstance(task,dict):
+                            raise ValueError('编辑器请求应为对象')
+                        if path=='/editor/import-spice':
+                            from editor_interop import import_netlist
+                            result={'doc':import_netlist(task.get('text'))}
+                        elif path=='/editor/report':
+                            from editor_interop import report
+                            result=report(task.get('doc'),task.get('kind'))
+                        else:
+                            from editor_topology import compile_document
+                            graph=compile_document(task.get('doc'))
+                            if path=='/editor/project' and not graph.get('issues'):
+                                graph['source_sha256']=hashlib.sha256(raw).hexdigest()
+                                key=secrets.token_urlsafe(16);projects[key]=graph
+                                if len(projects)>16:projects.popitem(last=False)
+                                result={'project':key,**graph}
+                            else:
+                                result={'issues':graph.get('issues',[]),'erc':graph.get('erc',[]),'nets':graph.get('nets',[])}
+                elif self.path=='/import':
                     from sheet_service import restore_local
                     graph=restore_local(parse_project(raw))
                     graph['source_sha256']=hashlib.sha256(raw).hexdigest()

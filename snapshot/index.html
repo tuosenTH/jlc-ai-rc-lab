@@ -463,7 +463,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  if(sample)for(const k of sweepFields)if(Object.hasOwn(sample.settings,k))$(k).value=sample.settings[k];
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
- l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
+ l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
  if(p.unresolved?.length){
    const btn=document.createElement('button');btn.textContent=p.ref+' · 查资料并生成候选模型';
    const openLab=()=>window.open('/model-lab?'+new URLSearchParams({project:g.project,part:p.id,ref:p.ref,query:p.sku||p.identities[0]||''}), '_blank');
@@ -986,9 +986,20 @@ window.addEventListener('keydown',e=>{
 });
 
 
-let editorPaperProject=null,editorPaperView=null;
+let editorPaperProject=null,editorPaperView=null,editorRegionProject=null,editorRegionView='';
 function drawWiredSheet(s,g){
  const source=g;
+ const regs=Array.isArray(g.editorRegions)?g.editorRegions:[];
+ if(editorRegionProject!==g.project){editorRegionProject=g.project;editorRegionView='';}
+ let rsel=$('editorRegionSelect');
+ if(regs.length){
+  if(!rsel){const actions=s.closest('section')?.querySelector('.actions');if(actions){rsel=document.createElement('select');rsel.id='editorRegionSelect';rsel.setAttribute('aria-label','定位功能区');actions.append(rsel);}}
+  if(rsel){
+    rsel.replaceChildren(new Option('全图',''),...regs.map(r=>new Option(r.title,r.id)));
+    rsel.value=editorRegionView;
+    rsel.onchange=()=>{editorRegionView=rsel.value;drawSheet();};
+  }
+ }else rsel?.remove();
  let filter=$('editorSheetSelect');
  if(g.editorPageNames){
    const instance=v=>JSON.stringify(v.instance||[v.pageId]);
@@ -1018,13 +1029,18 @@ function drawWiredSheet(s,g){
  const key=(x,y)=>x+','+y, deg=new Map(), pinset=new Set(), ends=new Map(), segs=[],placed=[],parts=[],labels=[];
  for(const p of g.parts)for(const [x,y] of p.pins)pinset.add(key(x,-y));
  for(const [i,w] of g.wires.entries()){let [x,y]=w.a,[u,v]=w.b;y=-y;v=-v;segs.push([x,y,u,v,w.net,i]);for(const [a,b] of [[x,y],[u,v]]){const k=key(a,b);deg.set(k,(deg.get(k)||0)+1);ends.set(k,[a,b,w.net])}}
- const all=[...ends.values(),...g.parts.flatMap(p=>[[p.x,-p.y],...p.pins.map(q=>[q[0],-q[1]])])], X=all.map(p=>p[0]),Y=all.map(p=>p[1]),left=Math.min(...X)-47,top=Math.min(...Y)-74,right=Math.max(...X)+52,bottom=Math.max(...Y)+43,box=[left,top,right-left,bottom-top];
- s.setAttribute('viewBox',box.join(' '));s.setAttribute('aria-label',g.sheet.replace(' · 实线版','')+'，逐引脚物理连线图');
+ const all=[...ends.values(),...regs.flatMap(r=>[[r.x,r.y],[r.x+r.w,r.y+r.h]]),...g.parts.flatMap(p=>[[p.x,-p.y],...p.pins.map(q=>[q[0],-q[1]])])], X=all.map(p=>p[0]),Y=all.map(p=>p[1]),left=Math.min(...X)-47,top=Math.min(...Y)-74,right=Math.max(...X)+52,bottom=Math.max(...Y)+43,box=[left,top,right-left,bottom-top];
+ const region=regs.find(q=>q.id===editorRegionView);
+ s.setAttribute('viewBox',(region?[region.x-28,region.y-28,region.w+56,region.h+56]:box).join(' '));s.setAttribute('aria-label',g.sheet.replace(' · 实线版','')+'，逐引脚物理连线图');
  mk('title',{},s,g.sheet);mk('desc',{},s,'实点表示电气连接；跨线处的断口表示不相连。元件标签分别给出位号和数值。');
  const defs=mk('defs'),grid=mk('pattern',{id:'sheetDots',width:14,height:14,patternUnits:'userSpaceOnUse'},defs);
  mk('circle',{cx:1,cy:1,r:1,fill:'#344346'},grid);
  mk('rect',{x:left,y:top,width:box[2],height:box[3],fill:paper,'pointer-events':'none'});
  mk('rect',{x:left,y:top,width:box[2],height:box[3],fill:'url(#sheetDots)','pointer-events':'none','data-layer':'grid'});
+ for(const [i,q] of regs.entries()){
+   mk('rect',{'data-spec-region':q.id,x:q.x,y:q.y,width:q.w,height:q.h,rx:7,stroke:'#749da1','stroke-opacity':.65,'stroke-dasharray':'9 5',fill:'none','pointer-events':'none'});
+   txt(s,q.x+10,q.y+19,q.title,14,accent,'start',680);
+ }
  const stages=[
  ['双 T',[[0,'输入'],[180,'双 T 选频网络'],[510,'隔直输出']]],
  ['包络',[[0,'交流输入'],[230,'峰值整流与保持'],[535,'低通输出']]],
@@ -1139,7 +1155,7 @@ function drawWiredSheet(s,g){
 function drawSheet(){
  const wiredCanvas=$('schematic');
  if(graph && graph.wires.length && (graph.editorPageNames||/ · 实线版$/.test(graph.sheet)||graph.parts.some(p=>p.kind==='M'||p.kind==='U'||p.kind==='Z')) && !graph.parts.some(p=>p.pending_roles?.length))return drawWiredSheet(wiredCanvas,graph);
- $('wiredZoom')?.remove();$('editorSheetSelect')?.remove();wiredCanvas.classList.remove('wired-sheet');wiredCanvas.style.removeProperty('height');wiredCanvas.style.removeProperty('background');
+ $('wiredZoom')?.remove();$('editorSheetSelect')?.remove();$('editorRegionSelect')?.remove();wiredCanvas.classList.remove('wired-sheet');wiredCanvas.style.removeProperty('height');wiredCanvas.style.removeProperty('background');
  if(!graph)return;let s=$('schematic');s.replaceChildren();let pts=graph.wires.flatMap(w=>[w.a,w.b]).concat(graph.parts.flatMap(p=>[[p.x,p.y],...p.pins]));
  let X=pts.map(p=>p[0]),Y=pts.map(p=>-p[1]);let left=Math.min(...X)-21,top=Math.min(...Y)-30;
  s.setAttribute('viewBox',[left,top,Math.max(...X)-left+30,Math.max(...Y)-top+22].join(' '));

@@ -4,12 +4,56 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#1b2e44;background:#f2f5f8}header{padding:16px 5%;background:#15283e;color:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#d6e9ff}main{max-width:1280px;margin:0 auto;padding:30px clamp(16px,4vw,42px)}h1{font-size:clamp(26px,5vw,39px);margin:0}p{margin:.55em 0;color:#43546b}section{margin:24px 0}h2{margin-bottom:8px}article{background:#fff;border:1px solid #cfd9e4;border-radius:12px;padding:20px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:5px}h3{margin:0;font-size:20px}small{color:#4c647e}details{margin:8px 0 12px}summary{cursor:pointer;font-weight:bold}nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}nav a,.actions a{padding:7px 11px;border-radius:5px;border:1px solid #c5d3e3;color:#164b80;text-decoration:none;background:#eef4fa}.actions a:first-child{background:#174e86;color:#fff;border-color:#174e86}.actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}.fold{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}li{margin:5px 0}a:focus-visible,summary:focus-visible{outline:3px solid #1873d2;outline-offset:2px}.pill{font-family:monospace}
 </style><header><strong>RC LAB / 测试样例</strong><span><a href="/editor">原理图编辑</a> · <a href="/">仿真工作台</a></span></header>
-<main><h1>专业仿真样例</h1><p>按真实电器元件数分档。每张图给出测点、建议分析和验收参考。打开的是独立副本，可以改元件、拖表笔或导出，不影响原始样例或已有工程。</p><nav id="tiers" aria-label="按元件数定位"></nav><div id="examples" aria-live="polite">正在读取样例…</div></main>
+<main><h1>专业仿真样例</h1><p>按真实电气元件数分档。每个样例只有一张完整原理图，按功能分区，不分页。每张图给出测点、建议分析和验收参考。打开的是独立副本，可以改元件、拖表笔或导出，不影响原始样例或已有工程。</p><nav id="tiers" aria-label="按元件数定位"></nav><div id="examples" aria-live="polite">正在读取样例…</div></main>
 <script>
+(()=>{const K='rc-editor-sample-edits-v1',h=(t,s)=>{const x=document.createElement(t);if(s)x.textContent=s;return x;};
+function read(){try{const o=JSON.parse(localStorage.getItem(K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}}
+function save(record,doc,how,newName){
+ const all=read(),id=how==='copy'?('copy-'+crypto.randomUUID().replaceAll('-','')):record.key;
+ if(how==='copy'&&Object.values(all).filter(x=>x?.type==='copy').length>=28)throw Error('最多保留 28 个浏览器副本，请先导出或删除一些。');
+ const copy=structuredClone(doc);
+ if(how==='copy')copy.name=newName.trim();
+ all[id]={key:id,origin:record.origin||record.key,type:how==='copy'?'copy':(record.type||'update'),title:copy.name,
+  slug:record.slug||null,setup:record.setup||{},probes:record.probes||[],savedAt:new Date().toISOString(),doc:copy};
+ try{localStorage.setItem(K,JSON.stringify(all));}catch{throw Error('浏览器空间不足，尚未保存。请导出工程副本。');}
+ return all[id];
+}
+function ask(current,name){
+ const dialog=h('dialog');dialog.id='eExampleDecision';
+ dialog.setAttribute('aria-labelledby','eExampleDecisionTitle');dialog.className='example-decision';let resolved=false,submit;
+ const head=h('h2','如何送入仿真？');head.id='eExampleDecisionTitle';dialog.append(head,h('p','两种方式都不会覆盖出厂样例或原 .eprj。保存的改动只在当前浏览器中可见。'));
+ const actions=h('div');actions.className='example-decision-actions';
+ function settle(value){if(resolved)return;resolved=true;dialog.close();dialog.remove();submit(value);}
+ const update=h('button',current.type==='copy'?'更新这个副本':'更新我的样例');update.dataset.action='update';update.type='button';update.onclick=()=>settle({how:'update'});
+ const input=h('input');input.type='text';input.maxLength=100;input.value=(name+' · 副本').slice(0,100);input.setAttribute('aria-label','副本名称');
+ const label=h('label','副本名称 ');label.append(input);
+ const dup=h('button','另存副本');dup.dataset.action='copy';dup.type='button';dup.onclick=()=>{if(input.value.trim())settle({how:'copy',name:input.value});else{input.setCustomValidity('请输入副本名称');input.reportValidity();}};
+ input.oninput=()=>input.setCustomValidity('');
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dup.click();}});
+ const dry=h('button','仅仿真，不保存');dry.type='button';dry.dataset.action='dry-run';dry.onclick=()=>settle({how:'none'});
+ const cancel=h('button','取消');cancel.type='button';cancel.dataset.action='cancel';cancel.onclick=()=>settle(null);
+ actions.append(update,dup,dry,cancel);dialog.append(label,actions);document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();settle(null)});dialog.showModal();cancel.focus();
+ return new Promise(resolve=>submit=resolve);
+}
+const href=r=>r?.type==='copy'?'/editor?fork='+encodeURIComponent(r.key):r?.key?.startsWith('legacy:')?'/editor?legacy='+encodeURIComponent(r.key.slice(7)):'/editor?example='+encodeURIComponent(r?.slug||r?.key||'');
+window.RCExampleSave={read,save,ask,href,remove(key){const all=read();delete all[key];localStorage.setItem(K,JSON.stringify(all));}};
+})();
+
 const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
 async function main(){
 const r=await fetch('/editor/examples.json');if(!r.ok)throw Error('样例正在整理，暂未上线。');const {items}=await r.json();
-const grid=document.getElementById('examples'),nav=document.getElementById('tiers');grid.replaceChildren();
+const grid=document.getElementById('examples'),nav=document.getElementById('tiers');grid.replaceChildren();nav.replaceChildren();
+const saved=RCExampleSave.read(),copies=Object.values(saved).filter(x=>x?.type==='copy'&&x.doc).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+if(copies.length){
+ const sec=el('section');sec.append(el('h2','我的仿真副本'));const deck=el('div');deck.className='fold';sec.append(deck);grid.append(sec);
+ for(const y of copies){
+  const card=el('article');card.append(el('h3',y.title),el('small','来源：'+(items.find(x=>x.slug===y.slug)?.title||'工作台样例')));
+  const acts=el('div');acts.className='actions';const open=el('a','打开副本');open.href=RCExampleSave.href(y);open.target='_blank';open.rel='noopener';
+  const get=el('a','下载副本');get.download=y.key+'.rceda.json';get.href='#';get.onclick=e=>{e.preventDefault();const u=URL.createObjectURL(new Blob([JSON.stringify(y.doc,null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download=get.download;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500);};
+  acts.append(open,get);const del=el('button','删除浏览器副本');del.type='button';del.onclick=()=>{if(confirm('只删除当前浏览器保存的副本，已下载文件不会删除。继续吗？')){RCExampleSave.remove(y.key);main();}};acts.append(del);card.append(acts);deck.append(card);
+ }
+}
+
 for(const count of [40,50,60,70,80,90,100]){
  const list=items.filter(x=>x.count===count);if(!list.length)continue;
  const section=el('section');section.id='n'+count;section.append(el('h2',count+' 个元件'));
@@ -24,13 +68,15 @@ for(const count of [40,50,60,70,80,90,100]){
    details.append(el('strong',label));const ul=el('ul');for(const v of values)ul.append(el('li',String(v)));details.append(ul);
   }
   card.append(details);const buttons=el('div');buttons.className='actions';
-  const a=el('a','打开编辑副本');a.href='/editor?example='+encodeURIComponent(item.slug);a.target='_blank';a.rel='noopener';
+  const changed=saved[item.slug]?.type==='update';
+  const a=el('a',changed?'打开我的更新':'打开编辑副本');a.href='/editor?example='+encodeURIComponent(item.slug);a.target='_blank';a.rel='noopener';
   const b=el('a','下载工程');b.href='/editor/examples/'+encodeURIComponent(item.slug)+'.rceda.json';b.download=item.slug+'.rceda.json';
-  buttons.append(a,b);card.append(buttons);row.append(card);
+  buttons.append(a,b);if(changed){const f=el('a','打开出厂原图');f.href=a.href+'&factory=1';f.target='_blank';f.rel='noopener';buttons.append(f);}card.append(buttons);row.append(card);
  }
  grid.append(section);
 }
 if(!items.length)grid.textContent='样例正在整理，暂未上线。';
 }
+window.addEventListener('storage',e=>{if(e.key==='rc-editor-sample-edits-v1')main();});
 main().catch(e=>document.getElementById('examples').textContent=e.message);
 </script></html>
