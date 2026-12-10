@@ -22,6 +22,8 @@ def snapshots():
 
 def require_bindable_evidence(result):
     spec=result['spec']
+    if spec.get('lab_only'):
+        raise ValueError('本模型仅用于独立台架，尚未完成物理封装映射')
     if not result['check']['passed'] or spec.get('conflict'):
         raise ValueError('存在证据冲突或测试未通过')
     evidence=spec.get('pdf_evidence') or []
@@ -34,7 +36,10 @@ def require_bindable_evidence(result):
 def save_local(result):
     require_bindable_evidence(result)
     code=result['product']['code']
-    if not re.fullmatch(r'C\d+',code):raise ValueError('无效料号')
+    manual=result['product'].get('manual_only') is True
+    pattern=r'PDF_[A-F0-9]{16}' if manual else r'C\d+'
+    if not re.fullmatch(pattern,code):raise ValueError('无效型号标识')
+    if manual:result={'manual_record':result['manual_record']}
     folder=saved_dir();folder.mkdir(exist_ok=True,parents=True)
     tmp=folder/(code+'-'+uuid.uuid4().hex+'.tmp');target=folder/(code+'.json')
     tmp.write_text(json.dumps(result,ensure_ascii=False,indent=1),'utf8');tmp.replace(target)
@@ -110,34 +115,49 @@ def _bind(g,part_id,result):
     index=next((i for i,p in enumerate(g['parts']) if p['id']==part_id),None)
     if index is None:raise ValueError('工程元件不存在')
     part=copy.deepcopy(g['parts'][index])
-    if part['kind'] in ('R','C') or (part.get('value') and not part.get('unresolved') and not part.get('generated')):
+    manual=prod.get('manual_only') is True
+    kind=s['kind']
+    original_kind=part['kind']
+    if part.get('value') and not part.get('unresolved') and not part.get('generated'):
         raise ValueError('该元件已有绑定')
+    if original_kind in ('R','C') and (not manual or original_kind!=kind):
+        raise ValueError('该元件已有绑定')
+    if manual and original_kind in ('R','C','D','Q','M','L','U') and kind!=original_kind:
+        raise ValueError('手册器件类型与图纸符号不一致')
     keys=part.get('identities',[])
-    if part.get('sku') and prod['code']!=part['sku']:raise ValueError('立创料号与实例不符')
     expected=(part.get('sourceMetadata') or {}).get('mpn')
     normalize=lambda v:re.sub(r'[\s]+',' ',re.sub(r'\(RANGE:[^)]*\)$','',str(v or '').strip(),flags=re.I)).upper()
-    if expected and normalize(prod.get('mpn'))!=normalize(expected):
-        raise ValueError('图纸厂商型号与商品页不一致，不能绑定模型')
-    if not part.get('sku') and prod['mpn'].upper() not in (str(x).upper() for x in keys):
-        raise ValueError('元件型号与商品不符')
+    if manual:
+        identified=[expected] if expected else keys
+        if normalize(prod['mpn']) not in {normalize(v) for v in identified if v}:
+            raise ValueError('手册型号与图纸厂商型号不一致，请先核对原理图元件属性')
+    else:
+        if part.get('sku') and prod['code']!=part['sku']:raise ValueError('立创料号与实例不符')
+        if expected and normalize(prod.get('mpn'))!=normalize(expected):
+            raise ValueError('图纸厂商型号与商品页不一致，不能绑定模型')
+        if not part.get('sku') and prod['mpn'].upper() not in (str(x).upper() for x in keys):
+            raise ValueError('元件型号与商品不符')
     if s['kind'] in ('ADC','NTC','SW','OP','OSC','CONN','LOGIC') or (s['kind']=='COMP' and prod['attrs'].get('比较器数') not in ('1','单路')):
         raise ValueError('此模型有归一化端口、虚拟端口或通道简化，请在专用测试台使用。尚未核对封装映射')
-    if s.get('lab_only'):raise ValueError('此模型是独立台架近似，尚不能自动绑定到物理封装。')
-    required=s['ports'];kind=s['kind']
+    required=s['ports']
     if len(required)!=len(part['nets']):raise ValueError('元件引脚数与候选模型不符')
     if s.get('switch_control'):
         pins=s['pin_roles']
         actual=dict(zip(part['pin_numbers'],part['pin_roles']))
         if actual!=pins:raise ValueError('开关焊盘编号或功能脚位与已核对的型号不同，不能绑定')
-    part['kind']='X' if kind not in ('D','Q') else kind
-    part['value']=prod['code'];part['model_type']=s['native'][0].split()[2] if s['native'] else 'SUBCKT'
+    passive=manual and kind in ('R','C','L')
+    part['kind']=kind if kind in ('D','Q') or passive and kind in ('R','C') else 'X'
+    part['value']=str(s['nominal_value']) if passive and kind in ('R','C') else prod['code']
+    part['model_type']=s['native'][0].split()[2] if s['native'] else 'SUBCKT'
     part['generated']={'subckt':s['lib'],'native':s['native'],'name':s['name'],'scope':s['scope'],
                        'sku':prod['code'],'mpn':prod['mpn'],'url':prod['url'],'pdf':prod['pdf'],'evidence':s['evidence'],
-                       'pdf_evidence':s.get('pdf_evidence',[]),'pdf_sha256':s.get('pdf_sha256'),'evidence_sha256':prod['sha256']}
+                       'pdf_evidence':s.get('pdf_evidence',[]),'pdf_sha256':s.get('pdf_sha256'),'manual_evidence':s.get('manual_evidence',[]),'evidence_sha256':prod['sha256']}
     if s.get('switch_control'):
         part['generated']['switch_control']=True
         part.update(model_label=prod['mpn'],model_setting='0',model_scope=s['scope'])
-    if sorted(part['pin_roles'])==sorted(required):
+    if passive:
+        part['pending_roles']=[]
+    elif sorted(part['pin_roles'])==sorted(required):
         order=[part['pin_roles'].index(r) for r in required]
         for key in ('pin_roles','pins','pin_numbers','nets'):part[key]=[part[key][i] for i in order]
         meta=part.get('sourceMetadata')

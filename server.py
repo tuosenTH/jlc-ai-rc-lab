@@ -33,7 +33,7 @@ BODY_LIMITS={
     '/editor/device-params':16384, '/editor/stock-samples/run':512,
     '/editor/validate':8*MIB, '/editor/project':8*MIB, '/editor/report':8*MIB,
     '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB,
-    '/model-lab/source':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
+    '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
 }
 
 
@@ -145,6 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             reader=all((folder/name).is_file() for name in ('model.safetensors','revision.txt','config.json')) and all(importlib.util.find_spec(x) for x in ('torch','transformers'))
             capabilities={
                 'reader_available':bool(reader),
+                'manual_available':importlib.util.find_spec('fitz') is not None,
                 'archive_available':(archive_root/'status-9054.csv').is_file(),
                 'modelling_available':all(importlib.util.find_spec(x) for x in ('requests','bs4','fitz')),
                 'report_available':(ROOT/'datasheet_lab'/'170款逐项验证.csv').is_file(),
@@ -183,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(413,b'{"error":"Request body exceeds the size limit."}','application/json')
             raw=self.rfile.read(size)
             if len(raw)!=size:raise ValueError('请求正文不完整')
-            if self.path in ('/model-lab/source','/model-lab/build'):
+            if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
             if self.path=='/sweep':
                 return self.sweep(raw)
@@ -337,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
         result=json.loads(worker.stdout)
         if 'worker_error' in result:
             raise ValueError(result['worker_error'])
-        if operation=='build' and result['status']=='model_ready':
+        if operation in ('build','reuse') and result['status']=='model_ready':
             task=json.loads(raw)
             with post_lock:
                 if not result['spec'].get('lab_only'):

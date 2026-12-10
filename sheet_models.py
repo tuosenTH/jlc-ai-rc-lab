@@ -29,7 +29,7 @@ def design(p):
         if key is None:raise ValueError('缺少 '+' / '.join(keys))
         evidence[key]=a[key];return a[key]
     def q(key,unit):return quantity(field(key),unit)
-    if not re.fullmatch(r'C\d+',p['code']):raise ValueError('立创料号无效')
+    if not re.fullmatch(r'(?:C\d+|PDF_[A-F0-9]{16})',p['code']):raise ValueError('模型来源标识无效')
     name='DS_'+p['code'];ports='P N';vectors=['out'];op='.op';measure='last';native=None
     test=['Itest 0 out 1u','X1 out 0 '+name]
     if k in ('R','BAT','PTC'):

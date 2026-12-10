@@ -821,7 +821,7 @@ function simUXRefresh(syncRun=true){
   if(r.detail){const d=document.createElement('small');d.textContent=' · '+r.detail;span.append(d);}wrap.append(span);
   if(r.part||r.net)wrap.append(btn('图上定位',()=>simUXLocate(r)));
   if(r.lab&&r.part)wrap.append(btn('查看模型',()=>{
-   const p=r.part,q=new URLSearchParams({project:graph.project,part:p.id,ref:p.ref,query:p.sku||p.identities?.[0]||p.value||'',datasheet:p.sourceMetadata?.datasheetUrl||''});
+   const p=r.part,q=new URLSearchParams({project:graph.project,part:p.id,ref:p.ref,query:p.sku||p.identities?.[0]||p.value||'',mpn:p.sourceMetadata?.mpn||p.identities?.[0]||'',kind:p.kind,datasheet:p.sourceMetadata?.datasheetUrl||''});
    window.open('/model-lab?'+q,'_blank');
   }));
   if(r.pick)wrap.append(btn('到图上选',()=>{
@@ -889,7 +889,7 @@ function RCSourceCard(part,project){
  if(!meta.productUrl&&!model.source&&/^C[1-9]\d{2,11}$/.test(sku))addLink('按料号查询',sku.startsWith('C990')?'https://jlcpcb.com/parts':('https://www.lcsc.com/search?q='+encodeURIComponent(sku)));
  if(model.scope){add('模型范围',model.scope);add('验证等级',model.grade);}
  else if(part.kind==='UNSUPPORTED'||part.unresolved?.length){
-   if(sku||mpn){const a=h('a','查资料 / 建候选仿真模型');const q=new URLSearchParams({query:sku||mpn,ref:part.ref||''});
+   if(sku||mpn){const a=h('a','查资料 / 建候选仿真模型');const q=new URLSearchParams({query:sku||mpn,ref:part.ref||'',mpn,kind:part.kind||''});
      if(meta.datasheetUrl)q.set('datasheet',meta.datasheetUrl);
      if(project){q.set('project',project);q.set('part',part.id);}a.href='/model-lab?'+q;a.target='_blank';
      if(project)a.rel='opener';else a.rel='noopener';links.append(a);}
@@ -935,7 +935,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  if(p.unresolved?.length){
    const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);
    const btn=document.createElement('button');btn.textContent=p.ref+' · 查资料并生成候选模型';
-   const openLab=()=>window.open('/model-lab?'+new URLSearchParams({project:g.project,part:p.id,ref:p.ref,query:p.sku||p.identities[0]||'',datasheet:p.sourceMetadata?.datasheetUrl||''}), '_blank');
+   const openLab=()=>window.open('/model-lab?'+new URLSearchParams({project:g.project,part:p.id,ref:p.ref,query:p.sku||p.identities[0]||'',mpn:p.sourceMetadata?.mpn||p.identities?.[0]||'',kind:p.kind,datasheet:p.sourceMetadata?.datasheetUrl||''}), '_blank');
    btn.onclick=openLab;$('values').append(btn);
    const step=document.createElement('button');step.textContent='处理 '+p.ref+(p.sku?' · '+p.sku:'');step.onclick=openLab;
    $('guideActions').append(step);
@@ -4519,5 +4519,3 @@ watch.observe(Q('title'),{childList:true,subtree:true,characterData:true});
 
 </script>
 </body></html>
-
-

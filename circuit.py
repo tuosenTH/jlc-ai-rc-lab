@@ -215,6 +215,9 @@ def parse_project(data):
                     issues.append(f'{ref} 已识别 {model}，当前安装缺少对应仿真模型')
             elif kind not in ('R','C') or len(pinlist)!=2 or not re.fullmatch(r'[RC]\d+[A-Za-z]?',ref,re.I):
                 kind='?';issues.append(ref+' 缺少已支持的二端元件模型')
+            else:
+                try:magnitude(val,kind)
+                except ValueError:issues.append(ref+' 缺少可识别的标称值')
             generic=EDUCATIONAL_MODELS.get(val) if model_kind(val)==kind else None
             model_type=generic[1] if generic else CATALOG.get(val,{}).get('type','')
             parts.append(dict(id=inst[1],ref=ref,kind=kind,value=val,pins=pinlist,pin_numbers=numbers,pin_roles=roles,pending_roles=pending_roles,model_type=model_type,x=inst[3],y=inst[4]))
