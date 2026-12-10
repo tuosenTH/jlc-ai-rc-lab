@@ -161,7 +161,266 @@ details.readout pre{padding:0 10px 8px}
 
 .rc-source-card{font:inherit;margin:7px 0;line-height:1.4;overflow-wrap:anywhere;border:1px solid #56727a;border-radius:5px;padding:6px 8px;color:inherit}.rc-source-card p{margin:4px 0}.rc-source-card summary{cursor:pointer;color:#a9ded2;font-weight:600}.rc-source-links{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:6px}.rc-source-links a{color:#a0e2d1;text-decoration:underline}.rc-source-card ul{margin:4px 0;padding-left:16px}
 
-</style></head><body><header><div><strong>RC LAB</strong><span>仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1 class="sr-only">电路仿真工作台</h1>
+</style>
+<style id="rc-eda-layout-v3">
+
+:root{--ed-blue:#3169d5;--ed-blue-hi:#235ac1;--ed-accent:#1856b3;--ed-fg:#1e2b41;--ed-muted:#506379;--ed-line:#cbd6e4;--ed-panel:#fff;--ed-sub:#edf2f8;--ed-frame:#f5f7fb;--ed-selected:#e0edff;--ed-shadow:0 6px 18px #11284a22;--ed-l:238px;--ed-r:292px}
+:root[data-rc-theme=original]{--ed-blue:#253b51;--ed-blue-hi:#24354b;--ed-accent:#9dc6fb;--ed-fg:#e0e8ed;--ed-muted:#acbdc8;--ed-line:#3f4e5a;--ed-panel:#1b2327;--ed-sub:#242d32;--ed-frame:#141b21;--ed-selected:#2b4356;--ed-shadow:0 6px 18px #0006;color-scheme:dark}
+:root[data-rc-theme=eda]{color-scheme:light}
+body.eda-app{background:var(--ed-frame);color:var(--ed-fg);font:13px/1.46 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+.eda-app a{color:var(--ed-accent)}
+.eda-app small,.eda-app .muted{color:var(--ed-muted)}
+.eda-app button,.eda-app select,.eda-app input:not([type=range]):not([type=checkbox]),.eda-app textarea{color:var(--ed-fg);border:1px solid var(--ed-line);background:var(--ed-panel);border-radius:4px;min-height:27px;font-size:12px;box-shadow:none}
+.eda-app button{font-weight:500;padding:4px 8px}
+.eda-app [role=tab]:focus-visible,.eda-app button:focus-visible,.eda-app select:focus-visible,.eda-app input:focus-visible,.eda-app a:focus-visible{outline:2px solid #418bf0;outline-offset:1px}
+.eda-app button:hover:not(:disabled),.eda-app .eda-docrow a:hover{background:var(--ed-selected);border-color:#7ca5de;color:var(--ed-accent)}
+.eda-app :is(#run,#eSim,#build,.ed-primary,button.primary):not(:disabled){color:white;background:#2365c9;border-color:#235fb9;font-weight:650}
+.eda-app :is(#run,#eSim,#build,.ed-primary,button.primary):hover:not(:disabled){background:#1a51a8;color:white}
+.eda-app [hidden]{display:none!important}
+.eda-app .eda-head{height:33px;min-height:33px;display:flex;align-items:center;justify-content:flex-start;gap:3px;margin:0;padding:0 8px;color:white;background:var(--ed-blue);border:0;position:relative;z-index:30;flex:none;white-space:nowrap}
+.eda-brand{font-weight:700;letter-spacing:.035em;color:white!important;display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:0 9px 0 0;border-right:1px solid #fff5;margin-right:3px;font-size:13px}
+.eda-brand svg{width:17px;height:17px}
+.eda-menu{display:flex;min-width:0;flex:1;align-items:center;gap:1px}
+.eda-menu details{margin:0;padding:0;border:0;background:none;position:relative}
+.eda-menu summary{list-style:none;cursor:pointer;color:white;margin:0;padding:6px 9px;border:0;font-size:12px;line-height:21px;border-radius:0;white-space:nowrap}
+.eda-menu summary::-webkit-details-marker{display:none}
+.eda-menu summary:hover,.eda-menu details[open] summary{background:#fff3}
+.eda-menu-pop{position:absolute;top:100%;left:0;z-index:40;min-width:182px;padding:4px;background:var(--ed-panel);border:1px solid var(--ed-line);box-shadow:var(--ed-shadow)}
+.eda-menu-pop a,.eda-menu-pop button{display:block;text-align:left;width:100%;padding:6px 8px;color:var(--ed-fg);border:0!important;background:none;font:inherit;text-decoration:none;border-radius:3px}
+.eda-menu-pop a:hover{background:var(--ed-selected);color:var(--ed-accent)}
+.eda-session{font-size:11px;color:#fff;text-align:right;margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.eda-tools{display:flex;align-items:center;min-width:0;gap:5px;padding:4px 7px;margin:0;background:var(--ed-panel);border-bottom:1px solid var(--ed-line);white-space:normal;min-height:38px;flex:none}
+.eda-tools a{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--ed-line);border-radius:4px;background:var(--ed-panel);padding:4px 8px;font-size:12px;min-height:27px}
+.eda-app .eda-tools input[type=file]{display:none}
+.eda-tools button,.eda-tools select{flex:none}
+.eda-icon{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.eda-icon-only .eda-icon{margin:0}
+.eda-grouprule{height:20px;width:1px;flex:none;background:var(--ed-line);margin-inline:2px}
+.eda-docrow{display:flex;align-items:center;min-width:0;gap:1px;min-height:29px;overflow-x:auto;overflow-y:hidden;color:var(--ed-muted);background:var(--ed-sub);border-bottom:1px solid var(--ed-line);flex:none;padding-left:4px;scrollbar-width:thin}
+.eda-docrow a,.eda-docrow .eda-doc{font-size:12px;white-space:nowrap;padding:5px 10px;text-decoration:none;color:var(--ed-muted);line-height:18px;border-inline:1px solid transparent}
+.eda-docrow a[aria-current=page],.eda-docrow .eda-doc{background:var(--ed-panel);color:var(--ed-accent);box-shadow:inset 0 2px 0 #427bd9;border-inline-color:var(--ed-line)}
+.eda-doc:nth-last-child(1){overflow:hidden;text-overflow:ellipsis}
+.eda-pane-title{background:var(--ed-sub);color:var(--ed-fg);font-weight:650;padding:5px 9px;border-bottom:1px solid var(--ed-line);display:flex;align-items:center;gap:6px;justify-content:space-between;margin:0;min-height:29px}
+.eda-pane-title button{padding:0 4px;font-size:11px;min-height:20px}
+.eda-side-tabs,.eda-dockbar{display:flex;align-items:center;background:var(--ed-sub);border-bottom:1px solid var(--ed-line);padding:0 3px;gap:2px;min-height:29px;flex:none}
+.eda-app .eda-side-tabs button,.eda-app .eda-dockbar button{border:0;border-radius:0;background:transparent;color:var(--ed-muted);font-size:12px;padding:4px 8px;min-height:27px;white-space:nowrap}
+.eda-app :is(.eda-side-tabs,.eda-dockbar) button[aria-selected=true]{color:var(--ed-accent);background:var(--ed-panel);box-shadow:inset 0 2px 0 #5287e3;font-weight:650}
+.eda-dockbar .eda-fold{margin-left:auto;font-weight:650}
+.eda-footer{height:26px;min-height:26px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--ed-line);background:var(--ed-sub);padding:0 9px;font-size:11px;color:var(--ed-muted);white-space:nowrap;flex:none}
+.eda-footer .eda-footer-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.eda-footer .eda-footer-status.error,.eda-footer #eNotice.danger{color:#a13931}
+.eda-sheet-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;min-height:37px;padding:3px 7px;border-bottom:1px solid var(--ed-line);background:var(--ed-panel);flex:none}
+.eda-sheet-actions h2{margin:0;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:50px}
+.eda-sheet-actions .actions{margin:0;gap:3px;display:flex;flex-wrap:wrap;justify-content:flex-end}
+.eda-app :is(.eda-sheet-actions,.ed-canvas-tools) button{min-height:24px;padding:2px 6px}
+.eda-app .eda-docking{margin:0;display:flex;flex-direction:column;border:1px solid var(--ed-line);border-radius:0;background:var(--ed-panel);color:var(--ed-fg);overflow:hidden;max-height:42dvh;min-height:30px;flex:none}
+.eda-dockbody{overflow:auto;min-height:0;max-height:33dvh;overscroll-behavior:contain}
+.eda-app .eda-dockbody :is(#outArea,.readout,.ed-find-card){background:var(--ed-panel);border:0;border-radius:0;margin:0;color:var(--ed-fg)}
+.eda-app .eda-dockbody > :is(#outArea,.readout,.ed-find-card){min-height:0}
+.eda-app .eda-dockbody #outArea .heading{min-height:29px;padding:2px 8px;background:var(--ed-panel);border-color:var(--ed-line)}
+.eda-app .eda-dockbody #plot{height:clamp(134px,19dvh,238px);background:var(--ed-panel)}
+.eda-app .eda-dockbody .readout summary{display:none}
+.eda-app .eda-dockbody pre{overflow:auto;background:var(--ed-sub);color:var(--ed-fg);padding:9px;font:11px/1.5 Consolas,monospace}
+.eda-app .eda-dockbody :is(#runMeta,#cursor,#legend){color:var(--ed-muted)}
+.eda-dock-hint{font-size:11px;color:var(--ed-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.eda-helptext{margin:6px 10px;color:var(--ed-muted);font-size:12px}
+.eda-filter{width:calc(100% - 14px);margin:6px 7px 2px;padding:4px 7px}
+.eda-app .eda-layout-toggle{margin-inline-start:auto}
+.eda-app .eda-mobile-run{display:none}
+.eda-app .eda-dockbody #eLibrary{padding:7px;min-height:100px}
+.eda-app .eda-dockbody #eLibrary :is(input,select,button){min-height:25px}
+.eda-app .eda-side .eda-pane-title{position:sticky;top:0;z-index:1}
+.eda-workbench :is(main,header>div){max-width:none;margin:0;padding:0}
+body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%;min-height:100dvh}
+.eda-workbench main,.eda-editor .ed-main{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;padding:0}
+.eda-workbench #workspaceLayout,.eda-editor .ed-work{flex:1;min-height:0;display:grid;align-items:stretch;grid-template-columns:minmax(175px,var(--ed-l)) minmax(0,1fr) minmax(220px,var(--ed-r));gap:4px;margin:0 4px 4px}
+.eda-workbench #workspaceLayout[data-nav=off],.eda-editor .ed-work[data-eda-left=off]{grid-template-columns:minmax(0,1fr) minmax(220px,var(--ed-r))}
+.eda-workbench #workspaceLayout[data-eda-right=off],.eda-editor .ed-work[data-eda-right=off]{grid-template-columns:minmax(175px,var(--ed-l)) minmax(0,1fr)}
+.eda-workbench #workspaceLayout[data-nav=off][data-eda-right=off],.eda-editor .ed-work[data-eda-left=off][data-eda-right=off]{grid-template-columns:minmax(0,1fr)}
+.eda-workbench #workspaceLayout>.projectPane,.eda-workbench #workspaceLayout>aside,.eda-editor .ed-work>.ed-dock{min-width:0;max-height:none;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--ed-line);background:var(--ed-panel);margin:0;border-radius:0;color:var(--ed-fg);grid-column:auto}
+.eda-workbench #workspaceLayout>.projectPane{padding:0}
+.eda-workbench #workspaceLayout>aside{padding:0 8px 8px}
+.eda-workbench #workspaceLayout>aside>.eda-pane-title,.eda-workbench #workspaceLayout>aside>.panelBar{margin:0 -8px 7px}
+.eda-workbench #runDock{margin:0 -8px 7px;padding:7px 8px;z-index:2;top:0;background:var(--ed-panel);border-bottom:1px solid var(--ed-line);border-radius:0}
+.eda-workbench #runDock button{min-height:34px}
+.eda-workbench #runDock small{font-size:10.5px;padding-top:2px}
+.eda-workbench #sampleMeta{padding:0 5px;margin:0;min-height:0;background:var(--ed-frame);color:var(--ed-muted);font-size:11px}
+.eda-workbench #sampleMeta p{color:var(--ed-muted)}
+.eda-workbench .workspace,.eda-editor .ed-central{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--ed-line);border-radius:0;overflow:hidden;background:var(--ed-panel);margin:0}
+.eda-workbench .workspace>.eda-canvas-panel{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;border:0;border-radius:0}
+.eda-workbench .eda-canvas-panel>.sheet,.eda-editor #eCanvas{flex:1;min-height:0;max-height:none;display:flex;position:relative;margin:0;padding:0;overflow:hidden}
+.eda-workbench .eda-canvas-panel #schematic{display:block;width:100%;height:100%!important;min-height:0;flex:1}
+.eda-workbench .eda-canvas-panel #stageJump,.eda-workbench .canvasFoot,.eda-editor .ed-canvas-foot,.eda-editor .ed-canvas-tools{background:var(--ed-sub);border-color:var(--ed-line);color:var(--ed-muted);flex:none}
+.eda-workbench .canvasFoot,.eda-editor .ed-canvas-foot{padding:2px 8px}
+.eda-editor #eCanvas>div{height:100%;width:100%;flex:1;min-height:0}
+.eda-editor #eCanvas svg.ac-sheet{height:100%;min-height:0;color:var(--ed-fg)}
+.eda-workbench .panelBar,.eda-editor .ed-panel-heading{background:var(--ed-sub);color:var(--ed-fg);border-color:var(--ed-line);min-height:27px;padding:3px 7px;margin:0}
+.eda-editor #eProjects{padding:5px}
+.eda-editor .eda-attrs-panel{padding:0!important}
+.eda-editor #eInspector{margin:0;padding:7px 8px;border:0}
+.eda-editor #eInspector :is(label,small){color:var(--ed-muted)}
+.eda-app :is(#sampleTree button,#sampleTree summary){color:var(--ed-fg)}
+.eda-app #sampleTree summary{padding-block:5px}
+.eda-app #sampleTree button{border-radius:2px;background:none;border:1px solid transparent;color:var(--ed-fg);min-height:24px;padding-block:2px}
+.eda-app #sampleTree button[aria-current=true]{background:var(--ed-selected);color:var(--ed-accent);border-color:transparent}
+.eda-app #sampleTree #projectState,.eda-app #projectState{color:var(--ed-fg)}
+.eda-app #projectState small{color:var(--ed-muted)}
+.eda-app #missingGuide{margin:0 4px 4px;max-height:24dvh;overflow:auto;padding:8px;background:var(--ed-panel);border-color:#c88f50;color:var(--ed-fg)}
+.eda-app .eda-shortcuts .eda-menu summary{font-size:12px}
+.eda-app .eda-content{max-width:1500px;padding:14px clamp(12px,3vw,36px);margin:auto;min-width:0}
+.eda-app .eda-content h1{font-size:22px;color:var(--ed-fg);margin:0 0 6px}
+.eda-app .eda-content .grid{gap:8px}
+.eda-app .eda-content :is(section,article,.ed-card,.stock-samples){box-shadow:none;border-radius:4px;border-color:var(--ed-line);background:var(--ed-panel);color:var(--ed-fg)}
+.eda-app .eda-content :is(.lead,p,small,label){color:var(--ed-muted)}
+.eda-app .eda-content :is(pre,details){background:var(--ed-sub);border-color:var(--ed-line);color:var(--ed-fg)}
+.eda-app .eda-content #out[data-mode=ok] h2{color:#167046}
+.eda-app .eda-content #out[data-mode=warn] h2{color:#925a13}
+.eda-app .eda-content #out[data-mode=bad] h2{color:#a63530}
+.eda-app .eda-content .stock-card{background:var(--ed-panel);color:var(--ed-fg)}
+:root[data-rc-theme=eda] .eda-app .sheet,:root[data-rc-theme=eda] .eda-app #eCanvas{
+ background-color:#fff;background-image:linear-gradient(#e6ecf115 1px,transparent 1px),linear-gradient(90deg,#d9e2eb58 1px,transparent 1px);background-size:16px 16px}
+:root[data-rc-theme=eda] .eda-app .ac-editor{--ac-bg:#fff}
+:root[data-rc-theme=eda] .eda-app .ac-dot{fill:#b7c5d4}
+:root[data-rc-theme=eda] .eda-app .ac-sheet :is(.ac-body,.ac-label,.ac-bus-link,.ac-nc){color:#243f61}
+:root[data-rc-theme=eda] .eda-app :is(#meterPanel,#benchDock,.meter-card,.meter-reading,#meterLocation,.bench-card,.bench-reading){
+ color:var(--ed-fg);background:var(--ed-panel);border-color:var(--ed-line)}
+:root[data-rc-theme=eda] .eda-app :is(.meter-card-head,.meter-help,.meter-state,.meter-note,.meter-stat dt,.bench-note,.bench-head small,.bench-reading,.bench-status,#meterCount,#meterPosition,.meter-stat dd,#meterLocation small){color:var(--ed-fg)}
+:root[data-rc-theme=eda] .eda-app .eda-footer-status.error{color:#aa332b}
+:root[data-rc-theme=eda] .eda-app :is(#outArea,aside,.ed-dock,.eda-content) :is(.key,.sub,.sample-count,.ed-note){color:var(--ed-muted)}
+@media(min-width:951px) and (min-height:620px){
+ body.eda-workbench,body.eda-editor{height:100dvh;overflow:hidden}
+ .eda-workbench main,.eda-editor .ed-main{overflow:hidden}
+}
+@media(max-width:1250px){:root{--ed-l:190px;--ed-r:250px}.eda-app .eda-tools{gap:3px}}
+@media(max-width:950px),(max-height:619px){
+ .eda-workbench #workspaceLayout,.eda-editor .ed-work{min-height:0;grid-template-columns:minmax(152px,185px) minmax(0,1fr)}
+ .eda-workbench #workspaceLayout[data-nav=off],.eda-editor .ed-work[data-eda-left=off]{grid-template-columns:minmax(0,1fr)}
+ .eda-workbench #workspaceLayout[data-eda-right=off],.eda-editor .ed-work[data-eda-right=off]{grid-template-columns:minmax(152px,185px) minmax(0,1fr)}
+ .eda-workbench #workspaceLayout>aside,.eda-editor .ed-work>.eda-attrs-panel{grid-column:1/-1;max-height:none}
+ .eda-workbench .eda-canvas-panel>.sheet,.eda-editor #eCanvas{min-height:460px}
+ .eda-workbench .eda-canvas-panel #schematic{height:460px!important}
+ .eda-title-fit{overflow:hidden}
+ .eda-app .eda-dockbody{max-height:380px}
+ .eda-app .eda-docking{max-height:420px}
+ .eda-app .eda-mobile-run{display:inline-block}
+}
+@media(max-width:620px){
+ .eda-session{display:none}
+ .eda-menu summary{padding-inline:5px}
+ .eda-brand{font-size:11px;padding-right:4px}
+ .eda-brand svg{display:none}
+ .eda-menu details:nth-of-type(1) .eda-menu-pop{left:-28px}
+ .eda-menu details:nth-last-of-type(1) .eda-menu-pop{left:auto;right:0}
+ .eda-workbench #workspaceLayout,.eda-editor .ed-work{display:flex;flex-direction:column}
+ .eda-workbench #workspaceLayout>.projectPane,.eda-editor .ed-work>#eProjects{max-height:230px}
+ .eda-workbench .eda-canvas-panel>.sheet,.eda-editor #eCanvas{min-height:360px}
+ .eda-workbench .eda-canvas-panel #schematic{height:360px!important}
+ .eda-editor #eCanvas>div{min-height:360px}
+ .eda-footer{height:auto;min-height:26px;flex-wrap:wrap;white-space:normal}
+ .eda-sheet-actions{flex-wrap:wrap;justify-content:flex-start}
+}
+
+
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) [fill="#182023"]{fill:#fff}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([fill="#d4e3d9"],[fill="#dceae7"],[fill="#e1e8de"],[fill="#b4c9c3"],[fill="#a2b5b0"],[fill="#abbab8"],[fill="#97aca8"],[fill="#bdcac8"],[fill="#bbccc7"],[fill="#b2bfbb"]){fill:#334a65}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([stroke="#d4e3d9"],[stroke="#e1e8de"],[stroke="#bbccc7"]){stroke:#34445b}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([stroke="#8dacaa"],[stroke="#8be3c4"],[stroke="#88e4c1"],[stroke="#86e3c2"]){stroke:#168062}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([fill="#8dacaa"],[fill="#8be3c4"],[fill="#88e4c1"],[fill="#86e3c2"]){fill:#157450}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) [stroke="#e9ac72"]{stroke:#ae4f12}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([stroke="#344549"],[stroke="#334247"]){stroke:#dce5ee}
+:root[data-rc-theme=eda] .eda-workbench #schematic [fill="#344346"]{fill:#bfcad5}
+:root[data-rc-theme=eda] .eda-workbench #schematic [fill="#243536"]{fill:#f2f7fc}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#plot) :is([fill="#f6d293"],[fill="#fae39a"]){fill:#795315}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet :is(.ac-part,.ac-ref,.ac-value,.ac-pin-id,.ac-mini){color:#2b4662}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-note{fill:#7b601c}
+:root[data-rc-theme=eda] .eda-editor .ac-wire .ac-ink{stroke:#178069}
+:root[data-rc-theme=eda] .eda-editor .ac-bus .ac-ink{stroke:#2b67b3}
+:root[data-rc-theme=eda] .eda-editor .ac-bus-name{color:#305f9d}
+:root[data-rc-theme=eda] .eda-editor .ac-caption .ac-value{fill:#415a74}
+:root[data-rc-theme=eda] .eda-editor .ac-footer{color:#53697f;background:#eef3f7;border-color:#d4dfe7}
+:root[data-rc-theme=eda] .eda-editor .ac-nav{background:#f5f8fc;border-color:#c7d5e4}
+:root[data-rc-theme=eda] .eda-editor .ac-nav button{color:#345c86}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-selected .ac-ink{stroke:#b76d0d}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-selected .ac-part-hit{stroke:#027e90}
+
+
+.eda-workbench .workspace .heading.eda-sheet-actions{background:var(--ed-panel);color:var(--ed-fg);border-color:var(--ed-line);padding:3px 6px;min-height:34px}
+.eda-workbench .workspace .heading.eda-sheet-actions h2{color:var(--ed-fg)}
+.eda-app #sampleMeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.eda-app #sampleMeta[hidden]{display:none!important}
+.eda-app #sampleMeta :is(p,a){margin-top:0;margin-bottom:0}
+.eda-app .eda-docking{max-height:28dvh}
+.eda-app .eda-dockbody{max-height:calc(28dvh - 29px)}
+.eda-app .eda-docking #outArea #plot{height:clamp(120px,17dvh,200px)}
+:root[data-rc-theme=eda] .eda-workbench .workspace :is(.sheet,#schematic){background-color:#fff;background-image:linear-gradient(#e4e9ef88 1px,transparent 1px),linear-gradient(90deg,#e4e9ef88 1px,transparent 1px);background-size:16px 16px}
+:root[data-rc-theme=eda] .eda-workbench .workspace .sheet #schematic{border-color:#dce5ed}
+:root[data-rc-theme=eda] .eda-workbench :is(aside label,.canvasFoot,#status,#sampleMeta small,#runMeta,#cursor){color:#405874}
+:root[data-rc-theme=eda] .eda-workbench :is(#chartTitle,#result){color:#29466a}
+:root[data-rc-theme=eda] .eda-workbench :is(#demoMissing,#meterQuickProbe,#meterQuickCurrent,#meterJump,#role){color:#24456c}
+:root[data-rc-theme=eda] .eda-workbench #meterQuickProbe:not(:disabled){color:#a43139}
+:root[data-rc-theme=eda] .eda-workbench #meterQuickCurrent:not(:disabled){color:#885716}
+:root[data-rc-theme=eda] .eda-workbench :is(.ph-head,.param-history,.ph-bar,.pvh-box,#runDock){background:var(--ed-panel);border-color:var(--ed-line);box-shadow:none}
+:root[data-rc-theme=eda] .eda-workbench :is(#simParamHistory,[id*="History"],[class*="rcph-"]){color:var(--ed-fg)}
+:root[data-rc-theme=eda] .eda-workbench #status.error{color:#a13931}
+@media(max-width:950px),(max-height:619px){.eda-app .eda-docking{max-height:360px}.eda-app .eda-dockbody{max-height:325px}}
+@media(max-width:620px){.eda-workbench .eda-canvas-panel>.sheet,.eda-workbench .eda-canvas-panel #schematic{min-height:312px;height:312px!important}}
+
+:root[data-rc-theme=eda] .eda-workbench .workspace .sheet #schematic{background-color:#fff!important}
+:root[data-rc-theme=eda] .eda-workbench .workspace .sheet #schematic.wired-sheet{background-image:linear-gradient(#e4e9ef68 1px,transparent 1px),linear-gradient(90deg,#e4e9ef68 1px,transparent 1px)!important}
+:root[data-rc-theme=eda] .eda-workbench .rph{background:var(--ed-sub);color:var(--ed-fg);border-color:var(--ed-line)}
+:root[data-rc-theme=eda] .eda-workbench .rph summary{background:transparent;color:var(--ed-accent)}
+:root[data-rc-theme=eda] .eda-workbench .rph .rph-error{color:#a13931}
+
+</style>
+<style id="rc-schematic-colors-v1">
+
+/* Same net/symbol palette in the editor and simulator; impact is purely visual. */
+:root[data-rc-theme=eda] .eda-app{--sch-net:#107a3c;--sch-symbol:#ad262b;--sch-selected:#964c00}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) [data-layer=wires] [stroke]:not([stroke=transparent]):not([stroke=none]){stroke:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) :is([data-junction],[data-label-kind=net] text){fill:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) [data-label-kind=net] [stroke]:not([stroke=transparent]){stroke:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) :is(g[data-part],[data-label-kind=power],[data-label-kind=ground]) :is(line,path,rect,circle,ellipse,polyline,polygon)[stroke]:not([stroke=none]):not([stroke=transparent]){
+ stroke:var(--sch-symbol)
+}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) :is(g[data-part],[data-label-kind=power],[data-label-kind=ground])[stroke]:not([stroke=none]):not([stroke=transparent]){stroke:var(--sch-symbol)}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) :is([data-label-kind=power],[data-label-kind=ground]) text{fill:var(--sch-symbol)}
+:root[data-rc-theme=eda] .eda-workbench :is(#schematic,#wiredZoom svg) g[data-part] [fill="#d4e3d9"]:not(text){fill:var(--sch-symbol)}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-part .ac-body{color:var(--sch-symbol)}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-part .ac-pin{stroke:var(--sch-symbol)}
+:root[data-rc-theme=eda] .eda-editor .ac-wire .ac-ink{stroke:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-junction{fill:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-label[data-label-kind=net]:not(.ac-selected){color:var(--sch-net)}
+:root[data-rc-theme=eda] .eda-editor .ac-sheet .ac-label:not(.ac-selected):is([data-label-kind=ground],[data-label-kind=power]){
+ color:var(--sch-symbol)
+}
+
+
+</style>
+<style>
+
+.eda-workbench .pcb-nav{display:flex;gap:4px;align-items:center;padding:4px 7px;background:var(--ed-sub);border-bottom:1px solid var(--ed-line);flex:none}
+.eda-workbench .pcb-nav[hidden],.eda-workbench .pcb-panel[hidden],.eda-workbench #schematic[hidden]{display:none!important}
+.eda-workbench .pcb-nav button[aria-pressed=true]{background:var(--ed-selected);color:var(--ed-accent);border-color:#769dcd}
+.pcb-short{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcb-panel{min-height:0;flex:1;display:flex;flex-direction:column;background:#102928;overflow:hidden}
+.pcb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 6px;background:var(--ed-sub);flex:none}
+.pcb-tools select{max-width:170px}
+#pcbBoard{min-height:0;width:100%;flex:1;display:block;background:#0e2423;touch-action:none}
+.pcb-announce{margin:0;padding:4px 8px;color:#d1e5df;background:#153532;border-top:1px solid #31544d;font-size:11px;flex:none}
+@media(max-width:920px){#pcbBoard{min-height:290px}}
+
+
+.pcb-samples-dialog{color:var(--ed-fg);background:var(--ed-panel);border:1px solid var(--ed-line);border-radius:8px;padding:16px;width:min(560px,calc(100vw - 28px))}
+.pcb-samples-dialog h2{margin:0 0 8px;color:var(--ed-fg)}
+.pcb-samples-dialog p{color:var(--ed-muted);margin:0 0 12px}
+.pcb-samples-dialog::backdrop{background:#10233688}
+.pcb-sample-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.pcb-sample-fields select:nth-child(n+3){grid-column:1/-1;width:100%}
+.pcb-sample-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+
+
+</style>
+</head><body><header><div><strong>RC LAB</strong><span>仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1 class="sr-only">电路仿真工作台</h1>
 <div class="bar" aria-label="工作台工具栏"><button id="toggleNav" type="button" aria-controls="projectPane" aria-expanded="true">工程面板</button><a class="editor-entry" href="/editor">原理图编辑</a><a class="editor-entry" href="/editor/examples#stock-samples">仿真样例</a><button id="pick">导入工程</button><button id="pickEprj3">导入 .eprj3 文件夹</button><input hidden type="file" id="nativeFolder" webkitdirectory multiple><input hidden type="file" id="file" accept=".eprj,.eprj2,.eprj3"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup><optgroup label="进阶有源电路"><option value="30C-active-audio-bandpass">有源音频带通 · 30 件</option><option value="32A-window-comparator">双比较器窗口报警 · 33 件</option><option value="34A-cmos-dual-edge">CMOS 双沿脉冲 · 34 件</option></optgroup></select><button id="demoMissing" type="button">缺模型演示</button><a href="/model-lab" target="_blank" rel="noopener">模型实验室</a><button id="openCAnalysis" type="button">高级分析</button><button id="openDGrapher" type="button">波形与后处理</button><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
@@ -496,7 +755,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  if(sample)for(const k of sweepFields)if(Object.hasOwn(sample.settings,k))$(k).value=sample.settings[k];
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
- l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
+ l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';if(!['R','C'].includes(p.kind))inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
  if(p.model_evidence){const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);}
  if(p.unresolved?.length){
    const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);
@@ -1099,6 +1358,63 @@ $('schematic').addEventListener('dblclick',e=>{
  e.preventDefault();e.stopImmediatePropagation();openBenchParams(p);
 },true);
 function fitSimulationSheet(){editorRegionView='';editorHandoffView=null;drawSheet();}
+
+function rcNativeVisibleLabels(labels,wires,flipY=false){
+ const fn=q=>q?.sourceId!=null&&typeof q.name==='string'&&Number.isFinite(q.x)&&Number.isFinite(q.y);
+ const scope=q=>JSON.stringify(q.instance||[q.pageId||'']);
+ const isSupply=q=>q.kind==='power'||q.kind==='ground';
+ const priority=q=>isSupply(q)?3:q.kind==='port'?2:1;
+ const pts=point=>[+point[0],(flipY?-1:1)*point[1]];
+ const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+ const on=(p,a,b)=>p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0])&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1])&&Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))<1e-7;
+ const segments=(wires||[]).filter(w=>w?.a?.length===2&&w?.b?.length===2).map(w=>[pts(w.a),pts(w.b),w.net||'',w]);
+ const groups=new Map,removed=new Set;
+ for(const q of labels||[]){
+  if(!fn(q))continue;
+  const key=JSON.stringify([scope(q),q.name]);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(q);
+ }
+ function localWire(q,s){
+  const a=[q.x,q.y],b=[s.x,s.y],left=Math.min(a[0],b[0])-4,right=Math.max(a[0],b[0])+4,top=Math.min(a[1],b[1])-4,bottom=Math.max(a[1],b[1])+4;
+  const near=segments.filter(([u,v,name,w])=>{
+   if(name&&name!==q.name)return false;
+   if((q.instance||q.pageId)&&(w.instance||w.pageId)&&scope(w)!==scope(q))return false;
+   return Math.max(u[0],v[0])>=left&&Math.min(u[0],v[0])<=right&&Math.max(u[1],v[1])>=top&&Math.min(u[1],v[1])<=bottom;
+  });
+  const visited=new Set,queue=[];
+  for(let i=0;i<near.length;i++)if(on(a,near[i][0],near[i][1])){visited.add(i);queue.push(i);}
+  while(queue.length){
+   const [u,v]=near[queue.pop()];
+   if(on(b,u,v))return true;
+   for(let i=0;i<near.length;i++){
+    if(visited.has(i))continue;
+    const [c,d]=near[i];
+    // A crossing is connected only if at least one proper segment endpoint touches it.
+    if([u,v].some(p=>on(p,c,d))||[c,d].some(p=>on(p,u,v))){visited.add(i);queue.push(i);}
+   }
+  }
+  return false;
+ }
+ for(const group of groups.values()){
+  // The parser exposes both a native wire-name attribute and a separate supply mark.
+  // Choose one visual annotation. Do not alter the document or topology used by simulation.
+  const chosen=[];
+  for(const q of [...group].sort((a,b)=>priority(b)-priority(a))){
+   const duplicate=chosen.some(s=>{
+    if(q.x===s.x&&q.y===s.y)return true;
+    if(!isSupply(s)||q.kind!=='net')return false;
+    const width=Math.max(24,Math.min(82,11+q.name.length*6));
+    if(Math.abs(q.y-s.y)>14||dist([q.x,q.y],[s.x,s.y])>width)return false;
+    return localWire(q,s);
+   });
+   if(duplicate)removed.add(q);else chosen.push(q);
+  }
+ }
+ return (labels||[]).filter(q=>!removed.has(q));
+}
+
+
 function drawWiredSheet(s,g){
  const source=g;
  const regs=Array.isArray(g.editorRegions)?g.editorRegions:[];
@@ -1110,7 +1426,7 @@ function drawWiredSheet(s,g){
   const v=s.viewBox.baseVal;editorHandoffView=[v.x,v.y,v.width,v.height];
  }
  const drawing=g.editorDrawing;
- const markLabels=Array.isArray(drawing?.labels)?drawing.labels:[], markNotes=Array.isArray(drawing?.notes)?drawing.notes:[];
+ const markLabels=Array.isArray(drawing?.labels)?rcNativeVisibleLabels(drawing.labels,g.wires,true):[], markNotes=Array.isArray(drawing?.notes)?drawing.notes:[];
  let rsel=$('editorRegionSelect');
  if(regs.length){
   if(!rsel){const actions=s.closest('section')?.querySelector('.actions');if(actions){rsel=document.createElement('select');rsel.id='editorRegionSelect';rsel.setAttribute('aria-label','定位功能区');actions.append(rsel);}}
@@ -1180,12 +1496,12 @@ function drawWiredSheet(s,g){
  for(const [x,y,u,v,n] of segs){if(x!==u)continue;for(const [a,b,c,d,m] of segs){if(m===n||b!==d||!((x-a)*(x-c)<0&&(b-y)*(b-v)<0))continue;L(s,x-3.5,b,x+3.5,b,paper,3);L(s,x,b-4,x,b+4,fg(n),1.7)}}
  for(const [k,count] of deg){const [x,y,n]=ends.get(k);if(count+(pinset.has(k)?1:0)>=3)mk('circle',{cx:x,cy:y,r:2.8,fill:fg(n),'pointer-events':'none','data-junction':n})}
  for(const [k,count] of deg){if(drawing||count!==1||pinset.has(k))continue;const [x,y,n]=ends.get(k);
-   if(n==='GND'){for(let i=0;i<3;i++)L(s,x-8+i*2.5,y+i*3,x+8-i*2.5,y+i*3,ink,1.6);txt(s,x,y+19,'GND',8,muted,'middle',650);placed.push([x-12,y-2,x+12,y+21]);}
-   else if(['IN','OUT','VCC'].includes(n)||(g.editorPageNames&&source.wire_named_anchors?.[n]?.some(q=>q[0]===x&&q[1]===-y))){mk('circle',{cx:x,cy:y,r:3.2,stroke:fg(n),'stroke-width':1.7,fill:paper});txt(s,x,y-8,n,12,fg(n),'middle',750);placed.push([x-16,y-21,x+16,y+4]);}}
+   if(n==='GND'){const pg=mk('g',{'data-label-kind':'ground'});for(let i=0;i<3;i++)L(pg,x-8+i*2.5,y+i*3,x+8-i*2.5,y+i*3,ink,1.6);txt(pg,x,y+19,'GND',8,muted,'middle',650);placed.push([x-12,y-2,x+12,y+21]);}
+   else if(['IN','OUT','VCC'].includes(n)||(g.editorPageNames&&source.wire_named_anchors?.[n]?.some(q=>q[0]===x&&q[1]===-y))){const pg=mk('g',{'data-label-kind':n==='VCC'?'power':'net'});mk('circle',{cx:x,cy:y,r:3.2,stroke:fg(n),'stroke-width':1.7,fill:paper},pg);txt(pg,x,y-8,n,12,fg(n),'middle',750);placed.push([x-16,y-21,x+16,y+4]);}}
  for(const q of markNotes){if(!Number.isFinite(q?.x)||!Number.isFinite(q?.y)||typeof q.text!=='string')continue;txt(s,q.x,q.y,q.text,12,'#e3ba7e');}
  for(const q of markLabels){
   if(!Number.isFinite(q?.x)||!Number.isFinite(q?.y)||typeof q.name!=='string')continue;
-  const {x,y}=q,name=q.name,inkq=fg(name),ls=mk('g',{'data-editor-supplied-label':name,'pointer-events':'none'});
+  const {x,y}=q,name=q.name,inkq=fg(name),ls=mk('g',{'data-editor-supplied-label':name,'data-label-kind':q.kind,'data-label-source-id':q.sourceId||'','pointer-events':'none'});
   if(q.kind==='ground'){L(ls,x,y,x,y+8,inkq,1.6);for(let i=0;i<3;i++)L(ls,x-8+i*2.5,y+8+i*3,x+8-i*2.5,y+8+i*3,inkq,1.6);placed.push([x-10,y,x+10,y+17]);}
   else if(q.kind==='power'){P(ls,'M '+x+' '+y+' v -13 m -5 5 5 -5 5 5',inkq,1.6);txt(ls,x+7,y-10,name,10,inkq);placed.push([x,y-20,x+85,y]);}
   else {P(ls,'M '+x+' '+y+' l 5 -5 h 6',inkq,1.6);txt(ls,x+12,y-4,name,10,inkq);placed.push([x,y-16,x+11+name.length*6,y]);}
@@ -3552,4 +3868,407 @@ if(graph)loadDraft();
 
 </script>
 <!-- RC-PARAM-HISTORY END -->
+
+<script id="rc-eda-shell-v3">
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const root=document.documentElement,body=document.body;
+const mode=$('workspaceLayout')?'workbench':$('eCanvas')?'editor':$('stock-samples')?'library':$('saveEvidence')?'model':null;
+if(!mode)return;
+body.classList.add('eda-app','eda-'+mode);
+const iconset={logo:'M2 8h3l2-4 2 8 2-4h3 M3 2h10v12H3',open:'M1.5 4V2.5h5l1.5 2H14v8H1.5V4h11 M2 11l2-5h11l-2 6.5',save:'M2 1.5h10l2 2v11H2z M5 2v4h6V2 M5 14v-5h6v5',zoom:'M2 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M11 11l4 4',search:'M2 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0 M10.5 10.5l4 4',fit:'M6 2H2v4 M10 2h4v4 M2 10v4h4 M14 10v4h-4 M5 5h6v6H5z',run:'M5 3l8 5-8 5z',file:'M3 1.5h6l4 4v9H3z M9 2v4h4',undo:'M6 3L2 7l4 3 M2 7h7a4 4 0 0 1 4 4v2',redo:'M10 3l4 4-4 3 M14 7H7a4 4 0 0 0-4 4v2',wave:'M1 8h3l2-5 3 10 2-5h4',tree:'M3 2v11 M3 5h4 M3 10h4 M8 3.5h6v3H8z M8 8.5h6v3H8z',plus:'M8 3v10 M3 8h10',minus:'M3 8h10',panel:'M2 2h12v12H2z M10 2v12',meter:'M2 3h12v10H2z M4 9l2-2 2 2 3-4',check:'M3 8l3 3 7-7'};
+const svgNS='http://www.w3.org/2000/svg';
+function icon(n){
+ const s=document.createElementNS(svgNS,'svg'),p=document.createElementNS(svgNS,'path');s.setAttribute('viewBox','0 0 16 16');s.setAttribute('aria-hidden','true');s.setAttribute('class','eda-icon');p.setAttribute('d',iconset[n]||iconset.file);s.append(p);return s;
+}
+function elem(tag,c,t){const e=document.createElement(tag);if(c)e.className=c;if(t)e.textContent=t;return e}
+function btn(t,action,ic){const e=elem('button','',t);e.type='button';if(ic)e.prepend(icon(ic));if(action)e.addEventListener('click',action);return e}
+function link(h,t,ic){const e=elem('a','',t);e.href=h;if(ic)e.prepend(icon(ic));return e}
+function theme(v){
+ root.dataset.rcTheme=v;
+ try{localStorage.setItem('rc-lab-theme-v3',v)}catch{}
+ const control=$('edaThemeAction');if(control)control.textContent=v==='eda'?'切换到原深色配色':'切换到 EDA 浅色配色';
+}
+let chosen;try{chosen=localStorage.getItem('rc-lab-theme-v3')}catch{}
+theme(chosen==='original'?'original':'eda');
+function navMenu(title,choices){
+ const d=elem('details','');d.append(elem('summary','',title));const pop=elem('div','eda-menu-pop');d.append(pop);
+ for(const x of choices){
+  if(x.href){pop.append(link(x.href,x.label));continue}
+  const e=btn(x.label,()=>{if(x.action)x.action();else if(x.id)$(x.id)?.click();d.open=false;});
+  if(x.theme)e.id='edaThemeAction';
+  e._edaCommand=x.id;pop.append(e);
+ }
+ d.addEventListener('toggle',()=>{
+  if(!d.open)return;
+  for(const other of d.parentNode.querySelectorAll('details[open]'))if(other!==d)other.open=false;
+  for(const x of pop.children)if(x._edaCommand)x.disabled=!!$(x._edaCommand)?.disabled;
+ });
+ d.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){d.open=false;d.querySelector('summary').focus();ev.stopPropagation()}
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(ev.key)||!d.open)return;
+  const vals=[...pop.children].filter(n=>!n.disabled);if(!vals.length)return;
+  const i=vals.indexOf(document.activeElement);
+  const dest=ev.key==='Home'?0:ev.key==='End'?vals.length-1:ev.key==='ArrowDown'?(i+1)%vals.length:(i<=0?vals.length-1:i-1);
+  vals[dest].focus();ev.preventDefault();
+ });
+ return d;
+}
+const tname={workbench:'仿真工作台',editor:'原理图编辑',library:'仿真样例',model:'建模实验室'};
+const urls={workbench:'/',editor:'/editor',library:'/editor/examples',model:'/model-lab'};
+const header=document.querySelector('header');
+const head=elem('header','eda-head');head.setAttribute('aria-label','RC LAB 工作区菜单');
+const brand=link('/','RC LAB','logo');brand.className='eda-brand';head.append(brand);
+const menu=elem('nav','eda-menu');menu.setAttribute('aria-label','主菜单');head.append(menu);
+const views=[];
+const actions=ids=>ids.map(([label,id])=>({label,id}));
+const apply=(id,label)=>{
+ const node=$(id);if(!node)return;node.insertAdjacentElement('beforebegin',btn(label,()=>node.click()));
+};
+const primaryFiles=mode==='workbench'?actions([['导入原理图','pick'],['导入 .eprj3 项目文件夹','pickEprj3']]):mode==='editor'?actions([['新建空白','eNew'],['打开工程','eOpen'],['导入 .eprj3 项目文件夹','eFolderPick'],['导出编辑副本','eCopy']]):[];
+menu.append(navMenu('文件',primaryFiles.concat([{label:'打开仿真样例',href:urls.library},{label:'返回仿真工作台',href:urls.workbench}])));
+if(mode==='editor')menu.append(navMenu('编辑',actions([['撤销','eUndo'],['重做','eRedo'],['旋转元件','eRotate'],['镜像元件','eMirror'],['删除选中','eDelete']])));
+menu.append(navMenu('视图',views.concat(mode==='editor'?actions([['适合画布','eFit']]):mode==='workbench'?actions([['工程面板','toggleNav'],['放大','viewPlus'],['缩小','viewMinus'],['适合画布','viewFit']]):[],[{label:'换肤',theme:true,action:()=>theme(root.dataset.rcTheme==='eda'?'original':'eda')}]).concat(['editor','library','model'].map(k=>({label:tname[k],href:urls[k]})))));
+if(mode==='editor'){
+ menu.append(navMenu('放置',[{label:'打开元件库',action:()=>document.dispatchEvent(new CustomEvent('rc-eda-dock',{detail:'components'}))},{label:'选择布线工具',action:()=>{$('eTool')?.focus();$('eTool')?.showPicker?.();}}]));
+ menu.append(navMenu('设计',actions([['电气规则检查','eCheck'],['辅助接线','eAutoRoute'],['送入仿真','eSim']])));
+}else if(mode==='workbench'){
+ menu.append(navMenu('仿真',actions([['运行当前分析','run'],['高级分析','openCAnalysis'],['波形与后处理','openDGrapher']])));
+ menu.append(navMenu('测量',[...actions([['虚拟仪器','benchOpen'],['电压表笔','meterQuickProbe'],['电流表笔','meterQuickCurrent']]),{label:'打开测量仪表',action:()=>document.querySelector('#meterJump')?.click()}].filter(x=>!x.id||$(x.id))));
+}else{
+ menu.append(navMenu('工具',mode==='model'?actions([['查找器件资料','findSource'],['生成候选并验证','build'],['下载 SPICE 模型','save'],['下载测试台','saveDeck']]):[{label:'打开立创元件样例',href:'/editor/examples#stock-samples'}]));
+}
+menu.append(navMenu('帮助',[{label:'界面布局参考 · 官方文档',href:'https://prodocs.lceda.cn/cn/private/designer/basic-operations.html'}]));
+head.append(elem('span','eda-session',mode==='workbench'?'本机工作区 · ngspice':mode==='editor'?'本机工作区 · 编辑副本':'本机工作区 · '+tname[mode]));
+if(header)header.replaceWith(head);else body.prepend(head);
+theme(root.dataset.rcTheme);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.eda-menu'))for(const d of menu.querySelectorAll('details[open]'))d.open=false},true);
+const footer=elem('footer','eda-footer'),footleft=elem('span','eda-footer-status'),footright=elem('span','',mode==='workbench'?'AC / DC / TRAN · 本地求解':mode==='editor'?'本地编辑 · 原工程不变':'RC LAB · 本机工作区');
+footer.append(footleft,footright);body.append(footer);
+function docrow(extra=''){
+ const row=elem('nav','eda-docrow');row.setAttribute('aria-label','工作区页签');
+ for(const k of ['workbench','editor','library','model']){
+  const a=link(urls[k],tname[k],k==='workbench'?'wave':k==='editor'?'file':k==='library'?'tree':'check');if(k===mode)a.setAttribute('aria-current','page');row.append(a);
+ }
+ if(extra){const t=elem('span','eda-doc',extra);t.id='edaCurrentDocument';row.append(t)}
+ return row;
+}
+function titleWatch(node){
+ const out=$('edaCurrentDocument');if(!node||!out)return;
+ const sync=()=>{out.textContent=node.textContent.trim()||'未命名';out.title=out.textContent};
+ new MutationObserver(sync).observe(node,{childList:true,subtree:true,characterData:true});sync();
+}
+function handIcon(id,n,only=false){
+ const e=$(id);if(!e)return;
+ function add(){
+  if(e.querySelector('svg.eda-icon'))return;
+  e.prepend(icon(n));
+  if(only){e.classList.add('eda-icon-only');if(!e.getAttribute('aria-label'))e.setAttribute('aria-label',e.title||e.textContent.trim());e.childNodes.forEach(x=>{if(x.nodeType===Node.TEXT_NODE&&x.textContent.trim())x.remove()})}
+ }
+ add();
+ if(id==='run'){let pending=false;new MutationObserver(()=>{if(!pending){pending=true;queueMicrotask(()=>{pending=false;add()})}}).observe(e,{childList:true})}
+}
+function tabs(row,defs,applyTab,tablabel){
+ row.setAttribute('role','tablist');row.setAttribute('aria-label',tablabel);
+ const keys=Object.keys(defs),buttons={};
+ function select(key,focus=false){
+  if(!defs[key])return;
+  for(const k of keys){const active=k===key;buttons[k].setAttribute('aria-selected',String(active));buttons[k].tabIndex=active?0:-1}
+  applyTab(key);if(focus)buttons[key].focus();
+ }
+ for(const [i,k] of keys.entries()){
+  const b=btn(defs[k],()=>select(k));b.dataset.tab=k;b.setAttribute('role','tab');b.id='edaTab-'+k;row.append(b);buttons[k]=b;
+  b.addEventListener('keydown',e=>{
+   const offset=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+   if(offset||e.key==='Home'||e.key==='End'){
+    e.preventDefault();select(keys[e.key==='Home'?0:e.key==='End'?keys.length-1:(keys.length+i+offset)%keys.length],true)
+   }
+  });
+ }
+ return {select,buttons};
+}
+function dock(owner,panels,first){
+ const container=elem('section','eda-docking');container.setAttribute('aria-label','底部工作台');
+ const row=elem('div','eda-dockbar'),shell=elem('div','eda-dockbody');container.append(row,shell);
+ const defs={};for(const [key,{label,node}] of Object.entries(panels)){
+  defs[key]=label;node.id=node.id||'edaDock-'+key;node.setAttribute('role','tabpanel');node.setAttribute('aria-labelledby','edaTab-'+key);shell.append(node);
+ }
+ owner.append(container);
+ let current=first,open=mode==='workbench';
+ const fold=btn('');fold.className='eda-fold';
+ function sync(){shell.hidden=!open;fold.textContent=open?'收起底栏':'展开底栏';fold.setAttribute('aria-expanded',String(open));fold.title='底部工具面板'}
+ fold.onclick=()=>{open=!open;sync();};const control=tabs(row,defs,k=>{
+  current=k;for(const [q,p] of Object.entries(panels))p.node.hidden=q!==k;
+  const node=panels[k].node;if(node.tagName==='DETAILS')node.open=true;
+  for(const [a,b] of Object.entries(control.buttons))b.setAttribute('aria-controls',panels[a].node.id);
+  open=true;sync();
+ },'底部面板');row.append(fold);
+ control.select(first);if(mode==='editor'){open=false;sync()}
+ document.addEventListener('rc-eda-dock',e=>control.select(e.detail));
+ return {select:control.select,toggle(){open=!open;sync();},fold};
+}
+if(mode==='workbench'){
+ for(const [id,a] of Object.entries({pick:'open',pickEprj3:'open',toggleNav:'tree',run:'run',openCAnalysis:'wave',openDGrapher:'wave',viewPlus:'plus',viewMinus:'minus',viewFit:'fit'}))handIcon(id,a,id==='viewPlus'||id==='viewMinus');
+ const top=document.querySelector('main>.bar'),workspace=document.querySelector('#workspaceLayout>.workspace'),layout=$('workspaceLayout'),right=layout.querySelector(':scope>aside');
+ top.classList.add('eda-tools');top.append(btn('仿真设置',()=>toggleRight(),'panel'));
+ const quick=btn('运行',()=>{if(right.hidden)toggleRight();$('run').click()},'run');quick.className='eda-mobile-run';top.append(quick);
+ const p=workspace.firstElementChild;p.classList.add('eda-canvas-panel');p.querySelector('.heading').classList.add('eda-sheet-actions');
+ p.prepend(docrow('仿真原理图'));titleWatch($('title'));
+ right.classList.add('eda-side');const mainStatus=$('status');footleft.append(mainStatus);footright.textContent='ngspice · 中键平移 / 滚轮缩放';
+ function toggleRight(){right.hidden=!right.hidden;layout.dataset.edaRight=right.hidden?'off':'on';}
+ right.prepend(elem('div','eda-pane-title','仿真属性'));
+ const t=$('projectPane'),orig=t.querySelector(':scope>.panelBar'),filter=elem('input','eda-filter');filter.type='search';filter.placeholder='筛选仿真样例';filter.setAttribute('aria-label','筛选仿真样例');
+ filter.addEventListener('input',()=>{
+  const val=filter.value.trim().toLowerCase();
+  for(const group of $('sampleTree').querySelectorAll('details')){
+   let count=0;for(const b of group.querySelectorAll('button')){b.hidden=!!val&&!b.textContent.toLowerCase().includes(val);if(!b.hidden)count++}
+   group.hidden=!count;if(val&&count)group.open=true;
+  }
+ });
+ const rail=elem('div','eda-side-tabs');t.insertBefore(rail,orig);const projectState=$('projectState'), tree=$('sampleTree');
+ const panelTabs=tabs(rail,{pages:'图页',samples:'样例',library:'元件库'},key=>{
+  projectState.hidden=key!=='pages';tree.hidden=key==='library';filter.hidden=key==='library';refs.hidden=key!=='library';
+ },'左侧工程面板');
+ orig.remove();
+ const refs=elem('div','eda-helptext');refs.append(elem('p','','常用入口'),link('/editor/examples#stock-samples','立创料号仿真样例','tree'),elem('br'),link('/model-lab','从商城资料生成模型','check'));
+ projectState.after(refs);refs.after(filter);panelTabs.select('pages');
+ const notes=$('sampleMeta');if(notes&&notes.parentElement!==p)workspace.parentElement.before(notes);
+ const log=workspace.querySelector(':scope>details.readout');
+ const bar=dock(workspace,{waves:{label:'波形',node:$('outArea')},logs:{label:'求解日志 / 网表',node:log}},'waves');
+ new MutationObserver(()=>{if(mainStatus.textContent.trim().startsWith('完成'))bar.select('waves')}).observe(mainStatus,{childList:true,subtree:true});
+}else if(mode==='editor'){
+ const top=document.querySelector('.ed-toolbar'),central=document.querySelector('.ed-central'),work=document.querySelector('.ed-work'),left=$('eProjects'),right=work.querySelector('aside:last-child');
+ top.classList.add('eda-tools');right.classList.add('eda-attrs-panel','eda-side');top.append(btn('工程',()=>{left.hidden=!left.hidden;work.dataset.edaLeft=left.hidden?'off':'on'},'tree'),btn('属性',()=>{right.hidden=!right.hidden;work.dataset.edaRight=right.hidden?'off':'on'},'panel'));
+ const doc=central.querySelector(':scope>.ed-panel-heading');doc.hidden=true;central.prepend(docrow('未命名工程'));titleWatch($('eDocTitle'));
+ const title=elem('div','eda-pane-title','选中对象 · 属性');right.prepend(title);
+ footleft.append($('eNotice'));footright.textContent='原理图 · 编辑副本';
+ for(const [id,a] of Object.entries({eNew:'file',eOpen:'open',eCopy:'save',eUndo:'undo',eRedo:'redo',eCheck:'check',eSim:'run',eFit:'fit'}))handIcon(id,a);
+ const findings=central.querySelector(':scope>.ed-find-card'),library=$('eLibrary');
+ const bar=dock(central,{components:{label:'元件库',node:library},erc:{label:'电气规则检查',node:findings}},'components');
+ $('eCheck').addEventListener('click',()=>bar.select('erc'));top.append(btn('元件库',()=>bar.select('components'),'tree'));
+ const inspector=$('eInspector');
+ document.addEventListener('focusin',e=>{if(inspector.contains(e.target)&&right.hidden){right.hidden=false;work.dataset.edaRight='on'}});
+}else{
+ const m=document.querySelector('main');m.classList.add('eda-content');head.after(docrow());
+ footleft.textContent=mode==='model'?'本机资料、模型和测试台':'本机样例 · 编辑副本';
+ if(mode==='model'){
+  for(const [id,i] of Object.entries({findSource:'search',build:'run',saveDeck:'save'}))handIcon(id,i);
+ }
+}
+})()
+
+
+</script>
+
+<script id="rc-pcb-ui-v1">
+
+(() => {
+'use strict';
+const Q=id=>document.getElementById(id);
+const host=document.querySelector('#workspaceLayout .eda-canvas-panel>.sheet')||Q('schematic')?.parentElement;
+const before=Q('pickEprj3');
+if(!before||!host||!Q('schematic'))return;
+const n=(t,txt,cls)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+const svg=(tag,attrs={},txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;return e};
+const pick=n('button','导入 PCB');pick.id='pickPCB';pick.type='button';
+const file=n('input');file.type='file';file.accept='.kicad_pcb,.epcb2,.eprj2';file.hidden=true;file.id='pcbFile';before.after(pick,file);
+const nav=n('div','', 'pcb-nav');nav.setAttribute('aria-label','PCB 项目视图');nav.hidden=true;
+const boardTab=n('button','PCB 布局'),circTab=n('button','电路连接图');boardTab.id='pcbShowBoard';circTab.id='pcbShowCircuit';
+const dataSummary=n('small','','pcb-short');nav.append(boardTab,circTab,dataSummary);
+const panel=n('div','','pcb-panel');panel.id='pcbBoardPanel';panel.hidden=true;
+const tools=n('div','','pcb-tools');
+const layer=n('select');layer.id='pcbLayer';layer.setAttribute('aria-label','显示铜层');
+const net=n('select');net.id='pcbNet';net.setAttribute('aria-label','高亮网络');
+const plus=n('button','＋'),minus=n('button','−'),fit=n('button','适合板框');
+plus.title='放大板图';minus.title='缩小板图';
+const svgBoard=svg('svg',{id:'pcbBoard',tabindex:'0',role:'img','aria-label':'PCB 轮廓、铜线和焊盘'});
+const announce=n('div','','pcb-announce');announce.id='pcbBoardStatus';announce.setAttribute('role','status');
+tools.append(layer,net,minus,plus,fit);
+panel.append(tools,svgBoard,announce);
+host.before(nav);host.append(panel);
+let board=null,project=null,baseBox=[0,0,100,65],box=baseBox.slice(),drag=null,ticket=0;
+const shapeOK=x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite);
+const P=x=>x.join(' ');
+function arc(a,b,c){
+ if(!shapeOK(a)||!shapeOK(b)||!shapeOK(c))return '';
+ const [ax,ay]=a,[bx,by]=b,[cx,cy]=c,
+ delta=2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by));
+ if(Math.abs(delta)<1e-10)return 'M'+P(a)+' L'+P(b)+' L'+P(c);
+ const qa=ax*ax+ay*ay,qb=bx*bx+by*by,qc=cx*cx+cy*cy;
+ const ox=(qa*(by-cy)+qb*(cy-ay)+qc*(ay-by))/delta,oy=(qa*(cx-bx)+qb*(ax-cx)+qc*(bx-ax))/delta;
+ const angle=q=>Math.atan2(q[1]-oy,q[0]-ox),normalize=t=>(t+2*Math.PI)%(2*Math.PI),alpha=angle(a),between=normalize(angle(b)-alpha),end=normalize(angle(c)-alpha);
+ const sweep=between<=end?1:0,span=sweep?end:2*Math.PI-end,r=Math.hypot(ax-ox,ay-oy);
+ if(!Number.isFinite(r)||span<1e-8)return 'M'+P(a)+' L'+P(c);
+ return 'M'+P(a)+' A'+r+' '+r+' 0 '+(span>Math.PI?1:0)+' '+sweep+' '+P(c);
+}
+const layerName=x=>typeof x==='string'?x:(x?.name||'');
+const netName=x=>typeof x==='string'?x:(x?.name||'');
+const color=x=>x==='B.Cu'?'#4c91fb':x==='F.Cu'?'#f28162':'#8ab6c8';
+const vis=(xs,v)=>!v||xs.includes(v)||xs.includes('*.Cu')||xs.includes('F&B.Cu');
+function outShape(q){
+ const attr={stroke:'#8bbab1',fill:'none','stroke-width':'.22'};
+ const valid=shapeOK(q.start)&&shapeOK(q.end);
+ if(q.type==='line'&&valid)return svg('line',{...attr,x1:q.start[0],y1:q.start[1],x2:q.end[0],y2:q.end[1]});
+ if(q.type==='rect'&&valid)return svg('rect',{...attr,x:Math.min(q.start[0],q.end[0]),y:Math.min(q.start[1],q.end[1]),width:Math.abs(q.start[0]-q.end[0]),height:Math.abs(q.start[1]-q.end[1])});
+ if(q.type==='arc')return svg('path',{...attr,d:arc(q.start,q.mid,q.end)});
+ if(q.type==='circle'&&shapeOK(q.center)&&shapeOK(q.end))return svg('circle',{...attr,cx:q.center[0],cy:q.center[1],r:Math.hypot(q.end[0]-q.center[0],q.end[1]-q.center[1])});
+ if(q.type==='poly'&&q.points?.every(shapeOK))return svg('polygon',{...attr,points:q.points.map(p=>p.join(',')).join(' ')});
+ return null;
+}
+function setBox(v){box=v;svgBoard.setAttribute('viewBox',v.join(' '));}
+function bounds(){
+ const points=[];
+ for(const q of [...(board.outline||[]),...(board.segments||[]),...(board.pads||[]),...(board.vias||[]),...(board.footprints||[])])for(const a of [q.at,q.start,q.mid,q.end,q.center,...(q.points||[])])if(shapeOK(a))points.push(a);
+ if(!points.length)return [0,0,100,65];
+ let xmin=points[0][0],ymin=points[0][1],xmax=xmin,ymax=ymin;
+ for(const [x,y] of points){xmin=Math.min(xmin,x);ymin=Math.min(ymin,y);xmax=Math.max(xmax,x);ymax=Math.max(ymax,y);}
+ const gap=Math.max(2,Math.max(xmax-xmin,ymax-ymin)*.08);
+ return [xmin-gap,ymin-gap,xmax-xmin+2*gap,ymax-ymin+2*gap];
+}
+function draw(){
+ if(!board)return;svgBoard.replaceChildren();
+ const selected=net.value,l=layer.value,frag=document.createDocumentFragment();
+ const [x,y,w,h]=baseBox;
+ const group=(opacity)=>svg('g',{opacity});
+ const bg=svg('rect',{x,y,width:w,height:h,fill:'#122e2d',stroke:'#315851','stroke-width':'.2'});frag.append(bg);
+ for(const q of board.outline||[]){const e=outShape(q);if(e)frag.append(e)}
+ const copper=group(1),padz=group(1),vgroup=group(1),refs=group(1);
+ const opacity=k=>!selected||k===selected?1:.19;
+ for(const v of board.segments||[]){
+  if(!shapeOK(v.start)||!shapeOK(v.end)||(l&&v.layer!==l))continue;
+  const a={stroke:color(v.layer),fill:'none','stroke-width':Math.max(.06,Math.min(15,Number(v.width)||.12)),'stroke-linecap':'round',opacity:opacity(netName(v.net))},
+  q=shapeOK(v.mid)?svg('path',{...a,d:arc(v.start,v.mid,v.end)}):svg('line',{...a,x1:v.start[0],y1:v.start[1],x2:v.end[0],y2:v.end[1]});
+  copper.append(q);
+ }
+ for(const v of board.vias||[]){
+  if(!shapeOK(v.at)||!vis(v.layers||[],l))continue;
+  const r=Math.max(.05,(Number(v.size)||.5)/2);const q=svg('g',{opacity:opacity(netName(v.net))});
+  q.append(svg('circle',{cx:v.at[0],cy:v.at[1],r,fill:'#6fbd8f',stroke:'#b6eed3','stroke-width':'.08'}),svg('circle',{cx:v.at[0],cy:v.at[1],r:Math.min(r*.8,(Number(v.drill)||.2)/2),fill:'#12302f'}));
+  vgroup.append(q);
+ }
+ for(const p of board.pads||[]){
+  if(!shapeOK(p.at)||!shapeOK(p.size)||!vis(p.layers||[],l))continue;
+  const [w0,h0]=p.size,x=p.at[0],y=p.at[1],name=netName(p.net),tone='#eabb68';
+  const a={fill:tone,stroke:'#805018','stroke-width':'.05',opacity:opacity(name),'data-pad-ref':p.ref,'data-pad-number':p.number,
+    transform:'rotate('+(-(Number(p.angle)||0))+' '+x+' '+y+')'};
+  const q=p.shape==='circle'?svg('ellipse',{...a,cx:x,cy:y,rx:w0/2,ry:h0/2}):svg('rect',{...a,x:x-w0/2,y:y-h0/2,width:w0,height:h0,rx:p.shape==='oval'?Math.min(w0,h0)/2:p.shape==='roundrect'?Math.min(w0,h0)/5:0});
+  q.append(svg('title',{},[p.ref,p.number,name].join(' · ')));padz.append(q);
+ }
+ // Keep large boards legible. Titles are still available on every pad.
+ if((board.footprints||[]).length<=250)for(const fp of board.footprints||[]){
+  if(!shapeOK(fp.at)||(l&&fp.layer&&fp.layer!==l))continue;
+  refs.append(svg('text',{x:fp.at[0],y:fp.at[1]-.8,fill:'#ddf2e6','font-size':'.94','text-anchor':'middle','font-family':'Consolas,monospace','pointer-events':'none'},fp.ref));
+ }
+ frag.append(copper,vgroup,padz,refs);svgBoard.append(frag);setBox(box);
+ announce.textContent=(selected?'高亮 '+selected+' · ':'')+(l?l+' · ':'')+'仿真按板上声明的网络连接运行，不是布线、阻抗或电磁仿真。';
+}
+function show(isBoard){
+ panel.hidden=!isBoard;Q('schematic').toggleAttribute('hidden',isBoard);
+ boardTab.setAttribute('aria-pressed',String(isBoard));circTab.setAttribute('aria-pressed',String(!isBoard));
+ if(isBoard)draw();
+}
+function setBoard(b,keyName){
+ project=keyName;board=b;nav.hidden=false;baseBox=bounds();box=baseBox.slice();
+ const layers=[...new Set((b.layers||[]).map(layerName).filter(x=>x.endsWith('.Cu')))];
+ for(const item of b.segments||[])if(item.layer&&!layers.includes(item.layer))layers.push(item.layer);
+ const ns=[...new Set([...(b.nets||[]).map(netName),...(b.pads||[]).map(x=>netName(x.net))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ layer.replaceChildren(new Option('全部铜层',''),...layers.map(x=>new Option(x,x)));
+ net.replaceChildren(new Option('全部网络',''),...ns.map(x=>new Option(x,x)));
+ dataSummary.textContent=b.format+' · '+(b.footprints?.length||0)+' 封装 · '+(b.pads?.length||0)+' 焊盘 · '+ns.length+' 网络';
+ show(true);
+}
+function clearBoard(){nav.hidden=true;panel.hidden=true;Q('schematic').removeAttribute('hidden');board=null;project=null;}
+function zoom(f,sx=.5,sy=.5){const [x,y,w,h]=box;if(w*f>1e4||w*f<.25)return;setBox([x+w*sx*(1-f),y+h*sy*(1-f),w*f,h*f]);}
+svgBoard.addEventListener('wheel',e=>{
+ if(!board)return;e.preventDefault();const m=svgBoard.getScreenCTM();if(!m)return;
+ const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());zoom(e.deltaY>0?1.2:1/1.2,(q.x-box[0])/box[2],(q.y-box[1])/box[3]);
+},{passive:false});
+svgBoard.addEventListener('contextmenu',e=>e.preventDefault());
+svgBoard.addEventListener('pointerdown',e=>{
+ if(e.button!==1&&e.button!==2)return;
+ const m=svgBoard.getScreenCTM();if(!m)return;e.preventDefault();svgBoard.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:m.a,sy:m.d,prior:box.slice()};
+});
+svgBoard.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){
+ const [x,y,w,h]=drag.prior;setBox([x-(e.clientX-drag.x)/drag.sx,y-(e.clientY-drag.y)/drag.sy,w,h]);
+}});
+svgBoard.addEventListener('lostpointercapture',()=>drag=null);
+svgBoard.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1/1.2);else if(e.key==='-')zoom(1.2);else if(e.key==='0')setBox(baseBox.slice());else return;e.preventDefault();});
+svgBoard.addEventListener('dblclick',()=>setBox(baseBox.slice()));
+layer.onchange=net.onchange=draw;plus.onclick=()=>zoom(1/1.2);minus.onclick=()=>zoom(1.2);fit.onclick=()=>setBox(baseBox.slice());
+boardTab.onclick=()=>show(true);circTab.onclick=()=>show(false);
+pick.onclick=()=>file.click();
+async function loadPCB(f,extraSettings={}){
+ if(!f)return;
+ const x=++ticket,d=++demoTicket;
+ if(!/\.(?:kicad_pcb|epcb2|eprj2)$/i.test(f.name)){status('请选择 KiCad .kicad_pcb、嘉立创 .epcb2 或含 PCB 的 .eprj2 文件',true);return}
+ if(f.size>8*1024*1024){status('PCB 文件上限 8 MB',true);return}
+ status('正在读取 '+f.name+' …');pick.disabled=true;
+ try{
+  const r=await RCEdaNative.post('/import-pcb',f);
+  if(x!==ticket||d!==demoTicket)return;
+  if(!r.pcb)throw Error('导入响应中缺少 PCB 布局');
+  const warns=r.pcb.warnings||[];
+  const advisory='按 PCB 声明网络做电路级仿真，不计算寄生、阻抗或电磁。'+(warns.length?' '+warns.slice(0,3).join('；'):'');
+  await loadFile(null,f.name,r,{settings:{...(r.suggested_settings||{}),...extraSettings},measure:advisory});
+  if(x===ticket&&d===demoTicket&&graph?.project===r.project){
+   setBoard(r.pcb,r.project);
+   if(!graph.issues.length)status('PCB 已读入，检查右侧激励后可以运行。');
+  }
+ }catch(e){if(x===ticket&&d===demoTicket)status(e.message,true)}
+ finally{if(x===ticket)pick.disabled=false}
+}
+file.onchange=()=>{const f=file.files[0];file.value='';if(f)loadPCB(f);};
+const picker=n('button','PCB 样例');picker.type='button';picker.id='pcbSampleButton';file.after(picker);
+let inventory=null;
+picker.onclick=async()=>{
+ if(Q('pcbSamplesDialog'))return;
+ const d=n('dialog','','pcb-samples-dialog');d.id='pcbSamplesDialog';d.setAttribute('aria-labelledby','pcbSampleTitle');
+ const h=n('h2','PCB 仿真样例');h.id='pcbSampleTitle';
+ const msg=n('p','正在读取样例索引…');
+ const grid=n('div','','pcb-sample-fields');
+ const search=n('input');search.type='search';search.placeholder='名称、编号或器件数量';search.setAttribute('aria-label','搜索 PCB 样例');
+ const level=n('select');level.setAttribute('aria-label','样例难度');level.replaceChildren(new Option('全部难度',''),new Option('基础','simple'),new Option('进阶','intermediate'),new Option('复杂','advanced'));
+ const sample=n('select');sample.id='pcbSampleSelect';sample.setAttribute('aria-label','选择 PCB 样例');
+ const settings=n('select');settings.id='pcbSampleSetup';settings.setAttribute('aria-label','选择仿真工况');
+ const open=n('button','载入板图并准备仿真');open.id='pcbSampleLoad';open.className='primary';open.disabled=true;
+ const close=n('button','取消');close.onclick=()=>{d.close();d.remove();picker.focus()};
+ const buttons=n('div','','pcb-sample-actions');buttons.append(close,open);grid.append(search,level,sample,settings);
+ d.append(h,msg,grid,buttons);document.body.append(d);d.addEventListener('cancel',()=>{d.remove();picker.focus()});d.showModal();
+ try{
+  if(!inventory){const res=await fetch('/pcb-samples');if(!res.ok)throw Error('PCB 样例索引暂不可用');inventory=(await res.json()).items;}
+  if(!Array.isArray(inventory)||!inventory.length)throw Error('没有可用 PCB 样例');
+  function setup(){
+   const item=inventory.find(x=>x.id===sample.value);settings.replaceChildren(...(item?.setups||[]).map((x,i)=>new Option(x.label||('工况 '+(i+1)),String(i))));
+   if(!settings.options.length)settings.add(new Option('手动选择激励',''));
+   open.disabled=!item;
+   msg.textContent=item?[item.components+' 个元件',item.nets+' 个网络',item.pads+' 焊盘',item.expectedIssues?.length?'本例用于测试缺模型提示':'' ].filter(Boolean).join(' · ')+'。训练板不可用作制造文件。':'没有符合条件的样例。';
+  }
+  function update(){
+   const q=search.value.trim().toLowerCase(),tier=level.value,prior=sample.value;
+   const match=inventory.filter(x=>(!tier||x.difficulty===tier)&&(!q||[x.title,x.id,x.components].join(' ').toLowerCase().includes(q)));
+   sample.replaceChildren(...match.map(x=>new Option(x.components+' 件 · '+x.title,x.id)));
+   if(match.some(i=>i.id===prior))sample.value=prior;
+   setup();
+  }
+  search.oninput=level.onchange=update;sample.onchange=setup;update();
+  open.onclick=async()=>{
+   const item=inventory.find(x=>x.id===sample.value);if(!item||!/^\/pcb-samples\/[A-Za-z0-9_-]+\.kicad_pcb$/.test(item.path))return;
+   open.disabled=true;msg.textContent='正在读取板文件…';
+   try{
+    const res=await fetch(item.path);if(!res.ok)throw Error('无法读取指定的 PCB 样例');
+    const f=new File([await res.blob()],item.id+'.kicad_pcb',{type:'application/octet-stream'});
+    const chosen=item.setups?.[Number(settings.value)]?.settings||{};
+    d.close();d.remove();await loadPCB(f,chosen);
+   }catch(e){msg.textContent=e.message;open.disabled=false;}
+  };
+ }catch(e){msg.textContent=e.message;}
+};
+const watch=new MutationObserver(()=>{if(project&&graph?.project!==project)clearBoard();});
+watch.observe(Q('title'),{childList:true,subtree:true,characterData:true});
+})();
+
+
+</script>
 </body></html>

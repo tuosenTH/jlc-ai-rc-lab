@@ -60,6 +60,17 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/editor/catalog':
             from editor_interop import catalog
             return self.reply(200,json.dumps({'catalog':catalog()},ensure_ascii=False).encode(),'application/json')
+        if path=='/pcb-samples':
+            f=ROOT/'pcb_samples'/'manifest.json'
+            if f.is_file():return self.reply(200,f.read_bytes(),'application/json; charset=utf-8')
+            return self.reply(404,b'{}','application/json')
+        if path.startswith('/pcb-samples/'):
+            from re import fullmatch
+            name=path.rsplit('/',1)[-1]
+            if fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{1,100}[.]kicad_pcb',name):
+                f=ROOT/'pcb_samples'/name
+                if f.is_file():return self.reply(200,f.read_bytes(),'application/octet-stream')
+            return self.reply(404,b'{}','application/json')
         if path=='/model-lab':
             return self.reply(200,(ROOT/'model_lab.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/model-lab/capabilities':
@@ -91,6 +102,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Host','').split(':')[0] not in ('localhost','127.0.0.1'):raise ValueError('仅支持本地请求')
             size=int(self.headers.get('Content-Length',0))
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
+            if self.path=='/import-pcb' and size>8*1024*1024:raise ValueError('PCB 输入最大 8 MiB')
             raw=self.rfile.read(size)
             with post_lock:
                 if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
@@ -158,6 +170,13 @@ class Handler(BaseHTTPRequestHandler):
                                 result={'project':key,**graph}
                             else:
                                 result={'issues':graph.get('issues',[]),'erc':graph.get('erc',[]),'nets':graph.get('nets',[])}
+                elif self.path=='/import-pcb':
+                    from pcb_import import parse_pcb
+                    graph=parse_pcb(raw)
+                    graph['source_sha256']=hashlib.sha256(raw).hexdigest()
+                    key=secrets.token_urlsafe(16);projects[key]=graph
+                    if len(projects)>16:projects.popitem(last=False)
+                    result={'project':key,**graph}
                 elif self.path=='/import':
                     from sheet_service import restore_local
                     graph=restore_local(parse_project(raw))
@@ -201,6 +220,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path=='/sweep':
                     task=json.loads(raw)
                     task['graph']=projects[task.pop('project')]
+                    if 'pcb' in task['graph']:
+                        if task['graph'].get('issues'):
+                            raise ValueError('；'.join(task['graph']['issues'][:12]))
+                        # SPICE only sees the trusted logical graph. Copper geometry is never interpreted.
+                        task['graph']={k:v for k,v in task['graph'].items() if k!='pcb'}
                     worker=subprocess.run([sys.executable,str(ROOT/'solver.py')],input=json.dumps(task),capture_output=True,text=True,timeout=25)
                     if worker.returncode:raise ValueError('ngspice 进程异常终止')
                     result=json.loads(worker.stdout)

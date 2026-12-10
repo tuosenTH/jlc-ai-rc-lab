@@ -1,7 +1,7 @@
 {
-  "time_of_evidence": "2026-12-09T03:48:30+08:00",
-  "title": "换肤前完整备份（仅源码）",
-  "note": "从原备份读取受控的根目录源码；不上传原 ZIP 或里面的本地数据。",
+  "time_of_evidence": "2026-12-09T04:06:15+08:00",
+  "title": "PCB 导入和连通、路径阶段",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。PCB 开发副本，不能据此声称整个板已验收。",
   "matched_files": [
     {
       "name": "c_analysis.py",
@@ -21,11 +21,11 @@
     },
     {
       "name": "editor.html",
-      "sha256": "ebabae589b5c3a477733a1f562291f1697add52e36db95e616b37d961c99b891"
+      "sha256": "c5d05b8c0d1ed1dd22aa720e27014962f0076344daa40f149df1c8ac8d50aec1"
     },
     {
       "name": "editor_gallery.html",
-      "sha256": "a04f8b64f62642e3b0363953f8d803beb76607d3436b5264d6e63d79ccef16f9"
+      "sha256": "cb0343ba1ee23901eed11a2f013fca8ecc75ab0e5a0af7d0ea1eb759ade50310"
     },
     {
       "name": "editor_interop.py",
@@ -45,7 +45,7 @@
     },
     {
       "name": "index.html",
-      "sha256": "81118ef2de3c71aa1a43d55f0dde1b282acf46329ac377f9d1bd259ba05643a1"
+      "sha256": "a128c401eacfd41bb7b8432d03fd1bf41178a8342960bec0bdf3a159c0dd626f"
     },
     {
       "name": "instrument_lab.py",
@@ -69,7 +69,7 @@
     },
     {
       "name": "model_lab.html",
-      "sha256": "be7cd76731936c43ba6b6e285db25182bb479b9e8449e46155769a57f3402432"
+      "sha256": "a42233f8b0423d01e8ad3b97b451e7855fc660630d15fbc678e41eb4d291347f"
     },
     {
       "name": "model_passives.py",
@@ -96,6 +96,14 @@
       "sha256": "7957c4d02e3cfa8f5dd538da5e0c8add41c2f2404fc6c0a246d93e5cc833894e"
     },
     {
+      "name": "pcb_import.py",
+      "sha256": "580e93071ae08d83ca6ef963040be167e2a4e5f3808c0c00843b38599ff3077b"
+    },
+    {
+      "name": "pcb_native.py",
+      "sha256": "a8b0508f4fb62666431dee07a5fe91a9e3a075d10183db8d06423f64c677a33c"
+    },
+    {
       "name": "pdf_fit.py",
       "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
     },
@@ -109,7 +117,7 @@
     },
     {
       "name": "server.py",
-      "sha256": "1743509da75ef895ce17f2885e62b3050d12f218045def9d0dd9c5d0c6f451cc"
+      "sha256": "135ed37683b3552a96c5c6488f47619e9eee056468eb3798ebaa1528b714e29f"
     },
     {
       "name": "sheet_models.py",
@@ -165,19 +173,12 @@
     }
   ],
   "changed_since_prior_capture": [
-    "device_params.py",
     "editor.html",
-    "editor_topology.py",
-    "import_eprj3.py",
+    "editor_gallery.html",
     "index.html",
-    "link_model_assistant.py",
     "model_lab.html",
-    "native_part_metadata.py",
-    "pdf_sources.py",
-    "recover_models.py",
-    "server.py",
-    "sheet_service.py",
-    "solver.py",
-    "switch_candidate.py"
+    "pcb_import.py",
+    "pcb_native.py",
+    "server.py"
   ]
 }
