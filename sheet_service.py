@@ -10,14 +10,15 @@ import sys
 import uuid
 
 from sheet_models import design,evaluate,family
-from shop_evidence import fetch_product
-from pdf_fit import refine
-
 ROOT=Path(__file__).resolve().parent
 LAB=ROOT/'datasheet_lab'
 def saved_dir():return Path(os.environ.get('RC_LAB_GENERATED_DIR',str(ROOT/'generated_models')))
 def snapshots():
-    return json.loads((LAB/'sources.json').read_text('utf8'))
+    try:
+        source=(LAB/'sources.json').read_text('utf8')
+    except FileNotFoundError:
+        source=(ROOT/'model_lab_samples.json').read_text('utf8')
+    return json.loads(source)
 
 def save_local(result):
     if not result['check']['passed'] or result['spec'].get('conflict'):raise ValueError('存在证据冲突或测试未通过')
@@ -38,7 +39,9 @@ def restore_local(graph):
     return graph
 def lookup(query):
     query=str(query).strip()
-    if re.fullmatch(r'https://item\.szlcsc\.com/\d+\.html',query):return fetch_product(query)
+    if re.fullmatch(r'https://item\.szlcsc\.com/\d+\.html',query):
+        from shop_evidence import fetch_product
+        return fetch_product(query)
     found=[p for p in snapshots() if query.upper() in (p['code'],p['mpn'].upper())]
     if len(found)==1:return found[0]
     if len(found)>1:raise ValueError('多个品牌或封装匹配，请选择立创料号')
@@ -54,6 +57,7 @@ def execute(p,ai=True,pdf=None):
     else:
         spec=design(p);review={'model':'未调用','decision':'直接按来源参数构建'}
     if pdf is not None:
+        from pdf_fit import refine
         spec,test=refine(p,spec,pdf)
         if ai:
             from model_reader import choose

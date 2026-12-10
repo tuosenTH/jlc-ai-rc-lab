@@ -222,8 +222,8 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 <label><input id="pdf" type="checkbox"> 读取数据手册（如果可访问）</label>
 <small>可检索手册会定位型号和章节；二极管和三极管的特定表格支持参数拟合。扫描版、缺页或无法访问的附件会单独标记。</small>
 <label for="upload">本地 PDF（可选，最多 16 MB）</label><input id="upload" type="file" accept=".pdf">
-<button id="findSource" type="button">查找器件资料</button><div id="resolved-source" aria-live="polite"></div><button class="primary" id="build" disabled>生成候选模型并运行 ngspice</button>
-<div class="progress" id="progress" hidden></div><p role="status" aria-live="polite" id="state">准备中</p><a href="/model-lab/results.csv" download="170款逐项验证.csv">下载 170 款单项测试记录</a>
+<button id="findSource" type="button" disabled>查找器件资料</button><div id="resolved-source" aria-live="polite"></div><button class="primary" id="build" disabled>生成候选模型并运行 ngspice</button>
+<div class="progress" id="progress" hidden></div><p role="status" aria-live="polite" id="state">准备中</p><p id="dependencyNote" hidden>建模需要资料读取依赖。在终端运行 <code>python -m pip install requests beautifulsoup4 PyMuPDF</code> 后重启服务。</p><a id="resultsDownload" href="/model-lab/results.csv" download="170款逐项验证.csv" hidden>下载 170 款单项测试记录</a>
 </section><div><section id="out" aria-labelledby="verdict"><div id="name" class="meta">候选模型</div>
 <h2 id="verdict">尚未生成</h2><p id="overview">运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。</p>
 <p id="next">下一步：确认料号后生成并运行。</p><button id="reviewPdf" hidden>改用 PDF 核对</button>
@@ -324,11 +324,14 @@ $('reviewPdf').onclick=()=>{$('pdf').checked=true;reset();$('state').textContent
 (async()=>{try{
  const [inventory,cap]=await Promise.all([fetch('/model-lab/samples'),fetch('/model-lab/capabilities')]);if(!inventory.ok||!cap.ok)throw Error('无法读取本机资料目录');
  for(const p of await inventory.json())$('sample').add(new Option(p.category+' · '+p.mpn+' · '+p.code,p.code));
- reader=!!(await cap.json()).reader_available;$('ai').checked=false;
+ const capabilities=await cap.json();
+ reader=capabilities.modelling_available&&capabilities.reader_available;$('ai').checked=false;
+ $('resultsDownload').hidden=!capabilities.report_available;
+ $('dependencyNote').hidden=capabilities.modelling_available;
  $('aiNote').textContent=reader?'默认按商品原文字段建模；可另选本地 AI 协助读证据。':'当前副本未配置本机 AI 阅读器。将用原文字段规则建模，不会调用 AI。';
  $('q').value=params.get('query')||$('q').value.trim()||(project?'':'C7428000');$('sample').value=$('q').value;
  if(project&&part)$('context').textContent='来自原理图'+(params.get('ref')?' · '+params.get('ref'):'')+'。先取证并单项求解；通过绑定检查后，再回原理图运行。';
- ready=true;reset();
+ ready=capabilities.modelling_available;$('findSource').disabled=!ready;reset();
  }catch(e){$('state').textContent='无法加载：'+e.message+'。请刷新，或重新启动本机服务。'}})();
 </script>
 <script id="rc-eda-shell-v3">
