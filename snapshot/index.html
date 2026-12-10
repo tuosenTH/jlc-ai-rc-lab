@@ -56,11 +56,48 @@ details.readout pre{padding:0 10px 8px}
 @media(max-width:1120px){.layout{grid-template-columns:168px minmax(0,1fr) 252px}.layout[data-nav="off"]{grid-template-columns:minmax(0,1fr) 252px}}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr) 235px}.layout[data-nav="off"]{grid-template-columns:minmax(0,1fr) 235px}.projectPane{grid-column:1/-1}#sampleTree details{display:inline-block;vertical-align:top;min-width:140px}#status{margin-left:0}}
 @media(max-width:660px){main{padding:0 7px}.bar{margin:0 -7px 8px;padding:6px 7px}.layout,.layout[data-nav="off"]{display:flex;flex-direction:column}.layout>*{width:100%}header>div{padding:0 9px}.workspace .sheet svg.wired-sheet{height:325px!important}#runDock{top:0}}
+/* Instrument rack; deliberately separate from electrical schematic geometry. */
+#meterPanel{margin:15px 0;padding-top:2px;border-top:1px solid #394849}
+#meterPanel [hidden],#meterPickNotice[hidden]{display:none!important}
+#meterPanel .panelBar{justify-content:space-between;margin:7px 0 5px}
+#meterCount{font-size:11px;color:#a3b8b6;font-variant-numeric:tabular-nums}
+.meter-add-row,.meter-selectline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px}
+.meter-add-row select,.meter-add-row button,.meter-selectline button{min-height:34px;margin:0}
+.meter-add-row button{padding:6px 9px;white-space:nowrap;color:#a9e3cd}
+#meterLocation{background:#223034;border:1px solid #425455;border-radius:6px;margin:9px 0 0;padding:7px 8px}
+#meterLocation label{display:flex;justify-content:space-between;gap:4px;margin:0;font-size:11px}
+#meterPosition{color:#b9f0d8;font-variant-numeric:tabular-nums}
+#meterPoint{display:block;width:100%;margin:5px 0 2px;padding:0;accent-color:#91ddc2}
+#meterLocation small{color:#a7b8b8;font-size:10px}
+#meterList{display:grid;gap:8px;margin-top:8px}
+.meter-card{background:#202b2e;border:1px solid #465756;border-radius:7px;padding:7px 8px;min-width:0}
+.meter-card-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.meter-card-head h3{font-size:12px;margin:0;display:flex;align-items:center;gap:6px;min-width:0}
+.meter-id{color:#acdaca;border:1px solid #526966;border-radius:4px;padding:1px 4px;font:11px Consolas,monospace}
+.meter-remove,.meter-pick{font-size:11px;padding:3px 6px;white-space:nowrap}
+.meter-remove{color:#c6d0cf}
+.meter-pick[aria-pressed=true]{border-color:#e1b26c;color:#f1cd91}
+.meter-card .meter-field{font-size:11px;margin:4px 0 0;min-width:0}
+.meter-field select{font-size:12px;height:32px;min-width:0;margin-top:3px}
+.meter-help,.meter-state,.meter-supply{font-size:11px;line-height:1.4;margin:6px 0 0;color:#adbfbd}
+.meter-state[data-stale]{color:#efc89a}
+.meter-reading{margin-top:7px;padding:0 6px 5px;border-radius:4px;background:#162123;overflow-wrap:anywhere}
+.meter-reading:has(.meter-stats){padding:5px 6px}
+.meter-reading .meter-state{margin:0;padding-top:4px}
+.meter-stats{display:flex;flex-wrap:wrap;gap:4px 13px;margin:4px 0 0}
+.meter-stat{display:flex;gap:4px;align-items:baseline}
+.meter-stat dt{color:#bcc9c6;font-size:10px}
+.meter-stat dd{margin:0;color:#a7ead0;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.meter-note{color:#b8c9c7;font-size:10px;margin-top:3px}
+#meterPickNotice{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#312c21;color:#f2d5a6;border:1px solid #765d3f;border-radius:6px;padding:5px 8px;margin:5px 0;font-size:12px}
+#meterCancelPick{font-size:11px;padding:2px 6px;white-space:nowrap}
+#schematic.meter-wire-armed .wire{cursor:crosshair!important}
+
 </style></head><body><header><div><strong>RC LAB</strong><span>仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1 class="sr-only">电路仿真工作台</h1>
 <div class="bar" aria-label="工作台工具栏"><button id="toggleNav" type="button" aria-controls="projectPane" aria-expanded="true">工程面板</button><button id="pick">导入 .eprj</button><input hidden type="file" id="file" accept=".eprj"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup><optgroup label="进阶有源电路"><option value="30C-active-audio-bandpass">有源音频带通 · 30 件</option><option value="32A-window-comparator">双比较器窗口报警 · 33 件</option><option value="34A-cmos-dual-edge">CMOS 双沿脉冲 · 34 件</option></optgroup></select><button id="demoMissing" type="button">缺模型演示</button><a href="/model-lab" target="_blank" rel="noopener">模型实验室</a><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
-<div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><svg id="schematic" aria-label="仿真原理图"></svg></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
+<div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><button id="meterJump" type="button" disabled>测量仪表</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><div id="meterPickNotice" role="status" hidden><span id="meterPickText"></span><button id="meterCancelPick" type="button">取消选点</button></div><svg id="schematic" aria-label="仿真原理图"></svg></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
 <section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
 <details class="readout"><summary>网表与求解日志</summary><pre id="deck"></pre></details></div><aside><div id="runDock"><button class="primary" id="run" disabled>运行扫频</button><small>保留最近两次成功运行的曲线供比较</small></div><div class="panelBar"><h2>仿真设置</h2></div><label>分析方式<select id="analysis"><option value="ac">交流扫频</option><option value="tran">瞬态波形</option><option value="dc">直流扫描</option></select></label><div class="fields"><label>输入节点<select id="input"></select></label><label>输出节点<select id="output"></select></label></div><label>参考地<select id="ground"></select></label>
 <div id="acFields"><div class="fields"><label>起始频率 / Hz<input id="start" type="number" value="10"></label><label>终止频率 / Hz<input id="stop" type="number" value="100000"></label></div><small>交流激励 1 V · 每十倍频程 100 点</small></div>
@@ -68,7 +105,18 @@ details.readout pre{padding:0 10px 8px}
 <div class="fields"><label>频率 / Hz<input id="hz" type="number" value="1000"></label><label>峰值幅度 / V<input id="amplitude" type="number" step="any" value="2"></label></div><label>仿真周期数 / 1–20<input id="cycles" type="number" min="1" max="20" step="1" value="3"></label></div>
 <label id="biasField">输入偏置 / V<input id="bias" type="number" step="any" value="0"></label>
 <div id="dcFields" hidden><div class="fields"><label>扫描起点 / V<input id="dc_start" type="number" value="0"></label><label>扫描终点 / V<input id="dc_stop" type="number" value="5"></label></div></div>
-<div class="fields"><label>独立供电节点<select id="supply"></select></label><label>电源 / V<input id="supply_V" type="number" step="any" value="5"></label></div><h2 class="parts">元件参数</h2><a class="key" href="/models.csv" download="已验证型号.csv">下载支持型号清单</a><div id="values"></div></aside></div></main>
+<div class="fields"><label>独立供电节点<select id="supply"></select></label><label>电源 / V<input id="supply_V" type="number" step="any" value="5"></label></div><div id="meterPanel" aria-label="测量仪表">
+ <div class="panelBar"><h2>测量仪表</h2><span id="meterCount">0 / 8</span></div>
+ <div class="meter-add-row">
+  <select id="meterType" aria-label="仪表类型" disabled><option value="voltage">差分电压表</option><option value="supply">电源表（V / I / P）</option><option value="current">支路电流表</option></select>
+  <button id="meterAdd" type="button" disabled>添加仪表</button>
+ </div>
+ <p id="meterEmpty" class="meter-help">打开或导入一张原理图后可添加仪表。</p>
+ <div id="meterLocation" hidden><label for="meterPoint">读数位置 <output id="meterPosition"></output></label><input id="meterPoint" type="range" min="0" max="1" step="1"><small>拖动可读取此轮任一采样点；工作点读数不变。</small></div>
+ <div id="meterList"></div>
+</div>
+
+<h2 class="parts">元件参数</h2><a class="key" href="/models.csv" download="已验证型号.csv">下载支持型号清单</a><div id="values"></div></aside></div></main>
 <script>
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
 let graph=null,history=[],epoch=0,serial=0,demoTicket=0,activeDemo=null;
@@ -306,9 +354,11 @@ function el(tag,attrs={},str){let n=document.createElementNS(ns,tag);for(let [k,
 function line(s,x1,y1,x2,y2,color,width=1){let n=el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});s.append(n);return n}
 function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:color,'font-size':sz,'font-family':'Consolas, sans-serif'},msg))}
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
-function clearRun(){epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent=''}
+function clearRun(){meterDirty();epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent=''}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
 async function loadFile(blob,name,updated=null,sample=null){
+ const keepMeters=Boolean(updated?.project && updated.project===graph?.project);
+ meterReset(keepMeters);
  activeDemo=sample;
  const note=$('sampleNote'),download=$('sampleDownload');
  download.hidden=!sample?.exampleFile;
@@ -317,7 +367,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  $('sampleMeta').hidden=!sample?.measure&&!sample?.exampleFile;
  note.hidden=!sample?.measure;note.textContent=sample?.measure||'';
  $('guideActions').replaceChildren();$('missingGuide').hidden=true;
- const ticket=++epoch;graph=null;history=[];drawPlot();$('schematic').replaceChildren();$('values').replaceChildren();$('deck').textContent='';$('run').disabled=true;$('result').textContent='待运行';for(let k of ['input','output','ground'])$(k).replaceChildren();
+ const ticket=++epoch;graph=null;renderMeters();history=[];drawPlot();$('schematic').replaceChildren();$('values').replaceChildren();$('deck').textContent='';$('run').disabled=true;$('result').textContent='待运行';for(let k of ['input','output','ground'])$(k).replaceChildren();
  try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;$('title').textContent=g.sheet.startsWith(name+' · ')?g.sheet:name+' / '+g.sheet;
  for(const [id,def] of [['input','IN'],['output','OUT'],['ground','GND']]){
  let s=$(id);s.add(new Option('选择节点',''));for(let net of g.nets)s.add(new Option(net,net));s.value=g.nets.includes(def)?def:''}
@@ -349,13 +399,239 @@ async function loadFile(blob,name,updated=null,sample=null){
    sel.onchange=()=>{p.mapping[i]=sel.value;clearRun();drawSheet()};lab.append(sel);$('values').append(lab)
   })
  }}
- status(g.issues.join('；')||('已导入 '+g.parts.length+' 个元件 · '+g.nets.length+' 个网络'),!!g.issues.length);drawSheet();$('run').disabled=!!g.issues.length;
+ status(g.issues.join('；')||('已导入 '+g.parts.length+' 个元件 · '+g.nets.length+' 个网络'),!!g.issues.length);renderMeters();drawSheet();$('run').disabled=!!g.issues.length;
  }catch(e){if(ticket===epoch){status(e.message,true);$('title').textContent='导入失败'}}}
 window.addEventListener('message',e=>{if(e.origin===location.origin && e.data?.bound?.project===graph?.project && graph){
    loadFile(null,$('title').textContent.split(' / ')[0],e.data.bound,activeDemo)
  }});
 /* Scoped RC Lab renderer: only called for the six explicitly wired teaching sheets.
    Host dependencies: el(), $(), clearRun(), drawSheet(). All geometry comes from /import. */
+/* Non-invasive instruments configuration; electrical observations are evaluated by /sweep. */
+const meterKinds={
+ voltage:{prefix:'VM',title:'电压表',short:'V',help:'电压 = 正端 − 负端，不改变电路。'},
+ supply:{prefix:'PM',title:'电源表',short:'P',help:'测现有独立电源，功率为正表示供电，为负表示吸收。'},
+ current:{prefix:'AM',title:'电流表',short:'I',help:'电流流入所选引脚为正，不改变电路。'}
+};
+const meterState={items:[],seq:{},armed:null,replies:new Map(),stale:false,running:false,position:null,axis:'',master:null};
+function meterNode(tag,cls,text){
+ const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;
+}
+function meterReset(keep=false){
+ if(!keep){meterState.items=[];meterState.seq={};meterState.replies.clear();meterState.master=null;meterState.position=null;}
+ meterState.armed=null;meterState.stale=keep;meterState.running=false;renderMeters();
+}
+function meterDirty(){
+ meterState.running=false;if(meterState.replies.size)meterState.stale=true;
+ if($('meterList'))renderMeterReadings();
+}
+function meterPart(m){return graph?.parts.find(p=>p.id===m.part)}
+function meterValid(m){
+ if(m.type==='voltage')return !!m.plus&&!!m.minus&&m.plus!==m.minus&&graph?.nets.includes(m.plus)&&graph?.nets.includes(m.minus);
+ if(m.type==='current'){const part=meterPart(m);return !!part&&Number.isInteger(m.pin)&&m.pin>=0&&m.pin<part.pins.length&&(!part.pending_roles?.length||part.pending_roles.every(r=>part.mapping?.includes(r)));}
+ return true;
+}
+function meterPayload(){
+ return meterState.items.filter(meterValid).map(m=>m.type==='voltage'?{id:m.id,type:m.type,plus:m.plus,minus:m.minus}:m.type==='current'?{id:m.id,type:m.type,part:m.part,pin:m.pin}:{id:m.id,type:m.type});
+}
+function meterFmt(v,unit,eng=true){
+ if(typeof v!=='number'||!Number.isFinite(v))return '—';
+ if(!eng||v===0||!['V','A','W','Hz','s'].includes(unit))return Number(v.toPrecision(4))+(unit?' '+unit:'');
+ const scales=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+ const [factor,tag]=scales.find(([f])=>Math.abs(v)>=f*.999999)||scales.at(-1);
+ return Number((v/factor).toPrecision(4))+' '+tag+unit;
+}
+function meterPointText(axis,x){
+ if(axis==='operating_point')return '直流工作点';
+ if(x==null)return '—';
+ if(axis==='frequency_Hz')return '频率 '+meterFmt(x,'Hz');
+ if(axis==='time_s')return '时间 '+meterFmt(x,'s');
+ return '输入 '+meterFmt(x,'V');
+}
+function meterNearest(rows,x){
+ let a=0,b=rows.length-1;if(!b)return rows[0];
+ while(a<b){const i=(a+b)>>1;if(rows[i][0]<x)a=i+1;else b=i;}
+ return a>0&&Math.abs(rows[a-1][0]-x)<=Math.abs(rows[a][0]-x)?rows[a-1]:rows[a];
+}
+function meterSuccess(r){
+ meterState.running=false;meterState.stale=false;meterState.replies=new Map((r.meters||[]).map(x=>[x.id,x]));
+ meterState.master=[...meterState.replies.values()].find(x=>x.axis!=='operating_point'&&x.series?.length>1)||null;
+ meterState.position=null;renderMeterReadings();
+}
+function meterPending(){
+ meterState.running=true;if(meterState.replies.size)meterState.stale=true;renderMeterReadings();
+}
+function meterDoneEditing(m,render=true){
+ if(m)meterState.replies.delete(m.id);
+ meterState.armed=null;clearRun();if(render)renderMeters();
+ drawMeterOverlay($('schematic'));
+}
+function meterAdd(){
+ if(!graph||meterState.items.length>=8)return;
+ const type=$('meterType').value,meta=meterKinds[type];
+ const no=(meterState.seq[type]||0)+1;meterState.seq[type]=no;
+ const m={type,id:meta.prefix+no};
+ if(type==='voltage'){
+   m.plus=$('output').value||graph.nets.find(n=>n!==$('ground').value)||'';
+   m.minus=$('ground').value||graph.nets.find(n=>n!==m.plus)||'';
+ }else if(type==='current'){m.part='';m.pin=null;}
+ meterState.items.push(m);meterDoneEditing(null);
+ requestAnimationFrame(()=>document.querySelector('#meterList [data-meter="'+m.id+'"]')?.scrollIntoView({block:'nearest'}));
+}
+function meterDropdown(field,label,choices,selected,onchange){
+ const root=meterNode('label','meter-field'),sub=meterNode('span','',label),box=meterNode('select');box.dataset.field=field;
+ box.setAttribute('aria-label',label);for(const [v,n] of choices)box.add(new Option(n,v));
+ box.value=String(selected??'');box.onchange=()=>onchange(box.value);
+ root.append(sub,box);return root;
+}
+function meterPinName(p,i){const tag=p.mapping?.[i]||p.pin_roles?.[i],num=p.pin_numbers?.[i]??i+1;return '引脚 '+num+(tag&&tag!==num?' · '+tag:'')+(p.nets?.[i]?' · '+p.nets[i]:'');}
+function meterArm(m,which){
+ const old=meterState.armed;
+ meterState.armed=old?.id===m.id&&old.which===which?null:{id:m.id,which};
+ renderMeters();drawMeterOverlay($('schematic'));
+ if(meterState.armed){$('meterPickNotice').scrollIntoView({block:'nearest'});}
+}
+function renderMeters(){
+ if(!$('meterList'))return;
+ const list=$('meterList'),enabled=!!graph;list.replaceChildren();$('meterType').disabled=!enabled;$('meterJump').disabled=!enabled;$('meterAdd').disabled=!enabled||meterState.items.length>=8;
+ $('meterCount').textContent=meterState.items.length+' / 8';
+ $('meterEmpty').hidden=meterState.items.length>0;
+ $('meterEmpty').textContent=enabled?'添加电压表、电源表或支路电流表。运行仿真后查看读数。':'打开或导入一张原理图后可添加仪表。';
+ const names=graph?.nets||[];
+ const armed=meterState.armed,picker=$('meterPickNotice');
+ picker.hidden=!armed;
+ if(armed){$('meterPickText').textContent=armed.id+'：'+(armed.which==='pin'?'点击一个发光引脚，测量流入该端的电流。':'点击导线，设为电压表'+(armed.which==='plus'?'正':'负')+'端。');}
+ for(const m of meterState.items){
+   const meta=meterKinds[m.type],card=meterNode('article','meter-card');card.dataset.meter=m.id;card.dataset.kind=m.type;
+   const head=meterNode('div','meter-card-head'),title=meterNode('h3','',meta.title),code=meterNode('span','meter-id',m.id),rm=meterNode('button','meter-remove','移除');
+   rm.type='button';rm.setAttribute('aria-label','移除 '+m.id+' '+meta.title);rm.dataset.remove='';rm.onclick=()=>{meterState.items=meterState.items.filter(k=>k!==m);meterState.replies.delete(m.id);if(!meterState.items.length){meterState.master=null;meterState.position=null;}meterDoneEditing(null);};
+   title.append(code);head.append(title,rm);card.append(head);
+   const fields=meterNode('div','meter-fields');
+   const field=(key,label,choices,value,change,pick)=>{
+     const row=meterNode('div','meter-selectline');row.append(meterDropdown(key,label,choices,value,change));
+     if(pick){
+       const active=armed?.id===m.id&&armed.which===pick,b=meterNode('button','meter-pick',active?'取消':(pick==='pin'?'选引脚':'选线'));b.type='button';b.dataset.pick=pick;
+       b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',m.id+' '+label+(active?'取消选中':'从图上选择'));b.onclick=()=>meterArm(m,pick);row.append(b);
+     }
+     fields.append(row);
+   };
+   if(m.type==='voltage'){
+     const opts=[['','选择一个节点'],...names.map(n=>[n,n])];
+     field('plus','正端 (+)',opts,m.plus,v=>{m.plus=v;delete m.atPlus;meterDoneEditing(m);},'plus');
+     field('minus','负端 (−)',opts,m.minus,v=>{m.minus=v;delete m.atMinus;meterDoneEditing(m);},'minus');
+   } else if(m.type==='current'){
+     const opts=[['','选择器件'],...(graph?.parts||[]).map(p=>[p.id,p.ref+' · '+p.value])],p=meterPart(m);
+     field('part','器件',opts,m.part,v=>{m.part=v;m.pin=null;meterDoneEditing(m);});
+     field('pin','引脚',[['','选择引脚'],...(p?.pins||[]).map((_,i)=>[i,meterPinName(p,i)])],m.pin,v=>{m.pin=v===''?null:Number(v);meterDoneEditing(m);},'pin');
+   }else{
+     const s=meterNode('p','meter-supply');s.dataset.supplyLabel='';fields.append(s);
+   }
+   const reading=meterNode('div','meter-reading');reading.setAttribute('aria-live','polite');
+   const help=meterNode('p','meter-help',meta.help);
+   card.append(fields,reading,help);list.append(card);
+ }
+ renderMeterReadings();
+}
+function renderMeterReadings(){
+ const {master,stale,running}=meterState;
+ const location=$('meterLocation'),slider=$('meterPoint');if(!location||!slider)return;
+ const show=Boolean(master&&master.series.length>1&&!stale&&!running&&meterState.items.some(m=>meterState.replies.has(m.id)));
+ location.hidden=!show;
+ if(show){
+   slider.max=String(master.series.length-1);
+   if(meterState.position===null){
+     const i=(master.axis==='frequency_Hz'?master.series.findIndex(r=>r===meterNearest(master.series,1000)):master.series.length-1);
+     meterState.position=Math.max(0,i);
+   }
+   slider.value=String(meterState.position);$('meterPosition').textContent=meterPointText(master.axis,master.series[meterState.position]?.[0]);
+   slider.setAttribute('aria-valuetext',$('meterPosition').textContent);
+ }
+ for(const m of meterState.items){
+   const card=document.querySelector('#meterList [data-meter="'+m.id+'"]');if(!card)continue;
+   const area=card.querySelector('.meter-reading');area.replaceChildren();
+   if(m.type==='supply'){
+     const sup=$('supply').value||'';
+     card.querySelector('[data-supply-label]').textContent=sup?sup+' → '+($('ground').value||'参考地')+' · '+$('supply_V').value+' V（仿真设置）':'未选独立供电节点。';
+   }
+   const r=meterState.replies.get(m.id),state=msg=>area.append(meterNode('p','meter-state',msg));
+   if(!meterValid(m)){
+     state(m.type==='voltage'?'请选择两个不同的节点。':m.type==='current'?'请选择器件和已确认角色的引脚。':'还未配置。');
+     continue;
+   }
+   if(running){state('计算中…');continue;}
+   if(m.type==='supply'&&!$('supply').value){state('请在仿真设置选独立供电节点。');continue;}
+   if(!r){state(stale?'待重新运行':'待运行');continue;}
+   if(!r.readings?.length){state(r.note||'未返回该仪表的读数。');continue;}
+   const chosen=show&&r.axis===master.axis?meterNearest(r.series||[],master.series[meterState.position][0]):null;
+   const point=meterNode('p','meter-state',(stale?'上次读数 · 待复测 · ':'')+meterPointText(r.axis,chosen?.[0]??r.point));
+   if(stale)point.dataset.stale='';area.append(point);
+   const dl=meterNode('dl','meter-stats');
+   r.readings.forEach((v,i)=>{
+     const row=meterNode('div','meter-stat'),dt=meterNode('dt','',meterReadingName(v.name)),dd=meterNode('dd','',meterFmt(chosen?.[i+1]??v.value,v.unit));
+     if(v.min!==undefined&&v.max!==undefined&&Number.isFinite(v.min)&&Number.isFinite(v.max))dd.title='此轮最小 '+meterFmt(v.min,v.unit)+' / 最大 '+meterFmt(v.max,v.unit);
+     row.append(dt,dd);dl.append(row);
+   });area.append(dl);
+   if(r.note)area.append(meterNode('small','meter-note',r.note.replace('；读数默认取末频点。','。')));
+ }
+}
+function meterReadingName(n){
+ const v=String(n||'');return ({voltage:'电压',current:'电流',power:'功率',magnitude:'幅值',phase:'相位',V:'电压',I:'电流',P:'功率'})[v]||v;
+}
+function meterChooseWire(net,e,wire){
+ const a=meterState.armed;if(!a||a.which==='pin')return Boolean(a);
+ const m=meterState.items.find(x=>x.id===a.id);if(!m)return false;
+ let loc=null;
+ if(e && (e.clientX || e.clientY)){
+   const svg=$('schematic'),mat=svg.getScreenCTM();
+   if(mat){const u=new DOMPoint(e.clientX,e.clientY).matrixTransform(mat.inverse()),p=wire.a,q=wire.b;
+     loc=p[0]===q[0]?[p[0],Math.max(Math.min(p[1],q[1]),Math.min(Math.max(p[1],q[1]),-u.y))]:[Math.max(Math.min(p[0],q[0]),Math.min(Math.max(p[0],q[0]),u.x)),p[1]];
+   }
+ }
+ m[a.which]=net;m[a.which==='plus'?'atPlus':'atMinus']=loc;meterDoneEditing(m);return true;
+}
+function drawMeterOverlay(svg){
+ const old=svg.querySelector('[data-meter-overlay]');if(old)old.remove();
+ const armed=meterState.armed;svg.classList.toggle('meter-wire-armed',Boolean(armed&&armed.which!=='pin'));svg.classList.toggle('meter-pin-armed',armed?.which==='pin');
+ if(!graph||!meterState.items.length)return;
+ const layer=el('g',{'data-meter-overlay':'','pointer-events':'none'});svg.append(layer);
+ const positions=new Map();
+ function dot(x,yy,text,color){const y=-yy,k=x+','+y,i=positions.get(k)||0;positions.set(k,i+1);const dx=i%2===0?8:-8,dy=-7-Math.floor(i/2)*11;
+   const g=el('g',{'data-meter-marker':text});layer.append(g);
+   g.append(el('circle',{cx:x,cy:y,r:4.5,stroke:color,'stroke-width':1.6,fill:'#182023'}));
+   g.append(el('text',{x:x+dx,y:y+dy,fill:color,stroke:'#182023','stroke-width':3.1,'paint-order':'stroke','font-family':'Consolas,sans-serif','font-size':8,'font-weight':700,'text-anchor':dx<0?'end':'start'},text));
+ }
+ const locator=n=>{
+   if(!n)return null;const matches=graph.wires.filter(w=>w.net===n);
+   if(matches.length){const best=matches.reduce((a,b)=>Math.hypot(...b.a.map((v,i)=>v-b.b[i]))>Math.hypot(...a.a.map((v,i)=>v-a.b[i]))?b:a);
+     return best.a.map((a,i)=>(a+best.b[i])/2);
+   }
+   for(const p of graph.parts){const i=p.nets.indexOf(n);if(i>=0)return p.pins[i];}
+   return null;
+ };
+ for(const m of meterState.items){
+   if(m.type==='voltage'){
+     for(const [p,name,clr] of [[m.atPlus||locator(m.plus),m.id+'+', '#f3ba94'],[m.atMinus||locator(m.minus),m.id+'−','#acccf6']])if(p)dot(...p,name,clr);
+   }else if(m.type==='current'){
+     const pp=meterPart(m)?.pins[m.pin];if(pp)dot(...pp,m.id,'#f5d487');
+   }else{
+     const pos=locator($('supply').value);if(pos)dot(...pos,m.id,'#a1dfbd');
+   }
+ }
+ if(armed?.which==='pin'){
+   for(const p of graph.parts)for(let i=0;i<p.pins.length;i++){
+     const [x,y]=p.pins[i],pos=el('circle',{cx:x,cy:-y,r:5.8,fill:'#182023',stroke:'#f5d487','stroke-width':1.3,'pointer-events':'all','data-meter-pin':p.id+':'+i});
+     pos.style.cursor='crosshair';pos.append(el('title',{},p.ref+' '+meterPinName(p,i)));
+     pos.onclick=e=>{e.stopPropagation();const m=meterState.items.find(x=>x.id===armed.id);if(!m)return;m.part=p.id;m.pin=i;meterDoneEditing(m);};
+     layer.append(pos);
+   }
+ }
+}
+$('meterAdd').onclick=meterAdd;
+$('meterJump').onclick=()=>{$('meterPanel').scrollIntoView({block:'start'});$('meterType').focus({preventScroll:true});};
+$('meterCancelPick').onclick=()=>{meterState.armed=null;renderMeters();drawMeterOverlay($('schematic'));};
+$('meterPoint').oninput=e=>{meterState.position=Number(e.target.value);renderMeterReadings();};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&meterState.armed){$('meterCancelPick').click();}});
+
+
 function drawWiredSheet(s,g){
  const NS='http://www.w3.org/2000/svg', paper='#182023', ink='#d4e3d9', muted='#bdcac8', netColor='#8dacaa',accent='#88e4c1',guide='#bbccc7';
  s.replaceChildren();s.setAttribute('xmlns',NS);s.classList.add('wired-sheet');s.setAttribute('role','img');
@@ -383,11 +659,11 @@ function drawWiredSheet(s,g){
  , ...[["有源音频带通", [[-35, "偏置与缓冲"], [300, "输入 / 两级有源高通"], [904, "二阶低通 1"], [1224, "二阶低通 2"], [1510, "隔直驱动"]]], ["双比较器窗口报警", [[-80, "输入防护"], [175, "双阈值分压"], [385, "上/下限比较"], [715, "肖特基合并"], [1020, "互补 MOS 输出"]]], ["CMOS 双沿脉冲", [[-145, "输入滤波与 RC 延时"], [500, "NAND 1"], [822, "NAND 2"], [1144, "NAND 3"], [1466, "NAND 4 / 异或"], [1798, "输出驱动"]]]]
  ].find(([t])=>g.sheet.includes(t))?.[1]||[];
  for(let i=0;i<stages.length;i++){const [x,name]=stages[i],to=i+1<stages.length?stages[i+1][0]-20:right-23;L(s,x,top+24,to,top+24,'#465759',1);txt(s,x,top+17,name,10,guide,'start',650)}
- const select=(n)=>{const pick=$( $('role').value);pick.value=n;clearRun();drawSheet()};
+ const select=(n,e,w)=>{if(meterChooseWire(n,e,w))return;const pick=$( $('role').value);pick.value=n;clearRun();drawSheet()};
  const fg=n=>n===$('output').value?accent:netColor;
  const wires=mk('g',{'data-layer':'wires'});
  for(const [x,y,u,v,n] of segs){const l=L(wires,x,y,u,v,fg(n),1.7);mk('title',{},l,n);
- let hit=L(wires,x,y,u,v,'transparent',10);hit.classList.add('wire');hit.style.cursor='crosshair';hit.onclick=()=>select(n)}
+ let hit=L(wires,x,y,u,v,'transparent',10);hit.classList.add('wire');hit.style.cursor='crosshair';hit.dataset.meterNet=n;hit.onclick=e=>select(n,e,{a:[x,-y],b:[u,-v]})}
  // Bare interior crossings: a short break in the horizontal line, no junction dot.
  for(const [x,y,u,v,n] of segs){if(x!==u)continue;for(const [a,b,c,d,m] of segs){if(m===n||b!==d||!((x-a)*(x-c)<0&&(b-y)*(b-v)<0))continue;L(s,x-3.5,b,x+3.5,b,paper,3);L(s,x,b-4,x,b+4,fg(n),1.7)}}
  for(const [k,count] of deg){const [x,y,n]=ends.get(k);if(count+(pinset.has(k)?1:0)>=3)mk('circle',{cx:x,cy:y,r:2.8,fill:fg(n),'pointer-events':'none','data-junction':n})}
@@ -474,7 +750,7 @@ function drawWiredSheet(s,g){
      const update=()=>{const v=source.viewBox.baseVal;clone.style.width=Math.round(v.width*factor)+'px';clone.style.height=Math.round(v.height*factor)+'px';};
      for(const [word,fn] of [['缩小',()=>{factor=Math.max(.5,factor/1.25);update()}],['放大',()=>{factor=Math.min(5,factor*1.25);update()}],['适合宽度',()=>{factor=(pan.clientWidth-3)/source.viewBox.baseVal.width;update()}],['关闭',()=>dlg.close()]]){const b=document.createElement('button');b.type='button';b.textContent=word;b.onclick=fn;row.append(b)}
      document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal();update();};}
- s.style.height='clamp(310px,39vw,480px)';s.style.background=paper;
+ s.style.height='clamp(310px,39vw,480px)';s.style.background=paper;drawMeterOverlay(s);
 }
 
 
@@ -488,7 +764,7 @@ function drawSheet(){
  const anchors=new Map();
  for(const w of graph.wires){let [x,y]=w.a,[u,v]=w.b;let selected=w.net===$('output').value;
  line(s,x,-y,u,-v,selected?'#88e4c1':'#8dacaa',1.3);
- let hit=line(s,x,-y,u,-v,'transparent',8);hit.classList.add('wire');hit.onclick=()=>{$($('role').value).value=w.net;clearRun();drawSheet()};
+ let hit=line(s,x,-y,u,-v,'transparent',8);hit.classList.add('wire');hit.dataset.meterNet=w.net;hit.onclick=e=>{if(meterChooseWire(w.net,e,w))return;$($('role').value).value=w.net;clearRun();drawSheet()};
  if(!anchors.has(w.net))anchors.set(w.net,w.a)}
  for(const p of graph.parts){
  let pins=p.pins;
@@ -519,6 +795,7 @@ function drawSheet(){
  const roles=[['input','源'],['output','探针'],['ground','参考地']].filter(([id])=>$(id).value===n).map(v=>v[1]);
  if(roles.length)s.append(el('circle',{cx:x,cy:-y,r:1.9,fill:'#8be3c4','pointer-events':'none'}));
  let txt=[n,...roles].join(' · ');label(s,x,-y-5,txt,'#90cdb9',6)}
+ drawMeterOverlay(s);
 }
 $('schematic').addEventListener('wheel',event=>{
  if(!graph)return;event.preventDefault();const svg=event.currentTarget,box=svg.viewBox.baseVal;
@@ -546,15 +823,15 @@ function drawPlot(){
  label(s,7,12,'dB','#a2b5b0',10);label(s,698,205,'Hz','#a2b5b0',11);
  history.forEach((r,i)=>{let color=colors[history.length===1?1:i];s.append(el('polyline',{points:r.samples.map(p=>X(p[0])+','+Y(p[1])).join(' '),stroke:color,'stroke-width':2.5,fill:'none'}));let span=document.createElement('span');span.style.borderColor=color;span.textContent=r.name;$('legend').append(span)})}
 $('run').onclick=async()=>{
- let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');
+ let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
- try{let t={project:graph.project,values,pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;
- let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;
+ try{let t={project:graph.project,values,pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;const ms=meterPayload();if(ms.length)t.meters=ms;
+ let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;meterSuccess(r);
  const changed=graph.parts.filter(p=>p.value!==values[p.id]).map(p=>p.ref+' '+values[p.id]);
  r.name='#'+(++serial)+' '+t.output+' / '+t.input+(changed.length?' · '+changed.slice(0,4).join(' · ')+(changed.length>4?' 等':''):'');if(t.analysis==='ac'){history.push(r);history=history.slice(-2)}else{history=[r];const ch=$('channel');const old=ch.value;ch.replaceChildren(new Option('输入与输出电压','both'));r.channels.slice(2).forEach((v,i)=>ch.add(new Option(v.name+' / '+v.unit,String(i+2))));ch.value=[...ch.options].some(o=>o.value===old)?old:'both'}drawPlot();
  $('deck').textContent=r.netlist+'\n\n'+JSON.stringify(r.nodes)+'\n\n'+r.log.join('\n');$('result').textContent=t.analysis!=='ac'?('输出 '+rangeText(r.samples.map(p=>p[2]))+' V'):activeDemo?.advanced?acPeak(r.samples):r.cutoff===null?'未检出单一低通截止点':r.cutoff.toFixed(2)+' Hz';
  status('完成 · '+r.samples.length+(t.analysis==='ac'?' 个频点':' 个采样点'));
- }catch(e){if(token===epoch){status(e.message,true);$('result').textContent='本次运行失败';history=[];drawPlot()}}
+ }catch(e){if(token===epoch){meterDirty();status(e.message,true);$('result').textContent='本次运行失败';history=[];drawPlot()}}
  finally{if(token===epoch)$('run').disabled=false}};
 for(const k of sweepFields.filter(key=>key!=='analysis'))$(k).onchange=()=>{clearRun();drawSheet()};
 function acPeak(rows){

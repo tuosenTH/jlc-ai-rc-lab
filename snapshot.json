@@ -1,7 +1,7 @@
 {
-  "time_of_evidence": "2026-12-09T01:47:43+08:00",
-  "title": "电压、电流和功率仪表后端",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。仪表求解代码的验收副本。",
+  "time_of_evidence": "2026-12-09T01:48:41+08:00",
+  "title": "仪表面板集成",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。仪表接到工作台，未合并后续虚拟仪器。",
   "matched_files": [
     {
       "name": "circuit.py",
@@ -9,7 +9,11 @@
     },
     {
       "name": "index.html",
-      "sha256": "10549efb725c5ac019c679831e9f8b036baa504bc94341d71d780139b6d02398"
+      "sha256": "4dd1af926456528a5ac5e27e810676e18a3c0f27bcd6b40c1e28790a76252eea"
+    },
+    {
+      "name": "launch_preview.py",
+      "sha256": "ccad6f2a7c6e1ca2c1f18218023cf44620235187cd6057496a1774ac65aad8c2"
     },
     {
       "name": "model_lab.html",
@@ -52,10 +56,6 @@
       "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
     },
     {
-      "name": "verify_meters.py",
-      "sha256": "cf66a4a686812e55933a797b576130c8f9ad4a7eec7d0b791b878a1e12d0d5d2"
-    },
-    {
       "name": "verify_powered.py",
       "sha256": "4b36c166952436b6c48337039976b669bdc29cb21c70a59ff6c33b205cf40a4b"
     },
@@ -69,7 +69,7 @@
     }
   ],
   "changed_since_prior_capture": [
-    "solver.py",
-    "verify_meters.py"
+    "index.html",
+    "launch_preview.py"
   ]
 }
