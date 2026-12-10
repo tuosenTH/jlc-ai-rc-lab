@@ -1,0 +1,142 @@
+"""Local RC schematic viewer and analysis service; runs each solver in a fresh process."""
+import argparse
+import base64
+import csv
+import hashlib
+import io
+import json
+import secrets
+import subprocess
+import sys
+import threading
+from collections import OrderedDict
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from circuit import parse_project,CATALOG
+
+ROOT=Path(__file__).resolve().parent
+projects=OrderedDict()
+candidates=OrderedDict()
+# Preserve serialized project/model mutations while pages load independently.
+post_lock=threading.Lock()
+
+class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        # Browsers may open a connection before sending a request.
+        self.request.settimeout(15)
+        super().setup()
+
+    def reply(self,status,data,mime):
+        self.send_response(status)
+        self.send_header('Content-Type',mime)
+        self.send_header('Content-Length',str(len(data)))
+        self.send_header('Cache-Control','no-store')
+        self.end_headers();self.wfile.write(data)
+
+    def do_GET(self):
+        path=urlsplit(self.path).path
+        if path=='/':
+            return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/model-lab':
+            return self.reply(200,(ROOT/'model_lab.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/model-lab/capabilities':
+            import importlib.util,os
+            folder=Path(os.environ.get('RC_LAB_READER',str(ROOT/'work/model-reader')))
+            reader=all((folder/name).is_file() for name in ('model.safetensors','revision.txt','config.json')) and all(importlib.util.find_spec(x) for x in ('torch','transformers'))
+            return self.reply(200,json.dumps({'reader_available':bool(reader)}).encode(),'application/json')
+        if path=='/model-lab/samples':
+            from sheet_service import snapshots
+            items=[{k:p[k] for k in ('code','mpn','brand','category','url')} for p in snapshots()]
+            return self.reply(200,json.dumps(items,ensure_ascii=False).encode(),'application/json')
+        if path=='/model-lab/results.csv':
+            return self.reply(200,(ROOT/'datasheet_lab'/'170款逐项验证.csv').read_bytes(),'text/csv; charset=utf-8')
+        if path=='/models.csv':
+            stream=io.StringIO()
+            writer=csv.writer(stream)
+            writer.writerow(['匹配型号','模型类型','来源文件','起始行','SHA-256','直流扫描起点输出 V','直流扫描终点输出 V'])
+            for name,m in sorted(CATALOG.items()):
+                writer.writerow([name,m['type'],m['source'],m['line'],m['sha256'],*m['dc_endpoints_V']])
+            return self.reply(200,stream.getvalue().encode('utf-8-sig'),'text/csv; charset=utf-8')
+        if path in {'/examples/'+p.name for p in (ROOT/'examples').glob('*.eprj')}:
+            return self.reply(200,(ROOT/path[1:]).read_bytes(),'application/octet-stream')
+        self.send_error(404)
+
+    def do_POST(self):
+        try:
+            origin=self.headers.get('Origin')
+            if origin and urlsplit(origin).netloc!=self.headers.get('Host'):raise ValueError('请求来源无效')
+            if self.headers.get('Host','').split(':')[0] not in ('localhost','127.0.0.1'):raise ValueError('仅支持本地请求')
+            size=int(self.headers.get('Content-Length',0))
+            if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
+            raw=self.rfile.read(size)
+            with post_lock:
+                if self.path=='/import':
+                    from sheet_service import restore_local
+                    graph=restore_local(parse_project(raw))
+                    graph['source_sha256']=hashlib.sha256(raw).hexdigest()
+                    key=secrets.token_urlsafe(16);projects[key]=graph
+                    if len(projects)>16:projects.popitem(last=False)
+                    result={'project':key,**graph}
+                elif self.path=='/model-lab/build':
+                    from sheet_service import lookup,execute
+                    task=json.loads(raw);p=lookup(task['query'])
+                    pdf=None
+                    if task.get('pdf_data'):
+                        pdf=base64.b64decode(task['pdf_data'],validate=True)
+                    elif task.get('linked_pdf'):
+                        from urllib.parse import urlsplit as split
+                        import requests
+                        uri=p['pdf']
+                        if split(uri).scheme!='https' or split(uri).hostname not in ('atta.szlcsc.com','jlc-prod-smt.oss-eu-central-1.aliyuncs.com'):
+                            raise ValueError('该来源未提供可自动读取的 PDF，可选择本地手册')
+                        with requests.get(uri,stream=True,allow_redirects=False,timeout=(8,20)) as response:
+                            response.raise_for_status()
+                            buf=bytearray()
+                            for piece in response.iter_content(65536):
+                                buf.extend(piece)
+                                if len(buf)>16_000_000:raise ValueError('PDF 超过 16 MB')
+                            pdf=bytes(buf)
+                    result=execute(p,task.get('ai',True),pdf)
+                    token=secrets.token_urlsafe(16);candidates[token]=result
+                    if len(candidates)>32:candidates.popitem(last=False)
+                    result=result|{'candidate':token}
+                    if task.get('project') and task.get('part'):
+                        from sheet_service import binding_preview
+                        result['binding_preview']=binding_preview(projects.get(task['project']),task['part'],result)
+                elif self.path=='/model-lab/save':
+                    from sheet_service import save_local
+                    item=candidates[json.loads(raw)['candidate']]
+                    save_local(item);result={'saved':item['product']['code']}
+                elif self.path=='/model-lab/apply':
+                    from sheet_service import apply_candidate
+                    task=json.loads(raw);key=task['project']
+                    g=apply_candidate(projects[key],task['part'],candidates[task['candidate']])
+                    projects[key]=g;result={'project':key,**g}
+                elif self.path=='/sweep':
+                    task=json.loads(raw)
+                    task['graph']=projects[task.pop('project')]
+                    worker=subprocess.run([sys.executable,str(ROOT/'solver.py')],input=json.dumps(task),capture_output=True,text=True,timeout=25)
+                    if worker.returncode:raise ValueError('ngspice 进程异常终止')
+                    result=json.loads(worker.stdout)
+                    if 'error' in result:raise ValueError(result['error'])
+                    run_id=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(4)
+                    result['run_id']=run_id
+                    folder=ROOT/'runs'
+                    folder.mkdir(exist_ok=True)
+                    evidence={'task':task,'result':result,'columns':result.get('columns',['Hz','gain_dB','Vin_real','Vin_imag','Vout_real','Vout_imag'])}
+                    (folder/(run_id+'.json')).write_text(json.dumps(evidence,ensure_ascii=False),encoding='utf8')
+                else:
+                    return self.send_error(404)
+                self.reply(200,json.dumps(result,ensure_ascii=False).encode(),'application/json')
+        except Exception as exc:
+            self.reply(400,json.dumps({'error':str(exc)},ensure_ascii=False).encode(),'application/json')
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--port',type=int,default=8767)
+    args=parser.parse_args()
+    server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    print(f'RC Lab: http://127.0.0.1:{args.port}',flush=True)
+    server.serve_forever()

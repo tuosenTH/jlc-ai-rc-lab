@@ -2,22 +2,123 @@
 *{box-sizing:border-box}body{margin:0;color:#e2e7eb;background:#111719;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main,header>div{max-width:1280px;margin:auto;padding:0 32px}header{border-bottom:1px solid #384043;background:#182023}header>div{display:flex;height:68px;align-items:center;gap:16px}header strong{font:700 23px Consolas,monospace;color:#8bdec4}header small{color:#bccac9}h1{font-size:30px;letter-spacing:.02em;margin:24px 0 4px}h2{font-size:18px;margin:0}button,select,input{font:inherit;color:inherit}button,select,input{background:#222c30;border:1px solid #465254;border-radius:5px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:#87d9bf}button:disabled{opacity:.48;cursor:default}.primary{background:#8bdec4;color:#102d24;border-color:transparent;font-weight:700}.bar,.heading,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{margin:15px 0}.heading{justify-content:space-between;margin-bottom:12px}.mono,output{font-family:Consolas,monospace}#status{color:#9daead;min-height:24px}.error{color:#ffb5a4!important}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}section,aside{background:#1b2326;border:1px solid #364347;border-radius:9px;padding:17px;margin-bottom:16px}.sheet{background-color:#182023;background-image:radial-gradient(#344346 1px,transparent 1px);background-size:14px 14px;border-radius:5px}.sheet svg{height:250px}svg{display:block;width:100%;touch-action:manipulation}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:#bac8c9;font-size:13px;margin:8px 0}label select,label input{margin-top:4px;width:100%;color:#fff}button.primary{width:100%;margin-top:12px}.parts{margin-top:20px}#result{font-size:18px;color:#90e5c7}summary{cursor:pointer;color:#b1c6c2}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b3caca}.actions{font-size:13px}a{color:#8bdec4}#plot{height:240px}.over{outline:2px dashed #8bdec4}.wire{cursor:crosshair}.key{font-size:12px;color:#c4cece}#legend{display:flex;gap:16px;flex-wrap:wrap}#legend span{border-left:3px solid;padding-left:7px}.bar button{padding:6px 13px}small{color:#abbab9}@media(max-width:800px){main,header>div{padding:0 12px}.layout{grid-template-columns:1fr}.sheet svg{height:200px}}
 #missingGuide{margin:0 0 16px;padding:12px 16px;border-left:3px solid #ecb87d;background:#26302e}
 #missingGuide p{margin:2px 0 8px;color:#d2dcd8}#missingGuide button{margin:2px 8px 0 0}
-#demoMissing{color:#b1ead7}#modelIntro{margin:2px 0 12px;color:#bdcac8} 
+#sampleNote{margin:-6px 0 15px}#demoMissing{color:#b1ead7}#modelIntro{margin:2px 0 12px;color:#bdcac8} 
 </style></head><body><header><div><strong>RC LAB</strong><span>原理图仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1>电路仿真工作台</h1><p id="modelIntro">导入电路，设置激励，查看真实求解波形。第一次遇到缺模型？ <button id="demoMissing">试走一遍：给 D1 补模型</button>　<a href="/model-lab" target="_blank" rel="noopener">单独测试一个料号</a></p>
-<div class="bar"><button id="pick">导入 .eprj</button><input hidden type="file" id="file" accept=".eprj"><select id="demo"><option value="">打开样例…</option><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></select><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
+<div class="bar"><button id="pick">导入 .eprj</button><input hidden type="file" id="file" accept=".eprj"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup></select><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
+<p id="sampleNote" class="key" hidden></p>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
 <div class="layout"><div><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions"><label>点击走线设置 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><div class="sheet"><svg id="schematic" aria-label="仿真原理图"></svg></div></section>
 <section><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
 <details><summary>本次仿真网表与求解日志</summary><pre id="deck"></pre></details></div><aside><h2>测试条件</h2><label>分析方式<select id="analysis"><option value="ac">交流扫频</option><option value="tran">瞬态波形</option><option value="dc">直流扫描</option></select></label><div class="fields"><label>输入节点<select id="input"></select></label><label>输出节点<select id="output"></select></label></div><label>参考地<select id="ground"></select></label>
 <div id="acFields"><div class="fields"><label>起始频率 / Hz<input id="start" type="number" value="10"></label><label>终止频率 / Hz<input id="stop" type="number" value="100000"></label></div><small>交流激励 1 V · 每十倍频程 100 点</small></div>
 <div id="tranFields" hidden><label>激励波形<select id="wave"><option value="sin">正弦</option><option value="pulse">方波</option></select></label>
-<div class="fields"><label>频率 / Hz<input id="hz" type="number" value="1000"></label><label>峰值幅度 / V<input id="amplitude" type="number" step="any" value="2"></label></div></div>
+<div class="fields"><label>频率 / Hz<input id="hz" type="number" value="1000"></label><label>峰值幅度 / V<input id="amplitude" type="number" step="any" value="2"></label></div><label>仿真周期数 / 1–20<input id="cycles" type="number" min="1" max="20" step="1" value="3"></label></div>
 <label id="biasField">输入偏置 / V<input id="bias" type="number" step="any" value="0"></label>
 <div id="dcFields" hidden><div class="fields"><label>扫描起点 / V<input id="dc_start" type="number" value="0"></label><label>扫描终点 / V<input id="dc_stop" type="number" value="5"></label></div></div>
 <div class="fields"><label>独立供电节点<select id="supply"></select></label><label>电源 / V<input id="supply_V" type="number" step="any" value="5"></label></div><h2 class="parts">元件参数</h2><a class="key" href="/models.csv" download="已验证型号.csv">下载支持型号清单</a><div id="values"></div><button class="primary" id="run" disabled>运行扫频</button><small>保留最近两次成功运行的曲线供比较</small></aside></div></main>
 <script>
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
-let graph=null,history=[],epoch=0,serial=0;
+let graph=null,history=[],epoch=0,serial=0,demoTicket=0,activeDemo=null;
+const complexDemos=Object.freeze({
+ "10A-twin-T-notch": {
+  "title": "双 T 陷波器",
+  "count": 10,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "ac",
+   "start": 100,
+   "stop": 10000
+  },
+  "measure": "三频点比较：1.59 kHz 附近抑制，100 Hz 和 10 kHz 通过。"
+ },
+ "10B-envelope-detector": {
+  "title": "二极管包络检波",
+  "count": 10,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "tran",
+   "wave": "sin",
+   "hz": 10000,
+   "amplitude": 2,
+   "bias": 0,
+   "cycles": 20
+  },
+  "measure": "10 kHz 单频正弦用于观察整流取峰及输出纹波，不是 AM 包络跟踪测试。"
+ },
+ "20A-bjt-audio-amplifier": {
+  "title": "两级共射音频放大器",
+  "count": 20,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "ac",
+   "start": 10,
+   "stop": 100000,
+   "supply": "VCC",
+   "supply_V": 9
+  },
+  "measure": "9 V 供电下测 1 kHz 小信号增益和相位；不等于大信号不削顶。"
+ },
+ "20B-diode-compressor": {
+  "title": "对称三段二极管软压缩",
+  "count": 20,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "dc",
+   "dc_start": -5,
+   "dc_stop": 5
+  },
+  "measure": "直流扫描比较零点附近增益、大信号增益和正负对称性。"
+ },
+ "30A-bjt-schmitt": {
+  "title": "三管施密特整形器",
+  "count": 30,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "tran",
+   "wave": "sin",
+   "hz": 80,
+   "amplitude": 2.9,
+   "bias": 3,
+   "cycles": 4,
+   "supply": "VCC",
+   "supply_V": 5
+  },
+  "measure": "正弦升/降沿分别取输出中点的输入电压，验证滞回和输出电平摆幅。"
+ },
+ "30B-six-stage-multiplier": {
+  "title": "六级二极管电容倍压链",
+  "count": 30,
+  "settings": {
+   "input": "IN",
+   "output": "OUT",
+   "ground": "GND",
+   "analysis": "tran",
+   "wave": "sin",
+   "hz": 1000,
+   "amplitude": 3,
+   "bias": 0,
+   "cycles": 20
+  },
+  "measure": "在 3 V 峰值输入下比较第 5 周期与末周期的输出电平，确认充电上升和倍压；不将 20 周期称为稳态。"
+ }
+});
+const oldDemos=Object.freeze({
+ 'Datasheet-rectifier':'Datasheet-rectifier','Diode-rectifier':'Diode-rectifier',
+ 'BJT-common-emitter':'BJT-common-emitter','BJT-switch':'BJT-common-emitter','BJT-PNP':'BJT-PNP',
+ 'RC-lowpass':'RC-lowpass','RC-lowpass-200n':'RC-lowpass-200n','RC-highpass':'RC-highpass'
+});
+const sweepFields=['input','output','ground','start','stop','analysis','supply','supply_V','wave',
+                   'hz','amplitude','bias','dc_start','dc_stop','cycles'];
 const colors=['#e9ac72','#86e3c2'];
 function el(tag,attrs={},str){let n=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(str!==undefined)n.textContent=str;return n}
 function line(s,x1,y1,x2,y2,color,width=1){let n=el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});s.append(n);return n}
@@ -25,7 +126,9 @@ function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:colo
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
 function clearRun(){epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent=''}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
-async function loadFile(blob,name,updated=null){
+async function loadFile(blob,name,updated=null,sample=null){
+ activeDemo=sample;
+ const note=$('sampleNote');note.hidden=!sample?.measure;note.textContent=sample?.measure||'';
  $('guideActions').replaceChildren();$('missingGuide').hidden=true;
  const ticket=++epoch;graph=null;history=[];drawPlot();$('schematic').replaceChildren();$('values').replaceChildren();$('deck').textContent='';$('run').disabled=true;$('result').textContent='待运行';for(let k of ['input','output','ground'])$(k).replaceChildren();
  try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;$('title').textContent=name+' / '+g.sheet;
@@ -34,7 +137,10 @@ async function loadFile(blob,name,updated=null){
  const supply=$('supply');supply.replaceChildren(new Option('无',''));g.nets.forEach(n=>supply.add(new Option(n,n)));supply.value=g.nets.includes('VCC')?'VCC':'';
  const active=g.parts.find(p=>p.kind==='Q'||p.kind==='D');
  $('analysis').value=active?'tran':'ac';$('bias').value=active?.kind==='Q'?(active.model_type==='PNP'?4:1):0;
- $('amplitude').value=active?.kind==='Q'?.03:2;$('wave').value='sin';$('hz').value=1000;$('supply_V').value=5;modeControls();
+ $('amplitude').value=active?.kind==='Q'?.03:2;$('wave').value='sin';$('hz').value=1000;$('supply_V').value=5;
+ $('start').value=10;$('stop').value=100000;$('dc_start').value=0;$('dc_stop').value=5;$('cycles').value=3;
+ if(sample)for(const k of sweepFields)if(Object.hasOwn(sample.settings,k))$(k).value=sample.settings[k];
+ modeControls();
  for(const p of g.parts){let l=document.createElement('label');l.textContent=p.ref;let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q'].includes(p.kind);inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
  if(p.unresolved?.length){
    const btn=document.createElement('button');btn.textContent=p.ref+' · 查资料并生成候选模型';
@@ -56,7 +162,7 @@ async function loadFile(blob,name,updated=null){
  status(g.issues.join('；')||('已导入 '+g.parts.length+' 个元件 · '+g.nets.length+' 个网络'),!!g.issues.length);drawSheet();$('run').disabled=!!g.issues.length;
  }catch(e){if(ticket===epoch){status(e.message,true);$('title').textContent='导入失败'}}}
 window.addEventListener('message',e=>{if(e.origin===location.origin && e.data?.bound?.project===graph?.project && graph){
-   loadFile(null,$('title').textContent.split(' / ')[0],e.data.bound)
+   loadFile(null,$('title').textContent.split(' / ')[0],e.data.bound,activeDemo)
  }});
 function drawSheet(){
  if(!graph)return;let s=$('schematic');s.replaceChildren();let pts=graph.wires.flatMap(w=>[w.a,w.b]).concat(graph.parts.flatMap(p=>[[p.x,p.y],...p.pins]));
@@ -118,15 +224,14 @@ function drawPlot(){
 $('run').onclick=async()=>{
  let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
- try{let t={project:graph.project,values,pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(let k of ['input','output','ground','start','stop'])t[k]=$(k).value;
- for(const k of ['analysis','supply','supply_V','wave','hz','amplitude','bias','dc_start','dc_stop'])t[k]=$(k).value;
+ try{let t={project:graph.project,values,pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;
  let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;
  r.name='#'+(++serial)+' '+t.output+' / '+t.input+' · '+graph.parts.map(p=>p.ref+' '+values[p.id]).join(' · ');if(t.analysis==='ac'){history.push(r);history=history.slice(-2)}else{history=[r];const ch=$('channel');const old=ch.value;ch.replaceChildren(new Option('输入与输出电压','both'));r.channels.slice(2).forEach((v,i)=>ch.add(new Option(v.name+' / '+v.unit,String(i+2))));ch.value=[...ch.options].some(o=>o.value===old)?old:'both'}drawPlot();
  $('deck').textContent=r.netlist+'\n\n'+JSON.stringify(r.nodes)+'\n\n'+r.log.join('\n');$('result').textContent=t.analysis!=='ac'?('输出 '+rangeText(r.samples.map(p=>p[2]))+' V'):r.cutoff===null?'未检出单一低通截止点':r.cutoff.toFixed(2)+' Hz';
  status('完成 · '+r.samples.length+' 个频点');
  }catch(e){if(token===epoch){status(e.message,true);$('result').textContent='本次运行失败';history=[];drawPlot()}}
  finally{if(token===epoch)$('run').disabled=false}};
-for(const k of ['input','output','ground','start','stop','supply','supply_V','wave','hz','amplitude','bias','dc_start','dc_stop'])$(k).onchange=()=>{clearRun();drawSheet()};
+for(const k of sweepFields.filter(key=>key!=='analysis'))$(k).onchange=()=>{clearRun();drawSheet()};
 function rangeText(v){return Math.min(...v).toPrecision(4)+' ～ '+Math.max(...v).toPrecision(4)}
 function modeControls(){
  const mode=$('analysis').value;
@@ -172,16 +277,26 @@ function drawSignal(svg){
  $('cursor').textContent='移动到曲线上可查看该点的电压、电流'+(r.analysis==='dc'?'与偏置状态':'');
 
 }
-$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{let f=e.target.files[0];if(f)loadFile(f,f.name);e.target.value=''};
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{let f=e.target.files[0];if(f){++demoTicket;loadFile(f,f.name)}e.target.value=''};
 $('demoMissing').onclick=()=>{$('demo').value='Datasheet-rectifier';$('demo').dispatchEvent(new Event('change'))};
 $('demo').onchange=async e=>{
  const choice=e.target.value;if(!choice)return;
- const name=choice==='BJT-switch'?'BJT-common-emitter':choice;
- const example=await fetch('/examples/'+name+'.eprj');
- await loadFile(await example.blob(),name);
- if(choice==='BJT-switch'&&graph){$('bias').value=2.5;$('amplitude').value=2.5;$('wave').value='pulse'}
  e.target.value='';
+ const preset=Object.hasOwn(complexDemos,choice)?complexDemos[choice]:null;
+ const legacy=Object.hasOwn(oldDemos,choice)?oldDemos[choice]:null;
+ if(!preset&&!legacy)return;
+ const exampleKey=preset?choice:legacy;
+ const ticket=++demoTicket;
+ status('正在读取内置样例…');
+ try{
+   const response=await fetch('/examples/'+exampleKey+'.eprj');
+   if(!response.ok)throw Error('无法读取内置样例，请刷新或重新选择。');
+   const blob=await response.blob();
+   if(ticket!==demoTicket)return;
+   const settings=preset||(choice==='BJT-switch'?{settings:{bias:2.5,amplitude:2.5,wave:'pulse'}}:null);
+   await loadFile(blob,preset?.title||legacy,null,settings);
+ }catch(e){if(ticket===demoTicket)status(e.message,true)}
 };
 
-document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')};document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');let f=e.dataTransfer.files[0];if(f)loadFile(f,f.name)};document.ondragleave=()=>document.body.classList.remove('over');drawPlot();
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')};document.ondrop=e=>{e.preventDefault();document.body.classList.remove('over');let f=e.dataTransfer.files[0];if(f){++demoTicket;loadFile(f,f.name)}};document.ondragleave=()=>document.body.classList.remove('over');drawPlot();
 </script></body></html>
