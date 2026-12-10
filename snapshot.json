@@ -1,29 +1,34 @@
 {
-  "time_of_evidence": "2026-12-10T01:04:06+08:00",
-  "title": "按厂家核对跳线前",
-  "note": "局部回滚包，只保留求解与网页源码。",
+  "time_of_evidence": "2026-12-10T01:22:17+08:00",
+  "title": "I²C 自动诊断闭环接入前",
+  "note": "局部回滚包。",
   "matched_files": [
     {
-      "name": "pcb_native_copper_export.py",
-      "sha256": "8c5ef5e8212cae0ea38bf9790118d56f6d970510d3402335625ce4b57b28cefd"
+      "name": "contest_intent.py",
+      "sha256": "7fba413d1a7d6d63fad32081e197d8ad9195a72799f3076ef500a9e8d064b3df"
     },
     {
-      "name": "pcb_whole_native.py",
-      "sha256": "3b4f93d445447995c7c8a36c7ef2a9916d008ec3f48936381482654bdbfc32c9"
+      "name": "contest_circuit.py",
+      "sha256": "54184f1932c640deabf573073979477cb3ab2dc4f240b7b9bb4d3997779e96e8"
     },
     {
-      "name": "pcb_whole_web.py",
-      "sha256": "ff4afef1a5983644600a20d48e58ab1f5042c46fbb95200e2d284eaea90ad5bb"
+      "name": "contest_assistant.html",
+      "sha256": "e47ab730fd01374084595fa876a82a50bcab966642f84064af19d76961d962c8"
     },
     {
-      "name": "pcb_whole.html",
-      "sha256": "ebc4cba03d8e47770634694ac1f520242ced6bab4622a47c58516dd4879f075d"
+      "name": "contest_assistant.py",
+      "sha256": "783c276433ac321a180ac22396f7b94f91aaa6bf6bd1d5f30d0956787ae79d8e"
+    },
+    {
+      "name": "server.py",
+      "sha256": "2d5531cccb2deae7805c766266ae8e75b752bad6a611c6f676336a2653ae3de3"
     }
   ],
   "changed_since_prior_capture": [
-    "pcb_native_copper_export.py",
-    "pcb_whole_native.py",
-    "pcb_whole_web.py",
-    "pcb_whole.html"
+    "contest_intent.py",
+    "contest_circuit.py",
+    "contest_assistant.html",
+    "contest_assistant.py",
+    "server.py"
   ]
 }

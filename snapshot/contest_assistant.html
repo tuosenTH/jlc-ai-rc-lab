@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>目标仿真 · RC Lab</title>
+<style>
+:root{font:15px/1.52 system-ui,"Microsoft YaHei",sans-serif;color:#182b45;background:#edf2f8;--line:#ccd8e6;--accent:#225dbb}*{box-sizing:border-box}body{margin:0}header{background:#245eb7;color:white;padding:.65rem max(1rem,calc((100% - 1240px)/2));display:flex;gap:1.5rem;align-items:center}header a{color:white}main{max-width:1240px;margin:auto;padding:1.1rem}h1{font-size:1.65rem;margin:.15rem 0}h2{font-size:1.14rem;margin:0 0 .8rem}p{margin:.45rem 0 .8rem}small,.muted{color:#506681}section{border:1px solid var(--line);border-radius:7px;background:white;padding:1.1rem;min-width:0} .split{display:grid;grid-template-columns:minmax(300px, .85fr) minmax(0,1.35fr);gap:.9rem;margin-top:1rem}.left{display:grid;gap:.9rem;align-content:start}label{display:block;margin:.5rem 0 .2rem;font-weight:600}input,textarea,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:#fff;padding:.43rem .57rem;min-width:0}input:not([type=file]),textarea,select{width:100%}input[type=file]{max-width:100%}textarea{min-height:5.2rem;resize:vertical}button,.button{cursor:pointer;background:#f0f5fc;display:inline-block;margin:.15rem .25rem .15rem 0}.primary{color:white;background:var(--accent);border-color:var(--accent)}button:disabled{opacity:.55;cursor:not-allowed}details{padding:.35rem 0}summary{cursor:pointer}pre{margin:.45rem 0;max-height:25rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#eff4fa;padding:.7rem}.status{padding:.55rem .7rem;border-left:3px solid #6585ad;background:#edf4fb;white-space:pre-wrap}.status[data-kind="good"]{border-color:#148351;background:#eff8f2}.status[data-kind="warn"]{border-color:#c47b10;background:#fff6e4}dl{display:grid;grid-template-columns:minmax(115px,1fr) 1.2fr;gap:.25rem .8rem}dt,dd{margin:0;overflow-wrap:anywhere}article{border-top:1px solid var(--line);padding:.6rem 0}svg{width:100%;height:auto}.cases{display:flex;flex-wrap:wrap;gap:.25rem}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .55rem}.hint{font-size:.92rem}.head{display:flex;justify-content:space-between;gap:1rem;align-items:start}@media(max-width:780px){.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.head{display:block}}
+</style>
+<header><strong>RC LAB</strong><a href="/">仿真工作台</a><a href="/editor">原理图编辑</a></header><main>
+<div class="head"><div><h1>按目标运行仿真</h1><p class="muted">选工程、确认测点和工况，再运行。结果只写入仿真报告，不修改源工程。</p></div></div>
+<div class="split"><div class="left">
+<section><h2>1　选择工程</h2><div class="cases"><button data-demo="rc">RC 低通</button><button data-demo="i2c">I²C 上升沿</button><button data-demo="pcb">PCB 走线压降</button></div>
+<details><summary>导入自己的工程</summary>
+<label for="input">单文件：原理图 .eprj / .eprj2，或 PCB .kicad_pcb / .epcb2</label><input id="input" type="file" accept=".eprj,.eprj2,.kicad_pcb,.epcb2">
+<label for="folder">原生 .eprj3 工程目录（原理图）</label><input id="folder" type="file" webkitdirectory multiple>
+</details><div id="padPicker"></div><div id="revisionBox" hidden><label for="revision">可选：对照的改版 PCB（相同测点及工况）</label><input id="revision" type="file" accept=".kicad_pcb,.epcb2,.eprj2"><small id="revisionInfo"></small></div><p id="projectInfo" class="muted">请先选择一个工程。</p></section>
+<section><h2>2　描述要验证的问题</h2><label for="q">中文问题</label><textarea id="q" placeholder="例如：比较 4.7 kΩ 和 2.2 kΩ 上拉，SDA 的上升时间是否小于 300 ns？"></textarea><label for="provider">任务解析方式</label><select id="provider"><option value="rules">本地规则（不调用大模型）</option><option value="local_qwen">本地 Qwen（提议，程序校验）</option></select>
+<details id="conditions"><summary>测点和工况</summary><div id="fields" class="form-grid"></div></details>
+<button id="parse" class="primary" disabled>检查测试任务</button><p class="status" id="taskStatus" role="status">不会自动运行。</p>
+<details><summary>结构化任务</summary><pre id="taskView"></pre></details>
+<button id="save" disabled>下载测试任务</button><label for="replay">加载已保存的测试任务</label><input id="replay" type="file" accept=".json"></section>
+</div><section><div class="head"><h2>3　仿真结果</h2><button id="run" class="primary" disabled>确认工况并运行</button></div><p class="status" id="runStatus" role="status">待运行。通过只代表报告中明确列出的指标。</p>
+<div id="output"></div><p><a id="evidence" hidden>下载完整运行证据</a></p></section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
+const defs={
+rc_cutoff:[['input_net','输入网络'],['output_net','输出网络'],['ground_net','参考地网络'],['resistor_ref','电阻位号'],['capacitor_ref','电容位号'],['capacitance_candidates_nF','候选电容 (nF，逗号分开)','list']],
+i2c_rise:[['signal_net','受测网络'],['ground_net','参考地网络'],['pullup_ref','上拉电阻位号'],['supply_V','供电 (V)','number'],['bus_capacitance_pF','总线电容 (pF)','number'],['pullup_candidates_ohm','候选阻值 (Ω，逗号分开)','list'],['limit_ns','上升时间上限 (ns)','number']],
+pcb_dc:[['source_pad','源正极焊盘'],['load_pad','负载正极焊盘'],['source_ground_pad','源地焊盘'],['load_ground_pad','负载地焊盘'],['supply_V','供电 (V)','number'],['load_A','负载电流 (A)','number'],['copper_um','铜厚 (μm)','number'],['target_min_V','负载最低电压 (V)','number'],['segment_only','只测供电走线（不推断实际负载电压）','bool']]
+};
+const prompts={rc:'比较 RC 低通的截止频率，电容用 100 nF 和 200 nF',i2c:'3.3 V I²C 快速模式，SDA 电容 100 pF，对比 4.7 kΩ 和 2.2 kΩ 上拉，检查上升时间',pcb:'比较 PCB 供电走线压降，3.3 V，负载 0.5 A，铜厚 35 µm，最低电压 3.25 V'};
+const demoKind={rc:'rc_cutoff',i2c:'i2c_rise',pcb:'pcb_dc'};
+const names={ready:'待确认',needs_input:'缺工况或测点',invalid:'任务无效',passed:'达标',pass:'达标',over_limit:'超限',fail:'未达标',completed:'计算完成',ok:'计算完成',solver_failed:'求解失败',insufficient:'资料不足',blocked:'不能计算'};
+let selection=null, task=null,receipt=null,busy=false,graph=null,kind='',revision=null;
+function clearTask(){task=null;receipt=null;$('taskView').textContent='';$('save').disabled=true;$('run').disabled=true}
+function state(id,text,type){const n=$(id);n.textContent=text;n.dataset.kind=type||''}
+function renderFields(){const box=$('fields');box.replaceChildren();const chooser=node('select');chooser.id='kind';chooser.append(new Option('按问题自动判断',''));for(const [k,v] of Object.entries({rc_cutoff:'RC 截止频率',i2c_rise:'I²C 上升沿',pcb_dc:'PCB 直流压降'}))chooser.append(new Option(v,k));chooser.value=kind;const l=node('label','分析类型');l.htmlFor='kind';box.append(l,chooser);chooser.onchange=()=>{kind=chooser.value;clearTask();renderFields()};for(const [key,title,type] of defs[kind]||[]){const wrap=node('div');const id='f_'+key;const label=node('label',title);label.htmlFor=id;const input=node('input');input.id=id;if(type==='bool'){input.type='checkbox'}else if(type==='number'){input.type='number';input.step='any'}else {input.type='text';if(graph){const options=key.endsWith('_net')?(Array.isArray(graph.nets)?graph.nets.map(x=>typeof x==='string'?x:x.name):Object.keys(graph.nets||{})):key.endsWith('_ref')?(graph.parts||[]).map(x=>x.ref):key.endsWith('_pad')?(graph.pcb?.pads||[]).map(x=>x.ref&&x.number!=null?x.ref+'.'+x.number:x.id):[];if(options.length){const dl=node('datalist');dl.id='l_'+key;for(const x of [...new Set(options.filter(Boolean))].slice(0,3000))dl.append(new Option('',x));input.setAttribute('list',dl.id);wrap.append(dl)}}}input.addEventListener('input',clearTask);wrap.append(label,input);box.append(wrap)}}
+function drawPadPicker(){
+ const host=$('padPicker');host.replaceChildren();const all=graph?.pcb?.pads;
+ if(!Array.isArray(all)||!all.length)return;
+ const d=node('details');d.append(node('summary','用 PCB 焊盘选测点'));
+ const role=node('select');role.setAttribute('aria-label','测点用途');
+ for(const [key,label] of defs.pcb_dc.slice(0,4))role.append(new Option(label,key));
+ const filter=node('input');filter.placeholder='按位号、焊盘或网络筛选';filter.setAttribute('aria-label','筛选 PCB 焊盘');
+ const hit=node('div');const message=node('small','先选测点用途，再点对应焊盘。');
+ function show(){
+  hit.replaceChildren();const q=filter.value.trim().toLowerCase();const matching=all.filter(p=>p.ref&&p.number!=null&&(!q||[p.ref,p.number,p.net,p.ref+'.'+p.number].join(' ').toLowerCase().includes(q)));
+  const pads=matching.slice(0,450).filter(p=>Array.isArray(p.at)&&p.at.every(Number.isFinite));
+  if(!pads.length){hit.append(node('p','没有匹配焊盘。'));return}
+  if(matching.length>450)hit.append(node('small','先筛选以定位其他焊盘；此处最多显示前 450 个。'));
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 480 235');svg.setAttribute('aria-label','按位置选择 PCB 焊盘');
+  const xx=pads.map(x=>x.at[0]), yy=pads.map(x=>x.at[1]), x0=Math.min(...xx), y0=Math.min(...yy), scale=Math.min(442/Math.max(1,Math.max(...xx)-x0),195/Math.max(1,Math.max(...yy)-y0));
+  const normalized=(pad)=>pad.ref+'.'+pad.number;
+  function use(pad){if(kind!=='pcb_dc'){kind='pcb_dc';renderFields()}const el=$('f_'+role.value);el.value=normalized(pad);clearTask();$('conditions').open=true;message.textContent=role.options[role.selectedIndex].text+'：'+normalized(pad)+(pad.net?' · '+pad.net:'');el.focus()}
+  for(const pad of pads){
+   const c=document.createElementNS(svg.namespaceURI,'circle');
+   for(const [k,v] of Object.entries({cx:18+(pad.at[0]-x0)*scale,cy:18+(pad.at[1]-y0)*scale,r:4,fill:'#147d52',tabindex:0,role:'button','aria-label':normalized(pad)}))c.setAttribute(k,v);
+   const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=normalized(pad)+(pad.net?' · '+pad.net:'');c.append(tip);c.style.cursor='pointer';
+   c.onclick=()=>use(pad);c.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();use(pad)}};
+   svg.append(c);
+  }
+  hit.append(svg);
+ }
+ filter.oninput=show;d.append(role,filter,hit,message);host.append(d);show();
+}
+function supplied(){const targets={},parameters={};for(const [k,title,type] of defs[kind]||[]){const el=$('f_'+k);if(type==='bool'){if(el.checked)parameters[k]=true;continue}const v=el.value.trim();if(!v)continue;if(type==='number')parameters[k]=Number(v);else if(type==='list')parameters[k]=v.split(/[,，]/).map(x=>Number(x.trim()));else targets[k]=v}return {targets,parameters}}
+function select(x,text){graph=x.graph||null;selection=x.demo?{demo:x.demo}:{project:x.project};revision=null;$('revision').value='';$('revisionBox').hidden=!graph?.pcb;$('revisionInfo').textContent='';kind=x.demo?demoKind[x.demo]:x.graph?.pcb?'pcb_dc':'';clearTask();renderFields();drawPadPicker();$('projectInfo').textContent=text;$('parse').disabled=false;$('output').replaceChildren();$('evidence').hidden=true;state('taskStatus','等待检查。');state('runStatus','待运行。');if(x.demo)$('q').value=prompts[x.demo]}
+for(const b of document.querySelectorAll('[data-demo]'))b.onclick=()=>select({demo:b.dataset.demo},b.textContent+' · 随附案例');
+async function post(path,data,raw=false){const res=await fetch(path,{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?data:JSON.stringify(data)});const r=await res.json();if(!res.ok)throw new Error(r.error||('HTTP '+res.status));return r}
+$('input').onchange=async()=>{const f=$('input').files[0];if(!f)return;try{const name=f.name.toLowerCase();const route=name.endsWith('.eprj2')?'/import-native-eprj2':name.endsWith('.eprj')?'/import':'/import-pcb';const g=await post(route,f,true);select({project:g.project,graph:g},f.name+' · '+(g.pcb?'PCB':'原理图'))}catch(e){state('taskStatus',e.message,'warn')}};
+function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
+$('folder').onchange=async()=>{try{const files={};let total=0,name='';for(const f of $('folder').files){const [root,...p]=f.webkitRelativePath.split('/');name=root;const key=p.join('/');if(!/\.(eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)$/i.test(key))continue;total+=f.size;if(total>20*1024*1024)throw Error('原理图工程超过 20 MiB');files[key]=encode(new Uint8Array(await f.arrayBuffer()))}const g=await post('/import-native-eprj3',{name,files});select({project:g.project,graph:g},name+' · 原理图')}catch(e){state('taskStatus',e.message,'warn')}};
+$('revision').onchange=async()=>{const f=$('revision').files[0];revision=null;$('revisionInfo').textContent='';if(f){try{const g=await post('/import-pcb',f,true);revision=g.project;$('revisionInfo').textContent=f.name+' · 将按与原版相同的已确认工况运行。'}catch(e){$('revisionInfo').textContent=e.message}}};
+$('q').addEventListener('input',clearTask);$('provider').onchange=clearTask;
+$('parse').onclick=async()=>{if(!selection||busy)return;busy=true;clearTask();$('parse').disabled=true;state('taskStatus','正在检查测点和工况…');try{const r=await post('/contest/parse',{...selection,question:$('q').value,provider:$('provider').value,...supplied()});if(r.task?.analysis&&r.task.analysis!==kind){kind=r.task.analysis;renderFields()}if(r.task)$('taskView').textContent=JSON.stringify(r.task,null,2);const good=r.status==='ready';const labels=Object.fromEntries((defs[kind]||[]).map(([k,n])=>[k,n]));const miss=(r.missing||[]).map(x=>typeof x==='string'?(labels[x.split('.').at(-1)]||x):JSON.stringify(x));const more=[r.error,...(r.errors||[]),...miss].filter(Boolean).join('；');state('taskStatus',(names[r.status]||r.status)+(more?'：'+more:''),good?'good':'warn');if(good){const source=r.provider?.model||r.provider?.id;if(source)state('taskStatus','待确认 · '+source+(r.provider?.called?' 已参与解析':' 未调用大模型'),'good');task=r.task;receipt=r.receipt||null;$('run').disabled=false;$('save').disabled=false}else $('conditions').open=true}catch(e){state('taskStatus',e.message,'warn')}finally{busy=false;$('parse').disabled=false}};
+function dl(name,value){const u=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=node('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+$('save').onclick=()=>{if(task)dl('rc-lab-test-task.json',{kind:'rc-lab-task',demo:selection.demo||null,task,receipt})};
+$('replay').onchange=async()=>{const f=$('replay').files[0];if(!f)return;try{if(f.size>200000)throw Error('测试任务文件过大');const v=JSON.parse(await f.text());if(v.kind!=='rc-lab-task'||!v.task?.analysis)throw Error('不是保存的测试任务');if(v.demo&&prompts[v.demo])select({demo:v.demo},'重放 '+v.demo+' 随附案例');if(!selection)throw Error('请先导入这份任务所对应的工程');task=v.task;receipt=v.receipt||null;$('taskView').textContent=JSON.stringify(task,null,2);$('run').disabled=false;$('save').disabled=false;state('taskStatus','任务已加载。运行前将核对工程版本并重新校验工况。')}catch(e){state('taskStatus',e.message,'warn')}};
+function pretty(v){return typeof v==='object'?JSON.stringify(v):typeof v==='number'?Number(v.toPrecision(7)).toString():String(v??'')}
+function chart(host,data){if(!Array.isArray(data)||!Array.isArray(data[0])||data.length<2)return;const good=data.filter(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])).slice(0,5000);if(good.length<2)return;const lo=Math.min(...good.map(x=>x[0])),hi=Math.max(...good.map(x=>x[0])),a=Math.min(...good.map(x=>x[1])),b=Math.max(...good.map(x=>x[1]));if(hi<=lo)return;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 172');svg.setAttribute('aria-label','求解器波形预览');svg.setAttribute('role','img');const poly=document.createElementNS(svg.namespaceURI,'polyline');poly.setAttribute('points',good.map(x=>[22+554*(x[0]-lo)/(hi-lo),145-128*(x[1]-a)/(b-a||1)].join(',')).join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke','#15834e');poly.setAttribute('stroke-width','2');svg.append(poly);host.append(svg,node('small','横坐标 '+pretty(lo)+' – '+pretty(hi)+'；纵坐标 '+pretty(a)+' – '+pretty(b)+'。单位见完整运行证据。'))}
+function copperMap(host,rows){
+ const segments=(Array.isArray(rows)?rows:[]).filter(x=>Array.isArray(x.start)&&Array.isArray(x.end)&&[...x.start,...x.end].every(Number.isFinite));
+ if(!segments.length)return;
+ const xs=segments.flatMap(x=>[x.start[0],x.end[0]]),ys=segments.flatMap(x=>[x.start[1],x.end[1]]);
+ const x0=Math.min(...xs),y0=Math.min(...ys),span=Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0,1),s=530/span;
+ const lines=node('div'), title=node('p','受测路径。点线段查看来源；不显示整板铜皮。');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 '+Math.ceil(70+s*(Math.max(...ys)-y0)));svg.setAttribute('role','img');svg.setAttribute('aria-label','受测 PCB 供电、回流铜线');
+ const info=node('p','选择线段以查看层、长度和线宽。');
+ segments.forEach((x,i)=>{
+  const b=node('button',x.id||('线段 '+(i+1)));
+  const line=document.createElementNS(svg.namespaceURI,'line');
+  for(const [key,value] of Object.entries({x1:30+s*(x.start[0]-x0),y1:34+s*(x.start[1]-y0),x2:30+s*(x.end[0]-x0),y2:34+s*(x.end[1]-y0),'stroke-width':Math.max(4,Number(x.width_mm||0)*s),'stroke-linecap':'round',stroke:x.net==='GND'?'#4875a9':'#18854b'}))line.setAttribute(key,value);
+  line.dataset.color=line.getAttribute('stroke');line.style.cursor='pointer';svg.append(line);lines.append(b);
+  b.addEventListener('click',()=>{for(const n of svg.children)n.setAttribute('stroke',n.dataset.color);line.setAttribute('stroke','#db7b13');info.textContent=[x.id,x.net,x.layer,x.length_mm!=null?pretty(x.length_mm)+' mm 长':null,x.width_mm!=null?pretty(x.width_mm)+' mm 宽':null,x.signed_drop_v!=null?pretty(1000*Math.abs(x.signed_drop_v))+' mV 压降':null].filter(Boolean).join(' · ')});
+  line.addEventListener('click',()=>b.click());
+ });
+ host.append(title,svg,lines,info);
+}
+function details(title,value){const d=node('details');d.append(node('summary',title),node('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));return d}
+function display(r){const out=$('output');out.replaceChildren();const result=r.result||r;const status=names[result.status]||result.status||'结果已返回';const msg=[result.error,result.message,...(Array.isArray(result.missing)?result.missing:[])].filter(Boolean).join('；');state('runStatus',(r.run_id?'运行 '+r.run_id+' · ':'')+status+(msg?'：'+msg:''),r.run_id&&!msg?'good':'warn');for(const c of result.cases||[]){const n=node('article');n.append(node('strong',(c.name||c.label||c.id||'测试工况')+(c.verdict?' · '+(names[c.verdict]||pretty(c.verdict)):'')));const d=node('dl');for(const [k,v] of Object.entries(c.metrics||{}))d.append(node('dt',k),node('dd',pretty(v)));n.append(d);chart(n,c.waveform?.samples||c.waveform?.rows||c.waveform||c.samples);copperMap(n,c.segments);if(c.netlist)n.append(details('仿真网表',c.netlist));if(c.log)n.append(details('求解日志',c.log));out.append(n)}if(Array.isArray(result.notes))for(const n of result.notes)out.append(node('p',pretty(n)));if(result.comparison)out.append(details('同工况前后对比',result.comparison));out.append(details('原始指标、对象来源与运行数据',result));if(r.task_proposal)out.append(details('任务解析方式与模型版本',r.task_proposal));if(r.run_id){const e=$('evidence');e.href='/contest/evidence/'+encodeURIComponent(r.run_id);e.download=r.run_id+'.json';e.hidden=false}}
+$('run').onclick=async()=>{if(!task||busy)return;const snapshot=task;busy=true;$('run').disabled=true;$('evidence').hidden=true;state('runStatus','在本机运行 ngspice…');try{display(await post('/contest/run',{...selection,...(revision?{revision_project:revision}:{}),task:snapshot,receipt}))}catch(e){state('runStatus',e.message,'warn')}finally{busy=false;$('run').disabled=!task}};
+renderFields();
+(async()=>{try{const k=sessionStorage.getItem('rc-lab-contest-project');sessionStorage.removeItem('rc-lab-contest-project');if(k){const g=await post('/contest/context',{project:k});if(!selection)select({project:g.project,graph:g},g.name+' · 工作台当前工程')}}catch(e){state('taskStatus',e.message,'warn')}})();
+</script></html>

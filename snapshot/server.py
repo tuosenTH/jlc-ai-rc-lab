@@ -18,6 +18,7 @@ from circuit import parse_project,CATALOG
 
 ROOT=Path(__file__).resolve().parent
 projects=OrderedDict()
+pcb_sources=OrderedDict()  # In-memory raw uploads for the native reader; not returned to the browser.
 candidates=OrderedDict()
 # Preserve serialized project/model mutations while pages load independently.
 post_lock=threading.Lock()
@@ -127,10 +128,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             if self.path=='/whole/sample':
                 if size>1000:raise ValueError('样例选择无效')
-                from pcb_whole_web import sample, project_info
+                from pcb_whole_web import sample, project_info, sample_path
                 graph,source=sample(json.loads(raw).get('id'))
                 with post_lock:
                     key=secrets.token_urlsafe(16);projects[key]=graph
+                    pcb_sources[key]=sample_path(json.loads(raw)['id']).read_bytes()
+                    if len(pcb_sources)>16:pcb_sources.popitem(last=False)
                     if len(projects)>16:projects.popitem(last=False)
                 body={'project':key,'info':project_info(graph),'source':source}
                 return self.reply(200,json.dumps(body,ensure_ascii=False).encode(),'application/json; charset=utf-8')
@@ -142,9 +145,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('请先导入 PCB 板文件')
                 with post_lock:
                     project=projects.get(request['project'])
+                    board_raw=pcb_sources.get(request['project'])
                 if project is None:raise ValueError('工程会话已失效，请重新导入')
-                if self.path=='/whole/context':body=project_info(project)
-                else:body=perform(project,request.get('task',{}),request.get('options',{}),audit_only=self.path=='/whole/audit')
+                if self.path=='/whole/context':body={**project_info(project),'native_source_available':bool(board_raw)}
+                else:body=perform(project,request.get('task',{}),request.get('options',{}),audit_only=self.path=='/whole/audit',board_raw=board_raw)
                 return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             if self.path in ('/contest/parse','/contest/run','/contest/context'):
                 if size>200_000: raise ValueError('Test task exceeds the size limit.')
@@ -225,6 +229,9 @@ class Handler(BaseHTTPRequestHandler):
                     graph=parse_pcb(raw)
                     graph['source_sha256']=hashlib.sha256(raw).hexdigest()
                     key=secrets.token_urlsafe(16);projects[key]=graph
+                    if graph.get('pcb',{}).get('format')=='kicad_pcb':
+                        pcb_sources[key]=raw
+                        if len(pcb_sources)>16:pcb_sources.popitem(last=False)
                     if len(projects)>16:projects.popitem(last=False)
                     result={'project':key,**graph}
                 elif self.path=='/import':
@@ -298,3 +305,4 @@ if __name__=='__main__':
     server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
     print(f'RC Lab: http://127.0.0.1:{args.port}',flush=True)
     server.serve_forever()
+
