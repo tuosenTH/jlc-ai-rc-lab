@@ -1,27 +1,27 @@
 {
-  "time_of_evidence": "2026-12-09T04:11:46+08:00",
-  "title": "100–500 件样例阶段",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。复原大样例功能入口的源码，仅源代码片段，不重复上传样例压包。",
+  "time_of_evidence": "2026-12-09T22:38:17+08:00",
+  "title": "赛题闭环推进前完整备份（仅源码）",
+  "note": "用于查证当时存在的代码，不上传其余私有内容。",
   "matched_files": [
-    {
-      "name": "c_analysis.py",
-      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
-    },
     {
       "name": "circuit.py",
       "sha256": "2fa722327aa1da8e1274c63cb5ea8a9f3f36fcfa763be434771b0b6266e6fc3a"
     },
     {
-      "name": "d_faults.py",
-      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
+      "name": "c_analysis.py",
+      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
     },
     {
       "name": "device_params.py",
       "sha256": "3b6cbbfb1075f6c00fd4c5a4a98f53678a083ec4427edcb0a1cca4138909d8cf"
     },
     {
+      "name": "d_faults.py",
+      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
+    },
+    {
       "name": "editor.html",
-      "sha256": "67d8c5a4f93a94e54eacaa3acddb79bfa167221deecfe52c69be9a70dcf6ee32"
+      "sha256": "7bfec664cfde32916e8c437e4ec85636e0225de15928fbc1c3976ab98e6820ec"
     },
     {
       "name": "editor_gallery.html",
@@ -45,7 +45,7 @@
     },
     {
       "name": "index.html",
-      "sha256": "52b52d7367643e4caa255362098a911e7d72b2f64328f8e95fd643995734de37"
+      "sha256": "fc7dd77e3ef479022f6f34c67a3da5134ccf57f2e24ebffafb2a5707afc187a3"
     },
     {
       "name": "instrument_lab.py",
@@ -174,11 +174,6 @@
   ],
   "changed_since_prior_capture": [
     "editor.html",
-    "editor_interop.py",
-    "import_eprj2.py",
-    "import_eprj3.py",
-    "index.html",
-    "native_part_metadata.py",
-    "server.py"
+    "index.html"
   ]
 }

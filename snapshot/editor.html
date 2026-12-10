@@ -294,6 +294,20 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 :root[data-rc-theme=eda] .eda-workbench .rph .rph-error{color:#a13931}
 
 </style>
+<style id="rc-label-interaction">/* Name hit targets exist only in selection mode; tools can still hit symbol/wire anchors. */
+.ac-sheet [data-name-drag-field]{pointer-events:none}
+.ac-sheet[data-tool=select] [data-name-drag-field]{pointer-events:bounding-box;cursor:grab}
+.ac-sheet .rc-name-text-active{cursor:grabbing!important;fill:#a325be!important}
+.ac-sheet .rc-name-owner-active .ac-body,.ac-sheet .ac-label.rc-name-owner-active{color:#a325be!important}
+.ac-sheet .rc-name-owner-active .ac-ink,.ac-sheet .rc-name-owner-active [data-chip-body],.ac-sheet .rc-name-owner-active [data-chip-pin-line]{stroke:#a325be!important}
+.ac-sheet .rc-name-leader{stroke:#a325be;stroke-width:1.6;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.ac-sheet .rc-name-dot{stroke:#a325be;fill:white;stroke-width:1.5;vector-effect:non-scaling-stroke}
+:root:not([data-rc-theme=eda]) .ac-sheet{--rc-name-light:#ef9fff}
+:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-text-active{fill:var(--rc-name-light)!important}
+:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-owner-active .ac-body,:root:not([data-rc-theme=eda]) .ac-sheet .ac-label.rc-name-owner-active{color:var(--rc-name-light)!important}
+:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-owner-active .ac-ink,:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-owner-active [data-chip-body],:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-owner-active [data-chip-pin-line],:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-leader,:root:not([data-rc-theme=eda]) .ac-sheet .rc-name-dot{stroke:var(--rc-name-light)!important}
+
+</style>
 <style id="rc-schematic-colors-v1">
 
 /* Same net/symbol palette in the editor and simulator; impact is purely visual. */
@@ -325,6 +339,12 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 </head>
 <body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
 <script>
+
+// RC_NAME_POSITION_V1. Presentation-only; no conductor split or connectivity change.
+function rcNamePosition(o,k){
+ const v=o?.labelLayout?.[k];return v&&[v.dx,v.dy].every(x=>Number.isFinite(x)&&Math.abs(x)<=200000)&&['start','middle','end'].includes(v.align)?v:null;
+}
+function rcPlaceName(n,pos,cx,cy){if(!n||!pos)return;n.setAttribute('x',cx+pos.dx);n.setAttribute('y',cy+pos.dy);n.setAttribute('text-anchor',pos.align);}
 
 function rcNativeVisibleLabels(labels,wires,flipY=false){
  const fn=q=>q?.sourceId!=null&&typeof q.name==='string'&&Number.isFinite(q.x)&&Number.isFinite(q.y);
@@ -662,7 +682,7 @@ function mount(host,api){
  const controls=document.createElement('div');controls.className='ac-nav';const nav=(t,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b)};nav('−','缩小',()=>zoom(1/1.25));const pct=document.createElement('span');controls.append(pct);nav('+','放大',()=>zoom(1.25));nav('⛶','适合画布',()=>fit());editor.append(controls);
  const say=(s,b=false)=>api.notify?.(s,b), uid=prefix=>api.id(prefix);
  let wiCurrent=null;let autoPreview=null;let z=1,tx=150,ty=120, lastPage=null,lastTool=null,seenFocus=null,route=[],draftBusMembers=null,member=null,routeV=false,drag=null,hover=null,mouse=null,preview=null,justMoved=false,views=new Map, panningSpace=false, selClick=null, previewRot=0,previewMirror=false,toolAtLast=null;
- const tools={select:'实点相连，断口跨线 · 拖动元件；Shift 多选',place:'放置元件 · 单击放置；R 旋转，M 镜像，Esc 返回',wire:'布线 · 单击起点、折点、终点；Tab 切换折弯；双击留空端',junction:'连接点 · 单击导线交叉处建立电气连接',net:'网络标签 · 单击导线或引脚',ground:'接地 · 单击导线或引脚',power:'电源标识 · 单击连接位置',port:'页端口 · 单击连接位置',text:'文字注释 · 单击放置',erase:'删除 · 单击对象（元件、线段或标记）',bus:'总线 · 单击起点与终点（仅水平/垂直）',busTap:'总线引出 · 单击总线选择成员，再单击导线或引脚',nc:'未连接标记 · 单击引脚切换',pan:'平移 · 拖动画布'};
+ const tools={select:'实点相连，断口跨线 · 拖动文字只移动标注；Shift 多选',place:'放置元件 · 单击放置；R 旋转，M 镜像，Esc 返回',wire:'布线 · 单击起点、折点、终点；Tab 切换折弯；双击留空端',junction:'连接点 · 单击导线交叉处建立电气连接',net:'网络标签 · 单击导线或引脚',ground:'接地 · 单击导线或引脚',power:'电源标识 · 单击连接位置',port:'页端口 · 单击连接位置',text:'文字注释 · 单击放置',erase:'删除 · 单击对象（元件、线段或标记）',bus:'总线 · 单击起点与终点（仅水平/垂直）',busTap:'总线引出 · 单击总线选择成员，再单击导线或引脚',nc:'未连接标记 · 单击引脚切换',pan:'平移 · 拖动画布'};
  tools.select='选择 · 左键拖动线段：横线上下、竖线左右；Esc 取消；Shift 多选。';
  const state=()=>api.state(),pg=()=>api.page(),idList=()=>state().selection||[], selected=id=>idList().includes(id);
  function size(){return [Math.max(1,scene.clientWidth),Math.max(1,scene.clientHeight)]}
@@ -672,7 +692,8 @@ function mount(host,api){
  function regionFit(region){if(!region)return fit();const [w,h]=size(),pad=50;
  z=Math.max(.12,Math.min(2.8,(w-pad)/region.w,(h-pad)/region.h));
  tx=w/2-(region.x+region.w/2)*z;ty=h/2-(region.y+region.h/2)*z;trans();}
- function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];const plans=wiPlan(p);for(const q of [...plans.text.values(),...plans.labels.values()]){const [l,t,r,b]=q.rect;coords.push([l,t],[r,b])}for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.00001,Math.min(1.55,Math.max(1,w-65)/Math.max(70,r-l),Math.max(1,h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
+ function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];for(const [t,items,fields] of [['part',p.parts,['ref','value']],['label',p.labels,['name']],['bus',p.buses,['name']]])for(const o of items)for(const f of fields){const n=rcNamePosition(o,f);if(!n)continue;const [a,b]=nameOrigin(o,t),x=a+n.dx,y=b+n.dy,w=String(f==='ref'?o.ref:f==='value'?wiSemValue(o):o.name||'').length*8+8;coords.push([x-(n.align==='end'?w:n.align==='middle'?w/2:0),y-12],[x+(n.align==='start'?w:n.align==='middle'?w/2:0),y+4]);}
+     const plans=wiPlan(p);for(const q of [...plans.text.values(),...plans.labels.values()]){const [l,t,r,b]=q.rect;coords.push([l,t],[r,b])}for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.00001,Math.min(1.55,Math.max(1,w-65)/Math.max(70,r-l),Math.max(1,h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
  function cancel(toSelect=true){if(drag?.mode==='wire-segment'&&scene.hasPointerCapture(drag.pointer))scene.releasePointerCapture(drag.pointer);route=[];member=null;draftBusMembers=null;drag=null;preview=null;hover=null;previewRot=0;previewMirror=false;if(toSelect&&state().tool!=='select')api.set({tool:'select'});else draw()}
  /* Imported rectangular ICs. Geometry-only: never move electrical anchors or edit pin order. */
 function rcDrawNativeBox(parent,rows,ref,value,rawBox,bg,fg,drawNC){
@@ -691,7 +712,7 @@ function rcDrawNativeBox(parent,rows,ref,value,rawBox,bg,fg,drawNC){
  if(!box){
   const edgesFor=r=>[r.x,r.y,r.x,r.y].map((n,i)=>Math.abs(n-edges[i])<eps),on=rows.map(edgesFor),counts=edges.map((_,i)=>on.filter(t=>t[i]).length);
   if(on.some(a=>!a.some(Boolean)))return null;
-  sides=on.map(a=>a.map((y,i)=>y?counts[i]:-1)).map(c=>c.indexOf(hi(...c)));
+  const spans=edges.map((_,i)=>{const a=rows.filter((r,j)=>on[j][i]).map(r=>i%2?r.x:r.y);return a.length?hi(...a)-lo(...a):0}); sides=on.map(a=>[0,1,2,3].filter(i=>a[i]).sort((i,j)=>counts[j]-counts[i]||spans[j]-spans[i])[0]);
   const lanes=[[],[],[],[]];rows.forEach((r,i)=>lanes[sides[i]].push(sides[i]%2?r.x:r.y));
   const gaps=lanes.flatMap(a=>[...new Set(a)].sort((x,y)=>x-y).map((n,i,s)=>i?n-s[i-1]:0).filter(z=>z>eps)).sort((x,y)=>x-y);
   const pitch=gaps.length?gaps[Math.floor((gaps.length-1)/2)]:12;
@@ -728,24 +749,94 @@ function rcNativeBoxTransform(box,cx,cy,angle=0,mirror=false){
  const v=box.slice(0,2),u=box.slice(2),f=([x,y])=>{if(mirror)x=-x;switch((angle%360+360)%360){case 90:[x,y]=[-y,x];break;case 180:x=-x;y=-y;break;case 270:[x,y]=[y,-x];break;}return [cx+x,cy+y]},a=f(v),b=f(u);return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
 }
 
+ // RC_NAME_LAYOUT_V1. All persisted coordinates are presentation offsets from their owner.
+ let nameGesture=null;
+ const nameOrigin=(o,t)=>t==='bus'?[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2]:[o.x,o.y];
+ function nameText(g,o,t,f,x,y,value,attrs={},local=false,ghost=false){
+   const n=txt(g,x,y,value,attrs);if(ghost)return n;
+   const origin=nameOrigin(o,t),pos=rcNamePosition(o,f);
+   if(pos){n.setAttribute('x',(local?0:origin[0])+pos.dx);n.setAttribute('y',(local?0:origin[1])+pos.dy);n.setAttribute('text-anchor',pos.align);}
+   n.setAttribute('data-name-drag-field',f);n.setAttribute('data-name-drag-type',t);
+   n.setAttribute('aria-label',(value||'名称')+'，在选择工具下拖动文字调整位置');
+   return n;
+ }
+ function nameOwner(page,type,id){const list=type==='part'?page.parts:type==='bus'?page.buses:page.labels;return list.find(o=>o.id===id);}
+ function nameEvent(e){e.preventDefault();e.stopImmediatePropagation();}
+ function nameFeedback(a){
+   if(a.guide)return;
+   a.owners=[a.group];
+   if(a.type==='label'){
+     const physical=pg().wires.filter(w=>on(a.origin,w));const atEnd=physical.filter(w=>eq(w.a,a.origin)||eq(w.b,a.origin));
+     // A bare crossing is not an electrical junction: never highlight both unrelated lines.
+     const joined=atEnd.length>0||pg().junctions.some(j=>eq(xy(j),a.origin));
+     const yes=joined||physical.length===1?new Set(physical.map(w=>w.id)):new Set();
+     for(const group of drawing.querySelectorAll('.ac-wire[data-id]'))if(yes.has(group.dataset.id))a.owners.push(group);
+   }
+   for(const group of a.owners)group.classList.add('rc-name-owner-active');
+   a.n.classList.add('rc-name-text-active');
+   a.guide=add(board,'g',{'data-name-drag-guide':'','pointer-events':'none','aria-hidden':'true'});
+   a.leader=add(a.guide,'line',{x1:a.origin[0],y1:a.origin[1],class:'rc-name-leader'});
+   add(a.guide,'circle',{cx:a.origin[0],cy:a.origin[1],r:3,class:'rc-name-dot'});
+ }
+ function namePreview(e){
+   const a=nameGesture;if(!a||e.pointerId!==a.pid)return false;nameEvent(e);
+   if(!a.n.isConnected||a.page!==pg()){finishName(false);return true;}
+   if(!a.guide&&Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<3)return true;
+   const w=world(e),round=v=>Math.round(v*100)/100;
+   a.x=round(a.lx+w[0]-a.start[0]);a.y=round(a.ly+w[1]-a.start[1]);
+   nameFeedback(a);a.n.setAttribute('x',a.x);a.n.setAttribute('y',a.y);
+   a.leader.setAttribute('x2',a.x+a.localX);a.leader.setAttribute('y2',a.y+a.localY);return true;
+ }
+ function finishName(keep){
+   const a=nameGesture;if(!a)return;nameGesture=null;
+   if(scene.hasPointerCapture(a.pid))scene.releasePointerCapture(a.pid);
+   for(const group of a.owners||[])group.classList.remove('rc-name-owner-active');
+   a.n.classList.remove('rc-name-text-active');a.guide?.remove();
+   if(!a.guide)return;
+   a.n.setAttribute('x',a.lx);a.n.setAttribute('y',a.ly);
+   if(!keep||a.page!==pg()||(a.x===a.lx&&a.y===a.ly))return;
+   const pos={dx:a.x+a.localX-a.origin[0],dy:a.y+a.localY-a.origin[1],align:a.align};
+   if(!Number.isFinite(pos.dx)||!Number.isFinite(pos.dy)||Math.abs(pos.dx)>200000||Math.abs(pos.dy)>200000)return;
+   api.change((doc,page)=>{const o=nameOwner(page,a.type,a.id);if(o)o.labelLayout={...o.labelLayout,[a.field]:pos}},'移动标注（电气连接不变）');
+ }
+ scene.addEventListener('pointerdown',e=>{
+   const n=e.target.closest?.('[data-name-drag-field]');
+   if(!n||e.button!==0||e.isPrimary===false||panningSpace||drag||state().tool!=='select'||e.shiftKey||e.ctrlKey||e.metaKey)return;
+   const group=n.closest('[data-id]'),type=n.dataset.nameDragType,id=group?.dataset.id,o=nameOwner(pg(),type,id);if(!o)return;
+   nameEvent(e);finishName(false);scene.focus({preventScroll:true});const origin=nameOrigin(o,type),local=type==='label';
+   nameGesture={n,group,type,id,page:pg(),field:n.dataset.nameDragField,pid:e.pointerId,sx:e.clientX,sy:e.clientY,start:world(e),origin,
+     lx:+n.getAttribute('x'),ly:+n.getAttribute('y'),align:n.getAttribute('text-anchor')||'start',localX:local?origin[0]:0,localY:local?origin[1]:0};
+   scene.setPointerCapture(e.pointerId);
+ },true);
+ scene.addEventListener('pointermove',namePreview,true);
+ scene.addEventListener('pointerup',e=>{if(e.pointerId!==nameGesture?.pid)return;const a=nameGesture;namePreview(e);
+   if(!a.guide&&nameGesture){finishName(false);api.set({selection:[a.id]})}else finishName(true);},true);
+ for(const event of ['lostpointercapture','pointercancel'])scene.addEventListener(event,e=>{if(e.pointerId===nameGesture?.pid){e.stopImmediatePropagation();finishName(false)}},true);
+ scene.addEventListener('keydown',e=>{if(nameGesture&&e.key==='Escape'){nameEvent(e);finishName(false)}},true);
+ scene.addEventListener('blur',()=>finishName(false));window.addEventListener('blur',()=>finishName(false));
+
+
  function symbol(root,p,ghost=false){const layer=add(root,'g',{'data-id':p.id,'data-type':'part',class:'ac-part'+(selected(p.id)?' ac-selected':'')+(ghost?' ac-ghost':'')});
  const dim=bounds(p),frame=add(layer,'g',{transform:'translate('+p.x+' '+p.y+') rotate('+(p.rotation||0)+') scale('+(p.mirror?-1:1)+' 1)'}), hit=add(frame,'rect',{x:-dim.x-4,y:-dim.y-4,width:2*dim.x+8,height:2*dim.y+8,class:'ac-part-hit',rx:4});
- const shape=p.props?.symbolShape;const dense=shape==='box'&&p.props?.nativeId&&rcDrawNativeBox(layer,(p.pins||[]).map(i=>{const [x,y]=pin(p,i);return {x,y,id:i.id,num:i.sourceNumber??i.id,name:i.sourceName??i.name??i.role??'',nc:false}}),partName(p),String(p.value||p.model||''),rcNativeBoxTransform(p.props?.nativeBodyRect,p.x,p.y,p.rotation,p.mirror),'var(--ac-bg,#111a24)','#d4e3d9',false);
+ const shape=p.props?.symbolShape;const dense=shape==='box'&&rcDrawNativeBox(layer,(p.pins||[]).map(i=>{const [x,y]=pin(p,i);return {x,y,id:i.id,num:i.sourceNumber??i.id,name:i.sourceName??i.name??i.role??'',nc:false}}),partName(p),String(p.value||p.model||''),rcNativeBoxTransform(p.props?.nativeBodyRect,p.x,p.y,p.rotation,p.mirror),'var(--ac-bg,#111a24)','#d4e3d9',false);
  if(!dense){if(shape&&shape!=='standard'){let hx=Math.max(11,Math.min(29,dim.x-9)),hy=Math.max(12,Math.min(32,dim.y-8)),b=add(frame,'g',{class:'ac-body'});
  if(shape==='triangle')path(b,'M'+(-hx)+' '+(-hy)+' L'+hx+' 0 L'+(-hx)+' '+hy+' Z');else if(shape==='circle')add(b,'ellipse',{cx:0,cy:0,rx:hx,ry:hy});else add(b,'rect',{x:-hx,y:-hy,width:2*hx,height:2*hy,rx:2});
- for(const i of p.pins||[]){let xv=i.dx||0,yv=i.dy||0;let edge=Math.abs(xv/hx)>Math.abs(yv/hy)?[Math.sign(xv)*hx,Math.max(-hy,Math.min(hy,yv))]:[Math.max(-hx,Math.min(hx,xv)),Math.sign(yv)*hy];line(b,[xv,yv],edge)}
+ for(const i of p.pins||[]){let xv=i.dx||0,yv=i.dy||0;let lr=Math.abs(xv/hx)>Math.abs(yv/hy),edge=lr?[Math.sign(xv)*hx,Math.max(-hy,Math.min(hy,yv))]:[Math.max(-hx,Math.min(hx,xv)),Math.sign(yv)*hy];if(shape==='box'&&xv!==edge[0]&&yv!==edge[1]){const corner=lr?[xv,edge[1]]:[edge[0],yv];line(b,[xv,yv],corner);line(b,corner,edge)}else line(b,[xv,yv],edge)}
  }else showSymbol(frame,p);}
  let pp=p.pins||[],abs=pp.map(i=>pin(p,i));for(const [ix,i] of pp.entries()){let a=abs[ix],g=add(layer,'g',{'data-pin':i.id});add(g,'circle',{cx:a[0],cy:a[1],r:5,class:'ac-pin-hit'});add(g,'circle',{cx:a[0],cy:a[1],r:2.1,class:'ac-pin'});if(!ghost&&wiCurrent?.connected.has(key(a)))g.classList.add('ac-attached');if((p.nc||[]).includes(i.id))path(g,'M'+(a[0]-3)+' '+(a[1]-3)+' l6 6 m-6 0 l6 -6',{class:'ac-nc'});add(g,'title',{},partName(p)+' · '+i.id+(i.role?' / '+i.role:''));
  if(!dense&&(shape&&shape!=='standard'||pp.length>=3)){let dx=a[0]-p.x,dy=a[1]-p.y,lr=Math.abs(dx)>=Math.abs(dy);txt(layer,a[0]+(lr?(dx<0?4:-4):3),a[1]+(lr?-3:(dy<0?9:-5)),String(i.name||(i.id===i.role?i.id:i.role?i.id+':'+i.role:i.id)).slice(0,12),{class:'ac-pin-id','text-anchor':lr&&dx>0?'end':'start'})}}
- if(dense){add(layer,'title',{},partName(p)+' · '+String(p.value||p.model||''));return layer}const label=!ghost&&wiCurrent?.text.get(p.id);let cx=label?.x??p.x,cy=label?.y??Math.min(p.y-9,...abs.map(a=>a[1]))-6;const cap=add(layer,'g',{class:'ac-caption','pointer-events':'none'});txt(cap,cx,cy,partName(p),{class:'ac-ref','text-anchor':'middle'});const val=wiSemValue(p);if(val)txt(cap,cx,cy+11,val,{class:'ac-value','text-anchor':'middle'});add(layer,'title',{},partName(p)+' · '+String(p.value||p.model||''));return layer}
- function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});if(t==='wire')group.dataset.dragAxis=w.a[1]===w.b[1]?'h':w.a[0]===w.b[0]?'v':'';line(group,w.a,w.b,{class:'ac-wire-hit'});const segments=t==='wire'&&wiCurrent?.paths.get(w.id);if(segments)path(group,segments,{class:'ac-ink ac-crossover',fill:'none'});else line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')txt(group,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
- function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label','data-label-kind':l.kind,transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});const lp=wiCurrent?.labels.get(l.id);switch(l.kind){case 'ground':path(add(g,'g',{transform:'rotate('+(lp?.rot||0)+')'}),'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');txt(g,lp?.dx??7,lp?.dy??-10,l.name||'VCC',{'text-anchor':lp?.d<0?'end':'start'});break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});path(g,'M0 0 l7 -7 h5');txt(g,14,-6,l.name);break}default:{const dx=lp?.dx??12,dy=lp?.dy??-4,d=lp?.d??1;path(g,'M0 0 L'+(dx-3*d)+' '+(dy+2)+' h'+(2*d));txt(g,dx,dy,l.name||'NET',{'text-anchor':d>0?'start':'end'})}}return g}
- function drawingFor(p){wiCurrent=wiPlan(p);drawing.replaceChildren();
+ if(dense){add(layer,'title',{},partName(p)+' · '+String(p.value||p.model||''));return layer}const label=!ghost&&wiCurrent?.text.get(p.id);let cx=label?.x??p.x,cy=label?.y??Math.min(p.y-9,...abs.map(a=>a[1]))-6;const cap=add(layer,'g',{class:'ac-caption','pointer-events':'none'});nameText(cap,p,'part','ref',cx,cy,partName(p),{class:'ac-ref','text-anchor':'middle'},false,ghost);const val=wiSemValue(p);if(val)nameText(cap,p,'part','value',cx,cy+11,val,{class:'ac-value','text-anchor':'middle'},false,ghost);add(layer,'title',{},partName(p)+' · '+String(p.value||p.model||''));return layer}
+ function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});if(t==='wire')group.dataset.dragAxis=w.a[1]===w.b[1]?'h':w.a[0]===w.b[0]?'v':'';line(group,w.a,w.b,{class:'ac-wire-hit'});const segments=t==='wire'&&wiCurrent?.paths.get(w.id);if(segments)path(group,segments,{class:'ac-ink ac-crossover',fill:'none'});else line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')nameText(group,w,'bus','name',(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
+ function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label','data-label-kind':l.kind,transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});const lp=wiCurrent?.labels.get(l.id);switch(l.kind){case 'ground':path(add(g,'g',{transform:'rotate('+(lp?.rot||0)+')'}),'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');{const rot=lp?.rot||0;nameText(g,l,'label','name',rot===90?-21:rot===-90?21:0,rot===180?-20:rot===0?28:3,/^(?:0|GND)$/i.test(l.name||'')?'GND':l.name||'GND',{'text-anchor':rot===90?'end':rot===-90?'start':'middle'},true)}break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');nameText(g,l,'label','name',lp?.dx??7,lp?.dy??-10,l.name||'VCC',{'text-anchor':lp?.d<0?'end':'start'},true);break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});nameText(g,l,'label','name',8,-6,l.name,{},true);break}default:{const dx=lp?.dx??12,dy=lp?.dy??-4,d=lp?.d??1;nameText(g,l,'label','name',dx,dy,l.name||'NET',{'text-anchor':d>0?'start':'end'},true)}}return g}
+ function drawingFor(p){if(nameGesture)finishName(false);wiCurrent=wiPlan(p);drawing.replaceChildren();
  for(const q of schematicRegions(p))add(drawing,'rect',{'data-region':q.id,x:q.x,y:q.y,width:q.w,height:q.h,rx:7,fill:'none',stroke:'#91aebb','stroke-opacity':.55,'stroke-width':1.4,'stroke-dasharray':'9 5','pointer-events':'none'});
 for(const b of p.buses)addWire(b,'bus');for(const w of p.wires)addWire(w);
  for(const [x,y] of wiCurrent.dots)add(drawing,'circle',{cx:x,cy:y,r:3,class:'ac-junction ac-implicit','pointer-events':'none'});
  for(const j of p.junctions){add(drawing,'circle',{cx:j.x,cy:j.y,r:3.5,'data-id':'j:'+key(xy(j)),'data-type':'junction',class:'ac-junction'+(selected('j:'+key(xy(j)))?' ac-selected':'')})}
- for(const l of rcNativeVisibleLabels(p.labels,p.wires,false))addLabel(l);for(const v of p.parts)symbol(drawing,v);for(const n of p.notes)txt(drawing,n.x,n.y,n.text,{'data-id':n.id,'data-type':'note',class:'ac-note'+(selected(n.id)?' ac-selected':'')})}
+ for(const l of rcNativeVisibleLabels(p.labels,p.wires,false))addLabel(l);for(const v of p.parts){const grp=symbol(drawing,v);
+       for(const n of grp.querySelectorAll('[data-chip-ref],[data-chip-value]')){const f=n.hasAttribute('data-chip-ref')?'ref':'value';n.dataset.nameDragField=f;n.dataset.nameDragType='part';
+         n.setAttribute('aria-label',(n.textContent||'名称')+'，拖动调整文字位置');rcPlaceName(n,rcNamePosition(v,f),v.x,v.y)}
+     }for(const n of p.notes)txt(drawing,n.x,n.y,n.text,{'data-id':n.id,'data-type':'note',class:'ac-note'+(selected(n.id)?' ac-selected':'')})}
  function nearest(p,page=pg(),includeBus=false){const lim=Math.min(22,Math.max(3,10/z));let best=null;const take=(point,category,detail,rank)=>{let d=dist(point,p);if(d<=lim&&(!best||rank<best.rank||rank===best.rank&&d<best.d))best={point,category,detail,rank,d}};
  for(const entry of pins(page))take(entry.point,'pin',entry,0);for(const w of page.wires){take(w.a,'end',w,1);take(w.b,'end',w,1);let c=proj(p,w),q=grid(c);if(!on(q,w))q=c.map(Math.round);take(q,'wire',w,2)}for(const l of page.labels)take(xy(l),'label',l,1);
  if(includeBus)for(const b of page.buses)take(grid(proj(p,b)),'bus',b,-1);return best}
@@ -1579,6 +1670,8 @@ $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
 
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
    g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
+    const namesByPage=new Map(doc.pages.map(pg=>[pg.id,new Map(pg.parts.filter(o=>o.labelLayout).map(o=>[o.id,o.labelLayout]))]));
+    for(const p of g.parts){const layout=namesByPage.get(p.pageId)?.get(p.editorId);if(layout)p.labelLayout=layout;}
    if(doc.pages.length===1){
     const pg=doc.pages[0];g.editorRegions=schematicRegions(pg);
     g.editorDrawing={labels:pg.labels||[],notes:pg.notes||[],junctions:pg.junctions||[]};

@@ -1359,6 +1359,12 @@ $('schematic').addEventListener('dblclick',e=>{
 },true);
 function fitSimulationSheet(){editorRegionView='';editorHandoffView=null;drawSheet();}
 
+// RC_NAME_POSITION_V1. Presentation-only; no conductor split or connectivity change.
+function rcNamePosition(o,k){
+ const v=o?.labelLayout?.[k];return v&&[v.dx,v.dy].every(x=>Number.isFinite(x)&&Math.abs(x)<=200000)&&['start','middle','end'].includes(v.align)?v:null;
+}
+function rcPlaceName(n,pos,cx,cy){if(!n||!pos)return;n.setAttribute('x',cx+pos.dx);n.setAttribute('y',cy+pos.dy);n.setAttribute('text-anchor',pos.align);}
+
 function rcNativeVisibleLabels(labels,wires,flipY=false){
  const fn=q=>q?.sourceId!=null&&typeof q.name==='string'&&Number.isFinite(q.x)&&Number.isFinite(q.y);
  const scope=q=>JSON.stringify(q.instance||[q.pageId||'']);
@@ -1432,7 +1438,7 @@ function rcDrawNativeBox(parent,rows,ref,value,rawBox,bg,fg,drawNC){
  if(!box){
   const edgesFor=r=>[r.x,r.y,r.x,r.y].map((n,i)=>Math.abs(n-edges[i])<eps),on=rows.map(edgesFor),counts=edges.map((_,i)=>on.filter(t=>t[i]).length);
   if(on.some(a=>!a.some(Boolean)))return null;
-  sides=on.map(a=>a.map((y,i)=>y?counts[i]:-1)).map(c=>c.indexOf(hi(...c)));
+  const spans=edges.map((_,i)=>{const a=rows.filter((r,j)=>on[j][i]).map(r=>i%2?r.x:r.y);return a.length?hi(...a)-lo(...a):0}); sides=on.map(a=>[0,1,2,3].filter(i=>a[i]).sort((i,j)=>counts[j]-counts[i]||spans[j]-spans[i])[0]);
   const lanes=[[],[],[],[]];rows.forEach((r,i)=>lanes[sides[i]].push(sides[i]%2?r.x:r.y));
   const gaps=lanes.flatMap(a=>[...new Set(a)].sort((x,y)=>x-y).map((n,i,s)=>i?n-s[i-1]:0).filter(z=>z>eps)).sort((x,y)=>x-y);
   const pitch=gaps.length?gaps[Math.floor((gaps.length-1)/2)]:12;
@@ -1556,9 +1562,11 @@ function drawWiredSheet(s,g){
  for(const q of markLabels){
   if(!Number.isFinite(q?.x)||!Number.isFinite(q?.y)||typeof q.name!=='string')continue;
   const {x,y}=q,name=q.name,inkq=fg(name),ls=mk('g',{'data-editor-supplied-label':name,'data-label-kind':q.kind,'data-label-source-id':q.sourceId||'','pointer-events':'none'});
-  if(q.kind==='ground'){L(ls,x,y,x,y+8,inkq,1.6);for(let i=0;i<3;i++)L(ls,x-8+i*2.5,y+8+i*3,x+8-i*2.5,y+8+i*3,inkq,1.6);placed.push([x-10,y,x+10,y+17]);}
-  else if(q.kind==='power'){P(ls,'M '+x+' '+y+' v -13 m -5 5 5 -5 5 5',inkq,1.6);txt(ls,x+7,y-10,name,10,inkq);placed.push([x,y-20,x+85,y]);}
-  else {P(ls,'M '+x+' '+y+' l 5 -5 h 6',inkq,1.6);txt(ls,x+12,y-4,name,10,inkq);placed.push([x,y-16,x+11+name.length*6,y]);}
+     const place=(dx,dy,align='start',str=name)=>{const pos=rcNamePosition(q,'name'),tx=x+(pos?.dx??dx),ty=y+(pos?.dy??dy),a=pos?.align||align;
+    const n=txt(ls,tx,ty,str,10,inkq,a),w=String(str).length*6.5+3,l=tx-(a==='end'?w:a==='middle'?w/2:0);placed.push([l,ty-10,l+w,ty+2]);return n;};
+   if(q.kind==='ground'){L(ls,x,y,x,y+8,inkq,1.6);for(let i=0;i<3;i++)L(ls,x-8+i*2.5,y+8+i*3,x+8-i*2.5,y+8+i*3,inkq,1.6);placed.push([x-10,y,x+10,y+17]);place(0,26,'middle',/^(0|GND)$/i.test(name||'')?'GND':name||'GND');}
+  else if(q.kind==='power'){P(ls,'M '+x+' '+y+' v -13 m -5 5 5 -5 5 5',inkq,1.6);place(7,-10);}
+  else {place(12,-4);}
  }
  for(const p of g.parts){let ps=p.pins.map(([x,y])=>[x,-y]),cx=p.x,cy=-p.y,kind=p.kind;let dense=null;const group=mk('g',{'data-part':p.ref});mk('rect',{x:cx-10,y:cy-9,width:20,height:18,fill:'transparent','pointer-events':'all',class:'param-part-hit'},group);
    if(kind==='U'||kind==='M'){
@@ -1594,14 +1602,14 @@ function drawWiredSheet(s,g){
          P(group,pmos?'M '+(x+12)+' '+y+' l -6 -3 v 6 z':'M '+(x+2)+' '+y+' l 6 -3 v 6 z',ink,1.0,ink);
          parts.push([x-9,y-15,x+19,y+15]);
       }
-   } else if(kind==='Z'||kind==='TERMINAL'||kind==='UNSUPPORTED'){
+   } else if(kind==='Z'||kind==='TERMINAL'||kind==='UNSUPPORTED'||(kind==='X'&&ps.length>2)){
       const meta=p.sourceMetadata;
-      if(meta?.origin==='easyeda-native')dense=rcDrawNativeBox(group,ps.map(([x,y],i)=>{const z=meta.pins?.[i]||{},id=p.pin_numbers?.[i]??z.id??String(i+1);return {x,y,id,num:z.number??id,name:z.name??p.pin_roles[i]??'',nc:z.nc===true}}),p.ref,p.model_label||p.value,rcNativeBoxTransform(meta.nativeBodyRect,cx,cy,meta.nativeBodyRotation,meta.nativeBodyMirror),paper,ink,true);
+      dense=rcDrawNativeBox(group,ps.map(([x,y],i)=>{const z=meta?.pins?.[i]||{},id=p.pin_numbers?.[i]??z.id??String(i+1);return {x,y,id,num:z.number??id,name:z.name??p.pin_roles[i]??'',nc:z.nc===true}}),p.ref,p.model_label||p.value,rcNativeBoxTransform(meta?.nativeBodyRect,cx,cy,meta?.nativeBodyRotation,meta?.nativeBodyMirror),paper,ink,true);
       if(dense){parts.push(dense);const hit=group.querySelector('rect.param-part-hit');if(hit){hit.setAttribute('x',dense[0]);hit.setAttribute('y',dense[1]);hit.setAttribute('width',dense[2]-dense[0]);hit.setAttribute('height',dense[3]-dense[1]);}}else{
       const sx=Math.max(16,Math.min(32,Math.max(0,...ps.map(([x])=>Math.abs(x-cx)))-12));
       const sy=Math.max(12,Math.min(90,Math.max(0,...ps.map(([,y])=>Math.abs(y-cy)))));
       mk('rect',{x:cx-sx,y:cy-sy,width:2*sx,height:2*sy,rx:2,fill:paper,stroke:ink},group);
-      ps.forEach(([x,y],i)=>{let lx=Math.max(cx-sx,Math.min(cx+sx,x)),ly=Math.max(cy-sy,Math.min(cy+sy,y));L(group,lx,ly,x,y);txt(group,lx+(x<cx?3:-3),ly-3,p.pin_roles[i],6,muted,x<cx?'start':'end')});
+      ps.forEach(([x,y],i)=>{let lx=Math.max(cx-sx,Math.min(cx+sx,x)),ly=Math.max(cy-sy,Math.min(cy+sy,y));if(x!==lx&&y!==ly){const horizontal=Math.abs((x-cx)/sx)>=Math.abs((y-cy)/sy),q=horizontal?[x,ly]:[lx,y];L(group,x,y,...q);L(group,...q,lx,ly)}else L(group,x,y,lx,ly);txt(group,lx+(x<cx?3:-3),ly-3,p.pin_roles[i],6,muted,x<cx?'start':'end')});
       parts.push([cx-sx,cy-sy,cx+sx,cy+sy]);}
    } else if(kind==='Q'){let [c,b,e]=ps;L(group,...b,cx-5,cy);L(group,cx-5,cy-12,cx-5,cy+12,ink,2.6);
      P(group,'M '+(cx-5)+' '+(cy-5)+' L '+c[0]+' '+(cy-14)+' V '+c[1]);P(group,'M '+(cx-5)+' '+(cy+5)+' L '+e[0]+' '+(cy+14)+' V '+e[1]);
@@ -1615,6 +1623,7 @@ function drawWiredSheet(s,g){
      else if(kind==='C'){L(group,-2.8,-9,-2.8,9,ink,2.2);L(group,2.8,-9,2.8,9,ink,2.2);}
      else if(kind==='D'){P(group,'M -6 -7 L 6 0 -6 7 Z',ink,1.7,paper);L(group,6,-7,6,7,ink,2)}
      let horiz=a[1]===b[1];parts.push([cx-(horiz?20:10),cy-(horiz?10:20),cx+(horiz?20:10),cy+(horiz?10:20)]);}
+      if(p.labelLayout){for(const [f,sel] of [['ref','[data-chip-ref]'],['value','[data-chip-value]']])rcPlaceName(group.querySelector(sel),rcNamePosition(p,f),cx,cy);}
    let value=[...$('values').querySelectorAll('input')].find(z=>z.dataset.part===p.id)?.value||p.value;
    const tag=({'GENERIC-OPAMP-1':'OP AMP','GENERIC-COMP-1':'COMP','GENERIC-NMOS-1':'NMOS','GENERIC-PMOS-1':'PMOS'})[value]||value;
    if(!dense)labels.push({p,cx,cy,wide:ps[0]?.[1]===ps[1]?.[1],value:p.model_label||tag});mk('title',{},group,p.ref+' '+value);
@@ -1638,6 +1647,8 @@ function drawWiredSheet(s,g){
        let obs=parts.filter(a=>overlaps(a,r,1)).length,wire=wireBoxes.filter(a=>overlaps(a,r,1)).length,prev=placed.filter(a=>overlaps(a,r,1)).length;
        let score=100*(obs+prev)+28*wire+j/15;if(!best||score<best.score)best={x,y,r,score,obs,wire,prev};}
     label.setAttribute('transform','translate('+best.x+' '+best.y+')');label.setAttribute('data-clear',String(!(best.obs+best.wire+best.prev)));placed.push(best.r);
+    for(const [n,f] of [[t1,'ref'],[t2,'value']]){const pos=rcNamePosition(p,f);if(!pos)continue;
+      rcPlaceName(n,pos,cx-best.x,cy-best.y);const a=n.getBBox();placed.push([a.x+best.x,a.y+best.y,a.x+best.x+a.width,a.y+best.y+a.height]);}
  }
  // Open a readable, scrollable native-size sheet in the same tab without changing simulation state.
  const host=s.closest('section'),actions=host?.querySelector('.actions');
