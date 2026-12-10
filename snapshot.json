@@ -1,7 +1,7 @@
 {
-  "time_of_evidence": "2026-12-09T01:40:56+08:00",
-  "title": "运放、比较器与 MOS 验收副本",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。工作台、器件与求解层的验收副本。",
+  "time_of_evidence": "2026-12-09T01:47:43+08:00",
+  "title": "电压、电流和功率仪表后端",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。仪表求解代码的验收副本。",
   "matched_files": [
     {
       "name": "circuit.py",
@@ -41,7 +41,7 @@
     },
     {
       "name": "solver.py",
-      "sha256": "cdbc8561b6d9be8f78cacf3becfdcc3cd9c08c67443b62ab4ac64a70502dcd42"
+      "sha256": "aaf9cda5bfe350204270b45c83bd9b1bebe71f933a66fafbfc7241a2d0110e6e"
     },
     {
       "name": "verify.py",
@@ -50,6 +50,10 @@
     {
       "name": "verify_active.py",
       "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
+    },
+    {
+      "name": "verify_meters.py",
+      "sha256": "cf66a4a686812e55933a797b576130c8f9ad4a7eec7d0b791b878a1e12d0d5d2"
     },
     {
       "name": "verify_powered.py",
@@ -65,14 +69,7 @@
     }
   ],
   "changed_since_prior_capture": [
-    "circuit.py",
-    "index.html",
-    "model_reader.py",
     "solver.py",
-    "verify.py",
-    "verify_active.py",
-    "verify_powered.py",
-    "verify_preview.py",
-    "verify_sheet.py"
+    "verify_meters.py"
   ]
 }

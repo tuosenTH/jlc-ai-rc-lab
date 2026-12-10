@@ -3,6 +3,7 @@ import ctypes as c
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind
@@ -60,6 +61,89 @@ def solve_deck(lines,names):
         return [complex(v.complex[i].real,v.complex[i].imag) if v.complex else complex(v.real[i],0) for i in range(v.length)]
     return {name:vector(name) for name in names}, logs
 
+def parse_meters(raw,graph):
+    """Validate one small explicit instrument list; never use user strings in SPICE cards."""
+    if not isinstance(raw,list) or len(raw)>8:raise ValueError('最多允许 8 个仪表')
+    parts={p['id']:p for p in graph['parts']}
+    names=set();meters=[]
+    for item in raw:
+        if not isinstance(item,dict):raise ValueError('无效的仪表设置')
+        key=item.get('id');kind=item.get('type')
+        if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,23}',key) or key in names:
+            raise ValueError('仪表编号必须唯一，使用字母、数字、横线或下划线')
+        names.add(key)
+        if kind=='voltage':
+            plus=item.get('plus');minus=item.get('minus')
+            if not isinstance(plus,str) or not isinstance(minus,str) or plus not in graph['nets'] or minus not in graph['nets']:
+                raise ValueError(key+'：请选择有效的电压表正、负节点')
+            meters.append(dict(id=key,type=kind,plus=plus,minus=minus))
+        elif kind=='current':
+            part=item.get('part');pin=item.get('pin')
+            if not isinstance(part,str) or part not in parts or type(pin) is not int or not 0<=pin<len(parts[part]['nets']):
+                raise ValueError(key+'：请选择有效的元件引脚')
+            meters.append(dict(id=key,type=kind,part=part,pin=pin))
+        elif kind=='supply':
+            meters.append(dict(id=key,type=kind))
+        else:raise ValueError(key+'：无效的仪表类型')
+    return meters
+
+def meter_rows(item,axis,xs,values,note=None):
+    if not xs or any(len(data)!=len(xs) for _,_,data in values):
+        raise ValueError(item['id']+'：仪表波形长度不一致')
+    series=[[x,*[v[i] for _,_,v in values]] for i,x in enumerate(xs)]
+    if not all(math.isfinite(v) for row in series for v in row):
+        raise ValueError(item['id']+'：仪表读数包含无效值')
+    result=dict(id=item['id'],type=item['type'],axis=axis,point=xs[-1],
+                readings=[dict(name=n,unit=u,value=v[-1],min=min(v),max=max(v)) for n,u,v in values],series=series)
+    if note:result['note']=note
+    return result
+
+def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines):
+    if not meters:return []
+    axis_name,xname= {'tran':('time_s','time'),'dc':('drive_V','v-sweep'),'ac':('frequency_Hz','frequency')}[mode]
+    xs=[v.real for v in vectors[xname]]
+    analog_note='教学运放/比较器内部供电电流及输出级功耗没有建模。' if using_generic_u else ''
+    def net_voltage(vectors,net,size):
+        return [0j]*size if nodes[net]=='0' else vectors[nodes[net]]
+    def delivered(vectors,size):
+        voltage=[x.real for x in net_voltage(vectors,supply,size)]
+        current=[-x.real for x in vectors['vsupply#branch']]  # SPICE source uses passive sign
+        return [('电源电压','V',voltage),('输出电流','A',current),
+                ('输出功率','W',[v*i for v,i in zip(voltage,current)])]
+    # Keep AC response and its reported netlist intact. Compute DC OP once for all PMs.
+    op=None
+    if mode=='ac' and supply and any(m['type']=='supply' for m in meters):
+        try:op,_=solve_deck([*lines[:-2],'.op','.end'],{nodes[supply],'vsupply#branch'})
+        except ValueError:pass
+    results=[]
+    for item in meters:
+        kind=item['type']
+        if kind=='supply':
+            if not supply or (mode=='ac' and op is None):
+                note='请在测试条件中选择独立供电节点及电源电压。' if not supply else '本次直流工作点不可用；未报告 AC 瞬时功率。'
+                results.append(dict(id=item['id'],type=kind,axis='operating_point',point=None,readings=[],series=[],note=note))
+            elif mode=='ac':
+                results.append(meter_rows(item,'operating_point',[0.0],delivered(op,1),
+                    '交流扫频下显示偏置直流工作点；电流、功率以电源向外送出为正。'+analog_note))
+            else:
+                results.append(meter_rows(item,axis_name,xs,delivered(vectors,len(xs)),
+                    '电流、功率以电源向电路送出为正。'+analog_note))
+            continue
+        if kind=='voltage':
+            a=net_voltage(vectors,item['plus'],len(xs));b=net_voltage(vectors,item['minus'],len(xs))
+            values=[x-y for x,y in zip(a,b)];label,unit,sense='电压','V','电压取正节点减负节点。'
+        else:
+            values=vectors[probes[item['part'],item['pin']]]
+            label,unit,sense='支路电流','A','电流正值表示流入选定引脚。'
+        if mode=='ac':
+            readings=[(label+'幅值',unit,[abs(v) for v in values]),
+                      ('相位','°',[math.degrees(math.atan2(v.imag,v.real)) if abs(v)>1e-30 else 0.0 for v in values])]
+            sense+='幅相以 1 V 小信号激励为参考；读数默认取末频点。'
+        else:
+            readings=[(label,unit,[v.real for v in values])]
+        results.append(meter_rows(item,axis_name,xs,readings,sense))
+    return results
+
 def run(task):
     graph=task['graph']
     if graph['issues']:
@@ -75,6 +159,8 @@ def run(task):
         return v
     nodes={n:f'n{i}' for i,n in enumerate(graph['nets'])}
     nodes[ground]='0'
+    meters=parse_meters(task.get('meters',[]),graph)
+    probes={(m['part'],m['pin']):None for m in meters if m['type']=='current'}
     bias=number('bias',0,-1000,1000)
     excitation=f'DC {bias:g} AC 1'
     if mode=='tran':
@@ -112,12 +198,14 @@ def run(task):
     named_parameters={}
     for i,p in enumerate(graph['parts']):
         kind=p['kind']; pins=p['nets']
+        physical_order=list(range(len(pins)))
         if p.get('pending_roles'):
             mapping=task.get('pin_mapping',{}).get(p['id'],[])
             required=p['pending_roles']
             if sorted(mapping)!=sorted(required):
                 raise ValueError(p['ref']+' 请按手册指定每个引脚角色且勿重复')
-            pins=[pins[mapping.index(role)] for role in required]
+            physical_order=[mapping.index(role) for role in required]
+            pins=[pins[j] for j in physical_order]
         bound_pins[p['id']]=pins
         spice_id=kind+str(i+1)
         if kind in ('R','C'):
@@ -161,13 +249,18 @@ def run(task):
             parameters=generated['name'];models[parameters]=generated['subckt']
         else:raise ValueError('缺少模型 '+p['ref'])
         spice_pins=[nodes[n] for n in pins]
-        if kind in ('D','M') and mode!='ac':
-            # A zero-volt probe measures signed current entering the anode/drain terminal.
-            sense=f'vsense{i+1}'
-            terminal_node=f'da{i+1}'
-            lines.append(f'{sense} {spice_pins[0]} {terminal_node} 0')
-            spice_pins[0]=terminal_node
-            currents.append((p['ref']+'.ID',sense+'#branch'))
+        for j,original in enumerate(physical_order):
+            implicit=kind in ('D','M') and j==0 and mode!='ac'
+            meter_key=(p['id'],original)
+            if not implicit and meter_key not in probes:continue
+            # Put only one zero-volt meter source in series with each selected terminal.
+            # This leaves its original node voltage and any existing sensor unchanged.
+            sense=f'vsense{i+1}' if implicit else f'vamm{i+1}p{j+1}'
+            terminal_node=f'da{i+1}' if implicit else f'amm{i+1}p{j+1}'
+            lines.append(f'{sense} {spice_pins[j]} {terminal_node} 0')
+            spice_pins[j]=terminal_node
+            if implicit:currents.append((p['ref']+'.ID',sense+'#branch'))
+            if meter_key in probes:probes[meter_key]=sense+'#branch'
         lines.append(' '.join([spice_id,*spice_pins,parameters]))
         for n in pins:neighbours[n].update(pins)
     for card in models.values():lines.extend(card)
@@ -185,8 +278,16 @@ def run(task):
         names.extend(v for _,v in currents)
         for part in graph['parts']:
             if part['kind'] in ('Q','M','U'):names.extend(nodes[n] for n in bound_pins[part['id']] if n!=ground)
+    for m in meters:
+        if m['type']=='voltage':names.extend(nodes[n] for n in (m['plus'],m['minus']) if nodes[n]!='0')
+        elif m['type']=='supply' and supply and mode!='ac':names.extend([nodes[supply],'vsupply#branch'])
+    names.extend(probes.values())
     vectors,logs=solve_deck(lines,set(names))
     vector=vectors.__getitem__
+    def append_meters(result):
+        if 'meters' in task:
+            result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),probes,vectors,lines)
+        return result
     if mode!='ac':
         axis=vector('time' if mode=='tran' else 'v-sweep')
         series=[('输入','V',vector(nodes[drive])),('输出','V',vector(nodes[probe]))]
@@ -205,9 +306,9 @@ def run(task):
             raise ValueError('有效波形长度不足')
         samples=[[x.real,*[vals[i].real for _,_,vals in series]] for i,x in enumerate(axis)]
         if not all(math.isfinite(v) for row in samples for v in row):raise ValueError('波形包含无效值')
-        return dict(analysis=mode,samples=samples,channels=[{'name':label,'unit':unit} for label,unit,_ in series],
+        return append_meters(dict(analysis=mode,samples=samples,channels=[{'name':label,'unit':unit} for label,unit,_ in series],
                     columns=['time_s' if mode=='tran' else 'drive_V']+[label+'_'+unit for label,unit,_ in series],
-                    netlist='\n'.join(lines),nodes=nodes,log=logs)
+                    netlist='\n'.join(lines),nodes=nodes,log=logs))
     freq=vector('frequency');vin=vector(nodes[drive]);vout=vector(nodes[probe])
     data=[[f.real,20*math.log10(max(abs(y/x),1e-30)),x.real,x.imag,y.real,y.imag] for f,x,y in zip(freq,vin,vout)]
     if len(data)<2 or any(not math.isfinite(v) for row in data for v in row):raise ValueError('有效频点不足')
@@ -218,7 +319,7 @@ def run(task):
             crossings.append(f1*(f2/f1)**((target-y1)/(y2-y1)))
     plateau=[row[1] for row in data if row[0]<=freq[0].real*2]
     fc=crossings[0] if len(crossings)==1 and len(plateau)>=3 and max(plateau)-min(plateau)<0.1 and all(b[1]<=a[1]+1e-6 for a,b in zip(data,data[1:])) else None
-    return dict(samples=data,cutoff=fc,netlist='\n'.join(lines),nodes=nodes,log=logs)
+    return append_meters(dict(samples=data,cutoff=fc,netlist='\n'.join(lines),nodes=nodes,log=logs))
 
 if __name__=='__main__':
     try: result=run(json.load(sys.stdin))
