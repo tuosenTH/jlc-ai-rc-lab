@@ -1,23 +1,22 @@
 {
-  "time_of_evidence": "2026-12-09T02:57:02+08:00",
-  "title": "统一单页样例展示前",
+  "time_of_evidence": "2026-12-09T03:00:26+08:00",
+  "title": "扩展样例放入菜单前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
-      "name": "editor.html",
-      "sha256": "45bcd2ef67ac246b9193dd1be948eb12a3eb01739e10758b3c44fcbdb707b3cf"
-    },
-    {
       "name": "editor_gallery.html",
-      "sha256": "764f818b8c3706efd489700becc13a9d97adae5e2bda439c258ac3f434d9366e"
+      "sha256": "dcd6dfa66daa6a3687841693451f8c29f6ae056c9d75c2f368d69e6e582f6d36"
     },
     {
       "name": "index.html",
-      "sha256": "64abb44e139a1f66c63ecde385abdab7f6ca75d98809ebe14f5afdf35e5c897c"
+      "sha256": "d3b4a5e4f1e86d8acb84a273c5516ba52a826d9b430fedc287be4f895ebd170c"
+    },
+    {
+      "name": "server.py",
+      "sha256": "cf642d0d07422234b67e1df8a55ead9e9ae5eae03f7da883b855dcdb00962da9"
     }
   ],
   "changed_since_prior_capture": [
-    "editor.html",
     "editor_gallery.html",
     "index.html"
   ]
