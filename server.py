@@ -99,13 +99,23 @@ class Handler(BaseHTTPRequestHandler):
             import importlib.util,os
             folder=Path(os.environ.get('RC_LAB_READER',str(ROOT/'work/model-reader')))
             reader=all((folder/name).is_file() for name in ('model.safetensors','revision.txt','config.json')) and all(importlib.util.find_spec(x) for x in ('torch','transformers'))
-            return self.reply(200,json.dumps({'reader_available':bool(reader)}).encode(),'application/json')
+            capabilities={
+                'reader_available':bool(reader),
+                'modelling_available':all(importlib.util.find_spec(x) for x in ('requests','bs4','fitz')),
+                'report_available':(ROOT/'datasheet_lab'/'170款逐项验证.csv').is_file(),
+            }
+            return self.reply(200,json.dumps(capabilities).encode(),'application/json')
         if path=='/model-lab/samples':
             from sheet_service import snapshots
             items=[{k:p[k] for k in ('code','mpn','brand','category','url')} for p in snapshots()]
             return self.reply(200,json.dumps(items,ensure_ascii=False).encode(),'application/json')
         if path=='/model-lab/results.csv':
-            return self.reply(200,(ROOT/'datasheet_lab'/'170款逐项验证.csv').read_bytes(),'text/csv; charset=utf-8')
+            try:
+                report=(ROOT/'datasheet_lab'/'170款逐项验证.csv').read_bytes()
+            except FileNotFoundError:
+                body=json.dumps({'error':'当前安装未提供 170 款单项测试报告。'},ensure_ascii=False).encode('utf-8')
+                return self.reply(404,body,'application/json; charset=utf-8')
+            return self.reply(200,report,'text/csv; charset=utf-8')
         if path=='/models.csv':
             stream=io.StringIO()
             writer=csv.writer(stream)

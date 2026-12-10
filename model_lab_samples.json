@@ -1,0 +1,15 @@
+[
+  {
+    "mpn": "B0520W",
+    "code": "C7428000",
+    "brand": "NH(纽航)",
+    "package": "SOD-123",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "385mV@0.5A"
+    },
+    "url": "https://item.szlcsc.com/8422349.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20231215/1DE9ACF6AF59DF7B10F269151C3F3168.pdf",
+    "sha256": "32108f51e53c2f01fc6656664fd6c8ba4a41516ea271cb84dcb85a7b32abe2f0"
+  }
+]
