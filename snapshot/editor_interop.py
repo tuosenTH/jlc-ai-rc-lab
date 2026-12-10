@@ -29,7 +29,8 @@ def template(kind, model='', value=''):
                 pins=[dict(id=str(i+1),role=r,dx=a,dy=b) for i,(r,(a,b)) in enumerate(zip(roles,LAYOUT[kind]))],
                 props=dict(family=family))
 def catalog():
-    return [template('R',value='10k'),template('C',value='100n'),
+    from stock_devices import stock_catalog
+    return [*stock_catalog(),template('R',value='10k'),template('C',value='100n'),
             *[template(v[0],m) for m,v in EDUCATIONAL_MODELS.items()],
             *[template('D' if v['type']=='D' else 'Q',m) for m,v in CATALOG.items()]]
 

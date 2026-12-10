@@ -233,6 +233,24 @@ class Compiler:
             try:magnitude(value,kind)
             except (ValueError, OverflowError):
                 err('invalid-value',r+' 的元件值无效：'+value,'采用正有限数值，例如 10k 或 100nF。')
+        elif kind=='Z':
+            from stock_devices import registry
+            value=(model or value).upper()
+            row=registry().get(value)
+            if not row or row['kind']!='Z':
+                err('unsupported-model',r+' 缺少已安装的料号模型：'+value,'从扩展元件库重新选取器件。')
+            else:
+                def rk(n,t):return (str(n),t.strip().upper())
+                by={rk(n,t):q for q in pr for n,t,_,_ in [q]}
+                need=[rk(q['id'],q['role']) for q in row['pins']]
+                if len(pr)!=len(need) or set(by)!=set(need):
+                    err('model-pin-mismatch',r+' 的端子与料号模型不匹配','按元件库中标出的端子和角色接线。')
+                else:
+                    pr=[by[k] for k in need];roles=[t for _,t in need]
+                typ='STOCK';scope=row['scope']
+                if not hasattr(self,'model_values'):self.model_values={}
+                setting=str(raw.get('value') or '')
+                self.model_values[i,k]=setting if setting!=value else ''
         elif active:
             value=(model or value).upper()
             if model_kind(value)!=kind:
@@ -322,6 +340,10 @@ class Compiler:
                      pins=[self.simxy(i,p) for _,_,p,_ in pr],nets=[names[rt] for rt in roots_part],
                      pin_numbers=[n for n,_,_,_ in pr],pin_roles=roles,pending_roles=[],model_type=typ,
                      identities=[value] if value else [],sku=None,unresolved=unresolved)
+            if kind=='Z':
+                from stock_devices import registry
+                stock=registry().get(value,{})
+                rec.update(sku=stock.get('sku'),model_label=stock.get('mpn') or stock.get('title') or value, model_setting=getattr(self,'model_values',{}).get((i,k),'') )
             if scope:rec['model_scope']=scope
             parts.append(rec)
             for j,rr in enumerate(roles):

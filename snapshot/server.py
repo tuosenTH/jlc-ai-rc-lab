@@ -54,6 +54,9 @@ class Handler(BaseHTTPRequestHandler):
                 if f.is_file():
                     return self.reply(200,f.read_bytes(),'application/json')
             return self.reply(404,b'{}','application/json')
+        if path=='/editor/stock-samples':
+            from stock_samples import summaries
+            return self.reply(200,json.dumps({'items':summaries()},ensure_ascii=False).encode(),'application/json')
         if path=='/editor/catalog':
             from editor_interop import catalog
             return self.reply(200,json.dumps({'catalog':catalog()},ensure_ascii=False).encode(),'application/json')
@@ -90,7 +93,15 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
             raw=self.rfile.read(size)
             with post_lock:
-                if self.path in ('/editor/validate','/editor/project','/editor/report','/editor/import-spice','/editor/import-eprj'):
+                if self.path=='/editor/stock-samples/run':
+                    if len(raw)>512:raise ValueError('只接受料号和工况编号')
+                    sample=json.loads(raw)
+                    if not isinstance(sample,dict) or set(sample)!={'sku','case'}:raise ValueError('只接受料号和工况编号')
+                    proc=subprocess.run([sys.executable,str(ROOT/'stock_samples.py')],input=raw,capture_output=True,cwd=ROOT,timeout=12)
+                    if proc.returncode:raise ValueError('样例求解未完成')
+                    result=json.loads(proc.stdout)
+                    if 'error' in result:raise ValueError(result['error'])
+                elif self.path in ('/editor/validate','/editor/project','/editor/report','/editor/import-spice','/editor/import-eprj'):
                     if len(raw)>8*1024*1024:
                         raise ValueError('原理图编辑输入最大 8 MB')
                     path=self.path

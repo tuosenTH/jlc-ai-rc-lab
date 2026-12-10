@@ -1083,21 +1083,33 @@ function drawWiredSheet(s,g){
    if(kind==='U'||kind==='M'){
       group.setAttribute('data-active-family',p.model_type||kind);
       const by=Object.fromEntries(p.pin_roles.map((r,i)=>[r,ps[i]]));
-      const pair=(role,lx,ly)=>{const q=by[role];if(q)L(group,q[0],q[1],cx+lx,cy+ly)};
+      const clip=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+      const pair=(role,lx,ly)=>{
+        const q=by[role];if(!q)return;const [a,b]=q,x=cx+lx,y=cy+ly;
+        const draw=(u,v,w,z)=>{if(u!==w||v!==z)L(group,u,v,w,z).setAttribute('data-component-lead',role)};
+        if(a===x||b===y){draw(a,b,x,y);return;}
+        if(['VP','VN','D','S'].includes(role)){const mid=(b+y)/2;draw(a,b,a,mid);draw(a,mid,x,mid);draw(x,mid,x,y);}
+        else {const mid=(a+x)/2;draw(a,b,mid,b);draw(mid,b,mid,y);draw(mid,y,x,y);}
+      };
       const x=cx,y=cy;
       if(kind==='U'){
          P(group,'M '+(x-24)+' '+(y-25)+' L '+(x+23)+' '+y+' '+(x-24)+' '+(y+25)+' Z',ink,1.8,paper);
-         for(const [role,u,v] of [['POS',-24,-18],['NEG',-24,18],['OUT',23,0],['VP',-4,-15],['VN',-4,15]])pair(role,u,v);
-         L(group,x-20,y-16,x-13,y-16);L(group,x-16.5,y-19,x-16.5,y-13);L(group,x-20,y+16,x-13,y+16);
+         const offset=(role,axis,fallback)=>by[role]?by[role][axis]-(axis?cy:cx):fallback;
+         const py=clip(offset('POS',1,-18),-22,-8),ny=clip(offset('NEG',1,18),8,22);
+         pair('POS',-24,py);pair('NEG',-24,ny);pair('OUT',23,0);
+         for(const [role,dir] of [['VP',-1],['VN',1]]){const lx=clip(offset(role,0,-4),-18,14);pair(role,lx,dir*25*(23-lx)/47);}
+         const plusY=clip(py,-19,-9),minusY=clip(ny,9,19);
+         L(group,x-20,y+plusY,x-13,y+plusY);L(group,x-16.5,y+plusY-3,x-16.5,y+plusY+3);L(group,x-20,y+minusY,x-13,y+minusY);
          if(p.value.includes('COMP'))P(group,'M '+(x-10)+' '+(y-4)+' h 5 v 8 h 6',ink,1.2);
          parts.push([x-25,y-26,x+24,y+26]);
       }else{
          const pmos=p.value.includes('PMOS'),pol=pmos?-1:1;
          pair('G',-6,0);L(group,x-6,y-13,x-6,y+13);
          for(const [a,b] of [[-13,-5],[-3,3],[5,13]])L(group,x,y+a,x,y+b);
-         pair('B',16,0);L(group,x,y,x+16,y);L(group,x+16,y,x+16,y+11*pol);
-         L(group,x,y-11,x+16,y-11);L(group,x,y+11,x+16,y+11);
-         pair('S',16,11*pol);pair('D',16,-11*pol);
+         const lane=role=>clip((by[role]?.[0]??(x+16))-x,9,24),src=lane('S'),drn=lane('D');
+         pair('B',src,0);L(group,x,y,x+src,y);L(group,x+src,y,x+src,y+11*pol);
+         L(group,x,y-11*pol,x+drn,y-11*pol);L(group,x,y+11*pol,x+src,y+11*pol);
+         pair('S',src,11*pol);pair('D',drn,-11*pol);
          P(group,pmos?'M '+(x+12)+' '+y+' l -6 -3 v 6 z':'M '+(x+2)+' '+y+' l 6 -3 v 6 z',ink,1.0,ink);
          parts.push([x-9,y-15,x+19,y+15]);
       }

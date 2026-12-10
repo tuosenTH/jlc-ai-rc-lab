@@ -428,6 +428,8 @@ def run(task, *, build_ac_only=False):
                 parameters=name
             else:
                 parameters=name+' W=10u L=10u'
+        elif kind=='Z':
+            parameters=None
         elif kind=='X' and p.get('generated'):
             generated=p['generated']
             parameters=generated['name'];models[parameters]=generated['subckt']
@@ -445,7 +447,11 @@ def run(task, *, build_ac_only=False):
             spice_pins[j]=terminal_node
             if implicit:currents.append((p['ref']+'.ID',sense+'#branch'))
             if meter_key in probes:probes[meter_key]=sense+'#branch'
-        lines.append(' '.join([spice_id,*spice_pins,parameters]))
+        if kind=='Z':
+            from stock_devices import stamp
+            lines.extend(stamp(p,i+1,spice_pins,str(task.get('values',{}).get(p['id'],p.get('model_setting',''))),mode))
+        else:
+            lines.append(' '.join([spice_id,*spice_pins,parameters]))
         for n in pins:neighbours[n].update(pins)
     for card in models.values():lines.extend(card)
     if mode!='ac' and currents:

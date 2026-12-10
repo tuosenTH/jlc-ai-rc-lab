@@ -1,19 +1,39 @@
 {
-  "time_of_evidence": "2026-12-09T03:09:34+08:00",
-  "title": "引脚正交显示修复前",
+  "time_of_evidence": "2026-12-09T03:10:24+08:00",
+  "title": "原生 EPRJ2/EPRJ3 接入前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
       "name": "editor.html",
-      "sha256": "9b30674f92e9ea16341df194c6f1d3f47c33bb27cb966a803490533e7c70fbbf"
+      "sha256": "c9d170d51b6c36bf25daac23b491eef62bd87ee50df03095870adf134ace3132"
+    },
+    {
+      "name": "editor_interop.py",
+      "sha256": "4a83142c39ffdb585522957b03220980e2f0db2a0e019f3c57de95849ffe954d"
+    },
+    {
+      "name": "editor_topology.py",
+      "sha256": "5b62fe2e5ab04401058ad56dba3f4ddfe21e528137d21a24c05f023cd6a91fd7"
     },
     {
       "name": "index.html",
-      "sha256": "30d452a77bc1552549ef2752d0fe52558bd82145ece5b370cb6bb6d9344ecaed"
+      "sha256": "8c72fd9241941927a1f73be264f53ac1318ba4d95e57676ac8c927c887bc69ee"
+    },
+    {
+      "name": "server.py",
+      "sha256": "ed760fe46e5f28e09e2a42219a0a03bebaf47923084750f0068a052bd8d5e0f7"
+    },
+    {
+      "name": "solver.py",
+      "sha256": "32ead9798e1dca3d79a8755f20bcea7b92e24ffb29b2d1dff21a214c271d3c7f"
     }
   ],
   "changed_since_prior_capture": [
     "editor.html",
-    "index.html"
+    "editor_interop.py",
+    "editor_topology.py",
+    "index.html",
+    "server.py",
+    "solver.py"
   ]
 }
