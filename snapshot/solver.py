@@ -5,7 +5,28 @@ import math
 import os
 import sys
 from pathlib import Path
-from circuit import magnitude, CATALOG, model_roles
+from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind
+
+# Constant decks. No netlist elements or code come from the project; an exact lookup
+# selects the model and user node names have already been translated to ASCII IDs.
+TEACHING_DECKS={
+    'GENERIC-OPAMP-1':('TEACH_OP1',(
+        '.subckt TEACH_OP1 pos neg vp vn out',
+        '* Single-pole A0=1e5, fp=10 Hz, GBW about 1 MHz. Behavioral output, not power draw.',
+        'Rinp pos vn 1e12','Rinn neg vn 1e12',
+        'Gdiff vn dom pos neg 0.1','Rdom dom vn 1e6','Cdom dom vn 15.915494n',
+        'Bclip buf vn V={min(max(V(dom,vn),0.1),max(0.1,V(vp,vn)-0.1))}',
+        'Btrack vn dom I={0.1*(V(buf,vn)-V(dom,vn))}',
+        'Rout buf out 25','.ends TEACH_OP1')),
+    'GENERIC-COMP-1':('TEACH_CMP1',(
+        '.subckt TEACH_CMP1 pos neg vp vn out',
+        '* Push-pull comparator with smooth 10 mV transition, no delay or built-in hysteresis.',
+        'Rinp pos vn 1e12','Rinn neg vn 1e12',
+        'Bcmp buf vn V={0.1+max(0,V(vp,vn)-0.2)*(0.5+0.5*tanh(V(pos,neg)/0.01))}',
+        'Rout buf out 30','.ends TEACH_CMP1')),
+    'GENERIC-NMOS-1':('TEACH_NMOS1',('.model TEACH_NMOS1 NMOS (LEVEL=1 VTO=1 KP=2m LAMBDA=0.02 GAMMA=0.4 PHI=0.7 IS=1e-14)',)),
+    'GENERIC-PMOS-1':('TEACH_PMOS1',('.model TEACH_PMOS1 PMOS (LEVEL=1 VTO=-1 KP=1.4m LAMBDA=0.02 GAMMA=0.4 PHI=0.7 IS=1e-14)',)),
+}
 
 class Complex(c.Structure):
     _fields_=[('real',c.c_double),('imag',c.c_double)]
@@ -77,6 +98,7 @@ def run(task):
         command=f'ac dec 100 {start:.12g} {stop:.12g}'
     lines=['Schematic Lab '+mode,f'Vtest {nodes[drive]} 0 {excitation}']
     supply=task.get('supply','')
+    volts=None
     seen={ground,drive}
     if supply:
         if supply not in nodes or supply in seen:raise ValueError('供电节点与输入、地应互相独立')
@@ -105,7 +127,7 @@ def run(task):
         elif kind in ('D','Q'):
             model=p['value']
             generated=p.get('generated')
-            if not generated and not model_roles(model): raise ValueError('模型未验证 '+model)
+            if not generated and model_kind(model)!=kind: raise ValueError('模型未验证 '+model)
             if model not in models:
                 source=generated['native'] if generated else (CATALOG[model]['card'] if model in CATALOG else (Path(__file__).parent/'models'/(model+'.lib')).read_text('latin1').splitlines())
                 card=[line for line in source if line.lower().split()[:1]==['.model'] or line.startswith('+')]
@@ -117,13 +139,30 @@ def run(task):
             parameters=named_parameters[model]
             for param in ([] if kind=='D' else ['ic','ib']):
                 currents.append((p['ref']+'.'+param.upper(),'@'+spice_id.lower()+'['+param+']'))
+        elif kind in ('U','M'):
+            model=p['value']
+            if model not in EDUCATIONAL_MODELS or EDUCATIONAL_MODELS[model][0]!=kind:
+                raise ValueError(p['ref']+' 缺少该器件类型的教学模型')
+            if len(pins)!=len(EDUCATIONAL_MODELS[model][2]):
+                raise ValueError(p['ref']+' 引脚数量与教学模型不匹配')
+            name,card=TEACHING_DECKS[model]
+            models[model]=card
+            if kind=='U':
+                # This first powered workflow intentionally has one explicit positive source.
+                _,_,vp,vn,_=pins
+                if volts is None or not 2<=volts<=15 or vp!=supply or vn!=ground:
+                    raise ValueError(p['ref']+'：VP 接所选 2–15 V 正电源，VN 接所选参考地')
+                spice_id='X'+str(i+1)
+                parameters=name
+            else:
+                parameters=name+' W=10u L=10u'
         elif kind=='X' and p.get('generated'):
             generated=p['generated']
             parameters=generated['name'];models[parameters]=generated['subckt']
         else:raise ValueError('缺少模型 '+p['ref'])
         spice_pins=[nodes[n] for n in pins]
-        if kind=='D' and mode!='ac':
-            # A zero-volt probe includes displacement current at switching edges.
+        if kind in ('D','M') and mode!='ac':
+            # A zero-volt probe measures signed current entering the anode/drain terminal.
             sense=f'vsense{i+1}'
             terminal_node=f'da{i+1}'
             lines.append(f'{sense} {spice_pins[0]} {terminal_node} 0')
@@ -145,7 +184,7 @@ def run(task):
     if mode!='ac':
         names.extend(v for _,v in currents)
         for part in graph['parts']:
-            if part['kind']=='Q': names.extend(nodes[n] for n in bound_pins[part['id']] if n!=ground)
+            if part['kind'] in ('Q','M','U'):names.extend(nodes[n] for n in bound_pins[part['id']] if n!=ground)
     vectors,logs=solve_deck(lines,set(names))
     vector=vectors.__getitem__
     if mode!='ac':
@@ -155,10 +194,13 @@ def run(task):
         def terminal(net):
             return [0j]*len(axis) if net==ground else vector(nodes[net])
         for part in graph['parts']:
-            if part['kind']=='Q':
-                collector,base,emitter=map(terminal,bound_pins[part['id']])
-                for suffix,values in [('VCE',collector),('VBE',base)]:
-                    series.append((part['ref']+'.'+suffix,'V',[a-b for a,b in zip(values,emitter)]))
+            terminals=bound_pins[part['id']]
+            kind=part['kind']
+            coordinates={'Q':(('VCE',0,2),('VBE',1,2)),
+                         'M':(('VDS',0,2),('VGS',1,2)),
+                         'U':(('VDIFF',0,1),('VSUPPLY',2,3))}
+            for suffix,pos,neg in coordinates.get(kind,()):
+                series.append((part['ref']+'.'+suffix,'V',[a-b for a,b in zip(terminal(terminals[pos]),terminal(terminals[neg]))]))
         if len(axis)<2 or any(len(vals)!=len(axis) for _,_,vals in series):
             raise ValueError('有效波形长度不足')
         samples=[[x.real,*[vals[i].real for _,_,vals in series]] for i,x in enumerate(axis)]

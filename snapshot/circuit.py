@@ -13,13 +13,33 @@ MODEL_ROLES = {
     **dict.fromkeys(('1N4148W','BAT54','1N4007','1N5819'), ('A','K')),
     **dict.fromkeys(('MMBT3904','MMBT3906'), ('C','B','E')),
 }
+# Fixed educational models; none represents a specific manufacturer MPN.
+EDUCATIONAL_MODELS={
+    'GENERIC-OPAMP-1':('U','OPAMP',('POS','NEG','VP','VN','OUT'),
+        '教学通用运放：单电源、单极点、约 1 MHz GBW，输出近电源轨限幅；不代表原厂模型。'),
+    'GENERIC-COMP-1':('U','COMP',('POS','NEG','VP','VN','OUT'),
+        '教学通用推挽比较器：高低电平跟随电源轨，过零平滑；不模拟内部滞回、延时或功耗。'),
+    'GENERIC-NMOS-1':('M','NMOS',('D','G','S','B'),
+        '教学通用 NMOS：四端 SPICE LEVEL=1，阈值约 +1 V；不代表原厂模型。'),
+    'GENERIC-PMOS-1':('M','PMOS',('D','G','S','B'),
+        '教学通用 PMOS：四端 SPICE LEVEL=1，阈值约 −1 V；不代表原厂模型。'),
+}
 _catalog_file=Path(__file__).resolve().parent/'models'/'catalog.json'
 CATALOG=json.loads(_catalog_file.read_text('utf8')) if _catalog_file.is_file() else {}
 def model_roles(name):
-    if name in CATALOG:
-        return ('A','K') if CATALOG[name]['type']=='D' else ('C','B','E')
+    if name in EDUCATIONAL_MODELS:return EDUCATIONAL_MODELS[name][2]
+    if name in CATALOG:return ('A','K') if CATALOG[name]['type']=='D' else ('C','B','E')
     return MODEL_ROLES.get(name,())
-PIN_ROLE = {'ANODE':'A','CATHODE':'K','COLLECTOR':'C','BASE':'B','EMITTER':'E'}
+
+def model_kind(name):
+    if name in EDUCATIONAL_MODELS:return EDUCATIONAL_MODELS[name][0]
+    kind=model_roles(name)
+    return 'D' if kind==('A','K') else 'Q' if kind==('C','B','E') else None
+
+PIN_ROLE = {'ANODE':'A','CATHODE':'K','COLLECTOR':'C','BASE':'B','EMITTER':'E',
+            'DRAIN':'D','GATE':'G','SOURCE':'S','BULK':'B','BODY':'B',
+            'IN+':'POS','IN-':'NEG','V+':'VP','V-':'VN','VCC':'VP','VEE':'VN','VDD':'VP','VSS':'VN',
+            'NONINV':'POS','INV':'NEG','OUTPUT':'OUT'}
 
 def records(raw):
     if raw.startswith('base64'):
@@ -137,14 +157,11 @@ def parse_project(data):
             sku=next((str(v).upper() for key,v in info.items() if re.search(r'lcsc|supplier part|立创|供应商编号',key,re.I) and re.fullmatch(r'C\d+',str(v),re.I)),None)
             pending_roles=[]
             val=next((str(info[k]) for k in ('Value','Resistance','Capacitance','阻值','容值','电阻','电容') if info.get(k)), '')
-            if kind in ('D','Q'):
-                device=db.execute('select title from devices where uuid=?',(att.get('Device'),)).fetchone() if tables.get('devices')=='table' else None
-                candidates=[info.get(k) for k in ('Manufacturer Part','Manufacturer Part Number','Value','型号','Name')]
-                candidates.extend([device[0] if device else '',inst[2].rsplit('.',1)[0]])
-                model=next((str(v).strip().upper() for v in candidates if model_roles(str(v).strip().upper())),None)
+            if kind in ('D','Q','U','M'):
+                model=next((v.upper() for v in identities if model_kind(v.upper())==kind),None)
                 required=model_roles(model)
-                if not model or len(required)!=(2 if kind=='D' else 3):
-                    issues.append(ref+' 缺少匹配的半导体型号')
+                if not model:
+                    issues.append(ref+' 缺少该器件类型的受支持模型')
                 elif len(roles)!=len(required):
                     issues.append(ref+' 引脚数量与模型不匹配')
                 elif sorted(roles)!=sorted(required):
@@ -156,9 +173,11 @@ def parse_project(data):
                     roles=list(required);val=model
             elif kind not in ('R','C') or len(pinlist)!=2 or not re.fullmatch(r'[RC]\d+[A-Za-z]?',ref,re.I):
                 kind='?';issues.append(ref+' 缺少已支持的二端元件模型')
-            model_type=CATALOG.get(val,{}).get('type','')
+            generic=EDUCATIONAL_MODELS.get(val) if model_kind(val)==kind else None
+            model_type=generic[1] if generic else CATALOG.get(val,{}).get('type','')
             parts.append(dict(id=inst[1],ref=ref,kind=kind,value=val,pins=pinlist,pin_numbers=numbers,pin_roles=roles,pending_roles=pending_roles,model_type=model_type,x=inst[3],y=inst[4]))
             parts[-1].update(identities=identities,sku=sku,unresolved=issues[issue_begin:])
+            if generic:parts[-1]['model_scope']=generic[3]
         if not parts: raise ValueError('工程中没有可读取的元件')
         if len(wires)*len(links.parent)>4_000_000: raise ValueError('图纸超出首版规模')
         # Endpoints and pins can land on segment interiors. A bare crossing has no endpoint.
