@@ -81,6 +81,8 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 
 .param-dialog{width:min(94vw,650px);max-height:88vh;overflow:auto;border:1px solid #577079;border-radius:10px;background:#202a30;color:#e5f1ed;padding:18px;box-sizing:border-box}.param-dialog::backdrop{background:#0b1219b0}.param-dialog h2{margin:0;font-size:19px}.param-dialog p{font-size:13px;line-height:1.4;color:#bdcfc9}.param-dialog label{display:grid;gap:4px;font-size:13px}.param-dialog input{width:100%;padding:6px 8px;box-sizing:border-box;border:1px solid #617781;border-radius:4px;background:#14212a;color:#eff8f4;font-size:14px}.param-dialog small{color:#a9c0be}.param-dialog details{margin:13px 0}.param-dialog summary{cursor:pointer}.param-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px 15px;margin:8px 0}.param-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.param-footer button{padding:7px 12px;border:1px solid #526b75;border-radius:4px;color:#e4f2ef;background:#2b4249;cursor:pointer}.param-footer button[type=submit]{background:#8fd0c0;color:#102829;font-weight:700}.param-dialog .param-error{display:block;color:#ff9e93;margin-top:8px}
 
+.rc-source-card{font:inherit;margin:7px 0;line-height:1.4;overflow-wrap:anywhere;border:1px solid #56727a;border-radius:5px;padding:6px 8px;color:inherit}.rc-source-card p{margin:4px 0}.rc-source-card summary{cursor:pointer;color:#a9ded2;font-weight:600}.rc-source-links{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:6px}.rc-source-links a{color:#a0e2d1;text-decoration:underline}.rc-source-card ul{margin:4px 0;padding-left:16px}
+
 </style></head>
 <body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
 <main class="ed-main">
@@ -106,6 +108,34 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 </main>
 <script>
 window.RCEditorModules=[];
+function RCSourceCard(part,project){
+ const p=part.props||{},meta=part.sourceMetadata||p.sourceMetadata||{},model=part.model_evidence||{};
+ const sku=String(meta.sku||part.sku||p.sku||'').trim().toUpperCase(),mpn=meta.mpn||p.mpn||part.model_label||'',manufacturer=meta.manufacturer||'',pkg=meta.package||p.package||'';
+ if(!sku&&!mpn&&!meta.pins?.length&&!model.scope)return null;
+ const h=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
+ const wrap=h('details');wrap.className='rc-source-card';
+ wrap.append(h('summary',model.scope?'仿真模型与资料 · '+(part.ref||''):'器件资料 · '+(part.ref||'')));
+ const add=(label,value)=>{if(value){const row=h('p');row.append(h('strong',label+'：'),document.createTextNode(String(value)));wrap.append(row);}};
+ add('制造商型号',mpn);add('立创料号',sku);add('制造商',manufacturer);add('封装',pkg);
+ const pins=meta.pins||[];
+ if(pins.length){const inner=h('details');inner.append(h('summary','图纸原始引脚（'+pins.length+'）'));const list=h('ul');
+  for(const p of pins)list.append(h('li',(p.number||p.id||'未编号')+' · '+(p.name||'未命名')+(p.nc?' · NC':'')));inner.append(list);wrap.append(inner);}
+ const links=h('div');links.className='rc-source-links';
+ function addLink(title,url){try{const v=new URL(url);if(v.protocol!=='https:'||v.username||v.password)return;const a=h('a',title);a.href=v.href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}catch{}}
+ addLink('查看商品页',meta.productUrl||model.source);
+ addLink('打开数据手册',meta.datasheetUrl||model.datasheet);
+ if(!meta.productUrl&&!model.source&&/^C[1-9]\d{2,11}$/.test(sku))addLink('按料号查询',sku.startsWith('C990')?'https://jlcpcb.com/parts':('https://www.lcsc.com/search?q='+encodeURIComponent(sku)));
+ if(model.scope){add('模型范围',model.scope);add('验证等级',model.grade);}
+ else if(part.kind==='UNSUPPORTED'||part.unresolved?.length){
+   if(sku||mpn){const a=h('a','查资料 / 建候选仿真模型');const q=new URLSearchParams({query:sku||mpn,ref:part.ref||''});
+     if(meta.datasheetUrl)q.set('datasheet',meta.datasheetUrl);
+     if(project){q.set('project',project);q.set('part',part.id);}a.href='/model-lab?'+q;a.target='_blank';
+     if(project)a.rel='opener';else a.rel='noopener';links.append(a);}
+ }
+ if(links.children.length)wrap.append(links);
+ return wrap;
+}
+
 function schematicRegions(page){
  const raw=page?.regions||page?.sections||[];
  if(!Array.isArray(raw))return [];
@@ -881,6 +911,7 @@ function renderChrome(event){
  const found=p.parts.filter(q=>st.selection.includes(q.id));
  if(found.length===1){
   const part=found[0];root.append(h('small',part.kind+' · '+(part.model||'通用器件')));
+  const evidence=RCSourceCard(part,null);if(evidence)root.append(evidence);
   const paramsButton=h('button','编辑仿真参数');paramsButton.type='button';paramsButton.onclick=()=>quickPart(part.id);root.append(paramsButton);
   const write=(k,v)=>change((_,p)=>{const item=p.parts.find(z=>z.id===part.id);item[k]=v;if(k==='model'&&item.props)delete item.props.simParams;},'已更新'+(k==='ref'?'位号':'参数'));
   root.append(field('位号',part.ref,v=>write('ref',v)),field('数值',part.value,v=>write('value',v)));

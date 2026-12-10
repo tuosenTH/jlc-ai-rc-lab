@@ -158,6 +158,8 @@ details.readout pre{padding:0 10px 8px}
 
 .param-dialog{width:min(94vw,650px);max-height:88vh;overflow:auto;border:1px solid #577079;border-radius:10px;background:#202a30;color:#e5f1ed;padding:18px;box-sizing:border-box}.param-dialog::backdrop{background:#0b1219b0}.param-dialog h2{margin:0;font-size:19px}.param-dialog p{font-size:13px;line-height:1.4;color:#bdcfc9}.param-dialog label{display:grid;gap:4px;font-size:13px}.param-dialog input{width:100%;padding:6px 8px;box-sizing:border-box;border:1px solid #617781;border-radius:4px;background:#14212a;color:#eff8f4;font-size:14px}.param-dialog small{color:#a9c0be}.param-dialog details{margin:13px 0}.param-dialog summary{cursor:pointer}.param-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px 15px;margin:8px 0}.param-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.param-footer button{padding:7px 12px;border:1px solid #526b75;border-radius:4px;color:#e4f2ef;background:#2b4249;cursor:pointer}.param-footer button[type=submit]{background:#8fd0c0;color:#102829;font-weight:700}.param-dialog .param-error{display:block;color:#ff9e93;margin-top:8px}
 
+.rc-source-card{font:inherit;margin:7px 0;line-height:1.4;overflow-wrap:anywhere;border:1px solid #56727a;border-radius:5px;padding:6px 8px;color:inherit}.rc-source-card p{margin:4px 0}.rc-source-card summary{cursor:pointer;color:#a9ded2;font-weight:600}.rc-source-links{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:6px}.rc-source-links a{color:#a0e2d1;text-decoration:underline}.rc-source-card ul{margin:4px 0;padding-left:16px}
+
 </style></head><body><header><div><strong>RC LAB</strong><span>仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1 class="sr-only">电路仿真工作台</h1>
 <div class="bar" aria-label="工作台工具栏"><button id="toggleNav" type="button" aria-controls="projectPane" aria-expanded="true">工程面板</button><a class="editor-entry" href="/editor">原理图编辑</a><a class="editor-entry" href="/editor/examples#stock-samples">仿真样例</a><button id="pick">导入工程</button><button id="pickEprj3">导入 .eprj3 文件夹</button><input hidden type="file" id="nativeFolder" webkitdirectory multiple><input hidden type="file" id="file" accept=".eprj,.eprj2,.eprj3"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup><optgroup label="进阶有源电路"><option value="30C-active-audio-bandpass">有源音频带通 · 30 件</option><option value="32A-window-comparator">双比较器窗口报警 · 33 件</option><option value="34A-cmos-dual-edge">CMOS 双沿脉冲 · 34 件</option></optgroup></select><button id="demoMissing" type="button">缺模型演示</button><a href="/model-lab" target="_blank" rel="noopener">模型实验室</a><button id="openCAnalysis" type="button">高级分析</button><button id="openDGrapher" type="button">波形与后处理</button><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
@@ -433,6 +435,34 @@ function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:colo
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
 function clearRun(){meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent=''}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
+function RCSourceCard(part,project){
+ const p=part.props||{},meta=part.sourceMetadata||p.sourceMetadata||{},model=part.model_evidence||{};
+ const sku=String(meta.sku||part.sku||p.sku||'').trim().toUpperCase(),mpn=meta.mpn||p.mpn||part.model_label||'',manufacturer=meta.manufacturer||'',pkg=meta.package||p.package||'';
+ if(!sku&&!mpn&&!meta.pins?.length&&!model.scope)return null;
+ const h=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
+ const wrap=h('details');wrap.className='rc-source-card';
+ wrap.append(h('summary',model.scope?'仿真模型与资料 · '+(part.ref||''):'器件资料 · '+(part.ref||'')));
+ const add=(label,value)=>{if(value){const row=h('p');row.append(h('strong',label+'：'),document.createTextNode(String(value)));wrap.append(row);}};
+ add('制造商型号',mpn);add('立创料号',sku);add('制造商',manufacturer);add('封装',pkg);
+ const pins=meta.pins||[];
+ if(pins.length){const inner=h('details');inner.append(h('summary','图纸原始引脚（'+pins.length+'）'));const list=h('ul');
+  for(const p of pins)list.append(h('li',(p.number||p.id||'未编号')+' · '+(p.name||'未命名')+(p.nc?' · NC':'')));inner.append(list);wrap.append(inner);}
+ const links=h('div');links.className='rc-source-links';
+ function addLink(title,url){try{const v=new URL(url);if(v.protocol!=='https:'||v.username||v.password)return;const a=h('a',title);a.href=v.href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}catch{}}
+ addLink('查看商品页',meta.productUrl||model.source);
+ addLink('打开数据手册',meta.datasheetUrl||model.datasheet);
+ if(!meta.productUrl&&!model.source&&/^C[1-9]\d{2,11}$/.test(sku))addLink('按料号查询',sku.startsWith('C990')?'https://jlcpcb.com/parts':('https://www.lcsc.com/search?q='+encodeURIComponent(sku)));
+ if(model.scope){add('模型范围',model.scope);add('验证等级',model.grade);}
+ else if(part.kind==='UNSUPPORTED'||part.unresolved?.length){
+   if(sku||mpn){const a=h('a','查资料 / 建候选仿真模型');const q=new URLSearchParams({query:sku||mpn,ref:part.ref||''});
+     if(meta.datasheetUrl)q.set('datasheet',meta.datasheetUrl);
+     if(project){q.set('project',project);q.set('part',part.id);}a.href='/model-lab?'+q;a.target='_blank';
+     if(project)a.rel='opener';else a.rel='noopener';links.append(a);}
+ }
+ if(links.children.length)wrap.append(links);
+ return wrap;
+}
+
 async function loadFile(blob,name,updated=null,sample=null){
  const keepMeters=Boolean(updated?.project && updated.project===graph?.project);
  meterReset(keepMeters);
@@ -466,9 +496,11 @@ async function loadFile(blob,name,updated=null,sample=null){
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
  l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
+ if(p.model_evidence){const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);}
  if(p.unresolved?.length){
+   const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);
    const btn=document.createElement('button');btn.textContent=p.ref+' · 查资料并生成候选模型';
-   const openLab=()=>window.open('/model-lab?'+new URLSearchParams({project:g.project,part:p.id,ref:p.ref,query:p.sku||p.identities[0]||''}), '_blank');
+   const openLab=()=>window.open('/model-lab?'+new URLSearchParams({project:g.project,part:p.id,ref:p.ref,query:p.sku||p.identities[0]||'',datasheet:p.sourceMetadata?.datasheetUrl||''}), '_blank');
    btn.onclick=openLab;$('values').append(btn);
    const step=document.createElement('button');step.textContent='处理 '+p.ref+(p.sku?' · '+p.sku:'');step.onclick=openLab;
    $('guideActions').append(step);$('missingGuide').hidden=false
