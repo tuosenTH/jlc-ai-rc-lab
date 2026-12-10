@@ -41,6 +41,7 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 .ac-selected .ac-part-hit{fill:#34b79c12;stroke:#65e7ce;stroke-width:1;stroke-dasharray:3 2}.ac-selected .ac-ink{stroke:#ffd477}.ac-label.ac-selected,.ac-sheet .ac-note.ac-selected{color:#ffd072;fill:#ffd072}.ac-junction.ac-selected{fill:#ffcd6f}
 .ac-sheet:not([data-tool=select]){cursor:crosshair}.ac-sheet:not([data-tool=select]) *{cursor:inherit}.ac-sheet.ac-panning,.ac-sheet.ac-panning *{cursor:grabbing!important}.ac-sheet[data-tool=pan]{cursor:grab}
 .ac-target{stroke:#ffca65;stroke-width:1.7;fill:#ffcb5a28}.ac-box{fill:#56e2bf1e;stroke:#5dd1b6;stroke-width:1;stroke-dasharray:4 3}.ac-draft{stroke:#ffd483;stroke-width:1.8;fill:none;stroke-dasharray:6 3}.ac-ghost{opacity:.65}
+.ac-part:not(:hover):not(.ac-selected) .ac-pin-id{visibility:hidden}.ac-attached .ac-pin{fill:#85cdc1;stroke:none}.ac-wire .ac-crossover{fill:none;stroke-linecap:butt}.ac-sheet .ac-caption .ac-ref{font-size:10.5px}.ac-sheet .ac-caption .ac-value{font-size:9.5px;fill:#abbcc7}
 .ac-footer{min-height:22px;padding:3px 10px;color:#9bb0c3;border-top:1px solid #2a3947;display:flex;justify-content:space-between;gap:8px;align-items:center;font:11px/1.35 system-ui,"Microsoft YaHei",sans-serif;background:#111b25}.ac-footer span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ac-nav{position:absolute;bottom:36px;right:10px;border:1px solid #334452;background:#17232eef;border-radius:7px;display:flex;align-items:center;box-shadow:0 2px 8px #0003}.ac-nav button{border:0;padding:0;min-width:28px;height:28px;cursor:pointer;font:16px/1 system-ui;background:transparent;color:#cee0e7}.ac-nav button:hover{background:#294151}.ac-nav span{font-size:10px;width:36px;text-align:center;color:#9bb4c7;font-variant-numeric:tabular-nums}
 
@@ -109,6 +110,13 @@ function schematicRegions(page){
   .filter(v=>[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0&&v.w<50000&&v.h<50000);
 }
 
+function wiNavigation(page){
+ const original=schematicRegions(page);if(original.length)return original;
+ // A read-only viewport index into the known source layout. No new sheets, wires or saved regions.
+ if(!page?.name?.includes('CMOS 双沿脉冲')||page.parts.filter(p=>p.kind==='M').length!==24)return [];
+ const specs=[['输入滤波与 RC 延时',['R1','R2','C1','R3','C2','M1','M2','M3','M4','C4','C5']],['NAND 1',['M5','M6','M7','M8']],['NAND 2',['M9','M10','M11','M12']],['NAND 3',['M13','M14','M15','M16']],['NAND 4 / 异或',['M17','M18','M19','M20']],['输出驱动',['M21','M22','M23','M24','R4','R5','C3']]];
+ const byRef=new Map(page.parts.map(p=>[p.ref,p]));return specs.map(([title,refs],index)=>{const group=refs.map(ref=>byRef.get(ref));if(group.some(p=>!p))return null;const xs=group.map(p=>p.x),ys=group.map(p=>p.y),x=Math.min(...xs)-84,y=Math.min(...ys)-100;return {id:'wi-view-'+index,title,x,y,w:Math.max(...xs)-x+90,h:Math.max(...ys)-y+95}}).filter(Boolean)
+}
 /* RC Lab | SVG schematic editor, local assets only. */
 (function (global) {
 'use strict';
@@ -144,7 +152,66 @@ function txt(g,x,y,t,more){return add(g,'text',{x,y,...more},t)}
 function kind(p){return String(p.kind||'').toUpperCase().replace(/[\s-]/g,'_')}
 function partName(p){return String(p.ref||p.kind||'器件')}
 function bounds(p){let a=p.pins||[];return {x:Math.max(18,...a.map(i=>Math.abs(i.dx||0))),y:Math.max(13,...a.map(i=>Math.abs(i.dy||0)))}}
-function showSymbol(g,p){const k=kind(p),items=p.pins||[];// Normalize angled/vertical two-pin imports to a canonical horizontal symbol, then rotate it back.
+// The drawing uses logical roles; source pin numbers and absolute connection points remain untouched.
+function wiRoles(p){
+ const al={D:'D',DRAIN:'D',G:'G',GATE:'G',S:'S',SOURCE:'S',B:'B',BODY:'B',BULK:'B',SUBSTRATE:'B',BASE:'B',C:'C',COLLECTOR:'C',E:'E',EMITTER:'E',POS:'POS','IN+':'POS',NONINVERTING:'POS',NEG:'NEG','IN-':'NEG',INVERTING:'NEG',VP:'VP','V+':'VP',VN:'VN','V-':'VN',OUT:'OUT',OUTPUT:'OUT'};
+ const roles={};for(const i of p.pins||[]){const r=[i.role,i.id].map(s=>al[String(s||'').toUpperCase()]).find(Boolean);if(r)roles[r]=i}return roles;
+}
+function wiDevice(g,p){
+ const k=kind(p),rs=wiRoles(p),mos=/^(?:M|(?:N|P)?MOS(?:FET)?)$/.test(k),bjt=/^(?:Q|BJT|NPN|PNP)$/.test(k),amp=/^(?:U|OP|OPAMP|COMPARATOR|COMP)$/.test(k);
+ if(!((mos&&rs.G&&rs.D&&rs.S)||(bjt&&rs.B&&rs.C&&rs.E)||(amp&&rs.POS&&rs.NEG&&rs.OUT)))return false;
+ const raw=i=>[+i.dx||0,+i.dy||0],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],unit=(a,b)=>{let l=Math.hypot(...a);return l?[a[0]/l,a[1]/l]:b},dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+ const model=String([p.kind,p.value,p.model,p.props?.polarity].join(' ')).toUpperCase(),pmos=mos&&/(?:PMOS|P.CHANNEL)/.test(model),pnp=bjt&&/(?:PNP|3906)/.test(model);
+ let v=amp?unit(sub(raw(rs.NEG),raw(rs.POS)),[0,1]):unit(sub(raw(mos?rs.S:rs.E),raw(mos?rs.D:rs.C)),[0,1]);if(pmos)v=v.map(x=>-x);
+ let u=[v[1],-v[0]];const away=amp?sub(raw(rs.OUT),raw(rs.POS)):sub(raw(mos?rs.D:rs.C),raw(mos?rs.G:rs.B));if(dot(u,away)<0)u=u.map(x=>-x);
+ const body=add(g,'g',{class:'ac-body',transform:'matrix('+[...u,...v,0,0].join(' ')+')','data-device':amp?(/COMP/.test(model)?'COMP':'OPAMP'):mos?(pmos?'PMOS':'NMOS'):(pnp?'PNP':'NPN')});
+ const lead=(r,x,y)=>{if(!rs[r])return;const pt=raw(rs[r]);line(body,[dot(pt,u),dot(pt,v)],[x,y],{'data-terminal':r})};
+ if(amp){path(body,'M-23 -24 L23 0 L-23 24 Z',{fill:'var(--ac-bg,#111a24)'});lead('POS',-23,-15);lead('NEG',-23,15);lead('OUT',23,0);lead('VP',-4,-14);lead('VN',-4,14);path(body,'M-19 -14 h6 m-3 -3 v6 M-19 14 h6',{'stroke-width':1.2});if(/COMP/.test(model))path(body,'M-9 -3 h5 v6 h6',{'stroke-width':1.2});return true}
+ if(mos){lead('G',-6,0);path(body,'M-6 -11 V11 M0 -12 V-5 M0 -2 V2 M0 5 V12');for(const [r,y] of [['D',pmos?10:-10],['S',pmos?-10:10]]){const x=Math.max(7,Math.min(19,dot(raw(rs[r]),u)));path(body,'M0 '+y+' H'+x);lead(r,x,y)}
+ if(rs.B){lead('B',9,0);path(body,'M0 0 H9');path(body,pmos?'M8 0 L3 -2.4 V2.4 Z':'M1 0 L6 -2.4 V2.4 Z',{fill:'currentColor','stroke-width':.8})}
+ else path(body,pmos?'M10 -10 l-5 -2 v4 z':'M3 10 l5 -2 v4 z',{fill:'currentColor','stroke-width':.8});return true}
+ lead('B',-5,0);path(body,'M-5 -11 V11 M-5 -4 L10 -12 M-5 4 L10 12');lead('C',10,-12);lead('E',10,12);
+ path(body,pnp?'M-2 5 L4 5 L1.7 9 Z':'M8.5 11 L2.8 11 L5.3 6.8 Z',{fill:'currentColor','stroke-width':.7});return true
+}
+// Presentation only. Continuous hit targets preserve selection of wires and entry points for editing.
+const wiPlans=new WeakMap();
+function wiSemValue(p){const s=String(p.value??p.model??'');return ({'GENERIC-OPAMP-1':'OP AMP','GENERIC-COMP-1':'COMP','GENERIC-PMOS-1':'PMOS','GENERIC-NMOS-1':'NMOS'})[s]||s.slice(0,28)}
+function wiPlan(p){
+ if(wiPlans.has(p))return wiPlans.get(p);
+ const box=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])],
+ overlap=(a,b,d=0)=>a[0]<b[2]+d&&a[2]+d>b[0]&&a[1]<b[3]+d&&a[3]+d>b[1],
+ pk=(x,y)=>Math.round(x*1e5)+','+Math.round(y*1e5),cross=(x,y,u,v)=>x*v-y*u,
+ explicit=new Set(p.junctions.map(j=>pk(j.x,j.y))),ends=new Map(),dots=new Map(),gap=new Map(),info=p.wires.map((w,i)=>{const [x,y]=w.a,dx=w.b[0]-x,dy=w.b[1]-y;for(const a of [w.a,w.b]){const k=pk(...a);ends.set(k,(ends.get(k)||0)+1)}return {w,i,b:box(w.a,w.b),x,y,dx,dy,len:Math.hypot(dx,dy)}});
+ const pins=new Set(p.parts.flatMap(q=>(q.pins||[]).map(i=>pk(...pin(q,i)))));
+ for(const n of info)for(const a of [n.w.a,n.w.b]){let k=pk(...a);if(ends.get(k)+(pins.has(k)?1:0)>=3&&!explicit.has(k))dots.set(k,a)}
+ const sorted=info.slice().sort((a,b)=>a.b[0]-b.b[0]);for(let i=0;i<sorted.length;i++){let a=sorted[i];if(!a.len)continue;for(let j=i+1;j<sorted.length;j++){const b=sorted[j];if(b.b[0]>a.b[2])break;if(!b.len||b.b[1]>a.b[3]||a.b[1]>b.b[3])continue;const det=cross(a.dx,a.dy,b.dx,b.dy);if(Math.abs(det)<1e-10)continue;
+ const qx=b.x-a.x,qy=b.y-a.y,t=cross(qx,qy,b.dx,b.dy)/det,r=cross(qx,qy,a.dx,a.dy)/det;if(t<0||r<0||t>1||r>1)continue;
+ const x=a.x+t*a.dx,y=a.y+t*a.dy,k=pk(x,y);if(explicit.has(k))continue;
+ const interior=t>1e-8&&t<1-1e-8,other=r>1e-8&&r<1-1e-8;if(ends.has(k)){if(interior||other)dots.set(k,[x,y]);continue}
+ if(!interior||!other)continue;let under=Math.abs(a.dx/a.len)>=Math.abs(b.dx/b.len)?a:b;
+ const along=(under===a?t:r)*under.len,half=Math.min(4,along*.42,(under.len-along)*.42);if(half<=0)continue;if(!gap.has(under.w.id))gap.set(under.w.id,[]);gap.get(under.w.id).push([along-half,along+half]);
+ }}
+ const paths=new Map();for(const n of info){let iv=gap.get(n.w.id);if(!iv)continue;iv.sort((a,b)=>a[0]-b[0]);const at=d=>(n.x+n.dx*d/n.len)+' '+(n.y+n.dy*d/n.len);let d=0,s='';for(const [l,r] of iv){if(l>d)s+='M'+at(d)+'L'+at(l);d=Math.max(d,r)}if(d<n.len)s+='M'+at(d)+'L'+at(n.len);paths.set(n.w.id,s)}
+ // Place compact, legible labels away from conductors. No SVG per-candidate layout/reflows.
+ const boxes=[],labels=new Map(),text=new Map(),wireBoxes=info.map(v=>v.b);
+ const symbols=p.parts.map(a=>{let ps=a.pins.map(i=>pin(a,i)),xs=ps.map(q=>q[0]),ys=ps.map(q=>q[1]);return [Math.min(a.x-8,...xs)-1,Math.min(a.y-7,...ys)-1,Math.max(a.x+8,...xs)+1,Math.max(a.y+7,...ys)+1]});boxes.push(...symbols);
+ for(const n of p.notes||[])boxes.push([n.x-2,n.y-12,n.x+String(n.text||'').length*8,n.y+2]);
+ function choose(cands){let best=null;for(let i=0;i<cands.length;i++){const q=cands[i],b=q.rect;let score=i*.15;for(const a of boxes)if(overlap(a,b,2))score+=170;for(const a of wireBoxes)if(overlap(a,b,1.6))score+=16;if(!best||score<best.score)best={...q,score};if(score===i*.15)break}if(best)boxes.push(best.rect);return best}
+ for(const l of p.labels){if(l.kind==='ground'){const ds=[0,-90,90,180].map(rot=>{const rect=rot===0?[-9,4,9,17]:rot===180?[-9,-17,9,-4]:rot===90?[-17,-9,-4,9]:[4,-9,17,9];return {rot,rect:rect.map((v,i)=>v+(i%2?l.y:l.x))}});labels.set(l.id,choose(ds));continue}
+ if(!['net','power','port'].includes(l.kind||'net'))continue;
+ const width=Math.max(9,Array.from(l.name||'NET').reduce((w,c)=>w+(c.charCodeAt(0)>255?9:5.7),0));
+ const opts=[];for(const [u,h] of [[12,6],[12,15],[21,20],[8,25]])for(const v of [-1,1])for(const d of [1,-1]){const dx=d*u,dy=v*h,ax=l.x+dx,ay=l.y+dy,left=d===1?ax:ax-width;opts.push({dx,dy,d,rect:[left,ay-8.8,left+width,ay+2]})}
+ labels.set(l.id,choose(opts))}
+ for(const [i,a] of p.parts.entries()){const s=wiSemValue(a),w=Math.max(10,Math.max(String(partName(a)).length*6.4,Array.from(s).reduce((n,v)=>n+(v.charCodeAt(0)>255?8.5:5.1),0))/2),[l,t,r,b]=symbols[i],ls=l-w-4,rs=r+w+4,ys=[a.y-3,a.y-16,a.y+10,a.y-29,a.y+23],c=[];
+ const put=(x,y)=>c.push({x,y,rect:[x-w-1,y-9,x+w+1,y+(s?13:2)]});
+ const horiz=r-l>b-t&&a.pins.length===2;if(horiz){put(a.x,t-(s?16:4));put(a.x,b+12)}
+ for(const y of ys){put(rs,y);put(ls,y)}
+ for(const y of [t-(s?16:4),b+12,t-30,b+26])for(const off of [0,15,-15])put(a.x+off,y);
+ for(const dx of [12,-12])for(const y of ys)put(dx>0?rs+dx:ls+dx,y);
+ text.set(a.id,choose(c))}
+ const connected=new Set();for(const a of p.parts)for(const i of a.pins||[]){const pt=pin(a,i),matches=ends.has(pk(...pt))||explicit.has(pk(...pt))||info.filter(n=>on(pt,n.w)).length===1;if(matches)connected.add(key(pt))}const out={paths,dots:[...dots.values()],labels,text,connected};wiPlans.set(p,out);return out
+}
+function showSymbol(g,p){if(wiDevice(g,p))return;const k=kind(p),items=p.pins||[];// Normalize angled/vertical two-pin imports to a canonical horizontal symbol, then rotate it back.
  if(items.length===2&&(!((items[0].dy||0)===0&&(items[1].dy||0)===0)||items[0].dx>items[1].dx)){const a=items[0],b=items[1],dx=b.dx-a.dx,dy=b.dy-a.dy,len=Math.hypot(dx,dy);if(len>0){const g2=add(g,'g',{transform:'translate('+((a.dx+b.dx)/2)+' '+((a.dy+b.dy)/2)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')'});showSymbol(g2,{...p,pins:[{...a,dx:-len/2,dy:0},{...b,dx:len/2,dy:0}]});return}}
  const mono=items.length===2&&items[0].dy===items[1].dy&&items[0].dy===0;const bipolar= /^(R|RES|RESISTOR|C|CAP|CAPACITOR|L|IND|INDUCTOR|D|DIODE|LED|V|VDC|VSIN|VPULSE|VAC|VSOURCE|VOLTAGE|BAT|BATTERY|I|IDC|ISOURCE|CURRENT|S|SW|SWITCH)$/.test(k);
  const body=add(g,'g',{class:'ac-body'});if(mono&&bipolar){const left=Math.min(...items.map(i=>i.dx)),right=Math.max(...items.map(i=>i.dx)),h=Math.min(13,(right-left)*.22),center=(left+right)/2;
@@ -166,8 +233,8 @@ function mount(host,api){
  const footer=document.createElement('div');footer.className='ac-footer';const hint=document.createElement('span'),meta=document.createElement('span'),coord=document.createElement('span');meta.className='ac-title';footer.append(hint,meta,coord);editor.append(footer);
  const controls=document.createElement('div');controls.className='ac-nav';const nav=(t,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b)};nav('−','缩小',()=>zoom(1/1.25));const pct=document.createElement('span');controls.append(pct);nav('+','放大',()=>zoom(1.25));nav('⛶','适合画布',()=>fit());editor.append(controls);
  const say=(s,b=false)=>api.notify?.(s,b), uid=prefix=>api.id(prefix);
- let autoPreview=null;let z=1,tx=150,ty=120, lastPage=null,lastTool=null,seenFocus=null,route=[],draftBusMembers=null,member=null,routeV=false,drag=null,hover=null,mouse=null,preview=null,justMoved=false,views=new Map, panningSpace=false, selClick=null, previewRot=0,previewMirror=false,toolAtLast=null;
- const tools={select:'选择 · 拖动元件；按住 Shift 多选或框选',place:'放置元件 · 单击放置；R 旋转，M 镜像，Esc 返回',wire:'布线 · 单击起点、折点、终点；Tab 切换折弯；双击留空端',junction:'连接点 · 单击导线交叉处建立电气连接',net:'网络标签 · 单击导线或引脚',ground:'接地 · 单击导线或引脚',power:'电源标识 · 单击连接位置',port:'页端口 · 单击连接位置',text:'文字注释 · 单击放置',erase:'删除 · 单击对象（元件、线段或标记）',bus:'总线 · 单击起点与终点（仅水平/垂直）',busTap:'总线引出 · 单击总线选择成员，再单击导线或引脚',nc:'未连接标记 · 单击引脚切换',pan:'平移 · 拖动画布'};
+ let wiCurrent=null;let autoPreview=null;let z=1,tx=150,ty=120, lastPage=null,lastTool=null,seenFocus=null,route=[],draftBusMembers=null,member=null,routeV=false,drag=null,hover=null,mouse=null,preview=null,justMoved=false,views=new Map, panningSpace=false, selClick=null, previewRot=0,previewMirror=false,toolAtLast=null;
+ const tools={select:'实点相连，断口跨线 · 拖动元件；Shift 多选',place:'放置元件 · 单击放置；R 旋转，M 镜像，Esc 返回',wire:'布线 · 单击起点、折点、终点；Tab 切换折弯；双击留空端',junction:'连接点 · 单击导线交叉处建立电气连接',net:'网络标签 · 单击导线或引脚',ground:'接地 · 单击导线或引脚',power:'电源标识 · 单击连接位置',port:'页端口 · 单击连接位置',text:'文字注释 · 单击放置',erase:'删除 · 单击对象（元件、线段或标记）',bus:'总线 · 单击起点与终点（仅水平/垂直）',busTap:'总线引出 · 单击总线选择成员，再单击导线或引脚',nc:'未连接标记 · 单击引脚切换',pan:'平移 · 拖动画布'};
  const state=()=>api.state(),pg=()=>api.page(),idList=()=>state().selection||[], selected=id=>idList().includes(id);
  function size(){return [Math.max(1,scene.clientWidth),Math.max(1,scene.clientHeight)]}
  function world(e){const r=scene.getBoundingClientRect();return [(e.clientX-r.left-tx)/z,(e.clientY-r.top-ty)/z]}
@@ -176,7 +243,7 @@ function mount(host,api){
  function regionFit(region){if(!region)return fit();const [w,h]=size(),pad=50;
  z=Math.max(.12,Math.min(2.8,(w-pad)/region.w,(h-pad)/region.h));
  tx=w/2-(region.x+region.w/2)*z;ty=h/2-(region.y+region.h/2)*z;trans();}
- function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.12,Math.min(1.55,(w-65)/Math.max(70,r-l),(h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
+ function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];const plans=wiPlan(p);for(const q of [...plans.text.values(),...plans.labels.values()]){const [l,t,r,b]=q.rect;coords.push([l,t],[r,b])}for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.00001,Math.min(1.55,Math.max(1,w-65)/Math.max(70,r-l),Math.max(1,h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
  function cancel(toSelect=true){route=[];member=null;draftBusMembers=null;drag=null;preview=null;hover=null;previewRot=0;previewMirror=false;if(toSelect&&state().tool!=='select')api.set({tool:'select'});else draw()}
  function symbol(root,p,ghost=false){const layer=add(root,'g',{'data-id':p.id,'data-type':'part',class:'ac-part'+(selected(p.id)?' ac-selected':'')+(ghost?' ac-ghost':'')});
  const dim=bounds(p),frame=add(layer,'g',{transform:'translate('+p.x+' '+p.y+') rotate('+(p.rotation||0)+') scale('+(p.mirror?-1:1)+' 1)'}), hit=add(frame,'rect',{x:-dim.x-4,y:-dim.y-4,width:2*dim.x+8,height:2*dim.y+8,class:'ac-part-hit',rx:4});
@@ -184,14 +251,15 @@ function mount(host,api){
  if(shape==='triangle')path(b,'M'+(-hx)+' '+(-hy)+' L'+hx+' 0 L'+(-hx)+' '+hy+' Z');else if(shape==='circle')add(b,'ellipse',{cx:0,cy:0,rx:hx,ry:hy});else add(b,'rect',{x:-hx,y:-hy,width:2*hx,height:2*hy,rx:2});
  for(const i of p.pins||[]){let xv=i.dx||0,yv=i.dy||0;let edge=Math.abs(xv/hx)>Math.abs(yv/hy)?[Math.sign(xv)*hx,Math.max(-hy,Math.min(hy,yv))]:[Math.max(-hx,Math.min(hx,xv)),Math.sign(yv)*hy];line(b,[xv,yv],edge)}
  }else showSymbol(frame,p);
- let pp=p.pins||[],abs=pp.map(i=>pin(p,i));for(const [ix,i] of pp.entries()){let a=abs[ix],g=add(layer,'g',{'data-pin':i.id});add(g,'circle',{cx:a[0],cy:a[1],r:5,class:'ac-pin-hit'});add(g,'circle',{cx:a[0],cy:a[1],r:2.1,class:'ac-pin'});if((p.nc||[]).includes(i.id))path(g,'M'+(a[0]-3)+' '+(a[1]-3)+' l6 6 m-6 0 l6 -6',{class:'ac-nc'});add(g,'title',{},partName(p)+' · '+i.id+(i.role?' / '+i.role:''));
- if(shape&&shape!=='standard'||pp.length>=3){let dx=a[0]-p.x,dy=a[1]-p.y,lr=Math.abs(dx)>=Math.abs(dy);txt(layer,a[0]+(lr?(dx<0?4:-4):3),a[1]+(lr?-3:(dy<0?9:-5)),String(i.name||i.id).slice(0,12),{class:'ac-pin-id','text-anchor':lr&&dx>0?'end':'start'})}}
- let ymax=Math.max(p.y+10,...abs.map(a=>a[1])),top=Math.min(p.y-9,...abs.map(a=>a[1]));txt(layer,p.x,top-6,partName(p),{class:'ac-ref','text-anchor':'middle'});let val=String(p.value??p.model??'').slice(0,28);if(val)txt(layer,p.x,ymax+12,val,{class:'ac-value','text-anchor':'middle'});return layer}
- function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});line(group,w.a,w.b,{class:'ac-wire-hit'});line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')txt(group,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
- function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label',transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});switch(l.kind){case 'ground':path(g,'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');txt(g,7,-10,l.name||'VCC');break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});path(g,'M0 0 l7 -7 h5');txt(g,14,-6,l.name);break}default:path(g,'M0 0 l5 -5 h6');txt(g,12,-4,l.name||'NET')}return g}
- function drawingFor(p){drawing.replaceChildren();
+ let pp=p.pins||[],abs=pp.map(i=>pin(p,i));for(const [ix,i] of pp.entries()){let a=abs[ix],g=add(layer,'g',{'data-pin':i.id});add(g,'circle',{cx:a[0],cy:a[1],r:5,class:'ac-pin-hit'});add(g,'circle',{cx:a[0],cy:a[1],r:2.1,class:'ac-pin'});if(!ghost&&wiCurrent?.connected.has(key(a)))g.classList.add('ac-attached');if((p.nc||[]).includes(i.id))path(g,'M'+(a[0]-3)+' '+(a[1]-3)+' l6 6 m-6 0 l6 -6',{class:'ac-nc'});add(g,'title',{},partName(p)+' · '+i.id+(i.role?' / '+i.role:''));
+ if(shape&&shape!=='standard'||pp.length>=3){let dx=a[0]-p.x,dy=a[1]-p.y,lr=Math.abs(dx)>=Math.abs(dy);txt(layer,a[0]+(lr?(dx<0?4:-4):3),a[1]+(lr?-3:(dy<0?9:-5)),String(i.name||(i.id===i.role?i.id:i.role?i.id+':'+i.role:i.id)).slice(0,12),{class:'ac-pin-id','text-anchor':lr&&dx>0?'end':'start'})}}
+ const label=!ghost&&wiCurrent?.text.get(p.id);let cx=label?.x??p.x,cy=label?.y??Math.min(p.y-9,...abs.map(a=>a[1]))-6;const cap=add(layer,'g',{class:'ac-caption','pointer-events':'none'});txt(cap,cx,cy,partName(p),{class:'ac-ref','text-anchor':'middle'});const val=wiSemValue(p);if(val)txt(cap,cx,cy+11,val,{class:'ac-value','text-anchor':'middle'});add(layer,'title',{},partName(p)+' · '+String(p.value||p.model||''));return layer}
+ function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});line(group,w.a,w.b,{class:'ac-wire-hit'});const segments=t==='wire'&&wiCurrent?.paths.get(w.id);if(segments)path(group,segments,{class:'ac-ink ac-crossover',fill:'none'});else line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')txt(group,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
+ function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label',transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});const lp=wiCurrent?.labels.get(l.id);switch(l.kind){case 'ground':path(add(g,'g',{transform:'rotate('+(lp?.rot||0)+')'}),'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');txt(g,lp?.dx??7,lp?.dy??-10,l.name||'VCC',{'text-anchor':lp?.d<0?'end':'start'});break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});path(g,'M0 0 l7 -7 h5');txt(g,14,-6,l.name);break}default:{const dx=lp?.dx??12,dy=lp?.dy??-4,d=lp?.d??1;path(g,'M0 0 L'+(dx-3*d)+' '+(dy+2)+' h'+(2*d));txt(g,dx,dy,l.name||'NET',{'text-anchor':d>0?'start':'end'})}}return g}
+ function drawingFor(p){wiCurrent=wiPlan(p);drawing.replaceChildren();
  for(const q of schematicRegions(p))add(drawing,'rect',{'data-region':q.id,x:q.x,y:q.y,width:q.w,height:q.h,rx:7,fill:'none',stroke:'#91aebb','stroke-opacity':.55,'stroke-width':1.4,'stroke-dasharray':'9 5','pointer-events':'none'});
 for(const b of p.buses)addWire(b,'bus');for(const w of p.wires)addWire(w);
+ for(const [x,y] of wiCurrent.dots)add(drawing,'circle',{cx:x,cy:y,r:3,class:'ac-junction ac-implicit','pointer-events':'none'});
  for(const j of p.junctions){add(drawing,'circle',{cx:j.x,cy:j.y,r:3.5,'data-id':'j:'+key(xy(j)),'data-type':'junction',class:'ac-junction'+(selected('j:'+key(xy(j)))?' ac-selected':'')})}
  for(const l of p.labels)addLabel(l);for(const v of p.parts)symbol(drawing,v);for(const n of p.notes)txt(drawing,n.x,n.y,n.text,{'data-id':n.id,'data-type':'note',class:'ac-note'+(selected(n.id)?' ac-selected':'')})}
  function nearest(p,page=pg(),includeBus=false){const lim=Math.min(22,Math.max(3,10/z));let best=null;const take=(point,category,detail,rank)=>{let d=dist(point,p);if(d<=lim&&(!best||rank<best.rank||rank===best.rank&&d<best.d))best={point,category,detail,rank,d}};
@@ -797,7 +865,7 @@ function field(name,value,fn,options){
 function renderChrome(event){
  const p=getPage();$('eDocTitle').textContent=doc.name+' / '+p.name;
  $('eTool').value=st.tool;$('eUndo').disabled=!back.length;$('eRedo').disabled=!next.length;
- const region=schematicRegions(p),rsel=$('eRegion'),focused=rsel.value;
+ const region=wiNavigation(p),rsel=$('eRegion'),focused=rsel.value;
  rsel.hidden=!region.length;rsel.replaceChildren(new Option('定位功能区',''),...region.map(v=>new Option(v.title,v.id)));
  if(region.some(v=>v.id===focused)&&event!=='replace')rsel.value=focused;
  rsel.onchange=()=>rsel.value?window.RCCanvas?.regionFit(region.find(v=>v.id===rsel.value)):window.RCCanvas?.fit();
@@ -865,7 +933,15 @@ $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
 
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
    g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
-   if(doc.pages.length===1)g.editorRegions=schematicRegions(doc.pages[0]);
+   if(doc.pages.length===1){
+    const pg=doc.pages[0];g.editorRegions=schematicRegions(pg);
+    g.editorDrawing={labels:pg.labels||[],notes:pg.notes||[],junctions:pg.junctions||[]};
+    const view=document.querySelector('#eCanvas svg.ac-sheet'),board=view?.querySelector(':scope > g'),matrix=board?.getScreenCTM();
+    if(view&&matrix){
+     const b=view.getBoundingClientRect(),inv=matrix.inverse(),p=new DOMPoint(b.left,b.top).matrixTransform(inv),q=new DOMPoint(b.right,b.bottom).matrixTransform(inv);
+     if([p.x,p.y,q.x,q.y].every(Number.isFinite))g.editorViewport=[p.x,p.y,q.x-p.x,q.y-p.y];
+    }
+   }
    const out=record&&decision.how!=='none'?RCExampleSave.save(record,doc,decision.how,decision.name):record;
    let editorHref=out?RCExampleSave.href(out):'/editor';
    if(decision.how==='none'&&new URLSearchParams(location.search).has('factory'))editorHref+='&factory=1';

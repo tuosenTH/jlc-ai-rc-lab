@@ -1,15 +1,15 @@
 {
-  "time_of_evidence": "2026-12-09T03:06:52+08:00",
-  "title": "修正仿真与编辑往返连线前",
+  "time_of_evidence": "2026-12-09T03:09:34+08:00",
+  "title": "引脚正交显示修复前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
       "name": "editor.html",
-      "sha256": "2f14a83da386bf020525162c7de896141080099ce951209dc54128632c3fc86a"
+      "sha256": "9b30674f92e9ea16341df194c6f1d3f47c33bb27cb966a803490533e7c70fbbf"
     },
     {
       "name": "index.html",
-      "sha256": "c3b6aed373dd9d3cc324fdcd42b2003704205ce85e3072ff8e1e32c00b071772"
+      "sha256": "30d452a77bc1552549ef2752d0fe52558bd82145ece5b370cb6bb6d9344ecaed"
     }
   ],
   "changed_since_prior_capture": [

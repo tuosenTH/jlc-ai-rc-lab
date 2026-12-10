@@ -986,18 +986,27 @@ window.addEventListener('keydown',e=>{
 });
 
 
-let editorPaperProject=null,editorPaperView=null,editorRegionProject=null,editorRegionView='';
+let editorPaperProject=null,editorPaperView=null,editorRegionProject=null,editorRegionView='',editorHandoffView=null;
+function fitSimulationSheet(){editorRegionView='';editorHandoffView=null;drawSheet();}
 function drawWiredSheet(s,g){
  const source=g;
  const regs=Array.isArray(g.editorRegions)?g.editorRegions:[];
- if(editorRegionProject!==g.project){editorRegionProject=g.project;editorRegionView='';}
+ if(editorRegionProject!==g.project){
+  editorRegionProject=g.project;editorRegionView='';
+  const v=g.editorViewport;
+  editorHandoffView=Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&v[2]>10&&v[3]>10&&v[2]<50000&&v[3]<50000?v:null;
+ }else if(editorHandoffView&&s.viewBox.baseVal.width){
+  const v=s.viewBox.baseVal;editorHandoffView=[v.x,v.y,v.width,v.height];
+ }
+ const drawing=g.editorDrawing;
+ const markLabels=Array.isArray(drawing?.labels)?drawing.labels:[], markNotes=Array.isArray(drawing?.notes)?drawing.notes:[];
  let rsel=$('editorRegionSelect');
  if(regs.length){
   if(!rsel){const actions=s.closest('section')?.querySelector('.actions');if(actions){rsel=document.createElement('select');rsel.id='editorRegionSelect';rsel.setAttribute('aria-label','定位功能区');actions.append(rsel);}}
   if(rsel){
     rsel.replaceChildren(new Option('全图',''),...regs.map(r=>new Option(r.title,r.id)));
     rsel.value=editorRegionView;
-    rsel.onchange=()=>{editorRegionView=rsel.value;drawSheet();};
+    rsel.onchange=()=>{editorRegionView=rsel.value;editorHandoffView=null;drawSheet();};
   }
  }else rsel?.remove();
  let filter=$('editorSheetSelect');
@@ -1031,7 +1040,7 @@ function drawWiredSheet(s,g){
  for(const [i,w] of g.wires.entries()){let [x,y]=w.a,[u,v]=w.b;y=-y;v=-v;segs.push([x,y,u,v,w.net,i]);for(const [a,b] of [[x,y],[u,v]]){const k=key(a,b);deg.set(k,(deg.get(k)||0)+1);ends.set(k,[a,b,w.net])}}
  const all=[...ends.values(),...regs.flatMap(r=>[[r.x,r.y],[r.x+r.w,r.y+r.h]]),...g.parts.flatMap(p=>[[p.x,-p.y],...p.pins.map(q=>[q[0],-q[1]])])], X=all.map(p=>p[0]),Y=all.map(p=>p[1]),left=Math.min(...X)-47,top=Math.min(...Y)-74,right=Math.max(...X)+52,bottom=Math.max(...Y)+43,box=[left,top,right-left,bottom-top];
  const region=regs.find(q=>q.id===editorRegionView);
- s.setAttribute('viewBox',(region?[region.x-28,region.y-28,region.w+56,region.h+56]:box).join(' '));s.setAttribute('aria-label',g.sheet.replace(' · 实线版','')+'，逐引脚物理连线图');
+ s.setAttribute('viewBox',(region?[region.x-28,region.y-28,region.w+56,region.h+56]:(editorHandoffView||box)).join(' '));s.setAttribute('aria-label',g.sheet.replace(' · 实线版','')+'，逐引脚物理连线图');
  mk('title',{},s,g.sheet);mk('desc',{},s,'实点表示电气连接；跨线处的断口表示不相连。元件标签分别给出位号和数值。');
  const defs=mk('defs'),grid=mk('pattern',{id:'sheetDots',width:14,height:14,patternUnits:'userSpaceOnUse'},defs);
  mk('circle',{cx:1,cy:1,r:1,fill:'#344346'},grid);
@@ -1059,9 +1068,17 @@ function drawWiredSheet(s,g){
  // Bare interior crossings: a short break in the horizontal line, no junction dot.
  for(const [x,y,u,v,n] of segs){if(x!==u)continue;for(const [a,b,c,d,m] of segs){if(m===n||b!==d||!((x-a)*(x-c)<0&&(b-y)*(b-v)<0))continue;L(s,x-3.5,b,x+3.5,b,paper,3);L(s,x,b-4,x,b+4,fg(n),1.7)}}
  for(const [k,count] of deg){const [x,y,n]=ends.get(k);if(count+(pinset.has(k)?1:0)>=3)mk('circle',{cx:x,cy:y,r:2.8,fill:fg(n),'pointer-events':'none','data-junction':n})}
- for(const [k,count] of deg){if(count!==1||pinset.has(k))continue;const [x,y,n]=ends.get(k);
+ for(const [k,count] of deg){if(drawing||count!==1||pinset.has(k))continue;const [x,y,n]=ends.get(k);
    if(n==='GND'){for(let i=0;i<3;i++)L(s,x-8+i*2.5,y+i*3,x+8-i*2.5,y+i*3,ink,1.6);txt(s,x,y+19,'GND',8,muted,'middle',650);placed.push([x-12,y-2,x+12,y+21]);}
    else if(['IN','OUT','VCC'].includes(n)||(g.editorPageNames&&source.wire_named_anchors?.[n]?.some(q=>q[0]===x&&q[1]===-y))){mk('circle',{cx:x,cy:y,r:3.2,stroke:fg(n),'stroke-width':1.7,fill:paper});txt(s,x,y-8,n,12,fg(n),'middle',750);placed.push([x-16,y-21,x+16,y+4]);}}
+ for(const q of markNotes){if(!Number.isFinite(q?.x)||!Number.isFinite(q?.y)||typeof q.text!=='string')continue;txt(s,q.x,q.y,q.text,12,'#e3ba7e');}
+ for(const q of markLabels){
+  if(!Number.isFinite(q?.x)||!Number.isFinite(q?.y)||typeof q.name!=='string')continue;
+  const {x,y}=q,name=q.name,inkq=fg(name),ls=mk('g',{'data-editor-supplied-label':name,'pointer-events':'none'});
+  if(q.kind==='ground'){L(ls,x,y,x,y+8,inkq,1.6);for(let i=0;i<3;i++)L(ls,x-8+i*2.5,y+8+i*3,x+8-i*2.5,y+8+i*3,inkq,1.6);placed.push([x-10,y,x+10,y+17]);}
+  else if(q.kind==='power'){P(ls,'M '+x+' '+y+' v -13 m -5 5 5 -5 5 5',inkq,1.6);txt(ls,x+7,y-10,name,10,inkq);placed.push([x,y-20,x+85,y]);}
+  else {P(ls,'M '+x+' '+y+' l 5 -5 h 6',inkq,1.6);txt(ls,x+12,y-4,name,10,inkq);placed.push([x,y-16,x+11+name.length*6,y]);}
+ }
  for(const p of g.parts){let ps=p.pins.map(([x,y])=>[x,-y]),cx=p.x,cy=-p.y,kind=p.kind;const group=mk('g',{'data-part':p.ref});
    if(kind==='U'||kind==='M'){
       group.setAttribute('data-active-family',p.model_type||kind);
@@ -1094,7 +1111,10 @@ function drawWiredSheet(s,g){
      P(group,'M '+(cx-5)+' '+(cy-5)+' L '+c[0]+' '+(cy-14)+' V '+c[1]);P(group,'M '+(cx-5)+' '+(cy+5)+' L '+e[0]+' '+(cy+14)+' V '+e[1]);
      P(group,'M '+(cx+12)+' '+(cy+7.4)+' l 6.4 6.1 -8.8 -.9 z',ink,1.1,ink);parts.push([cx-21,cy-21,cx+21,cy+21]);}
    else{let [a,b]=ps,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;group.setAttribute('transform','translate('+cx+' '+cy+') rotate('+ang+')');
-     const rad=kind==='C'?2.8:kind==='R'?10:6;L(group,-20,0,-rad,0);L(group,rad,0,20,0);
+     const rad=kind==='C'?2.8:kind==='R'?10:6,cos=Math.cos(ang*Math.PI/180),sin=Math.sin(ang*Math.PI/180);
+     // Project each actual imported pin into symbol coordinates, not a fixed 20-unit stub.
+     for(const [i,q] of [a,b].entries()){const dx=q[0]-cx,dy=q[1]-cy,px=dx*cos+dy*sin,py=-dx*sin+dy*cos;
+       const lead=L(group,px,py,i===0?-rad:rad,0);lead.setAttribute('data-pin-lead',String(p.pin_numbers?.[i]||i+1));}
      if(kind==='R')mk('rect',{x:-10,y:-4.5,width:20,height:9,stroke:ink,'stroke-width':1.7,fill:paper},group);
      else if(kind==='C'){L(group,-2.8,-9,-2.8,9,ink,2.2);L(group,2.8,-9,2.8,9,ink,2.2);}
      else if(kind==='D'){P(group,'M -6 -7 L 6 0 -6 7 Z',ink,1.7,paper);L(group,6,-7,6,7,ink,2)}
@@ -1202,7 +1222,7 @@ $('schematic').addEventListener('wheel',event=>{
  if(box.width*factor<10||box.width*factor>50000)return;
  svg.setAttribute('viewBox',[pt.x+(box.x-pt.x)*factor,pt.y+(box.y-pt.y)*factor,box.width*factor,box.height*factor].join(' '));
 },{passive:false});
-$('schematic').ondblclick=drawSheet;
+$('schematic').ondblclick=fitSimulationSheet;
 function drawPlot(){
  let s=$('plot');s.replaceChildren();$('cursor').textContent='';s.onpointermove=null;$('legend').replaceChildren();
  if(!history.length){
@@ -1341,7 +1361,7 @@ document.ondragover=e=>{e.preventDefault();document.body.classList.add('over')};
   if(!graph||!b.width||b.width*f<10||b.width*f>50000)return;
   canvas.setAttribute('viewBox',[b.x+b.width*(1-f)/2,b.y+b.height*(1-f)/2,b.width*f,b.height*f].join(' '));
  }
- $('viewMinus').onclick=()=>zoom(1.23);$('viewPlus').onclick=()=>zoom(1/1.23);$('viewFit').onclick=()=>{drawSheet();clearStage()};
+ $('viewMinus').onclick=()=>zoom(1.23);$('viewPlus').onclick=()=>zoom(1/1.23);$('viewFit').onclick=()=>{fitSimulationSheet();clearStage()};
  canvas.addEventListener('contextmenu',e=>{if(graph)e.preventDefault()});
  for(const event of ['mousedown','auxclick'])canvas.addEventListener(event,e=>{if(graph&&e.button===1)e.preventDefault()});
  canvas.addEventListener('pointerdown',e=>{
