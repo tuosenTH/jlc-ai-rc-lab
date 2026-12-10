@@ -1,5 +1,6 @@
 """ngspice shared-library worker. Inputs translated to fresh ASCII SPICE identifiers."""
 import ctypes as c
+from collections import defaultdict
 import json
 import math
 import os
@@ -84,9 +85,93 @@ def parse_meters(raw,graph):
             if not isinstance(part,str) or part not in parts or type(pin) is not int or not 0<=pin<len(parts[part]['nets']):
                 raise ValueError(key+'：请选择有效的元件引脚')
             meter.update(part=part,pin=pin)
-        if kind not in ('voltage','current','supply','power'):raise ValueError(key+'：无效的仪表类型')
+        if kind=='wire-current':
+            index=item.get('wire')
+            if type(index) is not int:raise ValueError(key+'：请选择有效的导线段')
+            meter['wire']=index
+        if kind not in ('voltage','current','supply','power','wire-current'):raise ValueError(key+'：无效的仪表类型')
         meters.append(meter)
     return meters
+
+def wire_cut(graph,index,sources):
+    """Prove a bridge of one raw wire segment, preserving the parser's point-contact rules.
+    
+    The existing SPICE circuit collapses ideal nets. Instead of inventing an ideal-wire
+    current, identify one unique terminal island and sum its actual entering currents.
+    The side nearest wire.b has + sign, while the side nearest wire.a has - sign.
+    """
+    if 'wire_named_anchors' not in graph or 'wire_power_anchors' not in graph:
+        return None,'请重新导入工程或重开样例，读取导线连接关系后再测。'
+    wires=graph['wires']
+    if not 0<=index<len(wires):return None,'此导线已不存在，请重新点选。'
+    wire=wires[index];net=wire['net']
+    a,b=tuple(wire['a']),tuple(wire['b'])
+    if a==b:return None,'该导线没有可测量的长度。'
+    selected=[(i,tuple(w['a']),tuple(w['b'])) for i,w in enumerate(wires) if w['net']==net]
+    pins=[((p['id'],j),tuple(pt)) for p in graph['parts']
+          for j,(n,pt) in enumerate(zip(p['nets'],p['pins'])) if n==net]
+    anchors={tuple(point) for point in graph['wire_named_anchors'].get(net,[])}
+    powered={tuple(point) for point in graph['wire_power_anchors'].get(net,[])}
+    points=anchors|powered|{pt for _,pt in pins}|{p for _,u,v in selected for p in (u,v)}
+    def on_segment(p,u,v):
+        return (min(u[0],v[0])<=p[0]<=max(u[0],v[0]) and min(u[1],v[1])<=p[1]<=max(u[1],v[1])
+                and abs((p[0]-u[0])*(v[1]-u[1])-(p[1]-u[1])*(v[0]-u[0]))<1e-6)
+    def connect(adj,u,v):
+        adj[u].add(v);adj[v].add(u)
+    def travel(adj,start):
+        visited={start};front=[start]
+        while front:
+            new=adj[front.pop()]-visited
+            visited.update(new);front.extend(new)
+        return visited
+    physical=defaultdict(set);cut=defaultdict(set)
+    for wire_id,u,v in selected:
+        if u==v:continue
+        contacts=[pt for pt in points if on_segment(pt,u,v)]
+        if wire_id==index and len(contacts)>2:
+            return None,'这段线中途还有引脚或分支，段内电流并不唯一；请选择邻近不跨接点的短线段。'
+        dx=v[0]-u[0];dy=v[1]-u[1]
+        contacts.sort(key=lambda pt:(pt[0]-u[0])*dx+(pt[1]-u[1])*dy)
+        for p,q in zip(contacts,contacts[1:]):
+            connect(physical,p,q)
+            if wire_id!=index:connect(cut,p,q)
+    def short_all(adj,locs):
+        if not locs:return
+        hub=min(locs)
+        for p in locs-{hub}:connect(adj,hub,p)
+    # The same wire NET field can occur repeatedly along an already-continuous trace;
+    # those labels have no second physical conductor. Real named islands and repeated
+    # global power symbols can provide parallel ideal paths and must not be ignored.
+    if anchors:
+        original_island=travel(physical,min(anchors))
+        if anchors-original_island:short_all(cut,anchors)
+    if len(powered)>1:short_all(cut,powered)
+    left=travel(cut,a)
+    if b in left:return None,'此处有并行理想导线、回路或同名端口旁路，无法唯一分配这段导线的电流。'
+    right=travel(cut,b)
+    def side(pt):
+        if pt in left:return -1
+        if pt in right:return 1
+        return 0
+    branches={-1:[],1:[]}
+    for terminal,point in pins:
+        bank=side(point)
+        if not bank:return None,'同一网络有不能定位到此段两侧的引脚；无法唯一测量。'
+        branches[bank].append(('pin',terminal,bank))
+    # Legacy excitations and placed sources attach to a logical net. An explicit
+    # connector/label can witness their physical side; a bare name cannot.
+    for name,plus,minus in sources:
+        for term,sign in ((plus,1),(minus,-1)):
+            if term!=net:continue
+            candidates=powered or anchors
+            banks={side(point) for point in candidates}
+            if len(banks)!=1 or 0 in banks:
+                return None,'该网络电源或激励在导线两侧都有可能接入，无法确定这段电流。'
+            bank=next(iter(banks))
+            branches[bank].append(('source',name,sign*bank))
+    # Minimize added series sensors without changing the inferred direction.
+    measured=min((branches[1],branches[-1]),key=len)
+    return measured,None
 
 def meter_rows(item,axis,xs,values,note=None):
     if not xs or any(len(data)!=len(xs) for _,_,data in values):
@@ -99,7 +184,7 @@ def meter_rows(item,axis,xs,values,note=None):
     if note:result['note']=note
     return result
 
-def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,drive,axis_name,xname):
+def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,drive,axis_name,xname,wire_plans,source_vectors):
     if not meters:return []
     xs=[v.real for v in vectors[xname]]
     analog_note='教学运放/比较器内部供电电流及输出级功耗没有建模。' if using_generic_u else ''
@@ -140,7 +225,17 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,d
                 results.append(meter_rows(item,axis_name,xs,[('功率','W',p)],
                     '功率＝（正节点 − 负节点）× 流入所选引脚的电流。电压和电流必须取自同一负载才可解释为其耗散。'))
             continue
-        if kind=='voltage':
+        if kind=='wire-current':
+            terms,note=wire_plans[item['id']]
+            if terms is None:
+                results.append(dict(id=item['id'],type=kind,axis=axis_name,point=None,readings=[],series=[],note=note))
+                continue
+            values=[0j]*len(xs)
+            for term_kind,key,sign in terms:
+                observed=vectors[probes[key] if term_kind=='pin' else source_vectors[key]]
+                values=[x+sign*y for x,y in zip(values,observed)]
+            label,unit,sense='导线电流','A','正值沿所选线段 a → b；由这段导线一侧的实际电流按基尔霍夫定律求和。'
+        elif kind=='voltage':
             a=net_voltage(vectors,item['plus'],len(xs));b=net_voltage(vectors,item['minus'],len(xs))
             values=[x-y for x,y in zip(a,b)];label,unit,sense='电压','V','电压取正节点减负节点。'
         else:
@@ -244,9 +339,38 @@ def run(task, *, build_ac_only=False):
         if sweep and sweep.type=='current':time_axis['dc']=('drive_A','i-sweep')
         command=f'dc {target} {low:.12g} {high:.12g} {(high-low)/400:.12g}'
     axis_name,axis_vector=time_axis[mode]
+    sources=[(p.name,p.plus,p.minus) for p in placed]
+    source_vectors={'Vtest':'vtest#branch','Vsupply':'vsupply#branch'}
+    if legacy_drive:sources.append(('Vtest',drive,ground))
+    if supply:sources.append(('Vsupply',supply,ground))
+    wire_plans={};placed_probes=set()
+    for m in meters:
+        if m['type']!='wire-current':continue
+        terms,note=wire_cut(graph,m['wire'],sources)
+        if terms is not None:
+            pin_keys={key for what,key,_ in terms if what=='pin'}
+            if len(pin_keys|set(probes))>128:
+                terms,note=None,'当前导线需要的内部测量点过多；请先减少同时测量的仪表。'
+            else:
+                for key in pin_keys:probes.setdefault(key,None)
+                placed_probes.update(key for what,key,_ in terms if what=='source')
+        wire_plans[m['id']]=(terms,note)
     neighbours={n:set() for n in nodes}
     for source in placed:
-        lines.extend(source.deck(nodes).splitlines())
+        if source.name in placed_probes:
+            if source.type=='voltage':
+                source_vectors[source.name]=source.name.lower()+'#branch'
+                lines.extend(source.deck(nodes).splitlines())
+            else:
+                # ngspice does not supply the vector of all waveform current-source models
+                # uniformly, so sense their plus terminal with a zero-volt series probe.
+                synthetic='wire'+source.name.lower()
+                sense='vsense'+synthetic
+                lines.append(f'{sense} {nodes[source.plus]} {synthetic} 0')
+                lines.extend(source.deck(nodes|{source.plus:synthetic}).splitlines())
+                source_vectors[source.name]=sense+'#branch'
+        else:
+            lines.extend(source.deck(nodes).splitlines())
         neighbours[source.plus].add(source.minus)
         neighbours[source.minus].add(source.plus)
         if source.type=='voltage' and source.kind=='dc' and not source.ac and source.id!=task.get('sweep_source'):
@@ -343,6 +467,7 @@ def run(task, *, build_ac_only=False):
             names.extend(nodes[n] for n in (m['plus'],m['minus']) if nodes[n]!='0')
         elif m['type']=='supply' and supply and mode!='ac':names.extend([nodes[supply],'vsupply#branch'])
     names.extend(probes.values())
+    names.extend(source_vectors[name] for name in placed_probes)
     if build_ac_only and mode=='ac':
         return {'netlist':'\n'.join(lines),'nodes':nodes}
     vectors,logs=solve_deck(lines,set(names))
@@ -350,7 +475,7 @@ def run(task, *, build_ac_only=False):
     def append_meters(result):
         if 'meters' in task:
             result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),
-                                           probes,vectors,lines,drive,axis_name,axis_vector)
+                                           probes,vectors,lines,drive,axis_name,axis_vector,wire_plans,source_vectors)
         if axis_name=='drive_A':result['axis_unit']='A'
         return result
     if mode!='ac':

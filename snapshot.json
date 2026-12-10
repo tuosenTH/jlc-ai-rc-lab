@@ -1,7 +1,7 @@
 {
-  "time_of_evidence": "2026-12-09T02:23:39+08:00",
-  "title": "C、D 组高级分析与波形",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。有源瞬态与后处理相关源码。",
+  "time_of_evidence": "2026-12-09T02:35:32+08:00",
+  "title": "导线电流表笔",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。查看导线目标的读取、拓扑约束与 UI。",
   "matched_files": [
     {
       "name": "c_analysis.py",
@@ -9,7 +9,7 @@
     },
     {
       "name": "circuit.py",
-      "sha256": "1036fa26de63aa7b02729a09b83bf6d9fa9bb75e417c1f595c4ecf7f29d4a60f"
+      "sha256": "2fa722327aa1da8e1274c63cb5ea8a9f3f36fcfa763be434771b0b6266e6fc3a"
     },
     {
       "name": "d_faults.py",
@@ -17,7 +17,7 @@
     },
     {
       "name": "index.html",
-      "sha256": "bd6604eba3168d7bd7b93105400b344e839e5ab2fc0fb518caca7b63ff95cdf9"
+      "sha256": "47158cc6ce840cf1195df78817cc9231046669648246eb605f7e51c7d8b6cf2a"
     },
     {
       "name": "instrument_lab.py",
@@ -61,7 +61,7 @@
     },
     {
       "name": "solver.py",
-      "sha256": "d9ed94636d2a686ba1501a2ec2349739a769530facff72731d3cf7fd4a51c35d"
+      "sha256": "908d7c598b1a8f872678d58213102c904c6c07094acf36b408b0004812334789"
     },
     {
       "name": "verify.py",
@@ -89,8 +89,7 @@
     }
   ],
   "changed_since_prior_capture": [
-    "c_analysis.py",
-    "d_faults.py",
+    "circuit.py",
     "index.html",
     "solver.py"
   ]

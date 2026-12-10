@@ -106,7 +106,7 @@ def parse_project(data):
         rows=records(docs[0][1]); attrs=attributes(rows)
         if not rows or rows[0][:2]!=['DOCTYPE','SCH']:
             raise ValueError('无法识别 V2 图页记录')
-        links=Connections(); wires=[]; named=defaultdict(list); parts=[]; issues=[]
+        links=Connections(); wires=[]; named=defaultdict(list); power_named=defaultdict(list); parts=[]; issues=[]
         if any(row[0] in ('BUS','BUSENTRY') for row in rows):
             issues.append('图页包含总线或总线入口，超出当前连接模型范围')
         for row in rows:
@@ -147,7 +147,8 @@ def parse_project(data):
             ref=str(info.get('Designator') or inst[1])
             if dtype==18 and len(pinlist)==1:
                 net=info.get('Global Net Name') or info.get('Name')
-                if net: named[str(net)].append(pinlist[0])
+                if net:
+                    named[str(net)].append(pinlist[0]);power_named[str(net)].append(pinlist[0])
                 else: issues.append(ref+' 电源符号缺少网络名')
                 continue
             kind=ref[:1].upper()
@@ -202,6 +203,8 @@ def parse_project(data):
                 labels[root]=label
         for p in parts: p['nets']=[labels[links.root(k)] for k in p['pins']]
         return dict(sheet=docs[0][0],parts=parts,nets=sorted(labels.values()),issues=issues,
-                    wires=[dict(a=a,b=b,net=labels[links.root(a)]) for a,b in wires])
+                    wires=[dict(a=a,b=b,net=labels[links.root(a)]) for a,b in wires],
+                    wire_named_anchors={net:list(dict.fromkeys(ps)) for net,ps in named.items()},
+                    wire_power_anchors={net:list(dict.fromkeys(ps)) for net,ps in power_named.items()})
     finally:
         db.close()
