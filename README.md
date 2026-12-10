@@ -2,7 +2,8 @@
 
 本地运行的原理图编辑与仿真工作台。导入嘉立创 EDA 工程，确认器件模型和网络后运行 ngspice；目标仿真页可以从一句话建立限定工况，找不达标的边界，试算参数修订，并把关键波形与工程副本打包。软件验收结果不是实测认证。
 
-- [开发日志：逐轮工作、结果与限制](CHANGELOG.md)
+- [逐轮时间表：几时做了什么](docs/development-timeline.md) 与 [34 段源码快照：查看每轮留下的差异](docs/source-checkpoints.md)
+- [开发日志：工作结果与限制](CHANGELOG.md)
 - [复验：原理图、公式对照与测试命令](docs/verification.md)
 - [Git 使用：分支、提交、推送和撤销](docs/git-workflow.md)
 
