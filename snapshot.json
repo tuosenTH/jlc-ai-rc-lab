@@ -1,113 +1,24 @@
 {
-  "time_of_evidence": "2026-12-09T02:54:40+08:00",
-  "title": "A 组编辑器集成副本",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。并行分支的验收版本，不能与相邻的线上局部备份视作同一工作树。",
+  "time_of_evidence": "2026-12-09T02:57:02+08:00",
+  "title": "统一单页样例展示前",
+  "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
-      "name": "c_analysis.py",
-      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
-    },
-    {
-      "name": "circuit.py",
-      "sha256": "2fa722327aa1da8e1274c63cb5ea8a9f3f36fcfa763be434771b0b6266e6fc3a"
-    },
-    {
-      "name": "d_faults.py",
-      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
-    },
-    {
       "name": "editor.html",
-      "sha256": "2f14a83da386bf020525162c7de896141080099ce951209dc54128632c3fc86a"
+      "sha256": "45bcd2ef67ac246b9193dd1be948eb12a3eb01739e10758b3c44fcbdb707b3cf"
     },
     {
       "name": "editor_gallery.html",
-      "sha256": "dcd6dfa66daa6a3687841693451f8c29f6ae056c9d75c2f368d69e6e582f6d36"
-    },
-    {
-      "name": "editor_interop.py",
-      "sha256": "11960f1d7ed972b4ba6e2a3610ff91a30949bad61c1141dacf731afd8da1c60e"
-    },
-    {
-      "name": "editor_topology.py",
-      "sha256": "8534ec432b14ecf0bd9321470be8da1de117903a580569f119281e74bfb8217f"
+      "sha256": "764f818b8c3706efd489700becc13a9d97adae5e2bda439c258ac3f434d9366e"
     },
     {
       "name": "index.html",
-      "sha256": "d3b4a5e4f1e86d8acb84a273c5516ba52a826d9b430fedc287be4f895ebd170c"
-    },
-    {
-      "name": "instrument_lab.py",
-      "sha256": "4a201c63457dce85f3e294159f2fa4a3c3f9497457740b0bb4449d4a0b9d6865"
-    },
-    {
-      "name": "instrument_sources.py",
-      "sha256": "b1b29cc15f0af476122b86790092fa59ece9812884afd702ada66843814c2a67"
-    },
-    {
-      "name": "launch_preview.py",
-      "sha256": "ccad6f2a7c6e1ca2c1f18218023cf44620235187cd6057496a1774ac65aad8c2"
-    },
-    {
-      "name": "model_lab.html",
-      "sha256": "af8ff7f466f0d8da7fbe6db7cd49b32c3294ffa0d3955616f8168cc7decf75c2"
-    },
-    {
-      "name": "model_reader.py",
-      "sha256": "fec04d6933bed96656597dceb12abae3db80120258fc03c9a18d3c0b52ec880e"
-    },
-    {
-      "name": "pdf_fit.py",
-      "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
-    },
-    {
-      "name": "server.py",
-      "sha256": "cf642d0d07422234b67e1df8a55ead9e9ae5eae03f7da883b855dcdb00962da9"
-    },
-    {
-      "name": "sheet_models.py",
-      "sha256": "82fbaaafec92a8d457f5a4c490870bfc6f1d989a6b4bbf5913708bf50ae4d466"
-    },
-    {
-      "name": "sheet_service.py",
-      "sha256": "3efd5a5344f1b7b042d27b8f66902a4e8620c25847ca913d46bcbcded951dc61"
-    },
-    {
-      "name": "shop_evidence.py",
-      "sha256": "8897f2bf04622aef88ce747ed5f3521b470de99eea86e1a048a6e45f29071612"
-    },
-    {
-      "name": "solver.py",
-      "sha256": "908d7c598b1a8f872678d58213102c904c6c07094acf36b408b0004812334789"
-    },
-    {
-      "name": "verify.py",
-      "sha256": "c32c6a2aad3bb556e8dd9298190c748a2b919fa0a5f990bec5c96e7057977c8d"
-    },
-    {
-      "name": "verify_active.py",
-      "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
-    },
-    {
-      "name": "verify_meters.py",
-      "sha256": "cf66a4a686812e55933a797b576130c8f9ad4a7eec7d0b791b878a1e12d0d5d2"
-    },
-    {
-      "name": "verify_powered.py",
-      "sha256": "4b36c166952436b6c48337039976b669bdc29cb21c70a59ff6c33b205cf40a4b"
-    },
-    {
-      "name": "verify_preview.py",
-      "sha256": "a5c589d099bbe7018d316a09a44ee22833259dd29a594903848ef1ee198147e5"
-    },
-    {
-      "name": "verify_sheet.py",
-      "sha256": "8da94ee3c4ef9eb1a153a6b4978cf40a50d4e916fbbd1aed787648fe7cd6420f"
+      "sha256": "64abb44e139a1f66c63ecde385abdab7f6ca75d98809ebe14f5afdf35e5c897c"
     }
   ],
   "changed_since_prior_capture": [
     "editor.html",
     "editor_gallery.html",
-    "index.html",
-    "server.py"
+    "index.html"
   ]
 }
