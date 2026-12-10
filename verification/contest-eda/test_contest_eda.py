@@ -41,6 +41,19 @@ class Cases(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'esch2'):inspect_project(p)
             (Path(t)/'second.eprj3').write_bytes(p.read_bytes())
             with self.assertRaisesRegex(ValueError,'恰有一个'):snapshot(t)
+    def test_legacy_folder_manifest(self):
+        from import_eprj3 import import_eprj3
+        cfg=b'{"type":"DOCHEAD","ticket":1}||{"docType":"SCH","uuid":"left"}|\n'
+        sheet=b'{"type":"DOCHEAD","ticket":2}||{"docType":"SCH_PAGE","uuid":"page01"}|\n'
+        files={'Legacy.eprj3':b'{"format":"folder","name":"Legacy","config":"legacy records"}',
+               'sch/Left/Left.ecfg':cfg,'sch/Left/First.esch2':sheet}
+        imported=import_eprj3(files)
+        self.assertEqual(imported['pages'][0]['id'],'s_page01')
+        self.assertEqual(imported['pages'][0]['schematicGroup'],'Left')
+        files['sch/Left/Second.esch2']=sheet
+        with self.assertRaisesRegex(ValueError,'重复'):
+            import_eprj3(files)
+
     def test_live_blocker_and_active_tab_guard(self):
         from unittest.mock import patch
         from contest_eda import collect,live

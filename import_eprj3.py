@@ -304,6 +304,43 @@ def make_document(name,pages):
                 rootPageId=pages[0]['id'],pages=pages,library=[],variants=[],
                 importWarnings=[f"{p['name']}：{w}" for p in pages for w in p.get('importWarnings',[])])
 
+def read_legacy_folder_sheets(clean, base):
+    """Some native conversions store the tree in the .ecfg/.esch2 sidecars."""
+    pages=[]
+    ids=set()
+    local_prefix=base.casefold()+'sch/'
+    for key,(file,data) in sorted(clean.items()):
+        if not key.startswith(local_prefix) or not key.endswith('.esch2'):
+            continue
+        rel=file[len(base):].split('/')
+        if len(rel)!=3:
+            continue
+        _,group,sheet=rel
+        identifier(group,'图纸组名称',200)
+        config=clean.get(f'{base}sch/{group}/{group}.ecfg'.casefold())
+        if config is None:
+            raise ValueError('旧版文件夹工程缺少图纸组 .ecfg：'+group)
+        first_record=config[1].removeprefix(b'\xef\xbb\xbf').split(b'\n',1)[0].strip()
+        try:
+            header,payload=first_record.split(b'||',1)
+            if json.loads(header).get('type')!='DOCHEAD' or json.loads(payload.removesuffix(b'|')).get('docType')!='SCH':
+                raise ValueError('图纸组记录不匹配')
+        except (ValueError,TypeError,AttributeError) as exc:
+            raise ValueError('无法读取旧版图纸组配置：'+group) from exc
+        converted=convert_esch2(data,sheet[:-6])
+        if len(converted)!=1 or converted[0]['id'] in ids:
+            raise ValueError('旧版工程的图纸 UUID 缺失或重复：'+file)
+        page=converted[0]
+        ids.add(page['id'])
+        page.update(sourcePath=file,schematicGroup=group)
+        pages.append(page)
+        if len(pages)>128:
+            raise ValueError('工程图页数量超过限制')
+    if not pages:
+        raise ValueError('旧版文件夹工程缺少可读取的原理图页')
+    return pages
+
+
 def import_eprj3(files):
     """Input is a mapping of relative filenames to bytes, never filesystem paths."""
     if not isinstance(files,dict) or len(files)>1024 or not files:raise ValueError('请选择一个含 .eprj3 的工程目录')
@@ -321,28 +358,33 @@ def import_eprj3(files):
     path,raw=indices[0]
     try:index=json.loads(raw.decode('utf-8-sig'))
     except (UnicodeError,ValueError,RecursionError) as ex:raise ValueError('无法解析 .eprj3 工程索引') from ex
-    if not isinstance(index,dict) or index.get('format')!='folder' or not isinstance(index.get('profile'),dict):
+    if not isinstance(index,dict) or index.get('format')!='folder':
         raise ValueError('不是可识别的 .eprj3 文件夹工程索引')
-    profile=index['profile'];sheets=profile.get('sheets') or {};schem=profile.get('schematics') or {}
-    if not isinstance(sheets,dict) or not isinstance(schem,dict) or not 1<=len(sheets)<=128:raise ValueError('工程索引没有有效原理图页')
     prefix=path.rpartition('/')[0];base=prefix+'/' if prefix else ''
-    pages=[]
-    for uid,sh in sheets.items():
-        identifier(uid,'图页 ID')
-        if not isinstance(sh,dict) or not isinstance(sh.get('schematic_uuid'),str):raise ValueError('图纸索引条目无效')
-        sc=schem.get(sh['schematic_uuid'])
-        if not isinstance(sc,dict):raise ValueError('缺少图纸组索引')
-        group=sc.get('name') or sc.get('title');s=sh.get('title') or sh.get('name')
-        for el in (group,s):
-            identifier(el,'图纸名称',200)
-            if '/' in el or '\\' in el or el in ('.','..'):raise ValueError('图纸名称不可含路径')
-        loc=f'{base}sch/{group}/{s}.esch2'.casefold()
-        if loc not in clean:raise ValueError(f'缺少 sch/{group}/{s}.esch2：.eprj3 是索引，请选择完整工程文件夹。')
-        file,data=clean[loc]
-        ps=convert_esch2(data,s)
-        if len(ps)!=1 or ps[0]['id']!='s_'+uid:raise ValueError('图纸实际 UUID 与工程索引不一致：'+file)
-        ps[0]['sourcePath']=file;ps[0]['schematicGroup']=group
-        pages+=ps
+    if 'profile' not in index and isinstance(index.get('config'),str):
+        pages=read_legacy_folder_sheets(clean,base)
+    else:
+        if not isinstance(index.get('profile'),dict):
+            raise ValueError('工程索引缺少有效的 profile')
+        profile=index['profile'];sheets=profile.get('sheets') or {};schem=profile.get('schematics') or {}
+        if not isinstance(sheets,dict) or not isinstance(schem,dict) or not 1<=len(sheets)<=128:raise ValueError('工程索引没有有效原理图页')
+        pages=[]
+        for uid,sh in sheets.items():
+            identifier(uid,'图页 ID')
+            if not isinstance(sh,dict) or not isinstance(sh.get('schematic_uuid'),str):raise ValueError('图纸索引条目无效')
+            sc=schem.get(sh['schematic_uuid'])
+            if not isinstance(sc,dict):raise ValueError('缺少图纸组索引')
+            group=sc.get('name') or sc.get('title');s=sh.get('title') or sh.get('name')
+            for el in (group,s):
+                identifier(el,'图纸名称',200)
+                if '/' in el or '\\' in el or el in ('.','..'):raise ValueError('图纸名称不可含路径')
+            loc=f'{base}sch/{group}/{s}.esch2'.casefold()
+            if loc not in clean:raise ValueError(f'缺少 sch/{group}/{s}.esch2：.eprj3 是索引，请选择完整工程文件夹。')
+            file,data=clean[loc]
+            ps=convert_esch2(data,s)
+            if len(ps)!=1 or ps[0]['id']!='s_'+uid:raise ValueError('图纸实际 UUID 与工程索引不一致：'+file)
+            ps[0]['sourcePath']=file;ps[0]['schematicGroup']=group
+            pages+=ps
     d=make_document(index.get('name') or PurePosixPath(path).stem,pages)
     d['sourceFormat']='LCEDA Pro .eprj3'
     if any(k.endswith('.evar') for k in clean):d['importWarnings'].append('已导入基础原理图，未应用可选装配变体 .evar。')

@@ -39,6 +39,13 @@ class ManualTests(unittest.TestCase):
         cmd=request(raw,'B0520W','D','最大值',dict(vf='0.385',temp='25',**{'if':'0.5'}))
         return raw,cmd
 
+    def test_unit_before_forward_condition(self):
+        raw=pdf('QA4148\nForward voltage  VF mV  IF=200mA  1000\nAmbient Temperature 25 C')
+        cmd=request(raw,'QA4148','D','最大值',{'vf':'1000','if':'200','temp':'25'})
+        result=build(raw,cmd)
+        self.assertAlmostEqual(result['spec']['expected'],1)
+        self.assertAlmostEqual(result['check']['actual'],1,places=4)
+
     def test_no_shop_bind_rectifier_and_reload(self):
         raw,cmd=self.diode()
         result=build(raw,cmd)

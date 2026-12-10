@@ -74,6 +74,13 @@ def field_values(text, unit):
                 for value in re.findall(NUMBER,normalized(text)[match.start():match.start(1)]):
                     token=value+' '+scale+unit
                     values.append((float(value)*factor,token))
+    if unit=='V':
+        # Some electrical tables put the unit before the test condition and value.
+        row=re.fullmatch(r'\s*Forward voltage\s+V\s*F\s+(mV|V)\s+I\s*F\s*=\s*'+NUMBER+
+                         r'\s*[munp]?A\s+('+NUMBER+r')\s*',normalized(text),re.I)
+        if row:
+            scale=.001 if row[1].lower()=='mv' else 1.
+            values.append((float(row[2])*scale,row[2]+' '+('mV' if scale==.001 else 'V')))
     return values
 
 
