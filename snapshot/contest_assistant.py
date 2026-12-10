@@ -56,7 +56,10 @@ def _context(project, graph, demo, supplied):
         nets=[v for k,v in defaults.items() if k.endswith('_net')]
         refs=[v for k,v in defaults.items() if k.endswith('_ref')]
         pads=[v for k,v in defaults.items() if k.endswith('_pad')]
-    return {'project_id':_source_id(graph) or f'demo:{demo}','refs':list(dict.fromkeys(refs)),'nets':list(dict.fromkeys(x for x in nets if isinstance(x,str))),'pads':list(dict.fromkeys(pads)), 'targets':t,'parameters':p,'provenance':pv}
+    return {'project_id':_source_id(graph) or f'demo:{demo}','refs':list(dict.fromkeys(refs)),'nets':list(dict.fromkeys(x for x in nets if isinstance(x,str))),'pads':list(dict.fromkeys(pads)), 'targets':t,'parameters':p,'provenance':pv,
+            **{label:[{'ref':part['ref'],'nets':part['nets']} for part in (graph or {}).get('parts',[])
+                       if part.get('kind')==kind and part.get('ref') and len(part.get('nets',[]))==2]
+               for label,kind in (('resistor_pairs','R'),('capacitor_pairs','C'))}}
 
 def _flatten(task):
     out={'analysis':task['analysis']}

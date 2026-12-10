@@ -141,12 +141,13 @@ def make_bundle(report):
         if project:
             for label in ('original','revised'):
                 for file,source in project[label].items():z.writestr(f'{label}/{file}',source)
-        z.writestr('README.md','''# I²C 自动边界与修订复验
+        z.writestr('README.md','''# 电路自动边界与修订复验
 - report.json 含原始输入、元件与网络、边界两侧求解结果、改前改后比较与保留条件。
 - replay-task.json 可在 RC Lab「目标仿真」加载。若不是内置样例，先导入同版本原工程。
 - waveforms 中每组有独立 ngspice 网表和 CSV；序号对应 report.json 的 result.cases。
 - 只有已核对的内置样例附原生工程副本：original / revised 各为一套完整的测试工程目录。原件没有被写入。改版由 RC Lab 的原生导入器重读后复跑，未声称已在官方桌面 EDA 中复验。
-- 只对单线等效开漏、输入的电源电压与容差及给定 IOL/VOL 作判定，不代表总线协议、温漂或实物符合规范。
+- I²C 只验证单线等效开漏、上升时间与指定 IOL/VOL 静态预算，不代表总线协议合规。
+- RC 只验证无额外负载的一阶低通，温度系数、温度范围和制造容差以任务或报告为准。两类仿真均不替代厂商保证或实物测量。
 ''')
     return b.getvalue()
 

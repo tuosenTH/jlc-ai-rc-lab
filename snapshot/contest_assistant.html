@@ -6,7 +6,7 @@
 <header><strong>RC LAB</strong><a href="/">仿真工作台</a><a href="/editor">原理图编辑</a></header><main>
 <div class="head"><div><h1>按目标运行仿真</h1><p class="muted">选工程、确认测点和工况，再运行。结果只写入仿真报告，不修改源工程。</p></div></div>
 <div class="split"><div class="left">
-<section><h2>1　选择工程</h2><div class="cases"><button data-demo="rc">RC 低通</button><button data-demo="i2c">I²C 上升沿</button><button id="i2cClosedDemo" type="button">I²C 自动诊断与复验</button><button data-demo="pcb">PCB 走线压降</button></div>
+<section><h2>1　选择工程</h2><div class="cases"><button data-demo="rc">RC 低通</button><button id="rcClosedDemo" type="button">RC 温度与容差复验</button><button data-demo="i2c">I²C 上升沿</button><button id="i2cClosedDemo" type="button">I²C 自动诊断与复验</button><button data-demo="pcb">PCB 走线压降</button></div>
 <details><summary>导入自己的工程</summary>
 <label for="input">单文件：原理图 .eprj / .eprj2，或 PCB .kicad_pcb / .epcb2</label><input id="input" type="file" accept=".eprj,.eprj2,.kicad_pcb,.epcb2">
 <label for="folder">原生 .eprj3 工程目录（原理图）</label><input id="folder" type="file" webkitdirectory multiple>
@@ -23,7 +23,7 @@
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 const defs={
-rc_cutoff:[['input_net','输入网络'],['output_net','输出网络'],['ground_net','参考地网络'],['resistor_ref','电阻位号'],['capacitor_ref','电容位号'],['capacitance_candidates_nF','候选电容 (nF，逗号分开)','list']],
+rc_cutoff:[['input_net','输入网络'],['output_net','输出网络'],['ground_net','参考地网络'],['resistor_ref','电阻位号'],['capacitor_ref','电容位号'],['capacitance_candidates_nF','候选电容 (nF，逗号分开)','list'],['auto_close','自动找边界并复验建议','bool'],['cutoff_band_Hz','截止频率目标上下限 (Hz，逗号分开)','list'],['rc_temp_range_C','工作温度上下限 (°C，逗号分开)','list'],['rc_temp_ref_C','标称值参考温度 (°C)','number'],['rc_r_tol_pct','电阻初始容差 (%)','number'],['rc_c_tol_pct','电容初始容差 (%)','number'],['r_tc_ppm_C','电阻温度系数 (ppm/°C)','number'],['c_tc_ppm_C','电容温度系数 (ppm/°C)','number']],
 i2c_rise:[['signal_net','受测网络'],['ground_net','参考地网络'],['pullup_ref','上拉电阻位号'],['supply_V','供电 (V)','number'],['bus_capacitance_pF','总线电容 (pF)','number'],['pullup_candidates_ohm','候选阻值 (Ω，逗号分开)','list'],['limit_ns','上升时间上限 (ns)','number'],['auto_close','自动找边界并复验建议','bool'],['pullup_tol_pct','电阻容差 (%)','number'],['bus_cap_tol_pct','总线电容额外裕量 (%)','number'],['sink_mA','最弱下拉器件保证 IOL (mA)','number'],['vol_max_V','对应保证 VOL (V)','number']],
 pcb_dc:[['source_pad','源正极焊盘'],['load_pad','负载正极焊盘'],['source_ground_pad','源地焊盘'],['load_ground_pad','负载地焊盘'],['supply_V','供电 (V)','number'],['load_A','负载电流 (A)','number'],['copper_um','铜厚 (μm)','number'],['target_min_V','负载最低电压 (V)','number'],['segment_only','只测供电走线（不推断实际负载电压）','bool']]
 };
@@ -65,6 +65,12 @@ function drawPadPicker(){
 function supplied(){const targets={},parameters={};for(const [k,title,type] of defs[kind]||[]){const el=$('f_'+k);if(type==='bool'){if(el.checked)parameters[k]=true;continue}const v=el.value.trim();if(!v)continue;if(type==='number')parameters[k]=Number(v);else if(type==='list')parameters[k]=v.split(/[,，]/).map(x=>Number(x.trim()));else targets[k]=v}return {targets,parameters}}
 function select(x,text){graph=x.graph||null;selection=x.demo?{demo:x.demo}:{project:x.project};revision=null;$('revision').value='';$('revisionBox').hidden=!graph?.pcb;$('revisionInfo').textContent='';kind=x.demo?demoKind[x.demo]:x.graph?.pcb?'pcb_dc':'';clearTask();renderFields();drawPadPicker();$('projectInfo').textContent=text;$('parse').disabled=false;$('output').replaceChildren();$('evidence').hidden=true;state('taskStatus','等待检查。');state('runStatus','待运行。');if(x.demo)$('q').value=prompts[x.demo]}
 for(const b of document.querySelectorAll('[data-demo]'))b.onclick=()=>select({demo:b.dataset.demo},b.textContent+' · 随附案例');
+$('rcClosedDemo').onclick=()=>{
+ select({demo:'rc'},'RC 温度与容差复验 · 随附案例');
+ $('q').value='自动诊断 RC 低通并闭环复验。目标截止频率 900 到 1100 Hz，温度范围 -20 到 70 °C，参考温度 27 °C，电阻容差 1%，电容容差 5%，电阻温度系数 100 ppm/°C，电容温度系数 150 ppm/°C。';
+ $('conditions').open=true;$('f_auto_close').checked=true;
+ state('taskStatus','温度系数是随附案例的明确假设。用于实际电路时，以器件数据手册为准。','warn');
+};
 $('i2cClosedDemo').onclick=()=>{
  select({demo:'i2c'},'I²C 自动诊断与复验 · 随附案例');
  $('q').value='自动找 I²C 快速模式 SDA 的超时边界并复验修改。供电 3.3 V，总线电容 100 pF，电阻容差 5%，总线电容容差 20%，保证灌电流 3 mA，VOL 0.4 V。';
@@ -125,7 +131,42 @@ function compareI2c(host,c,rows){
  });
  host.append(g,node('small','两条波形使用相同最大负载和对应阻值的正容差，均从 30% 处对齐。'));
 }
+function rcClosure(host,c,r){
+ const card=node('article');card.id='closureReport';card.style.borderLeft='4px solid #1b856a';card.style.padding='8px 10px';
+ const fmt=(a)=>a.map(pretty).join(' – ');
+ card.append(node('h3','RC 温度与容差复验 · '+c.root.capacitor_ref+' → '+c.root.output),
+   node('p','目标 '+fmt(c.target.band_Hz)+' Hz；在 '+fmt(c.target.temperature_C)+' °C 及给定容差下，原 '+pretty(c.root.original_nF)+' nF 的截止频率为 '+fmt(c.before_Hz)+' Hz。'));
+ const temp=c.extrema_temperatures_C;
+ card.append(node('p','最低频率出现在 '+pretty(temp.lowest_Fc)+' °C 角点；最高频率出现在 '+pretty(temp.highest_Fc)+' °C 角点。'));
+ if(c.candidate){
+   card.append(node('strong','建议 '+c.root.capacitor_ref+' 改为 '+pretty(c.candidate.new_nF)+' nF'),
+    node('p','同温度与容差复验：'+fmt(c.candidate.range_Hz)+' Hz。'+(c.candidate.native_project_reimported?'原生样例副本已重导，原件不改。':'已复跑临时网表，原件不改。')));
+ }else card.append(node('strong',({original_passes:'原值已符合本次范围。',no_feasible_interval:'上下限没有重叠，只换电容不能达标。',no_e24_candidate:'有数学可行区间，但没有满足数值裕量的 E24 标称值。'})[c.status]||c.status));
+ const windows=c.temperature_feasibility;
+ if(windows){
+   const text=x=>x?.pass_windows_C?.length?x.pass_windows_C.map(fmt).join('、')+' °C':'无';
+   card.append(node('p','按模型满足指标的温度区间：改前 '+text(windows.before)+(windows.after?'；改后 '+text(windows.after):'')+'。'));
+   if(windows.before?.crossings?.length)card.append(node('small','原值的温度临界点（解析）：'+windows.before.crossings.map(x=>pretty(x.temperature_C)+' °C，截止点触达 '+pretty(x.limit_Hz)+' Hz').join('；')));
+ }
+ card.append(node('p','满足目标的标称 C 区间边界：'+fmt(c.boundary.C_nominal_nF)+' nF。'));
+ if(c.boundary.spice)card.append(node('small','边界两侧 ngspice 交叉复核：'+c.boundary.spice.map(x=>pretty(x.C_nF)+' nF → '+pretty(x.fc_Hz)+' Hz').join('；')));
+ const ranges=[['改前',c.before_Hz,'#b74d2b'],...(c.candidate?[['改后',c.candidate.range_Hz,'#166c62']]:[])];
+ const vals=[...c.target.band_Hz,...ranges.flatMap(x=>x[1])],min=Math.min(...vals)*.97,max=Math.max(...vals)*1.03;
+ const X=x=>82+(x-min)/(max-min)*475, ns='http://www.w3.org/2000/svg';
+ const n=(key,attrs,text)=>{const e=document.createElementNS(ns,key);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e};
+ const chart=n('svg',{viewBox:'0 0 590 127',role:'img','aria-label':'温度与容差下的截止频率区间：改前、改后和目标'});
+ const [a,b]=c.target.band_Hz.map(X);chart.append(n('rect',{x:a,y:28,width:b-a,height:64,fill:'#d8ede0'}),n('text',{x:(a+b)/2,y:21,'text-anchor':'middle',fill:'#245745','font-size':12},'目标区间'));
+ for(const [i,[text,[v,w],color]] of ranges.entries()){
+   let y=47+i*31;chart.append(n('text',{x:16,y:y+4,'font-size':12,fill:color},text),
+      n('line',{x1:X(v),x2:X(w),y1:y,y2:y,stroke:color,'stroke-width':7,'stroke-linecap':'round'}),
+      n('text',{x:(X(v)+X(w))/2,y:y+16,'text-anchor':'middle','font-size':11,fill:color},fmt([v,w])+' Hz'));
+ }
+ card.append(chart);host.append(card);
+ if(r.run_id){const link=$('closureBundle');link.href='/contest/bundle/'+encodeURIComponent(r.run_id);link.download='RC-闭环复验-'+r.run_id+'.zip';link.hidden=false;
+ const top=link.cloneNode(true);top.removeAttribute('id');top.textContent='下载复验包（含波形和网表）';const wrap=node('p');wrap.append(top);card.append(wrap);}
+}
 function displayClosure(host,c,r){
+ if(c.kind==='rc_thermal_cutoff'){rcClosure(host,c,r);return;}
  const border=node('article');border.id='closureReport';border.style.borderLeft='4px solid #1b856a';border.style.padding='8px 10px';
  const ref=c.pullup,bl=c.boundary;
  border.append(node('h3','I²C 自动诊断：'+ref.ref+' · '+ref.rail_net+' → '+ref.signal_net));

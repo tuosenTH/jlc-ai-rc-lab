@@ -28,11 +28,11 @@ TARGETS = {
  'pcb_dc':{'source_pad':'pads','load_pad':'pads','source_ground_pad':'pads','load_ground_pad':'pads'}
 }
 PARAMS = {
- 'rc_cutoff':('resistance_ohm','capacitance_nF','capacitance_candidates_nF'),
+ 'rc_cutoff':('resistance_ohm','capacitance_nF','capacitance_candidates_nF','auto_close','cutoff_band_Hz','rc_temp_range_C','rc_temp_ref_C','rc_r_tol_pct','rc_c_tol_pct','r_tc_ppm_C','c_tc_ppm_C'),
  'i2c_rise':('supply_V','bus_capacitance_pF','bus_capacitance_range_pF','pullup_candidates_ohm','limit_ns','sink_mA','vol_max_V','auto_close','pullup_tol_pct','bus_cap_tol_pct'),
  'pcb_dc':('supply_V','load_A','copper_um','target_min_V','resistivity_ohm_m','temperature_C','segment_only')
 }
-LISTS={'capacitance_candidates_nF','pullup_candidates_ohm','bus_capacitance_range_pF'}
+LISTS={'capacitance_candidates_nF','pullup_candidates_ohm','bus_capacitance_range_pF','cutoff_band_Hz','rc_temp_range_C'}
 UNIT_DEF={
  'R':{'Ω':1,'ω':1,'ohm':1,'ohms':1,'欧姆':1,'欧':1,'kΩ':1e3,'kω':1e3,'kohm':1e3,'k欧':1e3,'千欧':1e3,'MΩ':1e6,'Mω':1e6,'Mohm':1e6,'兆欧':1e6,'mΩ':1e-3,'毫欧':1e-3},
  'C':{'pF':1,'皮法':1,'nF':1e3,'纳法':1e3,'uF':1e6,'µF':1e6,'μF':1e6,'微法':1e6,'mF':1e9,'毫法':1e9,'F':1e12},
@@ -135,6 +135,8 @@ def validate(task,context=None):
     if len(used)!=len(set(used)):err.append('不同测点不能指向同一工程对象')
     requiredp={'rc_cutoff':(), 'i2c_rise':('supply_V','limit_ns') if par.get('auto_close') is True else ('supply_V','pullup_candidates_ohm','limit_ns'),
                'pcb_dc':('load_A','copper_um') if par.get('segment_only') is True else ('load_A','copper_um','supply_V')}[a]
+    if a=='rc_cutoff' and par.get('auto_close') is True:
+        requiredp=('cutoff_band_Hz','rc_temp_range_C','rc_temp_ref_C','rc_r_tol_pct','rc_c_tol_pct','r_tc_ppm_C','c_tc_ppm_C')
     for k in requiredp:
         if k not in par:missing.append('parameters.'+k)
     if a=='i2c_rise':
@@ -152,8 +154,11 @@ def validate(task,context=None):
             vs=v if k in LISTS else [v]
             if k in LISTS and (not isinstance(v,list) or not 1<=len(v)<=32):raise ValueError
             vals=[asnum(n) for n in vs]
-            if k=='bus_capacitance_range_pF' and (len(vals)!=2 or vals[0]>=vals[1]):raise ValueError
-            if k in ('pullup_tol_pct','bus_cap_tol_pct'):
+            if k in ('bus_capacitance_range_pF','cutoff_band_Hz','rc_temp_range_C') and (len(vals)!=2 or vals[0]>=vals[1]):raise ValueError
+            if k in ('rc_temp_range_C','rc_temp_ref_C','r_tc_ppm_C','c_tc_ppm_C'):
+                bounds=(-10000,10000) if k.endswith('_tc_ppm_C') else (-100,250)
+                if not all(bounds[0]<=n<=bounds[1] for n in vals):raise ValueError
+            elif k in ('pullup_tol_pct','bus_cap_tol_pct','rc_r_tol_pct','rc_c_tol_pct'):
                 if not 0<=vals[0]<=(50 if k=='pullup_tol_pct' else 100):raise ValueError
             elif any(n<=0 for n in vals) and k!='temperature_C':raise ValueError
             if k=='temperature_C' and not -273.15<vals[0]<1085:raise ValueError
@@ -254,6 +259,15 @@ def _fields(t,ctx,s):
     if a=='rc_cutoff':
         near('input_net',r'(?:输入(?:网络|端)?|输入节点)');near('output_net',r'(?:输出(?:网络|端)?|输出节点)')
         near('ground_net',r'(?:参考地|地节点)')
+        for field,aliases in (('input_net',{'IN','VIN','INPUT'}),('output_net',{'OUT','VOUT','OUTPUT'}),('ground_net',{'GND','0'})):
+            if field not in dst and 'targets.'+field not in amb:
+                hits=[n for n in _inventory(ctx,'nets') if n.upper() in aliases]
+                if len(hits)==1:setv('targets',field,hits[0],'topology:唯一匹配的命名网络')
+        for field,group, ends in (('resistor_ref','resistor_pairs',('input_net','output_net')),('capacitor_ref','capacitor_pairs',('output_net','ground_net'))):
+            if field not in dst and 'targets.'+field not in amb and all(dst.get(k) for k in ends):
+                links=[p['ref'] for p in ctx.get(group,[]) if set(p.get('nets',[]))=={dst[k] for k in ends}]
+                if len(links)==1:setv('targets',field,links[0],'topology:唯一连接到两端网络的器件')
+                elif len(links)>1:amb['targets.'+field]=links
         put('resistance_ohm',get('R')); caps=get('C')
         mult=re.search(r'(?:电容|容值|C\d+)\s*(?:值|容量)?\s*(翻倍|加倍|减半|增加一倍|增大一倍|变为两倍|变成两倍)',s,re.I)
         if mult and len(caps)<=1:
@@ -268,6 +282,18 @@ def _fields(t,ctx,s):
             changing=bool(re.search(r'变|改|替换|比较|对比|换成|扫|备选|候选|从.+到',s))
             if changing:put('capacitance_candidates_nF',caps,.001,True)
             else:put('capacitance_nF',caps,.001)
+        if re.search(r'闭环|自动.{0,6}(?:找|诊断|选容|修正|复验)',s):
+            setv('parameters','auto_close',True,'question:请求闭环复验')
+        m=re.search(r'(?:截止频率范围|目标频带|目标截止频率)\s*(?:为|[:=])?\s*('+NUMBER+r')\s*(?:到|至|[-–~～])\s*('+NUMBER+r')\s*(kHz|Hz)',s,re.I)
+        if m:
+            scale=1000 if m[3].lower()=='khz' else 1
+            setv('parameters','cutoff_band_Hz',[convert(m[j],scale) for j in (1,2)],'question:'+m[0])
+        m=re.search(r'温度范围\s*(?:为|[:=])?\s*('+NUMBER+r')\s*(?:°C)?\s*(?:到|至|[-–~～])\s*('+NUMBER+r')\s*°C',s,re.I)
+        if m:setv('parameters','rc_temp_range_C',[convert(m[j],1) for j in (1,2)],'question:'+m[0])
+        for key,tag,unit in (('rc_temp_ref_C','参考温度','°C'),('rc_r_tol_pct','电阻容差','%'),('rc_c_tol_pct','电容容差','%'),
+                             ('r_tc_ppm_C','电阻温度系数',r'ppm\s*/\s*°C'),('c_tc_ppm_C','电容温度系数',r'ppm\s*/\s*°C')):
+            m=re.search(tag+r'\s*(?:为|[:=])?\s*(?:±\s*)?('+NUMBER+r')\s*'+unit,s,re.I)
+            if m:setv('parameters',key,convert(m[1],1),'question:'+m[0])
     if a=='i2c_rise':
         near('signal_net',r'(?:信号(?:网络|线)?|测量|测|网络)')
         hits=[n for n in _inventory(ctx,'nets') if n.upper() in ('SDA','SCL') and re.search(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])',s,re.I)]
