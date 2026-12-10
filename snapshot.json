@@ -1,0 +1,14 @@
+{
+  "time_of_evidence": "2026-12-08T23:54:19+08:00",
+  "title": "缺模型导引版早期工作台",
+  "note": "文件保留原有写入时间；在样例菜单改造前另存。",
+  "matched_files": [
+    {
+      "name": "index.html",
+      "sha256": "82f4fd525f3b328871c5972954c82ad3d3b059937a9d33bb2cc1ba564223bbf5"
+    }
+  ],
+  "changed_since_prior_capture": [
+    "index.html"
+  ]
+}
