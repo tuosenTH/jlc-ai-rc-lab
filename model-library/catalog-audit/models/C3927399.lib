@@ -1,0 +1,6 @@
+* C3927399 TNPW12062K49FHTA
+* https://jlcpcb.com/partdetail/C3927399
+* 标称电阻，忽略温升与容差
+.subckt DS_C3927399 P N
+R1 P N 2490
+.ends DS_C3927399

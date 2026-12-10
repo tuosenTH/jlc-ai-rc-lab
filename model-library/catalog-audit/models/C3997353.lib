@@ -1,0 +1,6 @@
+* C3997353 WSL3921L5000JEK
+* https://jlcpcb.com/partdetail/C3997353
+* 标称电阻，忽略温升与容差
+.subckt DS_C3997353 P N
+R1 P N 0.0005
+.ends DS_C3997353

@@ -1,0 +1,6 @@
+* C56412488 CKNR3012BLD-2R2MC
+* https://jlcpcb.com/partdetail/C56412488
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56412488 P N
+L1 P N 2.2e-06
+.ends DS_C56412488

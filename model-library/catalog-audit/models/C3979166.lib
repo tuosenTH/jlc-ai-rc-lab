@@ -1,0 +1,6 @@
+* C3979166 CRCW201012K7FKTF
+* https://jlcpcb.com/partdetail/C3979166
+* 标称电阻，忽略温升与容差
+.subckt DS_C3979166 P N
+R1 P N 12700
+.ends DS_C3979166

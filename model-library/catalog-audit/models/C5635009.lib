@@ -1,0 +1,6 @@
+* C5635009 ERJ-HP6D5100V
+* https://jlcpcb.com/partdetail/C5635009
+* 标称电阻，忽略温升与容差
+.subckt DS_C5635009 P N
+R1 P N 510
+.ends DS_C5635009

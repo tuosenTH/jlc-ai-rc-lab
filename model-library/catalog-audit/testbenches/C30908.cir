@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C30908
+.subckt DS_C30908 P N
+R1 P N 12400
+.ends DS_C30908
+.temp 25
+.op
+.end

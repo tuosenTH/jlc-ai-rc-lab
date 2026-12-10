@@ -1,0 +1,6 @@
+* C56333163 APH1580C-2R0M-TCD5
+* https://jlcpcb.com/partdetail/C56333163
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56333163 P N
+L1 P N 2e-06
+.ends DS_C56333163

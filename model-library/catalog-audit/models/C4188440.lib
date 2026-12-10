@@ -1,0 +1,6 @@
+* C4188440 RN73H2ETTD68R1F25
+* https://jlcpcb.com/partdetail/C4188440
+* 标称电阻，忽略温升与容差
+.subckt DS_C4188440 P N
+R1 P N 68.1
+.ends DS_C4188440

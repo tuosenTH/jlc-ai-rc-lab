@@ -1,0 +1,6 @@
+* C3924526 PHP00805E7503BBT1
+* https://jlcpcb.com/partdetail/C3924526
+* 标称电阻，忽略温升与容差
+.subckt DS_C3924526 P N
+R1 P N 750000
+.ends DS_C3924526

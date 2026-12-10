@@ -1,0 +1,11 @@
+reverse-clamp voltage at 43.5 A
+I1 0 pa1 43.5
+Vend pa0 0 0
+XWRAP pa0 pa1 STOCK_C499731
+.subckt STOCK_C499731 P1 P2
+Dzpa1xfw P1 P2 zpa1xmod
+.model zpa1xmod D(is=1e-12 n=1.5 rs=.01)
+Bzpa1xrev P2 P1 I={max(v(P2,P1)-6.4,0)/0.064367816092}
+.ends STOCK_C499731
+.op
+.end

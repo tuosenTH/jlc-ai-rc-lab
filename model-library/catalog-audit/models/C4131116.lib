@@ -1,0 +1,6 @@
+* C4131116 RN731JTTD3361C25
+* https://jlcpcb.com/partdetail/C4131116
+* 标称电阻，忽略温升与容差
+.subckt DS_C4131116 P N
+R1 P N 3360
+.ends DS_C4131116

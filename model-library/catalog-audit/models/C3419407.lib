@@ -1,0 +1,6 @@
+* C3419407 MOX-750233005FE
+* https://jlcpcb.com/partdetail/C3419407
+* 标称电阻，忽略温升与容差
+.subckt DS_C3419407 P N
+R1 P N 30000000
+.ends DS_C3419407

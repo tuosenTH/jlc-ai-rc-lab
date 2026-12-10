@@ -1,0 +1,6 @@
+* C5113852 ELXV350ELL820MF15D
+* https://jlcpcb.com/partdetail/C5113852
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5113852 P N
+C1 P N 8.2e-05
+.ends DS_C5113852

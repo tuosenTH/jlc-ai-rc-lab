@@ -1,0 +1,6 @@
+* C5577525 BMMA00131350R82MX1
+* https://jlcpcb.com/partdetail/C5577525
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5577525 P N
+L1 P N 8.2e-07
+.ends DS_C5577525

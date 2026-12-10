@@ -1,0 +1,9 @@
+* C2829888 PH-00015
+* https://item.szlcsc.com/2980555.html
+* 仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输
+.subckt DS_C2829888 A1 B1 A2 B2 A3 B3 A4 B4
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+R4 A4 B4 1m
+.ends DS_C2829888

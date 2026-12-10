@@ -1,0 +1,6 @@
+* C54582190 TLV3501AIDBVR(TOKMAS)
+* https://item.szlcsc.com/57968582.html
+* 取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞
+.subckt DS_C54582190 PLUS MINUS OUT VDD VSS
+Bcmp OUT VSS V=((V(PLUS,MINUS)>0.001) ? V(VDD,VSS) : 0)
+.ends DS_C54582190

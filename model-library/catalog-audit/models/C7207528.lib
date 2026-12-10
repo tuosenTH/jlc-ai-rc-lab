@@ -1,0 +1,6 @@
+* C7207528 IMC1812RVR18M
+* https://jlcpcb.com/partdetail/C7207528
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7207528 P N
+L1 P N 1.8e-07
+.ends DS_C7207528

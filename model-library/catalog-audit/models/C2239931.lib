@@ -1,0 +1,6 @@
+* C2239931 0603ZC104JAT2A
+* https://item.szlcsc.com/2332010.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2239931 P N
+C1 P N 1e-07
+.ends DS_C2239931

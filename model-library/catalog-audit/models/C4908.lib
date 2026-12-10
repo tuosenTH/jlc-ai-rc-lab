@@ -1,0 +1,6 @@
+* C4908 0402WGF1601TCE
+* https://jlcpcb.com/partdetail/C4908
+* 标称电阻，忽略温升与容差
+.subckt DS_C4908 P N
+R1 P N 1600
+.ends DS_C4908

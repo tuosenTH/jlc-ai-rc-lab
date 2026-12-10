@@ -1,0 +1,6 @@
+* C7084795 SR1-0805-610
+* https://jlcpcb.com/partdetail/C7084795
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084795 P N
+R1 P N 10000000
+.ends DS_C7084795

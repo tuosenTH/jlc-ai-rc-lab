@@ -1,0 +1,6 @@
+* C4071344 D55342K07B10B0MWS
+* https://jlcpcb.com/partdetail/C4071344
+* 标称电阻，忽略温升与容差
+.subckt DS_C4071344 P N
+R1 P N 10000
+.ends DS_C4071344

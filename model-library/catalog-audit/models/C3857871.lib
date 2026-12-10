@@ -1,0 +1,6 @@
+* C3857871 C0402C750J3GAC7867
+* https://jlcpcb.com/partdetail/C3857871
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3857871 P N
+C1 P N 7.5e-11
+.ends DS_C3857871

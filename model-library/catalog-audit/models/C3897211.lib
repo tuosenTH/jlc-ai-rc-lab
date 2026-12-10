@@ -1,0 +1,6 @@
+* C3897211 C1210C511F3HAC7800
+* https://jlcpcb.com/partdetail/C3897211
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3897211 P N
+C1 P N 5.1e-10
+.ends DS_C3897211

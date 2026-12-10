@@ -1,0 +1,7 @@
+* C174013 MBRB10150CT
+* https://jlcpcb.com/partdetail/C174013
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C174013 A K
+D1 A K localD
+.model localD D (IS=5.4512222302e-12 N=1.3 TNOM=25)
+.ends DS_C174013

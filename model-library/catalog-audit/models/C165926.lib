@@ -1,0 +1,6 @@
+* C165926 STB13N60M2
+* https://jlcpcb.com/partdetail/C165926
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C165926 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 2.6315789473684 : 1e-12)
+.ends DS_C165926

@@ -1,0 +1,10 @@
+Typed qualification
+Vin in 0 3.96
+X1 in out 0 LCSC_C9051
+Rload out 0 100k
+.subckt LCSC_C9051 IN OUT GND
+BREG OUT GND V=min(max(0,V(IN,GND)),3.3)
+.ends LCSC_C9051
+.temp 25
+.op
+.end

@@ -1,0 +1,6 @@
+* C16707 G6S-2F DC5
+* https://jlcpcb.com/partdetail/C16707
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C16707 COILP COILN
+RCOIL COILP COILN 178
+.ends LCSC_C16707

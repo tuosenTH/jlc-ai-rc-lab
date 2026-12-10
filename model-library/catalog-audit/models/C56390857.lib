@@ -1,0 +1,6 @@
+* C56390857 1206L150/8J
+* https://jlcpcb.com/partdetail/C56390857
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56390857 P N
+R1 P N 0.025
+.ends DS_C56390857

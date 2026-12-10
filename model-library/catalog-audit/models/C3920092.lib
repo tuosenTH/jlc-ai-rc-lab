@@ -1,0 +1,6 @@
+* C3920092 RN73H2ETTD8062D25
+* https://jlcpcb.com/partdetail/C3920092
+* 标称电阻，忽略温升与容差
+.subckt DS_C3920092 P N
+R1 P N 80600
+.ends DS_C3920092

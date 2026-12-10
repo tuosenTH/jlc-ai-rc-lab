@@ -1,0 +1,6 @@
+* C3840724 C0603C103J4JAC7867
+* https://jlcpcb.com/partdetail/C3840724
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3840724 P N
+C1 P N 1e-08
+.ends DS_C3840724

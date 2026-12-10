@@ -1,0 +1,6 @@
+* C4013758 MMB02070D1809DB200
+* https://jlcpcb.com/partdetail/C4013758
+* 标称电阻，忽略温升与容差
+.subckt DS_C4013758 P N
+R1 P N 18
+.ends DS_C4013758

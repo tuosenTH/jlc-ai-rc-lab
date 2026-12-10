@@ -1,0 +1,6 @@
+* C4324714 TFCR0603-10W-E-1001BT-1K
+* https://item.szlcsc.com/4895167.html
+* 标称电阻，忽略温升与容差
+.subckt DS_C4324714 P N
+R1 P N 1000
+.ends DS_C4324714

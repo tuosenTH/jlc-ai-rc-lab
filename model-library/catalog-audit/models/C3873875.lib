@@ -1,0 +1,6 @@
+* C3873875 GMC04X7R473J10NT
+* https://jlcpcb.com/partdetail/C3873875
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3873875 P N
+C1 P N 4.7e-08
+.ends DS_C3873875

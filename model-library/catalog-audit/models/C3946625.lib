@@ -1,0 +1,6 @@
+* C3946625 RNCF2010DKE51K1
+* https://jlcpcb.com/partdetail/C3946625
+* 标称电阻，忽略温升与容差
+.subckt DS_C3946625 P N
+R1 P N 51100
+.ends DS_C3946625

@@ -1,0 +1,6 @@
+* C25595 0603WAJ0394T5E
+* https://jlcpcb.com/partdetail/C25595
+* 标称电阻，忽略温升与容差
+.subckt DS_C25595 P N
+R1 P N 390000
+.ends DS_C25595

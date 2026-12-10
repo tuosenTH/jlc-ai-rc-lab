@@ -1,0 +1,6 @@
+* C23348 0603WAF2432T5E
+* https://jlcpcb.com/partdetail/C23348
+* 标称电阻，忽略温升与容差
+.subckt DS_C23348 P N
+R1 P N 24300
+.ends DS_C23348

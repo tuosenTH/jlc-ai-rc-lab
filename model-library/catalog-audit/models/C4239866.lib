@@ -1,0 +1,6 @@
+* C4239866 RT1206DRD0784R5L
+* https://jlcpcb.com/partdetail/C4239866
+* 标称电阻，忽略温升与容差
+.subckt DS_C4239866 P N
+R1 P N 84.5
+.ends DS_C4239866

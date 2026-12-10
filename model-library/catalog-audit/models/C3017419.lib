@@ -1,0 +1,6 @@
+* C3017419 SCR2512F1R
+* https://jlcpcb.com/partdetail/C3017419
+* 标称电阻，忽略温升与容差
+.subckt DS_C3017419 P N
+R1 P N 1
+.ends DS_C3017419

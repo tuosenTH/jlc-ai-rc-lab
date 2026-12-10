@@ -1,0 +1,6 @@
+* C3543285 RLR07C1183FRRE6
+* https://jlcpcb.com/partdetail/C3543285
+* 标称电阻，忽略温升与容差
+.subckt DS_C3543285 P N
+R1 P N 118000
+.ends DS_C3543285

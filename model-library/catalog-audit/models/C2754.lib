@@ -1,0 +1,6 @@
+* C2754 KM688M025L30RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2754
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2754 P N
+C1 P N 0.0068
+.ends DS_C2754

@@ -1,0 +1,6 @@
+* C482319 FS50MS0820-H7.5
+* https://jlcpcb.com/partdetail/C482319
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C482319 P N
+R1 P N 8
+.ends DS_C482319

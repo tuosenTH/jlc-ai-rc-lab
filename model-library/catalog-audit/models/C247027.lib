@@ -1,0 +1,6 @@
+* C247027 0805W8F900JT5E
+* https://jlcpcb.com/partdetail/C247027
+* 标称电阻，忽略温升与容差
+.subckt DS_C247027 P N
+R1 P N 90
+.ends DS_C247027

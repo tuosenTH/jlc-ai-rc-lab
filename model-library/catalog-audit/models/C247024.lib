@@ -1,0 +1,6 @@
+* C247024 0603WAJ011KT5E
+* https://jlcpcb.com/partdetail/C247024
+* 标称电阻，忽略温升与容差
+.subckt DS_C247024 P N
+R1 P N 0.11
+.ends DS_C247024

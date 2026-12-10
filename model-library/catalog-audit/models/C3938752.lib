@@ -1,0 +1,6 @@
+* C3938752 RK73G1JTTD3741D
+* https://jlcpcb.com/partdetail/C3938752
+* 标称电阻，忽略温升与容差
+.subckt DS_C3938752 P N
+R1 P N 3740
+.ends DS_C3938752

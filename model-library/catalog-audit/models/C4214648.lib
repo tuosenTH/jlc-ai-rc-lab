@@ -1,0 +1,6 @@
+* C4214648 Y16248K00000T0R
+* https://jlcpcb.com/partdetail/C4214648
+* 标称电阻，忽略温升与容差
+.subckt DS_C4214648 P N
+R1 P N 8000
+.ends DS_C4214648

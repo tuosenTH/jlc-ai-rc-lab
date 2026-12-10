@@ -1,0 +1,6 @@
+* C170107 CL21C250JBANNNC
+* https://jlcpcb.com/partdetail/C170107
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C170107 P N
+C1 P N 2.5e-11
+.ends DS_C170107

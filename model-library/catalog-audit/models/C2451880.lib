@@ -1,0 +1,6 @@
+* C2451880 ECS-3225SMV-500-FN-TR
+* https://item.szlcsc.com/2543734.html
+* 归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪
+.subckt DS_C2451880 OUT REF
+Vosc OUT REF PULSE(0 1 0 2e-11 2e-11 9.98e-09 2e-08)
+.ends DS_C2451880

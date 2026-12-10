@@ -1,0 +1,10 @@
+RC divider at chosen corner
+V1 in 0 dc 0 ac 1
+Rsrc in pa0 15.915494309189537
+Vend pa1 0 0
+XWRAP pa0 pa1 STOCK_C47917082
+.subckt STOCK_C47917082 P1 P2
+Czpa1xv P1 P2 1.0000000000000001e-07
+.ends STOCK_C47917082
+.ac lin 1 100000 100000
+.end

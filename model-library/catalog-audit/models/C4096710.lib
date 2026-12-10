@@ -1,0 +1,6 @@
+* C4096710 P0603E5900BBT
+* https://jlcpcb.com/partdetail/C4096710
+* 标称电阻，忽略温升与容差
+.subckt DS_C4096710 P N
+R1 P N 590
+.ends DS_C4096710

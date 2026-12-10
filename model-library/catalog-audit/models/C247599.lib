@@ -1,0 +1,6 @@
+* C247599 0805W4F820MT5E
+* https://jlcpcb.com/partdetail/C247599
+* 标称电阻，忽略温升与容差
+.subckt DS_C247599 P N
+R1 P N 0.082
+.ends DS_C247599

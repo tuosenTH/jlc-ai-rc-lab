@@ -1,0 +1,6 @@
+* C270628 0402WGF220LTCE
+* https://jlcpcb.com/partdetail/C270628
+* 标称电阻，忽略温升与容差
+.subckt DS_C270628 P N
+R1 P N 0.22
+.ends DS_C270628

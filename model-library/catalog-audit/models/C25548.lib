@@ -1,0 +1,6 @@
+* C25548 0402WGJ0244TCE
+* https://jlcpcb.com/partdetail/C25548
+* 标称电阻，忽略温升与容差
+.subckt DS_C25548 P N
+R1 P N 240000
+.ends DS_C25548

@@ -1,0 +1,6 @@
+* C122316 T494C226K016AT
+* https://jlcpcb.com/partdetail/C122316
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C122316 P N
+C1 P N 2.2e-05
+.ends DS_C122316

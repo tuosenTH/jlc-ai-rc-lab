@@ -1,0 +1,6 @@
+* C5610183 C318C369C3G5TA7301
+* https://jlcpcb.com/partdetail/C5610183
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5610183 P N
+C1 P N 3.6e-12
+.ends DS_C5610183

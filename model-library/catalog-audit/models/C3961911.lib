@@ -1,0 +1,6 @@
+* C3961911 RN732ATTD1050D10
+* https://jlcpcb.com/partdetail/C3961911
+* 标称电阻，忽略温升与容差
+.subckt DS_C3961911 P N
+R1 P N 105
+.ends DS_C3961911

@@ -1,0 +1,6 @@
+* C4210998 M55342H04B1E37RWS
+* https://jlcpcb.com/partdetail/C4210998
+* 标称电阻，忽略温升与容差
+.subckt DS_C4210998 P N
+R1 P N 1370
+.ends DS_C4210998

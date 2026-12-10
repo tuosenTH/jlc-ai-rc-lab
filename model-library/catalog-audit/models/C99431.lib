@@ -1,0 +1,6 @@
+* C99431 0603WAJ020KT5E
+* https://jlcpcb.com/partdetail/C99431
+* 标称电阻，忽略温升与容差
+.subckt DS_C99431 P N
+R1 P N 0.2
+.ends DS_C99431

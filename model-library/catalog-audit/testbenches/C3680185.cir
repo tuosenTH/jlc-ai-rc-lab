@@ -1,0 +1,9 @@
+Typed qualification
+X1 out 0 LCSC_C3680185
+Rload out 0 100k
+.subckt LCSC_C3680185 OUT GND
+VREF OUT GND 3.3
+.ends LCSC_C3680185
+.temp 25
+.op
+.end

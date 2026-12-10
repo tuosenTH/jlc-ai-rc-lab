@@ -1,0 +1,6 @@
+* C5577461 BMMA000606305R6MX2
+* https://jlcpcb.com/partdetail/C5577461
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5577461 P N
+L1 P N 5.6e-06
+.ends DS_C5577461

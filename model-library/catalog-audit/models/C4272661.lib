@@ -1,0 +1,6 @@
+* C4272661 RN73R1JTTD46R4D50
+* https://jlcpcb.com/partdetail/C4272661
+* 标称电阻，忽略温升与容差
+.subckt DS_C4272661 P N
+R1 P N 46.4
+.ends DS_C4272661

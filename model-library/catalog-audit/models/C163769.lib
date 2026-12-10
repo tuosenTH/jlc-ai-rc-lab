@@ -1,0 +1,7 @@
+* C163769 FM4004-M
+* https://jlcpcb.com/partdetail/C163769
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C163769 A K
+D1 A K localD
+.model localD D (IS=4.97782271622e-15 N=1.3 TNOM=25)
+.ends DS_C163769

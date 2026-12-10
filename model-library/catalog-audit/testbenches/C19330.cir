@@ -1,0 +1,11 @@
+100 MHz impedance magnitude
+I1 0 pa0 dc 0 ac 1
+Vend pa1 0 0
+XWRAP pa0 pa1 STOCK_C19330
+.subckt STOCK_C19330 P1 P2
+Rzpa1xdc P1 zpa1xint 0.38
+Rzpa1xloss zpa1xint P2 848.1481374238572
+Lzpa1xmag zpa1xint P2 1.3498696854519103e-06
+.ends STOCK_C19330
+.ac lin 1 100meg 100meg
+.end

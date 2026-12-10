@@ -1,0 +1,6 @@
+* C4166457 SMM02040C3160FB000
+* https://jlcpcb.com/partdetail/C4166457
+* 标称电阻，忽略温升与容差
+.subckt DS_C4166457 P N
+R1 P N 316
+.ends DS_C4166457

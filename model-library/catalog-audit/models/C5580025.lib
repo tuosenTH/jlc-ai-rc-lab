@@ -1,0 +1,6 @@
+* C5580025 CT0402HPF-12NJ
+* https://jlcpcb.com/partdetail/C5580025
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5580025 P N
+L1 P N 1.2e-08
+.ends DS_C5580025

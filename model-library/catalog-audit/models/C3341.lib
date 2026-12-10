@@ -1,0 +1,6 @@
+* C3341 RVT1C471M0810
+* https://jlcpcb.com/partdetail/C3341
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3341 P N
+C1 P N 0.00047
+.ends DS_C3341

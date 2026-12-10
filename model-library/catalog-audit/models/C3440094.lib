@@ -1,0 +1,6 @@
+* C3440094 RLR20C9100GSR36
+* https://jlcpcb.com/partdetail/C3440094
+* 标称电阻，忽略温升与容差
+.subckt DS_C3440094 P N
+R1 P N 910
+.ends DS_C3440094

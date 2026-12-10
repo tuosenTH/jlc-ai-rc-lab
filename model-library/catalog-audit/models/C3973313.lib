@@ -1,0 +1,6 @@
+* C3973313 CRCW06037M32FKEBC
+* https://jlcpcb.com/partdetail/C3973313
+* 标称电阻，忽略温升与容差
+.subckt DS_C3973313 P N
+R1 P N 7320000
+.ends DS_C3973313

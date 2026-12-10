@@ -1,0 +1,6 @@
+* C4270288 RK73H1ERTTP2700D
+* https://jlcpcb.com/partdetail/C4270288
+* 标称电阻，忽略温升与容差
+.subckt DS_C4270288 P N
+R1 P N 270
+.ends DS_C4270288

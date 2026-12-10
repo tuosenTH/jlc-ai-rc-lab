@@ -1,0 +1,6 @@
+* C4029126 RN73R1JTTD3201A05
+* https://jlcpcb.com/partdetail/C4029126
+* 标称电阻，忽略温升与容差
+.subckt DS_C4029126 P N
+R1 P N 3200
+.ends DS_C4029126

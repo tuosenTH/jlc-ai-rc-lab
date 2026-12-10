@@ -1,0 +1,6 @@
+* C4352810 RS73G2ATTD1503F
+* https://jlcpcb.com/partdetail/C4352810
+* 标称电阻，忽略温升与容差
+.subckt DS_C4352810 P N
+R1 P N 150000
+.ends DS_C4352810

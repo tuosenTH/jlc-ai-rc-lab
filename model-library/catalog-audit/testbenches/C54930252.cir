@@ -1,0 +1,10 @@
+reverse-clamp voltage at 0.005 A
+I1 0 pa1 0.005
+Vend pa0 0 0
+XWRAP pa0 pa1 STOCK_C54930252
+.subckt STOCK_C54930252 P1 P2
+Dzpa1xd P1 P2 zpa1xmod
+.model zpa1xmod D(is=1e-12 n=1.5 bv=5.1 ibv=0.005 rs=0.05)
+.ends STOCK_C54930252
+.op
+.end

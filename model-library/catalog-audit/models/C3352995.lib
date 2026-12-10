@@ -1,0 +1,6 @@
+* C3352995 RN60D4421FB14
+* https://jlcpcb.com/partdetail/C3352995
+* 标称电阻，忽略温升与容差
+.subckt DS_C3352995 P N
+R1 P N 4420
+.ends DS_C3352995

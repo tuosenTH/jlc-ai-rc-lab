@@ -1,0 +1,6 @@
+* C38677 AD9240ASZRL
+* https://jlcpcb.com/partdetail/C38677
+* 单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI
+.subckt DS_C38677 ANALOG REF CODE_V GND
+Bcode CODE_V GND V=min(16383,max(0,floor(16384*V(ANALOG,GND)/max(1u,V(REF,GND)))))
+.ends DS_C38677

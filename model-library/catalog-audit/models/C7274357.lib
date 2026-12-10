@@ -1,0 +1,6 @@
+* C7274357 RC0805FR-07140KP
+* https://jlcpcb.com/partdetail/C7274357
+* 标称电阻，忽略温升与容差
+.subckt DS_C7274357 P N
+R1 P N 140000
+.ends DS_C7274357

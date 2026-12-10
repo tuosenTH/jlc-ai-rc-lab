@@ -1,0 +1,6 @@
+* C3455340 MFR-25FTE52-3R16
+* https://jlcpcb.com/partdetail/C3455340
+* 标称电阻，忽略温升与容差
+.subckt DS_C3455340 P N
+R1 P N 3.16
+.ends DS_C3455340

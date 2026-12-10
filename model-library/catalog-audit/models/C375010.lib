@@ -1,0 +1,6 @@
+* C375010 2N7002
+* https://item.szlcsc.com/347285.html
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C375010 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 0.074074074074074 : 1e-12)
+.ends DS_C375010

@@ -1,0 +1,6 @@
+* C43093 2010W2J010KT4S
+* https://jlcpcb.com/partdetail/C43093
+* 标称电阻，忽略温升与容差
+.subckt DS_C43093 P N
+R1 P N 0.1
+.ends DS_C43093

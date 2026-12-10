@@ -1,0 +1,6 @@
+* C4187902 SG73P2ETTD43R0F
+* https://jlcpcb.com/partdetail/C4187902
+* 标称电阻，忽略温升与容差
+.subckt DS_C4187902 P N
+R1 P N 43
+.ends DS_C4187902

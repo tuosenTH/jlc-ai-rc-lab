@@ -1,0 +1,6 @@
+* C5585663 CWR26MH106MCHB\PR
+* https://jlcpcb.com/partdetail/C5585663
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5585663 P N
+C1 P N 1e-05
+.ends DS_C5585663

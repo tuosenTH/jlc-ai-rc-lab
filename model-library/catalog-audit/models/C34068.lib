@@ -1,0 +1,6 @@
+* C34068 1206W4F510LT5E
+* https://jlcpcb.com/partdetail/C34068
+* 标称电阻，忽略温升与容差
+.subckt DS_C34068 P N
+R1 P N 0.51
+.ends DS_C34068

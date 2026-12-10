@@ -1,0 +1,6 @@
+* C12370 JRC-23F/005-1ZS(555)
+* https://jlcpcb.com/partdetail/C12370
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C12370 COILP COILN
+RCOIL COILP COILN 167
+.ends LCSC_C12370

@@ -1,0 +1,6 @@
+* C7234341 CTLQ1210NF-561K
+* https://jlcpcb.com/partdetail/C7234341
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7234341 P N
+L1 P N 0.00056
+.ends DS_C7234341

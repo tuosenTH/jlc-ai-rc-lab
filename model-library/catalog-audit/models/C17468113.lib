@@ -1,0 +1,6 @@
+* C17468113 NTCG164BH682JT1
+* https://item.szlcsc.com/18597306.html
+* 列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间
+.subckt DS_C17468113 P N TEMP_C REF
+Bntc P N I=V(P,N)/(6800*exp(4067*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C17468113

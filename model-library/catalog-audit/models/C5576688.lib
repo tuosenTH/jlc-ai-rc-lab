@@ -1,0 +1,6 @@
+* C5576688 AC2010FK-7W510KL
+* https://jlcpcb.com/partdetail/C5576688
+* 标称电阻，忽略温升与容差
+.subckt DS_C5576688 P N
+R1 P N 510000
+.ends DS_C5576688

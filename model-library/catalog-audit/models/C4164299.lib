@@ -1,0 +1,6 @@
+* C4164299 CRCW12185R10FKEK
+* https://jlcpcb.com/partdetail/C4164299
+* 标称电阻，忽略温升与容差
+.subckt DS_C4164299 P N
+R1 P N 5.1
+.ends DS_C4164299

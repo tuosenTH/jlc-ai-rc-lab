@@ -1,0 +1,9 @@
+Independent RLC analytic fixture
+VSRC src 0 0
+RREF src out 0.050000000000000003
+XDUT out 0 DS_C43093
+.subckt DS_C43093 P N
+R1 P N 0.1
+.ends DS_C43093
+.dc VSRC 0.3 1.8 0.5
+.end

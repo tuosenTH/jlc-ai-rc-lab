@@ -1,0 +1,6 @@
+* C4290196 M55342E06B6E98STI
+* https://jlcpcb.com/partdetail/C4290196
+* 标称电阻，忽略温升与容差
+.subckt DS_C4290196 P N
+R1 P N 6980
+.ends DS_C4290196

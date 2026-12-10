@@ -1,0 +1,6 @@
+* C4328 0805W8F2002T5E
+* https://jlcpcb.com/partdetail/C4328
+* 标称电阻，忽略温升与容差
+.subckt DS_C4328 P N
+R1 P N 20000
+.ends DS_C4328

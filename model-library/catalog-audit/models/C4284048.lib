@@ -1,0 +1,6 @@
+* C4284048 CRCW06033R57FNTA
+* https://jlcpcb.com/partdetail/C4284048
+* 标称电阻，忽略温升与容差
+.subckt DS_C4284048 P N
+R1 P N 3.57
+.ends DS_C4284048

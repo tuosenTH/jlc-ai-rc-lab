@@ -1,0 +1,6 @@
+* C5586060 CWR29HB105KCAC
+* https://jlcpcb.com/partdetail/C5586060
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5586060 P N
+C1 P N 1e-06
+.ends DS_C5586060

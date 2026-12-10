@@ -1,0 +1,6 @@
+* C7223837 C1206X750M5HAC7800
+* https://jlcpcb.com/partdetail/C7223837
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7223837 P N
+C1 P N 7.5e-11
+.ends DS_C7223837

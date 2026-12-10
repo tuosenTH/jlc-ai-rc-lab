@@ -1,0 +1,6 @@
+* C3870537 VJ0603A6R8DXQPW1BC
+* https://jlcpcb.com/partdetail/C3870537
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3870537 P N
+C1 P N 6.8e-12
+.ends DS_C3870537

@@ -1,0 +1,6 @@
+* C5586236 CWR29HH106KBFB\TR13
+* https://jlcpcb.com/partdetail/C5586236
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5586236 P N
+C1 P N 1e-05
+.ends DS_C5586236

@@ -1,0 +1,6 @@
+* C26044 1206W4J0512T5E
+* https://jlcpcb.com/partdetail/C26044
+* 标称电阻，忽略温升与容差
+.subckt DS_C26044 P N
+R1 P N 5100
+.ends DS_C26044

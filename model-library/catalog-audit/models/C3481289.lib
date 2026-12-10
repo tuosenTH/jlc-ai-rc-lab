@@ -1,0 +1,6 @@
+* C3481289 RWM06343602JS09E1
+* https://jlcpcb.com/partdetail/C3481289
+* 标称电阻，忽略温升与容差
+.subckt DS_C3481289 P N
+R1 P N 36000
+.ends DS_C3481289

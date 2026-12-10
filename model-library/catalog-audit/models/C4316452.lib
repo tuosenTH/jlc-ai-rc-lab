@@ -1,0 +1,6 @@
+* C4316452 CRCW1206324KFKEB
+* https://jlcpcb.com/partdetail/C4316452
+* 标称电阻，忽略温升与容差
+.subckt DS_C4316452 P N
+R1 P N 324000
+.ends DS_C4316452

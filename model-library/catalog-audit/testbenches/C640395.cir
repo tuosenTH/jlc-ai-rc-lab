@@ -1,0 +1,12 @@
+Datasheet qualification
+Vin in 0 AC 1
+X1 in 0 out 0 DS_C640395
+.subckt DS_C640395 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 5.6841051104248e-06
+Ebuf OUT REF pole REF 1
+.ends DS_C640395
+.temp 25
+.ac lin 1 2.8e+06 2.8e+06
+.end

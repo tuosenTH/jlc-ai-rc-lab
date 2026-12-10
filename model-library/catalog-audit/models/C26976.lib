@@ -1,0 +1,6 @@
+* C26976 0402WGF3832TCE
+* https://jlcpcb.com/partdetail/C26976
+* 标称电阻，忽略温升与容差
+.subckt DS_C26976 P N
+R1 P N 38300
+.ends DS_C26976

@@ -1,0 +1,6 @@
+* C28715 TX2-24V
+* https://jlcpcb.com/partdetail/C28715
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C28715 COILP COILN
+RCOIL COILP COILN 4114
+.ends LCSC_C28715

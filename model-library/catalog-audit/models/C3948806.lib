@@ -1,0 +1,6 @@
+* C3948806 RN731ETTP19R6F50
+* https://jlcpcb.com/partdetail/C3948806
+* 标称电阻，忽略温升与容差
+.subckt DS_C3948806 P N
+R1 P N 19.6
+.ends DS_C3948806

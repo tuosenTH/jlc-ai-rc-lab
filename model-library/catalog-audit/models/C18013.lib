@@ -1,0 +1,6 @@
+* C18013 1206W4F4302T5E
+* https://jlcpcb.com/partdetail/C18013
+* 标称电阻，忽略温升与容差
+.subckt DS_C18013 P N
+R1 P N 43000
+.ends DS_C18013

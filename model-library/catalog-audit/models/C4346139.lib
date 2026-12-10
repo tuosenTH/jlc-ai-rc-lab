@@ -1,0 +1,6 @@
+* C4346139 RN73R2ATTD1240A25
+* https://jlcpcb.com/partdetail/C4346139
+* 标称电阻，忽略温升与容差
+.subckt DS_C4346139 P N
+R1 P N 124
+.ends DS_C4346139

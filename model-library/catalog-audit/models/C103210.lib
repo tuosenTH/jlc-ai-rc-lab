@@ -1,0 +1,6 @@
+* C103210 RTT03103JTP
+* https://item.szlcsc.com/104425.html
+* 标称电阻，忽略温升与容差
+.subckt DS_C103210 P N
+R1 P N 10000
+.ends DS_C103210

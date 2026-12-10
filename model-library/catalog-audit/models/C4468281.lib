@@ -1,0 +1,7 @@
+* C4468281 MADP-042405-130600
+* https://jlcpcb.com/partdetail/C4468281
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C4468281 A K
+D1 A K localD
+.model localD D (IS=9.9382191313e-16 N=1.3 TNOM=25)
+.ends DS_C4468281

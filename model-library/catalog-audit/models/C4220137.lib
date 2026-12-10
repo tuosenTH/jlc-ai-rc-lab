@@ -1,0 +1,6 @@
+* C4220137 PWR263S-20-1203JE
+* https://jlcpcb.com/partdetail/C4220137
+* 标称电阻，忽略温升与容差
+.subckt DS_C4220137 P N
+R1 P N 120000
+.ends DS_C4220137

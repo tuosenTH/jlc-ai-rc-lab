@@ -1,0 +1,6 @@
+* C4225085 CRCW121820K0DHEKP
+* https://jlcpcb.com/partdetail/C4225085
+* 标称电阻，忽略温升与容差
+.subckt DS_C4225085 P N
+R1 P N 20000
+.ends DS_C4225085

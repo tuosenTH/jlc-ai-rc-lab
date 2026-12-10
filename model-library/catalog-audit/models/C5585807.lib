@@ -1,0 +1,6 @@
+* C5585807 C322C189CAG5TA7301
+* https://jlcpcb.com/partdetail/C5585807
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5585807 P N
+C1 P N 1.8e-12
+.ends DS_C5585807

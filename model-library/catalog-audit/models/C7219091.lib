@@ -1,0 +1,7 @@
+* C7219091 BAT54STB_R1_00001
+* https://jlcpcb.com/partdetail/C7219091
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C7219091 A K
+D1 A K localD
+.model localD D (IS=1.57901097248e-09 N=1.3 TNOM=25)
+.ends DS_C7219091

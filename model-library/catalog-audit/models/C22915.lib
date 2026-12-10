@@ -1,0 +1,6 @@
+* C22915 0603WAF243JT5E
+* https://jlcpcb.com/partdetail/C22915
+* 标称电阻，忽略温升与容差
+.subckt DS_C22915 P N
+R1 P N 24.3
+.ends DS_C22915

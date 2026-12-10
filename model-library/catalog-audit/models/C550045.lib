@@ -1,0 +1,6 @@
+* C550045 BUK9Y2R4-40HX
+* https://jlcpcb.com/partdetail/C550045
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C550045 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 416.66666666667 : 1e-12)
+.ends DS_C550045

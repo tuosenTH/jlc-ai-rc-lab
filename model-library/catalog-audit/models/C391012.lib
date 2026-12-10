@@ -1,0 +1,6 @@
+* C391012 23M01-8T-H39
+* https://jlcpcb.com/partdetail/C391012
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C391012 P N
+R1 P N 8
+.ends DS_C391012

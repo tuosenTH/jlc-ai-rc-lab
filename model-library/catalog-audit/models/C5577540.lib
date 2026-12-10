@@ -1,0 +1,6 @@
+* C5577540 BMMN001010301R2MX1
+* https://jlcpcb.com/partdetail/C5577540
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5577540 P N
+L1 P N 1.2e-06
+.ends DS_C5577540

@@ -1,0 +1,6 @@
+* C3539248 ERC5513K700BHEA500
+* https://jlcpcb.com/partdetail/C3539248
+* 标称电阻，忽略温升与容差
+.subckt DS_C3539248 P N
+R1 P N 13700
+.ends DS_C3539248

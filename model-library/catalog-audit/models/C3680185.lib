@@ -1,0 +1,6 @@
+* C3680185 LM3411M5-3.3
+* https://jlcpcb.com/partdetail/C3680185
+* 理想标称参考端口，只用于轻载功能估算；不代表真实供电、使能、线性/负载调整率、温漂或封装引脚。
+.subckt LCSC_C3680185 OUT GND
+VREF OUT GND 3.3
+.ends LCSC_C3680185

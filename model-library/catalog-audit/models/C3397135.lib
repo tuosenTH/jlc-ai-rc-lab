@@ -1,0 +1,6 @@
+* C3397135 FMP100FBE52-14K7
+* https://jlcpcb.com/partdetail/C3397135
+* 标称电阻，忽略温升与容差
+.subckt DS_C3397135 P N
+R1 P N 14700
+.ends DS_C3397135

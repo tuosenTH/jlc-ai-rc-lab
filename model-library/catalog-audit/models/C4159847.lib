@@ -1,0 +1,6 @@
+* C4159847 M55342K09B10E0RTSV
+* https://jlcpcb.com/partdetail/C4159847
+* 标称电阻，忽略温升与容差
+.subckt DS_C4159847 P N
+R1 P N 10000
+.ends DS_C4159847

@@ -1,0 +1,6 @@
+* C5586648 CWR29KK336KCHC\TR
+* https://jlcpcb.com/partdetail/C5586648
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5586648 P N
+C1 P N 3.3e-05
+.ends DS_C5586648

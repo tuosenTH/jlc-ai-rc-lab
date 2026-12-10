@@ -1,0 +1,6 @@
+* C7084306 SR732ARTTD5R23F
+* https://jlcpcb.com/partdetail/C7084306
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084306 P N
+R1 P N 5.23
+.ends DS_C7084306

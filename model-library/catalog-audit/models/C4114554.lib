@@ -1,0 +1,6 @@
+* C4114554 RMCF1206FG243K
+* https://jlcpcb.com/partdetail/C4114554
+* 标称电阻，忽略温升与容差
+.subckt DS_C4114554 P N
+R1 P N 243000
+.ends DS_C4114554

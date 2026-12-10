@@ -1,0 +1,6 @@
+* C3947681 WK73R2JTTE200J
+* https://jlcpcb.com/partdetail/C3947681
+* 标称电阻，忽略温升与容差
+.subckt DS_C3947681 P N
+R1 P N 20
+.ends DS_C3947681

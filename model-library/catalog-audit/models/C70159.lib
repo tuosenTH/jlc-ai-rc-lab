@@ -1,0 +1,6 @@
+* C70159 SL0805260
+* https://item.szlcsc.com/71254.html
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C70159 P N
+R1 P N 0.003
+.ends DS_C70159

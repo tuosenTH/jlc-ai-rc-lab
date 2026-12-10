@@ -1,0 +1,6 @@
+* C5111445 UMA1HR33MDD1TP
+* https://jlcpcb.com/partdetail/C5111445
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5111445 P N
+C1 P N 3.3e-07
+.ends DS_C5111445

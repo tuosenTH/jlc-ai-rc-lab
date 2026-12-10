@@ -1,0 +1,6 @@
+* C4169329 RS73F2BTTD78R7F
+* https://jlcpcb.com/partdetail/C4169329
+* 标称电阻，忽略温升与容差
+.subckt DS_C4169329 P N
+R1 P N 78.7
+.ends DS_C4169329

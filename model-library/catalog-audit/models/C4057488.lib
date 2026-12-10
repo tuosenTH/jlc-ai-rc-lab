@@ -1,0 +1,6 @@
+* C4057488 CRCW120682R0JNTA
+* https://jlcpcb.com/partdetail/C4057488
+* 标称电阻，忽略温升与容差
+.subckt DS_C4057488 P N
+R1 P N 82
+.ends DS_C4057488

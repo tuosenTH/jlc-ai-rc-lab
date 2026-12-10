@@ -1,0 +1,6 @@
+* C249470 VE-101M1VTR-1010
+* https://jlcpcb.com/partdetail/C249470
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C249470 P N
+C1 P N 0.0001
+.ends DS_C249470

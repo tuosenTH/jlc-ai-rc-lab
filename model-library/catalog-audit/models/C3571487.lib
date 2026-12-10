@@ -1,0 +1,6 @@
+* C3571487 RLR32C1000FMB141
+* https://jlcpcb.com/partdetail/C3571487
+* 标称电阻，忽略温升与容差
+.subckt DS_C3571487 P N
+R1 P N 100
+.ends DS_C3571487

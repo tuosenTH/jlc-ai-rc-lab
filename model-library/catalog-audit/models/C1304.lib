@@ -1,0 +1,6 @@
+* C1304 RS-05L3R9JT
+* https://jlcpcb.com/partdetail/C1304
+* 标称电阻，忽略温升与容差
+.subckt DS_C1304 P N
+R1 P N 3.9
+.ends DS_C1304

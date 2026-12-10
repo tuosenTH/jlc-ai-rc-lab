@@ -1,0 +1,6 @@
+* C7228353 CFM14JB470R
+* https://jlcpcb.com/partdetail/C7228353
+* 标称电阻，忽略温升与容差
+.subckt DS_C7228353 P N
+R1 P N 470
+.ends DS_C7228353

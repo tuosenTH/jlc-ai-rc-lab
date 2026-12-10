@@ -1,0 +1,33 @@
+{
+  "utc_started": "2026-12-08T19:55:57.458223+00:00",
+  "utc_finished": "2026-12-08T20:10:59.126080+00:00",
+  "unique_skus": 2000,
+  "official_detail_records": 2000,
+  "distinct_product_categories": 134,
+  "by_status": {
+    "model_ready": 638,
+    "conflict": 2,
+    "unsupported": 1254,
+    "insufficient": 106
+  },
+  "successful_by_assurance": {
+    "nominal": 169,
+    "approximate": 458,
+    "bundled_approximation": 11
+  },
+  "baseline_by_status": {
+    "model_ready": 373,
+    "conflict": 2,
+    "unsupported": 69,
+    "insufficient": 56
+  },
+  "extension_by_status": {
+    "model_ready": 265,
+    "insufficient": 50,
+    "unsupported": 1185
+  },
+  "files": {
+    "library": 638,
+    "testbench": 638
+  }
+}

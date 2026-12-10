@@ -1,0 +1,6 @@
+* C56333248 ANR8040T152M
+* https://jlcpcb.com/partdetail/C56333248
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56333248 P N
+L1 P N 0.0015
+.ends DS_C56333248

@@ -1,0 +1,7 @@
+* C84602 ES1D
+* https://jlcpcb.com/partdetail/C84602
+* 以目录 0.92 V@1 A 单点拟合；加入定性电荷存储，TT 不等于数据表 trr，不能据此验收 15 ns。 包装模型只与现有工作台的同料号台架回归比对，不等于原厂精度。
+.subckt STOCK_C84602 P1 P2
+Dzpa1xd P1 P2 zpa1xmod
+.model zpa1xmod D(is=5.158737569737e-10 n=1.6 rs=0.035 tt=7e-09 bv=200 ibv=1e-4)
+.ends STOCK_C84602

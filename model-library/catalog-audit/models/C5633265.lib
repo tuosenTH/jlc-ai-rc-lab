@@ -1,0 +1,6 @@
+* C5633265 EMVL250ARA101MHA0G
+* https://jlcpcb.com/partdetail/C5633265
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5633265 P N
+C1 P N 0.0001
+.ends DS_C5633265

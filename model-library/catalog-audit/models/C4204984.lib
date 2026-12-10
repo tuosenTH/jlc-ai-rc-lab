@@ -1,0 +1,6 @@
+* C4204984 RS73G2ATTD3741C
+* https://jlcpcb.com/partdetail/C4204984
+* 标称电阻，忽略温升与容差
+.subckt DS_C4204984 P N
+R1 P N 3740
+.ends DS_C4204984

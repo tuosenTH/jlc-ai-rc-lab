@@ -1,0 +1,6 @@
+* C56361784 ILF1206HPS075-16
+* https://jlcpcb.com/partdetail/C56361784
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56361784 P N
+R1 P N 0.08
+.ends DS_C56361784

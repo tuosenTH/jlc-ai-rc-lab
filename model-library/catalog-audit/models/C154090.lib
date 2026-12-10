@@ -1,0 +1,6 @@
+* C154090 TP3B106K016C2000AS
+* https://jlcpcb.com/partdetail/C154090
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C154090 P N
+C1 P N 1e-05
+.ends DS_C154090

@@ -1,0 +1,6 @@
+* C3364410 RLR05C37R4FRP66
+* https://jlcpcb.com/partdetail/C3364410
+* 标称电阻，忽略温升与容差
+.subckt DS_C3364410 P N
+R1 P N 37.4
+.ends DS_C3364410

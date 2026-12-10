@@ -1,0 +1,6 @@
+* C56434428 PDMTAT1709-560MWU
+* https://jlcpcb.com/partdetail/C56434428
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56434428 P N
+L1 P N 5.6e-05
+.ends DS_C56434428

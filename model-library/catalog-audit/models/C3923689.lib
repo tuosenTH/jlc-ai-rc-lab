@@ -1,0 +1,6 @@
+* C3923689 RMCF2010FT499K
+* https://jlcpcb.com/partdetail/C3923689
+* 标称电阻，忽略温升与容差
+.subckt DS_C3923689 P N
+R1 P N 499000
+.ends DS_C3923689

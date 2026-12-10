@@ -1,0 +1,6 @@
+* C247296 1206W4F3242T5E
+* https://jlcpcb.com/partdetail/C247296
+* 标称电阻，忽略温升与容差
+.subckt DS_C247296 P N
+R1 P N 32400
+.ends DS_C247296

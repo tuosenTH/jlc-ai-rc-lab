@@ -1,0 +1,6 @@
+* C124840 TC212B226K020B
+* https://jlcpcb.com/partdetail/C124840
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C124840 P N
+C1 P N 2.2e-05
+.ends DS_C124840

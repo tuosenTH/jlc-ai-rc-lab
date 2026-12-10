@@ -1,0 +1,6 @@
+* C139380 LM4040BIM3-3.0/NOPB
+* https://jlcpcb.com/partdetail/C139380
+* 理想标称参考端口，只用于轻载功能估算；不代表真实供电、使能、线性/负载调整率、温漂或封装引脚。
+.subckt LCSC_C139380 OUT GND
+VREF OUT GND 3
+.ends LCSC_C139380

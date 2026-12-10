@@ -1,0 +1,6 @@
+* C17464 0805W8F1402T5E
+* https://jlcpcb.com/partdetail/C17464
+* 标称电阻，忽略温升与容差
+.subckt DS_C17464 P N
+R1 P N 14000
+.ends DS_C17464

@@ -1,0 +1,6 @@
+* C277847 H7228-1
+* https://jlcpcb.com/partdetail/C277847
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C277847 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),2.8))
+.ends DS_C277847

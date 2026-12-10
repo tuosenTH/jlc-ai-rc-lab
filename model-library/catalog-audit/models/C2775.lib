@@ -1,0 +1,6 @@
+* C2775 KM475M250F12RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2775
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2775 P N
+C1 P N 4.7e-06
+.ends DS_C2775

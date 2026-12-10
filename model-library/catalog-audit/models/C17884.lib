@@ -1,0 +1,6 @@
+* C17884 1206W4F3003T5E
+* https://jlcpcb.com/partdetail/C17884
+* 标称电阻，忽略温升与容差
+.subckt DS_C17884 P N
+R1 P N 300000
+.ends DS_C17884

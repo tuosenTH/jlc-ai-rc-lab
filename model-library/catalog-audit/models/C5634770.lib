@@ -1,0 +1,6 @@
+* C5634770 CTMC1008F-R56J
+* https://jlcpcb.com/partdetail/C5634770
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5634770 P N
+L1 P N 5.6e-07
+.ends DS_C5634770

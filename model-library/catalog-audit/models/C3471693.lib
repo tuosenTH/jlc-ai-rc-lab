@@ -1,0 +1,6 @@
+* C3471693 RNC55H1180BSB1465
+* https://jlcpcb.com/partdetail/C3471693
+* 标称电阻，忽略温升与容差
+.subckt DS_C3471693 P N
+R1 P N 118
+.ends DS_C3471693

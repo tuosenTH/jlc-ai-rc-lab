@@ -1,0 +1,6 @@
+* C4076225 Y1121916R000F9R
+* https://jlcpcb.com/partdetail/C4076225
+* 标称电阻，忽略温升与容差
+.subckt DS_C4076225 P N
+R1 P N 916
+.ends DS_C4076225

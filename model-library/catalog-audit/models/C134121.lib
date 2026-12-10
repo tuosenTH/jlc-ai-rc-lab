@@ -1,0 +1,6 @@
+* C134121 LP5912-3.3DRVT
+* https://jlcpcb.com/partdetail/C134121
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C134121 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),3.3))
+.ends DS_C134121

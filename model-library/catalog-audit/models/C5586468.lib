@@ -1,0 +1,6 @@
+* C5586468 CWR29JK685KBFZ
+* https://jlcpcb.com/partdetail/C5586468
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5586468 P N
+C1 P N 6.8e-06
+.ends DS_C5586468

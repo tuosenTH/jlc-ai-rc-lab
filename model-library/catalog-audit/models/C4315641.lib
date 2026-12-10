@@ -1,0 +1,6 @@
+* C4315641 AA0402FR-0731K6L
+* https://jlcpcb.com/partdetail/C4315641
+* 标称电阻，忽略温升与容差
+.subckt DS_C4315641 P N
+R1 P N 31600
+.ends DS_C4315641

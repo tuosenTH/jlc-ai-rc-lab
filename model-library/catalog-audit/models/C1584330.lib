@@ -1,0 +1,6 @@
+* C1584330 MAL210118682E3
+* https://jlcpcb.com/partdetail/C1584330
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1584330 P N
+C1 P N 0.0068
+.ends DS_C1584330

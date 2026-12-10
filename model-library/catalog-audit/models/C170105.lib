@@ -1,0 +1,6 @@
+* C170105 CL21C560JBANNNC
+* https://jlcpcb.com/partdetail/C170105
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C170105 P N
+C1 P N 5.6e-11
+.ends DS_C170105

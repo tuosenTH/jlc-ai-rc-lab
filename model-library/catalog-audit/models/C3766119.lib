@@ -1,0 +1,6 @@
+* C3766119 R60EN4330AA30J
+* https://jlcpcb.com/partdetail/C3766119
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3766119 P N
+C1 P N 3.3e-06
+.ends DS_C3766119

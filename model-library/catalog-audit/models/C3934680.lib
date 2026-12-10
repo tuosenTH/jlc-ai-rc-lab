@@ -1,0 +1,6 @@
+* C3934680 RS73G2BTTD1622B
+* https://jlcpcb.com/partdetail/C3934680
+* 标称电阻，忽略温升与容差
+.subckt DS_C3934680 P N
+R1 P N 16200
+.ends DS_C3934680

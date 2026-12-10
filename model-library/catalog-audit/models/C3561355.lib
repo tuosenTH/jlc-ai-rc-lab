@@ -1,0 +1,6 @@
+* C3561355 RLR05C4300GSRE819
+* https://jlcpcb.com/partdetail/C3561355
+* 标称电阻，忽略温升与容差
+.subckt DS_C3561355 P N
+R1 P N 430
+.ends DS_C3561355

@@ -1,0 +1,6 @@
+* C4006708 P0805C3742BNT
+* https://jlcpcb.com/partdetail/C4006708
+* 标称电阻，忽略温升与容差
+.subckt DS_C4006708 P N
+R1 P N 37400
+.ends DS_C4006708

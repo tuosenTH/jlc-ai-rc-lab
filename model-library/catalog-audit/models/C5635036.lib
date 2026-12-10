@@ -1,0 +1,6 @@
+* C5635036 ERJ-HP6D7871V
+* https://jlcpcb.com/partdetail/C5635036
+* 标称电阻，忽略温升与容差
+.subckt DS_C5635036 P N
+R1 P N 7870
+.ends DS_C5635036

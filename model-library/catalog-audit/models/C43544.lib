@@ -1,0 +1,6 @@
+* C43544 1206W4F1914T5E
+* https://jlcpcb.com/partdetail/C43544
+* 标称电阻，忽略温升与容差
+.subckt DS_C43544 P N
+R1 P N 1910000
+.ends DS_C43544

@@ -1,0 +1,6 @@
+* C7215814 LBM2016T101JV
+* https://jlcpcb.com/partdetail/C7215814
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7215814 P N
+L1 P N 0.0001
+.ends DS_C7215814

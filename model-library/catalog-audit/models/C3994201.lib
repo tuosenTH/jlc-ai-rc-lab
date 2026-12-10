@@ -1,0 +1,6 @@
+* C3994201 CR041052F
+* https://jlcpcb.com/partdetail/C3994201
+* 标称电阻，忽略温升与容差
+.subckt DS_C3994201 P N
+R1 P N 10500
+.ends DS_C3994201

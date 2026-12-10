@@ -1,0 +1,6 @@
+* C651545 AD7781BRZ
+* https://jlcpcb.com/partdetail/C651545
+* 单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI
+.subckt DS_C651545 ANALOG REF CODE_V GND
+Bcode CODE_V GND V=min(1048575,max(0,floor(1048576*V(ANALOG,GND)/max(1u,V(REF,GND)))))
+.ends DS_C651545

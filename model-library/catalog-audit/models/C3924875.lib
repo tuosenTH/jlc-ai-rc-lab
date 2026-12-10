@@ -1,0 +1,6 @@
+* C3924875 MCA1206MD5112BP500
+* https://jlcpcb.com/partdetail/C3924875
+* 标称电阻，忽略温升与容差
+.subckt DS_C3924875 P N
+R1 P N 51100
+.ends DS_C3924875

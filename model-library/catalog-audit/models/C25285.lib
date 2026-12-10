@@ -1,0 +1,6 @@
+* C25285 0805W8J0161T5E
+* https://jlcpcb.com/partdetail/C25285
+* 标称电阻，忽略温升与容差
+.subckt DS_C25285 P N
+R1 P N 160
+.ends DS_C25285

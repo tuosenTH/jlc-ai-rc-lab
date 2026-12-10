@@ -1,0 +1,6 @@
+* C3476750 RLP031R000GB15
+* https://jlcpcb.com/partdetail/C3476750
+* 标称电阻，忽略温升与容差
+.subckt DS_C3476750 P N
+R1 P N 1
+.ends DS_C3476750

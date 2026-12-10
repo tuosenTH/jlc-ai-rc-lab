@@ -1,0 +1,6 @@
+* C83395 TC0525F510JT5E
+* https://jlcpcb.com/partdetail/C83395
+* 标称电阻，忽略温升与容差
+.subckt DS_C83395 P N
+R1 P N 51
+.ends DS_C83395

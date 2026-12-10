@@ -1,0 +1,6 @@
+* C4347464 RN732BTTD7871F50
+* https://jlcpcb.com/partdetail/C4347464
+* 标称电阻，忽略温升与容差
+.subckt DS_C4347464 P N
+R1 P N 7870
+.ends DS_C4347464

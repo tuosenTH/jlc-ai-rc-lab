@@ -1,0 +1,6 @@
+* C3443119 RC1/2185KTB
+* https://jlcpcb.com/partdetail/C3443119
+* 标称电阻，忽略温升与容差
+.subckt DS_C3443119 P N
+R1 P N 1800000
+.ends DS_C3443119

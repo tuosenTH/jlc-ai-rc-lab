@@ -1,0 +1,6 @@
+* C2029 KM106M100E11RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2029
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2029 P N
+C1 P N 1e-05
+.ends DS_C2029

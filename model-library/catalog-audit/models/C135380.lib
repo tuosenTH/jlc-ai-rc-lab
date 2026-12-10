@@ -1,0 +1,6 @@
+* C135380 ASMD2920-200
+* https://jlcpcb.com/partdetail/C135380
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C135380 P N
+R1 P N 0.02
+.ends DS_C135380

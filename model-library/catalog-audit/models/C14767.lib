@@ -1,0 +1,6 @@
+* C14767 A250-800
+* https://jlcpcb.com/partdetail/C14767
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C14767 P N
+R1 P N 0.4
+.ends DS_C14767

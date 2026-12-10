@@ -1,0 +1,6 @@
+* C247261 1206W4F4220T5E
+* https://jlcpcb.com/partdetail/C247261
+* 标称电阻，忽略温升与容差
+.subckt DS_C247261 P N
+R1 P N 422
+.ends DS_C247261

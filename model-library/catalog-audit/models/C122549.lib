@@ -1,0 +1,6 @@
+* C122549 0402WGF1541TCE
+* https://jlcpcb.com/partdetail/C122549
+* 标称电阻，忽略温升与容差
+.subckt DS_C122549 P N
+R1 P N 1540
+.ends DS_C122549

@@ -1,0 +1,6 @@
+* C4291281 MCW0406MD4420BP100
+* https://jlcpcb.com/partdetail/C4291281
+* 标称电阻，忽略温升与容差
+.subckt DS_C4291281 P N
+R1 P N 442
+.ends DS_C4291281

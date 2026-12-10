@@ -1,0 +1,6 @@
+* C3850295 C0603X240G4HAC7867
+* https://jlcpcb.com/partdetail/C3850295
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3850295 P N
+C1 P N 2.4e-11
+.ends DS_C3850295

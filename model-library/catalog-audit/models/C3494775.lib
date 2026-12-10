@@ -1,0 +1,6 @@
+* C3494775 ERC55412R00BHEA500
+* https://jlcpcb.com/partdetail/C3494775
+* 标称电阻，忽略温升与容差
+.subckt DS_C3494775 P N
+R1 P N 412
+.ends DS_C3494775

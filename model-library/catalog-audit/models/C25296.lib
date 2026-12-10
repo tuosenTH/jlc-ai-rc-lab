@@ -1,0 +1,6 @@
+* C25296 0805W8J0241T5E
+* https://jlcpcb.com/partdetail/C25296
+* 标称电阻，忽略温升与容差
+.subckt DS_C25296 P N
+R1 P N 240
+.ends DS_C25296

@@ -1,0 +1,6 @@
+* C3429912 MFR100FTF52-43K2
+* https://jlcpcb.com/partdetail/C3429912
+* 标称电阻，忽略温升与容差
+.subckt DS_C3429912 P N
+R1 P N 43200
+.ends DS_C3429912

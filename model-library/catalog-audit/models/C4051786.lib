@@ -1,0 +1,6 @@
+* C4051786 RM25J331CT-U
+* https://jlcpcb.com/partdetail/C4051786
+* 标称电阻，忽略温升与容差
+.subckt DS_C4051786 P N
+R1 P N 330
+.ends DS_C4051786

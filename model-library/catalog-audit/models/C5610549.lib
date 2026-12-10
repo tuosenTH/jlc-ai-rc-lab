@@ -1,0 +1,6 @@
+* C5610549 C4AFBBW4400F3OK
+* https://jlcpcb.com/partdetail/C5610549
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5610549 P N
+C1 P N 4e-06
+.ends DS_C5610549

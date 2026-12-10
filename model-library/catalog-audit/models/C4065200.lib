@@ -1,0 +1,6 @@
+* C4065200 RE1206FRE0722K1L
+* https://jlcpcb.com/partdetail/C4065200
+* 标称电阻，忽略温升与容差
+.subckt DS_C4065200 P N
+R1 P N 22100
+.ends DS_C4065200

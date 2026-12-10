@@ -1,0 +1,6 @@
+* C3806304 B32651A7222K189
+* https://jlcpcb.com/partdetail/C3806304
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3806304 P N
+C1 P N 2.2e-09
+.ends DS_C3806304

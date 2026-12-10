@@ -1,0 +1,6 @@
+* C3497742 FS-005CBE500R0JE
+* https://jlcpcb.com/partdetail/C3497742
+* 标称电阻，忽略温升与容差
+.subckt DS_C3497742 P N
+R1 P N 500
+.ends DS_C3497742

@@ -1,0 +1,6 @@
+* C3998166 RS73G2ATTD2701C
+* https://jlcpcb.com/partdetail/C3998166
+* 标称电阻，忽略温升与容差
+.subckt DS_C3998166 P N
+R1 P N 2700
+.ends DS_C3998166

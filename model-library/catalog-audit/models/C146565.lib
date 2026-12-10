@@ -1,0 +1,6 @@
+* C146565 TC0325B100JT5E
+* https://jlcpcb.com/partdetail/C146565
+* 标称电阻，忽略温升与容差
+.subckt DS_C146565 P N
+R1 P N 10
+.ends DS_C146565

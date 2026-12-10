@@ -1,0 +1,11 @@
+Datasheet qualification
+Vc out 0 2
+Ib 0 base 1e-06
+X1 out base 0 DS_C2144
+.subckt DS_C2144 C B E
+Q1 C B E localQ
+.model localQ NPN (BF=100 IS=1e-15 TNOM=25)
+.ends DS_C2144
+.temp 25
+.op
+.end

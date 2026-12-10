@@ -1,0 +1,6 @@
+* C5392 RXEF010
+* https://jlcpcb.com/partdetail/C5392
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C5392 P N
+R1 P N 2.5
+.ends DS_C5392

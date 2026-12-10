@@ -1,0 +1,6 @@
+* C5459140 02015J0R4PBSTR
+* https://jlcpcb.com/partdetail/C5459140
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5459140 P N
+C1 P N 4e-13
+.ends DS_C5459140

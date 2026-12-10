@@ -1,0 +1,6 @@
+* C86134 LQW18AN39NG00D
+* https://jlcpcb.com/partdetail/C86134
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C86134 P N
+L1 P N 3.9e-08
+.ends DS_C86134

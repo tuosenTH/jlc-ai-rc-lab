@@ -1,0 +1,6 @@
+* C67014 0402WGF1131TCE
+* https://jlcpcb.com/partdetail/C67014
+* 标称电阻，忽略温升与容差
+.subckt DS_C67014 P N
+R1 P N 1130
+.ends DS_C67014

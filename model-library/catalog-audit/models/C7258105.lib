@@ -1,0 +1,6 @@
+* C7258105 D122K20Y5PH63J5R
+* https://jlcpcb.com/partdetail/C7258105
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7258105 P N
+C1 P N 1.2e-09
+.ends DS_C7258105

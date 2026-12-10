@@ -1,0 +1,6 @@
+* C4071407 CRCW0603274KFKEAHP
+* https://jlcpcb.com/partdetail/C4071407
+* 标称电阻，忽略温升与容差
+.subckt DS_C4071407 P N
+R1 P N 274000
+.ends DS_C4071407

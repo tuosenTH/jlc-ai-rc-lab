@@ -1,0 +1,6 @@
+* C7978 LMV339IDR
+* https://jlcpcb.com/partdetail/C7978
+* 取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞
+.subckt DS_C7978 PLUS MINUS OUT VDD VSS
+Bpull OUT VSS I=V(OUT,VSS)*((V(PLUS,MINUS)>0.0017) ? 1e-12 : 1)
+.ends DS_C7978

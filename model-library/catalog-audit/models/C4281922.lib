@@ -1,0 +1,6 @@
+* C4281922 RM06F4700CT
+* https://jlcpcb.com/partdetail/C4281922
+* 标称电阻，忽略温升与容差
+.subckt DS_C4281922 P N
+R1 P N 470
+.ends DS_C4281922

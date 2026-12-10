@@ -1,0 +1,6 @@
+* C3455712 ERC55249R00FEEB500
+* https://jlcpcb.com/partdetail/C3455712
+* 标称电阻，忽略温升与容差
+.subckt DS_C3455712 P N
+R1 P N 249
+.ends DS_C3455712

@@ -1,0 +1,6 @@
+* C56390859 1206L200/12J
+* https://jlcpcb.com/partdetail/C56390859
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56390859 P N
+R1 P N 0.015
+.ends DS_C56390859

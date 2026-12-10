@@ -1,0 +1,6 @@
+* C25818 0603WAF4533T5E
+* https://jlcpcb.com/partdetail/C25818
+* 标称电阻，忽略温升与容差
+.subckt DS_C25818 P N
+R1 P N 453000
+.ends DS_C25818

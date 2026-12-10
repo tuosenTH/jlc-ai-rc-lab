@@ -1,0 +1,6 @@
+* C174318 TC0350F4701T5E
+* https://jlcpcb.com/partdetail/C174318
+* 标称电阻，忽略温升与容差
+.subckt DS_C174318 P N
+R1 P N 4700
+.ends DS_C174318

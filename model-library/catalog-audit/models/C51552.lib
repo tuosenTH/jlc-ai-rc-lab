@@ -1,0 +1,6 @@
+* C51552 0805W8J0364T5E
+* https://jlcpcb.com/partdetail/C51552
+* 标称电阻，忽略温升与容差
+.subckt DS_C51552 P N
+R1 P N 360000
+.ends DS_C51552

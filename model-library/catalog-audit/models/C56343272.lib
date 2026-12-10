@@ -1,0 +1,6 @@
+* C56343272 CMF1752C150KF45UB50-T52
+* https://jlcpcb.com/partdetail/C56343272
+* 标称电阻，忽略温升与容差
+.subckt DS_C56343272 P N
+R1 P N 150000
+.ends DS_C56343272

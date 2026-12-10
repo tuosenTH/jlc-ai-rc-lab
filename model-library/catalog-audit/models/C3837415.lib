@@ -1,0 +1,6 @@
+* C3837415 0603N470F160CT
+* https://jlcpcb.com/partdetail/C3837415
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3837415 P N
+C1 P N 4.7e-11
+.ends DS_C3837415

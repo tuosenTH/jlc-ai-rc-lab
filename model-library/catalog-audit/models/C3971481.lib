@@ -1,0 +1,6 @@
+* C3971481 RN731JTTD9312F50
+* https://jlcpcb.com/partdetail/C3971481
+* 标称电阻，忽略温升与容差
+.subckt DS_C3971481 P N
+R1 P N 93100
+.ends DS_C3971481

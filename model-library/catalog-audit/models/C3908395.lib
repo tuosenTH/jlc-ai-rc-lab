@@ -1,0 +1,6 @@
+* C3908395 MA0805CG392K500
+* https://jlcpcb.com/partdetail/C3908395
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3908395 P N
+C1 P N 3.9e-09
+.ends DS_C3908395

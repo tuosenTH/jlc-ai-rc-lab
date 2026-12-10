@@ -1,0 +1,6 @@
+* C4249334 RN73H2ETTD24R3F50
+* https://jlcpcb.com/partdetail/C4249334
+* 标称电阻，忽略温升与容差
+.subckt DS_C4249334 P N
+R1 P N 24.3
+.ends DS_C4249334

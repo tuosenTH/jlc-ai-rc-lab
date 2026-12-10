@@ -1,0 +1,6 @@
+* C3345 RVT1A221M0605
+* https://jlcpcb.com/partdetail/C3345
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3345 P N
+C1 P N 0.00022
+.ends DS_C3345

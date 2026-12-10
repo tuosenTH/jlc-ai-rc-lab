@@ -1,0 +1,6 @@
+* C270900 1206W4J020LT5E
+* https://jlcpcb.com/partdetail/C270900
+* 标称电阻，忽略温升与容差
+.subckt DS_C270900 P N
+R1 P N 0.02
+.ends DS_C270900

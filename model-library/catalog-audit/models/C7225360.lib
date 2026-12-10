@@ -1,0 +1,6 @@
+* C7225360 MCASE32NSB5106KTNA1J
+* https://jlcpcb.com/partdetail/C7225360
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7225360 P N
+C1 P N 1e-05
+.ends DS_C7225360

@@ -1,0 +1,6 @@
+* C4101579 AF0603DR-0720KL
+* https://jlcpcb.com/partdetail/C4101579
+* 标称电阻，忽略温升与容差
+.subckt DS_C4101579 P N
+R1 P N 20000
+.ends DS_C4101579

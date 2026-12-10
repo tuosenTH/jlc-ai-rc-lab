@@ -1,0 +1,6 @@
+* C4283810 CRCW12061M00JNTB
+* https://jlcpcb.com/partdetail/C4283810
+* 标称电阻，忽略温升与容差
+.subckt DS_C4283810 P N
+R1 P N 1000000
+.ends DS_C4283810

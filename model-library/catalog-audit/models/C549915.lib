@@ -1,0 +1,6 @@
+* C549915 BUK7Y1R4-40HX
+* https://jlcpcb.com/partdetail/C549915
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C549915 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 943.39622641509 : 1e-12)
+.ends DS_C549915

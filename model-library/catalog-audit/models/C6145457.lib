@@ -1,0 +1,6 @@
+* C6145457 CSHB0530R-1R5M
+* https://jlcpcb.com/partdetail/C6145457
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C6145457 P N
+L1 P N 1.5e-06
+.ends DS_C6145457

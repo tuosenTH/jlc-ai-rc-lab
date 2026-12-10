@@ -1,0 +1,6 @@
+* C4107470 RN73H1JTTD2402F100
+* https://jlcpcb.com/partdetail/C4107470
+* 标称电阻，忽略温升与容差
+.subckt DS_C4107470 P N
+R1 P N 24000
+.ends DS_C4107470

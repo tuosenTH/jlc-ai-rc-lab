@@ -1,0 +1,7 @@
+* C90158 MMSS8050-H-TP
+* https://jlcpcb.com/partdetail/C90158
+* hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证
+.subckt DS_C90158 C B E
+Q1 C B E localQ
+.model localQ NPN (BF=120 IS=1e-15 TNOM=25)
+.ends DS_C90158

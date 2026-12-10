@@ -1,0 +1,6 @@
+* C5457589 0201YA470GAT2A
+* https://jlcpcb.com/partdetail/C5457589
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5457589 P N
+C1 P N 4.7e-11
+.ends DS_C5457589

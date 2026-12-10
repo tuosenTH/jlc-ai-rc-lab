@@ -1,0 +1,6 @@
+* C3548909 RNC50H8061FSB1431
+* https://jlcpcb.com/partdetail/C3548909
+* 标称电阻，忽略温升与容差
+.subckt DS_C3548909 P N
+R1 P N 8060
+.ends DS_C3548909

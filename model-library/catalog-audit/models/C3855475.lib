@@ -1,0 +1,6 @@
+* C3855475 VJ1812A102JXEAT
+* https://jlcpcb.com/partdetail/C3855475
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3855475 P N
+C1 P N 1e-09
+.ends DS_C3855475

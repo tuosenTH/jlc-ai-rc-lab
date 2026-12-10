@@ -1,0 +1,6 @@
+* C3885216 1210Y5000392KXT
+* https://jlcpcb.com/partdetail/C3885216
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3885216 P N
+C1 P N 3.9e-09
+.ends DS_C3885216

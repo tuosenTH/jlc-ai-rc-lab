@@ -1,0 +1,6 @@
+* C17640904 BPSY00191576150M00
+* https://item.szlcsc.com/18770164.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C17640904 P N
+L1 P N 1.5e-05
+.ends DS_C17640904

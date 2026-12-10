@@ -1,0 +1,6 @@
+* C7273421 ERJ-H2RD1800X
+* https://jlcpcb.com/partdetail/C7273421
+* 标称电阻，忽略温升与容差
+.subckt DS_C7273421 P N
+R1 P N 180
+.ends DS_C7273421

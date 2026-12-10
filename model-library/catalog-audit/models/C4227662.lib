@@ -1,0 +1,6 @@
+* C4227662 PHP00805E60R4BST1
+* https://jlcpcb.com/partdetail/C4227662
+* 标称电阻，忽略温升与容差
+.subckt DS_C4227662 P N
+R1 P N 60.4
+.ends DS_C4227662

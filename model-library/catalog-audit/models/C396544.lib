@@ -1,0 +1,6 @@
+* C396544 1210W2J0202T5E
+* https://jlcpcb.com/partdetail/C396544
+* 标称电阻，忽略温升与容差
+.subckt DS_C396544 P N
+R1 P N 2000
+.ends DS_C396544

@@ -1,0 +1,6 @@
+* C135325 ASMD0805-005
+* https://jlcpcb.com/partdetail/C135325
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C135325 P N
+R1 P N 1.5
+.ends DS_C135325

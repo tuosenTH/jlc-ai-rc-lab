@@ -1,0 +1,6 @@
+* C3761209 R1206-010
+* https://item.szlcsc.com/4328740.html
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C3761209 P N
+R1 P N 1.6
+.ends DS_C3761209

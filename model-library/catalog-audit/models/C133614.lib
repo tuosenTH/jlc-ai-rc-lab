@@ -1,0 +1,6 @@
+* C133614 MCP6542T-I/SN
+* https://jlcpcb.com/partdetail/C133614
+* 取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞
+.subckt DS_C133614 PLUS MINUS OUT VDD VSS
+Bcmp OUT VSS V=((V(PLUS,MINUS)>0.0015) ? V(VDD,VSS) : 0)
+.ends DS_C133614

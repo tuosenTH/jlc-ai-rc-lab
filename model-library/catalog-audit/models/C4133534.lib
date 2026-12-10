@@ -1,0 +1,6 @@
+* C4133534 SG73S2ATTD1243D
+* https://jlcpcb.com/partdetail/C4133534
+* 标称电阻，忽略温升与容差
+.subckt DS_C4133534 P N
+R1 P N 124000
+.ends DS_C4133534

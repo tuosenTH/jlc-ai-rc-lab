@@ -1,0 +1,6 @@
+* C3563224 CW0103R500KE12
+* https://jlcpcb.com/partdetail/C3563224
+* 标称电阻，忽略温升与容差
+.subckt DS_C3563224 P N
+R1 P N 3.5
+.ends DS_C3563224

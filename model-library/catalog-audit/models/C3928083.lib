@@ -1,0 +1,6 @@
+* C3928083 RN73R1JTTD5362D50
+* https://jlcpcb.com/partdetail/C3928083
+* 标称电阻，忽略温升与容差
+.subckt DS_C3928083 P N
+R1 P N 53600
+.ends DS_C3928083

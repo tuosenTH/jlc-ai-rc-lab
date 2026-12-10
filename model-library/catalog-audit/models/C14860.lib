@@ -1,0 +1,6 @@
+* C14860 CL31B106KAHNNNE
+* https://jlcpcb.com/partdetail/C14860
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C14860 P N
+C1 P N 1e-05
+.ends DS_C14860

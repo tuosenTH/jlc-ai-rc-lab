@@ -1,0 +1,6 @@
+* C4019222 RCP2512B50R0GET
+* https://jlcpcb.com/partdetail/C4019222
+* 标称电阻，忽略温升与容差
+.subckt DS_C4019222 P N
+R1 P N 50
+.ends DS_C4019222

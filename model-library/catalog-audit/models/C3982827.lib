@@ -1,0 +1,6 @@
+* C3982827 RN732ATTD71R5F100
+* https://jlcpcb.com/partdetail/C3982827
+* 标称电阻，忽略温升与容差
+.subckt DS_C3982827 P N
+R1 P N 71.5
+.ends DS_C3982827

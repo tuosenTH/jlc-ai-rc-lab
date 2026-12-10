@@ -1,0 +1,6 @@
+* C17441 0805W8F1240T5E
+* https://jlcpcb.com/partdetail/C17441
+* 标称电阻，忽略温升与容差
+.subckt DS_C17441 P N
+R1 P N 124
+.ends DS_C17441

@@ -1,0 +1,6 @@
+* C5629269 CT0402HPF-12NK
+* https://jlcpcb.com/partdetail/C5629269
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5629269 P N
+L1 P N 1.2e-08
+.ends DS_C5629269

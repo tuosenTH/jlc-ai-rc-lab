@@ -1,0 +1,6 @@
+* C136626 TC211A105M035A
+* https://jlcpcb.com/partdetail/C136626
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C136626 P N
+C1 P N 1e-06
+.ends DS_C136626

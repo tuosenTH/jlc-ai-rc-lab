@@ -1,0 +1,6 @@
+* C5441602 LPS3015-223MRC
+* https://item.szlcsc.com/6329718.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5441602 P N
+L1 P N 2.2e-05
+.ends DS_C5441602

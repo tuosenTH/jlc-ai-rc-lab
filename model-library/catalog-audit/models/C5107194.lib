@@ -1,0 +1,6 @@
+* C5107194 M39003/01-2638/HSD
+* https://jlcpcb.com/partdetail/C5107194
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5107194 P N
+C1 P N 6.8e-07
+.ends DS_C5107194

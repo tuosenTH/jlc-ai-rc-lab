@@ -1,0 +1,6 @@
+* C4102075 RN731JTTD8760B05
+* https://jlcpcb.com/partdetail/C4102075
+* 标称电阻，忽略温升与容差
+.subckt DS_C4102075 P N
+R1 P N 876
+.ends DS_C4102075

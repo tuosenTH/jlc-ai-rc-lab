@@ -1,0 +1,6 @@
+* C7209997 AC0603FRNPO0BN561
+* https://jlcpcb.com/partdetail/C7209997
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7209997 P N
+C1 P N 5.6e-10
+.ends DS_C7209997

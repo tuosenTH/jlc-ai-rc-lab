@@ -1,0 +1,6 @@
+* C4110355 Y17451K42000T0R
+* https://jlcpcb.com/partdetail/C4110355
+* 标称电阻，忽略温升与容差
+.subckt DS_C4110355 P N
+R1 P N 1420
+.ends DS_C4110355

@@ -1,0 +1,6 @@
+* C4233279 RPC2010JT1K80
+* https://jlcpcb.com/partdetail/C4233279
+* 标称电阻，忽略温升与容差
+.subckt DS_C4233279 P N
+R1 P N 1800
+.ends DS_C4233279

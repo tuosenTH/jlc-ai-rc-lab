@@ -1,0 +1,6 @@
+* C56390712 FSC0805J272 TS
+* https://jlcpcb.com/partdetail/C56390712
+* 标称电阻，忽略温升与容差
+.subckt DS_C56390712 P N
+R1 P N 2700
+.ends DS_C56390712

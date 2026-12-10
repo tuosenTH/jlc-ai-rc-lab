@@ -1,0 +1,6 @@
+* C7205856 HV731JRTTD1432F
+* https://jlcpcb.com/partdetail/C7205856
+* 标称电阻，忽略温升与容差
+.subckt DS_C7205856 P N
+R1 P N 14300
+.ends DS_C7205856

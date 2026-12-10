@@ -1,0 +1,6 @@
+* C4160969 RK73B1ERTTP3R6J
+* https://jlcpcb.com/partdetail/C4160969
+* 标称电阻，忽略温升与容差
+.subckt DS_C4160969 P N
+R1 P N 3.6
+.ends DS_C4160969

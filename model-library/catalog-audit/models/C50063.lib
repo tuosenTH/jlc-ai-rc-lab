@@ -1,0 +1,6 @@
+* C50063 LM4132DMF-2.5/NOPB
+* https://jlcpcb.com/partdetail/C50063
+* 理想标称参考端口，只用于轻载功能估算；不代表真实供电、使能、线性/负载调整率、温漂或封装引脚。
+.subckt LCSC_C50063 OUT GND
+VREF OUT GND 2.5
+.ends LCSC_C50063

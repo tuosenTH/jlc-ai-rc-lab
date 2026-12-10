@@ -1,0 +1,6 @@
+* C37800 1206W4F4704T5E
+* https://jlcpcb.com/partdetail/C37800
+* 标称电阻，忽略温升与容差
+.subckt DS_C37800 P N
+R1 P N 4700000
+.ends DS_C37800

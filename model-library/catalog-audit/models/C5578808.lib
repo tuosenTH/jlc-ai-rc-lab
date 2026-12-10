@@ -1,0 +1,6 @@
+* C5578808 CRG2512-FZ-R300E-1
+* https://jlcpcb.com/partdetail/C5578808
+* 标称电阻，忽略温升与容差
+.subckt DS_C5578808 P N
+R1 P N 0.3
+.ends DS_C5578808

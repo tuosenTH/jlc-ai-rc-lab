@@ -1,0 +1,6 @@
+* C4225403 RN732ATTD8351B25
+* https://jlcpcb.com/partdetail/C4225403
+* 标称电阻，忽略温升与容差
+.subckt DS_C4225403 P N
+R1 P N 8350
+.ends DS_C4225403

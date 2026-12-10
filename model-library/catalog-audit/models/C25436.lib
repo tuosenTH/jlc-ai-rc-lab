@@ -1,0 +1,6 @@
+* C25436 1210W3J043JT5E
+* https://jlcpcb.com/partdetail/C25436
+* 标称电阻，忽略温升与容差
+.subckt DS_C25436 P N
+R1 P N 4.3
+.ends DS_C25436

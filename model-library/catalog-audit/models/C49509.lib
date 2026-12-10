@@ -1,0 +1,6 @@
+* C49509 TC0650B4701T5E
+* https://jlcpcb.com/partdetail/C49509
+* 标称电阻，忽略温升与容差
+.subckt DS_C49509 P N
+R1 P N 4700
+.ends DS_C49509

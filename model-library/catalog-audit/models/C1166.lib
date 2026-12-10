@@ -1,0 +1,6 @@
+* C1166 RS-02K154JT
+* https://jlcpcb.com/partdetail/C1166
+* 标称电阻，忽略温升与容差
+.subckt DS_C1166 P N
+R1 P N 150000
+.ends DS_C1166

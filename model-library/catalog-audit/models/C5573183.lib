@@ -1,0 +1,6 @@
+* C5573183 CF18JB4M30
+* https://jlcpcb.com/partdetail/C5573183
+* 标称电阻，忽略温升与容差
+.subckt DS_C5573183 P N
+R1 P N 4300000
+.ends DS_C5573183

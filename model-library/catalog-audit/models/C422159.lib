@@ -1,0 +1,6 @@
+* C422159 181207F1004T4E
+* https://jlcpcb.com/partdetail/C422159
+* 标称电阻，忽略温升与容差
+.subckt DS_C422159 P N
+R1 P N 1000000
+.ends DS_C422159

@@ -1,0 +1,10 @@
+Datasheet qualification
+Vg gate 0 4.5
+Itest 0 out 0.001
+X1 out gate 0 DS_C61955
+.subckt DS_C61955 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>4.455) ? 188.67924528302 : 1e-12)
+.ends DS_C61955
+.temp 25
+.op
+.end

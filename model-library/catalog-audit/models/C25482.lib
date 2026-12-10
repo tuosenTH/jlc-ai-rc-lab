@@ -1,0 +1,6 @@
+* C25482 25121WJ0301T4E
+* https://jlcpcb.com/partdetail/C25482
+* 标称电阻，忽略温升与容差
+.subckt DS_C25482 P N
+R1 P N 300
+.ends DS_C25482

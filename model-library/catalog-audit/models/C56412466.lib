@@ -1,0 +1,6 @@
+* C56412466 CKMD0630B-R56MC
+* https://jlcpcb.com/partdetail/C56412466
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56412466 P N
+L1 P N 5.6e-07
+.ends DS_C56412466

@@ -1,0 +1,6 @@
+* C42459576 RS3217-1.2XF5
+* https://item.szlcsc.com/44540010.html
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C42459576 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),1.2))
+.ends DS_C42459576

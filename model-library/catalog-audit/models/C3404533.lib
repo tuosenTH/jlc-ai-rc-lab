@@ -1,0 +1,6 @@
+* C3404533 RNC50K2611FPRE8
+* https://jlcpcb.com/partdetail/C3404533
+* 标称电阻，忽略温升与容差
+.subckt DS_C3404533 P N
+R1 P N 2610
+.ends DS_C3404533

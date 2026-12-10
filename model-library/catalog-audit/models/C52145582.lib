@@ -1,0 +1,6 @@
+* C52145582 CJ74LVC1G04DJN
+* https://item.szlcsc.com/54945737.html
+* 单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征
+.subckt DS_C52145582 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C52145582

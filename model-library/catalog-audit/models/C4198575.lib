@@ -1,0 +1,6 @@
+* C4198575 RG3216N-4703-W-T1
+* https://jlcpcb.com/partdetail/C4198575
+* 标称电阻，忽略温升与容差
+.subckt DS_C4198575 P N
+R1 P N 470000
+.ends DS_C4198575

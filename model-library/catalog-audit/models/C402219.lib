@@ -1,0 +1,7 @@
+* C402219 1N5819W
+* https://item.szlcsc.com/387364.html
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C402219 A K
+D1 A K localD
+.model localD D (IS=5.95249399984e-12 N=1.3 TNOM=25)
+.ends DS_C402219

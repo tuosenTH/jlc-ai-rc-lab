@@ -1,0 +1,6 @@
+* C4059944 WK73S2JTTER374F
+* https://jlcpcb.com/partdetail/C4059944
+* 标称电阻，忽略温升与容差
+.subckt DS_C4059944 P N
+R1 P N 0.374
+.ends DS_C4059944

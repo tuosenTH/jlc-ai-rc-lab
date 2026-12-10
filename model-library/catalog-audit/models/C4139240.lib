@@ -1,0 +1,6 @@
+* C4139240 D55342H07B200DTWS
+* https://jlcpcb.com/partdetail/C4139240
+* 标称电阻，忽略温升与容差
+.subckt DS_C4139240 P N
+R1 P N 200
+.ends DS_C4139240

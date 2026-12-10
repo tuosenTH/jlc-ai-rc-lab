@@ -1,0 +1,6 @@
+* C5623783 D561K20Y5PH6UJ5R
+* https://jlcpcb.com/partdetail/C5623783
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5623783 P N
+C1 P N 5.6e-10
+.ends DS_C5623783

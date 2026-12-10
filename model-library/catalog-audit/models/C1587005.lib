@@ -1,0 +1,6 @@
+* C1587005 LNY2G123MSEJ
+* https://jlcpcb.com/partdetail/C1587005
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1587005 P N
+C1 P N 0.012
+.ends DS_C1587005

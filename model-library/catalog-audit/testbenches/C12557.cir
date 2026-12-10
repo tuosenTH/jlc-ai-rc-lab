@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C12557
+.subckt DS_C12557 P N
+R1 P N 0.09
+.ends DS_C12557
+.temp 25
+.op
+.end

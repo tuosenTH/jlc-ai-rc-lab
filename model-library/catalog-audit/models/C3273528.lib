@@ -1,0 +1,6 @@
+* C3273528 B82472D6222M000
+* https://jlcpcb.com/partdetail/C3273528
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3273528 P N
+L1 P N 2.2e-06
+.ends DS_C3273528

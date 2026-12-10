@@ -1,0 +1,6 @@
+* C3558000 RLR05C1212FRRE7
+* https://jlcpcb.com/partdetail/C3558000
+* 标称电阻，忽略温升与容差
+.subckt DS_C3558000 P N
+R1 P N 12100
+.ends DS_C3558000

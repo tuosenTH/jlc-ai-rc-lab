@@ -1,0 +1,6 @@
+* C4006010 D55342H07B80H6PWS
+* https://jlcpcb.com/partdetail/C4006010
+* 标称电阻，忽略温升与容差
+.subckt DS_C4006010 P N
+R1 P N 80600
+.ends DS_C4006010

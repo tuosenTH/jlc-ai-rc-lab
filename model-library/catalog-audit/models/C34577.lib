@@ -1,0 +1,6 @@
+* C34577 1206W4F2491T5E
+* https://jlcpcb.com/partdetail/C34577
+* 标称电阻，忽略温升与容差
+.subckt DS_C34577 P N
+R1 P N 2490
+.ends DS_C34577

@@ -1,0 +1,6 @@
+* C171444 UP9971G-S08-R
+* https://jlcpcb.com/partdetail/C171444
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C171444 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>4.455) ? 13.888888888889 : 1e-12)
+.ends DS_C171444

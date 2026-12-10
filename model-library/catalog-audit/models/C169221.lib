@@ -1,0 +1,6 @@
+* C169221 CA45-D020K476T
+* https://jlcpcb.com/partdetail/C169221
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C169221 P N
+C1 P N 4.7e-05
+.ends DS_C169221

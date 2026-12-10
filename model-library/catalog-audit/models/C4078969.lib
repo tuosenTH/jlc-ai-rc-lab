@@ -1,0 +1,6 @@
+* C4078969 RN731ETTP2152D50
+* https://jlcpcb.com/partdetail/C4078969
+* 标称电阻，忽略温升与容差
+.subckt DS_C4078969 P N
+R1 P N 21500
+.ends DS_C4078969

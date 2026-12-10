@@ -1,0 +1,6 @@
+* C4164359 RN73R1JTTD36R0D50
+* https://jlcpcb.com/partdetail/C4164359
+* 标称电阻，忽略温升与容差
+.subckt DS_C4164359 P N
+R1 P N 36
+.ends DS_C4164359

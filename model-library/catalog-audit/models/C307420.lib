@@ -1,0 +1,6 @@
+* C307420 CL05A334KQ5NNNC
+* https://jlcpcb.com/partdetail/C307420
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C307420 P N
+C1 P N 3.3e-07
+.ends DS_C307420

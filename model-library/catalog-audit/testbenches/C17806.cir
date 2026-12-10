@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C17806
+.subckt DS_C17806 P N
+R1 P N 7150
+.ends DS_C17806
+.temp 25
+.op
+.end

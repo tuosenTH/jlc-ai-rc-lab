@@ -1,0 +1,6 @@
+* C7208881 AA1206JR-0730RL
+* https://jlcpcb.com/partdetail/C7208881
+* 标称电阻，忽略温升与容差
+.subckt DS_C7208881 P N
+R1 P N 30
+.ends DS_C7208881

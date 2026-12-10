@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C99431
+.subckt DS_C99431 P N
+R1 P N 0.2
+.ends DS_C99431
+.temp 25
+.op
+.end

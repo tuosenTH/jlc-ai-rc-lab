@@ -1,0 +1,6 @@
+* C3548583 RLR05C10R0GSK36
+* https://jlcpcb.com/partdetail/C3548583
+* 标称电阻，忽略温升与容差
+.subckt DS_C3548583 P N
+R1 P N 10
+.ends DS_C3548583

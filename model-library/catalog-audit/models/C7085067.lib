@@ -1,0 +1,6 @@
+* C7085067 SR201C823JAA
+* https://jlcpcb.com/partdetail/C7085067
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7085067 P N
+C1 P N 8.2e-08
+.ends DS_C7085067

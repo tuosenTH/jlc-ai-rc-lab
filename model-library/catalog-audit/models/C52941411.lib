@@ -1,0 +1,9 @@
+* C52941411 TLV9001IDBVR-TUDI
+* https://item.szlcsc.com/55855839.html
+* 单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点
+.subckt DS_C52941411 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 1.061032953946e-05
+Ebuf OUT REF pole REF 1
+.ends DS_C52941411

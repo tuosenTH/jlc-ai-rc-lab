@@ -1,0 +1,6 @@
+* C4112167 RNCF2512BKE113K
+* https://jlcpcb.com/partdetail/C4112167
+* 标称电阻，忽略温升与容差
+.subckt DS_C4112167 P N
+R1 P N 113000
+.ends DS_C4112167

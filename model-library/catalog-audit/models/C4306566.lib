@@ -1,0 +1,6 @@
+* C4306566 M55342K12B3E40TTIV
+* https://jlcpcb.com/partdetail/C4306566
+* 标称电阻，忽略温升与容差
+.subckt DS_C4306566 P N
+R1 P N 3400
+.ends DS_C4306566

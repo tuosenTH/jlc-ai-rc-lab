@@ -1,0 +1,6 @@
+* C4252215 TFCR0603-10W-C-1183FT
+* https://jlcpcb.com/partdetail/C4252215
+* 标称电阻，忽略温升与容差
+.subckt DS_C4252215 P N
+R1 P N 118000
+.ends DS_C4252215

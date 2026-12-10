@@ -1,0 +1,6 @@
+* C4214350 TNPW06032K10FEEA
+* https://jlcpcb.com/partdetail/C4214350
+* 标称电阻，忽略温升与容差
+.subckt DS_C4214350 P N
+R1 P N 2100
+.ends DS_C4214350

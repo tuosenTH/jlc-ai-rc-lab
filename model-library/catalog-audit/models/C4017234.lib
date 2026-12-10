@@ -1,0 +1,6 @@
+* C4017234 SG73S2ATTD2802D
+* https://jlcpcb.com/partdetail/C4017234
+* 标称电阻，忽略温升与容差
+.subckt DS_C4017234 P N
+R1 P N 28000
+.ends DS_C4017234

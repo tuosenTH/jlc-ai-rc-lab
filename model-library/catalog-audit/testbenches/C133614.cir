@@ -1,0 +1,12 @@
+Datasheet qualification
+Vcc hi 0 5
+Vref ref 0 1
+Vin in 0 0
+Rpull hi out 10k
+X1 in ref out hi 0 DS_C133614
+.subckt DS_C133614 PLUS MINUS OUT VDD VSS
+Bcmp OUT VSS V=((V(PLUS,MINUS)>0.0015) ? V(VDD,VSS) : 0)
+.ends DS_C133614
+.temp 25
+.dc Vin 0.9 1.1 0.0001
+.end

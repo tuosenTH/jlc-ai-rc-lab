@@ -1,0 +1,6 @@
+* C5623772 D55342K07B681DRT1V
+* https://jlcpcb.com/partdetail/C5623772
+* 标称电阻，忽略温升与容差
+.subckt DS_C5623772 P N
+R1 P N 681
+.ends DS_C5623772

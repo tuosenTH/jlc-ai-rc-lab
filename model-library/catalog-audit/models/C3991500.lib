@@ -1,0 +1,6 @@
+* C3991500 M55342K08B131ATWI
+* https://jlcpcb.com/partdetail/C3991500
+* 标称电阻，忽略温升与容差
+.subckt DS_C3991500 P N
+R1 P N 131
+.ends DS_C3991500

@@ -1,0 +1,6 @@
+* C181897 0603WAF324KT5E
+* https://jlcpcb.com/partdetail/C181897
+* 标称电阻，忽略温升与容差
+.subckt DS_C181897 P N
+R1 P N 3.24
+.ends DS_C181897

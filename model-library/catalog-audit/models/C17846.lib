@@ -1,0 +1,6 @@
+* C17846 0805W8F8662T5E
+* https://jlcpcb.com/partdetail/C17846
+* 标称电阻，忽略温升与容差
+.subckt DS_C17846 P N
+R1 P N 86600
+.ends DS_C17846

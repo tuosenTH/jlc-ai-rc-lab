@@ -1,0 +1,6 @@
+* C247248 1206W4F4872T5E
+* https://jlcpcb.com/partdetail/C247248
+* 标称电阻，忽略温升与容差
+.subckt DS_C247248 P N
+R1 P N 48700
+.ends DS_C247248

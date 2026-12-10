@@ -1,0 +1,6 @@
+* C7086427 BPCI00121280270TA0
+* https://jlcpcb.com/partdetail/C7086427
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7086427 P N
+L1 P N 2.7e-05
+.ends DS_C7086427

@@ -1,0 +1,6 @@
+* C4313769 RV0603FR-0726K1L
+* https://jlcpcb.com/partdetail/C4313769
+* 标称电阻，忽略温升与容差
+.subckt DS_C4313769 P N
+R1 P N 26100
+.ends DS_C4313769

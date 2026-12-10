@@ -1,0 +1,6 @@
+* C3925965 S3-6K8F1
+* https://jlcpcb.com/partdetail/C3925965
+* 标称电阻，忽略温升与容差
+.subckt DS_C3925965 P N
+R1 P N 6800
+.ends DS_C3925965

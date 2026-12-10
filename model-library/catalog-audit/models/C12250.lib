@@ -1,0 +1,6 @@
+* C12250 HRB1-S-DC24V
+* https://jlcpcb.com/partdetail/C12250
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C12250 COILP COILN
+RCOIL COILP COILN 3840
+.ends LCSC_C12250

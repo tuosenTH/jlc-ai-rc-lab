@@ -1,0 +1,6 @@
+* C1536 0402B332K500NT
+* https://jlcpcb.com/partdetail/C1536
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1536 P N
+C1 P N 3.3e-09
+.ends DS_C1536

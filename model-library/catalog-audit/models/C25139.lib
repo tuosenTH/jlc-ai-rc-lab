@@ -1,0 +1,6 @@
+* C25139 0402WGJ0100TCE
+* https://jlcpcb.com/partdetail/C25139
+* 标称电阻，忽略温升与容差
+.subckt DS_C25139 P N
+R1 P N 10
+.ends DS_C25139

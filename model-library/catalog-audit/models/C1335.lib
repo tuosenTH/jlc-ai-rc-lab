@@ -1,0 +1,6 @@
+* C1335 RS-05K111JT
+* https://jlcpcb.com/partdetail/C1335
+* 标称电阻，忽略温升与容差
+.subckt DS_C1335 P N
+R1 P N 110
+.ends DS_C1335

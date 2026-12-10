@@ -1,0 +1,6 @@
+* C3459567 ERL20698R00FKEB500
+* https://jlcpcb.com/partdetail/C3459567
+* 标称电阻，忽略温升与容差
+.subckt DS_C3459567 P N
+R1 P N 698
+.ends DS_C3459567

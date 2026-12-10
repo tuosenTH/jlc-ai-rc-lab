@@ -1,0 +1,6 @@
+* C5578257 BSCL00160808R18K00
+* https://jlcpcb.com/partdetail/C5578257
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5578257 P N
+L1 P N 1.8e-07
+.ends DS_C5578257

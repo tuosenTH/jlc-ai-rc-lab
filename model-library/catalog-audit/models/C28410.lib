@@ -1,0 +1,6 @@
+* C28410 G6S-2 DC12
+* https://jlcpcb.com/partdetail/C28410
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C28410 COILP COILN
+RCOIL COILP COILN 1028
+.ends LCSC_C28410

@@ -1,0 +1,6 @@
+* C4315352 RN73H2ATTD3743D25
+* https://jlcpcb.com/partdetail/C4315352
+* 标称电阻，忽略温升与容差
+.subckt DS_C4315352 P N
+R1 P N 374000
+.ends DS_C4315352

@@ -1,0 +1,22 @@
+Datasheet qualification
+V1 a1 0 0.2
+Rload1 b1 0 1k
+V2 a2 0 0.4
+Rload2 b2 0 1k
+V3 a3 0 0.6
+Rload3 b3 0 1k
+V4 a4 0 0.8
+Rload4 b4 0 1k
+V5 a5 0 1
+Rload5 b5 0 1k
+X1 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 DS_C5625948
+.subckt DS_C5625948 A1 B1 A2 B2 A3 B3 A4 B4 A5 B5
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+R4 A4 B4 1m
+R5 A5 B5 1m
+.ends DS_C5625948
+.temp 25
+.op
+.end

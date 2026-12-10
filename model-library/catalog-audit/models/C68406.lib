@@ -1,0 +1,6 @@
+* C68406 1206W4F1131T5E
+* https://jlcpcb.com/partdetail/C68406
+* 标称电阻，忽略温升与容差
+.subckt DS_C68406 P N
+R1 P N 1130
+.ends DS_C68406

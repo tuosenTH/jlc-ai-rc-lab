@@ -1,0 +1,6 @@
+* C3981802 RN732ATTD3482C25
+* https://jlcpcb.com/partdetail/C3981802
+* 标称电阻，忽略温升与容差
+.subckt DS_C3981802 P N
+R1 P N 34800
+.ends DS_C3981802

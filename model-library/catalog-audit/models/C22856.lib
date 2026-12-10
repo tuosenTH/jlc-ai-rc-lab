@@ -1,0 +1,6 @@
+* C22856 0603WAF105JT5E
+* https://jlcpcb.com/partdetail/C22856
+* 标称电阻，忽略温升与容差
+.subckt DS_C22856 P N
+R1 P N 10.5
+.ends DS_C22856

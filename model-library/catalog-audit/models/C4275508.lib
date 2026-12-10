@@ -1,0 +1,6 @@
+* C4275508 M55342E06B23B2RTS
+* https://jlcpcb.com/partdetail/C4275508
+* 标称电阻，忽略温升与容差
+.subckt DS_C4275508 P N
+R1 P N 23200
+.ends DS_C4275508

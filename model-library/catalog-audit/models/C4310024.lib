@@ -1,0 +1,6 @@
+* C4310024 RN731ETTP3090D50
+* https://jlcpcb.com/partdetail/C4310024
+* 标称电阻，忽略温升与容差
+.subckt DS_C4310024 P N
+R1 P N 309
+.ends DS_C4310024

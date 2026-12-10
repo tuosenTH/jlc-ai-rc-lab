@@ -1,0 +1,6 @@
+* C5580043 CT0402HPF-3N3J
+* https://jlcpcb.com/partdetail/C5580043
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5580043 P N
+L1 P N 3.3e-09
+.ends DS_C5580043

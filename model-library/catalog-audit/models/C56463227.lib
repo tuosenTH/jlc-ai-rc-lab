@@ -1,0 +1,6 @@
+* C56463227 FCC1210B106M500MT
+* https://jlcpcb.com/partdetail/C56463227
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56463227 P N
+C1 P N 1e-05
+.ends DS_C56463227

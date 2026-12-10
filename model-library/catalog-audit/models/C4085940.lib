@@ -1,0 +1,6 @@
+* C4085940 RK73B2ETTD474J
+* https://jlcpcb.com/partdetail/C4085940
+* 标称电阻，忽略温升与容差
+.subckt DS_C4085940 P N
+R1 P N 470000
+.ends DS_C4085940

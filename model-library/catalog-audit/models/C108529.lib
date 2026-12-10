@@ -1,0 +1,6 @@
+* C108529 TC212A106K016Y
+* https://jlcpcb.com/partdetail/C108529
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C108529 P N
+C1 P N 1e-05
+.ends DS_C108529

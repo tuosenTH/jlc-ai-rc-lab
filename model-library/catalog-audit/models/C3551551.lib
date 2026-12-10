@@ -1,0 +1,6 @@
+* C3551551 OM2245E-R58
+* https://jlcpcb.com/partdetail/C3551551
+* 标称电阻，忽略温升与容差
+.subckt DS_C3551551 P N
+R1 P N 220000
+.ends DS_C3551551

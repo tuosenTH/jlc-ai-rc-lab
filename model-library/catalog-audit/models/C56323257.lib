@@ -1,0 +1,6 @@
+* C56323257 RI0805L4121FT
+* https://jlcpcb.com/partdetail/C56323257
+* 标称电阻，忽略温升与容差
+.subckt DS_C56323257 P N
+R1 P N 4120
+.ends DS_C56323257

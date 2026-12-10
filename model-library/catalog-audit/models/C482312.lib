@@ -1,0 +1,6 @@
+* C482312 FS40MS0420-H5.0
+* https://jlcpcb.com/partdetail/C482312
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C482312 P N
+R1 P N 4
+.ends DS_C482312

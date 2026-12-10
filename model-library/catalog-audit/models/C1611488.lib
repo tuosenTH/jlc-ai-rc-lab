@@ -1,0 +1,6 @@
+* C1611488 ALS80A302DA100
+* https://jlcpcb.com/partdetail/C1611488
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1611488 P N
+C1 P N 0.003
+.ends DS_C1611488

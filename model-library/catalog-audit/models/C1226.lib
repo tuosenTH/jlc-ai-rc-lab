@@ -1,0 +1,6 @@
+* C1226 0603WAJ0221T5E
+* https://jlcpcb.com/partdetail/C1226
+* 标称电阻，忽略温升与容差
+.subckt DS_C1226 P N
+R1 P N 220
+.ends DS_C1226

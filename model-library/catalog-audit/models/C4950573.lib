@@ -1,0 +1,6 @@
+* C4950573 T540D227M006DH87057280
+* https://jlcpcb.com/partdetail/C4950573
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4950573 P N
+C1 P N 0.00022
+.ends DS_C4950573

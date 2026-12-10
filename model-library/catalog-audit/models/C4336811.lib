@@ -1,0 +1,6 @@
+* C4336811 RNCF0805BTE104K
+* https://jlcpcb.com/partdetail/C4336811
+* 标称电阻，忽略温升与容差
+.subckt DS_C4336811 P N
+R1 P N 104000
+.ends DS_C4336811

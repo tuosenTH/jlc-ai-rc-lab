@@ -1,0 +1,6 @@
+* C25930 0402WGJ0152TCE
+* https://jlcpcb.com/partdetail/C25930
+* 标称电阻，忽略温升与容差
+.subckt DS_C25930 P N
+R1 P N 1500
+.ends DS_C25930

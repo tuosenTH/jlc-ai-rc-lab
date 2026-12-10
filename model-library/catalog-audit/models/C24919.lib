@@ -1,0 +1,6 @@
+* C24919 25121WJ0471T4E
+* https://jlcpcb.com/partdetail/C24919
+* 标称电阻，忽略温升与容差
+.subckt DS_C24919 P N
+R1 P N 470
+.ends DS_C24919

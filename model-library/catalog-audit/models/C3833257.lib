@@ -1,0 +1,6 @@
+* C3833257 MA0805YV123Z500
+* https://jlcpcb.com/partdetail/C3833257
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3833257 P N
+C1 P N 1.2e-08
+.ends DS_C3833257

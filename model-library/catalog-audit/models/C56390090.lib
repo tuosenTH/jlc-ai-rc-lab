@@ -1,0 +1,6 @@
+* C56390090 1206L020/60J
+* https://jlcpcb.com/partdetail/C56390090
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56390090 P N
+R1 P N 0.35
+.ends DS_C56390090

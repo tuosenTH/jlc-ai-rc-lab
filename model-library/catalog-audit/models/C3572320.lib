@@ -1,0 +1,6 @@
+* C3572320 RLR05C14R3FSRE5
+* https://jlcpcb.com/partdetail/C3572320
+* 标称电阻，忽略温升与容差
+.subckt DS_C3572320 P N
+R1 P N 14.3
+.ends DS_C3572320

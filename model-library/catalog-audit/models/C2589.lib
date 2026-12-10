@@ -1,0 +1,6 @@
+* C2589 IRLML2502TRPBF
+* https://jlcpcb.com/partdetail/C2589
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C2589 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>4.455) ? 22.222222222222 : 1e-12)
+.ends DS_C2589

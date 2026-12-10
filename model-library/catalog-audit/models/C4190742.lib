@@ -1,0 +1,6 @@
+* C4190742 RN73H1JTTD43R0D100
+* https://jlcpcb.com/partdetail/C4190742
+* 标称电阻，忽略温升与容差
+.subckt DS_C4190742 P N
+R1 P N 43
+.ends DS_C4190742

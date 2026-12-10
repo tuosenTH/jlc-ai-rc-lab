@@ -1,0 +1,6 @@
+* C127709 0805W4F560MT5E
+* https://jlcpcb.com/partdetail/C127709
+* 标称电阻，忽略温升与容差
+.subckt DS_C127709 P N
+R1 P N 0.056
+.ends DS_C127709

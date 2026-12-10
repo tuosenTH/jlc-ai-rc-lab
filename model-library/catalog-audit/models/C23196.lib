@@ -1,0 +1,6 @@
+* C23196 0603WAF5102T5E
+* https://jlcpcb.com/partdetail/C23196
+* 标称电阻，忽略温升与容差
+.subckt DS_C23196 P N
+R1 P N 51000
+.ends DS_C23196

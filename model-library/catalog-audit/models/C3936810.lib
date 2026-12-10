@@ -1,0 +1,6 @@
+* C3936810 M55342K06B165AST0
+* https://jlcpcb.com/partdetail/C3936810
+* 标称电阻，忽略温升与容差
+.subckt DS_C3936810 P N
+R1 P N 165
+.ends DS_C3936810

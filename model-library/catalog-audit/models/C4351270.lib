@@ -1,0 +1,6 @@
+* C4351270 RMCF0201FT9K53
+* https://jlcpcb.com/partdetail/C4351270
+* 标称电阻，忽略温升与容差
+.subckt DS_C4351270 P N
+R1 P N 9530
+.ends DS_C4351270

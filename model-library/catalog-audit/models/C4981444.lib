@@ -1,0 +1,6 @@
+* C4981444 13008-022MESB
+* https://jlcpcb.com/partdetail/C4981444
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4981444 P N
+C1 P N 0.00068
+.ends DS_C4981444

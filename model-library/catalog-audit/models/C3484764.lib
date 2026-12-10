@@ -1,0 +1,6 @@
+* C3484764 RNC70H1000FPRE5
+* https://jlcpcb.com/partdetail/C3484764
+* 标称电阻，忽略温升与容差
+.subckt DS_C3484764 P N
+R1 P N 100
+.ends DS_C3484764

@@ -1,0 +1,6 @@
+* C4164030 RN73H1JTTD4372D10
+* https://jlcpcb.com/partdetail/C4164030
+* 标称电阻，忽略温升与容差
+.subckt DS_C4164030 P N
+R1 P N 43700
+.ends DS_C4164030

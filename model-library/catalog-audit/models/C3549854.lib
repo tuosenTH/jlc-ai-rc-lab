@@ -1,0 +1,6 @@
+* C3549854 ERC5016R500FHEA500
+* https://jlcpcb.com/partdetail/C3549854
+* 标称电阻，忽略温升与容差
+.subckt DS_C3549854 P N
+R1 P N 16.5
+.ends DS_C3549854

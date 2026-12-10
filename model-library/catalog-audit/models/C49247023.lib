@@ -1,0 +1,6 @@
+* C49247023 4230BOX-4Ω3W-2P1.25
+* https://item.szlcsc.com/51674992.html
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C49247023 P N
+R1 P N 4
+.ends DS_C49247023

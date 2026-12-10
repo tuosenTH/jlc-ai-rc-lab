@@ -1,0 +1,6 @@
+* C4140793 CRCW12065R62FNEB
+* https://jlcpcb.com/partdetail/C4140793
+* 标称电阻，忽略温升与容差
+.subckt DS_C4140793 P N
+R1 P N 5.62
+.ends DS_C4140793

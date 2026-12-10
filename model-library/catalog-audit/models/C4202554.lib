@@ -1,0 +1,6 @@
+* C4202554 RM12F61R9CT
+* https://jlcpcb.com/partdetail/C4202554
+* 标称电阻，忽略温升与容差
+.subckt DS_C4202554 P N
+R1 P N 61.9
+.ends DS_C4202554

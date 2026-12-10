@@ -1,0 +1,6 @@
+* C56322829 RI2010L431JT
+* https://jlcpcb.com/partdetail/C56322829
+* 标称电阻，忽略温升与容差
+.subckt DS_C56322829 P N
+R1 P N 430
+.ends DS_C56322829

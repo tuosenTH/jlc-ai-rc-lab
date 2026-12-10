@@ -1,0 +1,6 @@
+* C1617186 MAL210118103E3
+* https://jlcpcb.com/partdetail/C1617186
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1617186 P N
+C1 P N 0.01
+.ends DS_C1617186

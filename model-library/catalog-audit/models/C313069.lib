@@ -1,0 +1,6 @@
+* C313069 TPSC226K025R0275
+* https://jlcpcb.com/partdetail/C313069
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C313069 P N
+C1 P N 2.2e-05
+.ends DS_C313069

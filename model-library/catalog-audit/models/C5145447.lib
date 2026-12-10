@@ -1,0 +1,6 @@
+* C5145447 74HC04DRG
+* https://item.szlcsc.com/5767814.html
+* 单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征
+.subckt DS_C5145447 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C5145447

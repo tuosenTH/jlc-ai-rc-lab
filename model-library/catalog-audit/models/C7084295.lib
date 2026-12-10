@@ -1,0 +1,6 @@
+* C7084295 SR731JRTTDR91J
+* https://jlcpcb.com/partdetail/C7084295
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084295 P N
+R1 P N 0.91
+.ends DS_C7084295

@@ -1,0 +1,6 @@
+* C3442395 KNP300JR-52-100R
+* https://jlcpcb.com/partdetail/C3442395
+* 标称电阻，忽略温升与容差
+.subckt DS_C3442395 P N
+R1 P N 100
+.ends DS_C3442395

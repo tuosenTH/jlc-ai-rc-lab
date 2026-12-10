@@ -1,0 +1,6 @@
+* C3977478 RNCF1206DTC22K0
+* https://jlcpcb.com/partdetail/C3977478
+* 标称电阻，忽略温升与容差
+.subckt DS_C3977478 P N
+R1 P N 22000
+.ends DS_C3977478

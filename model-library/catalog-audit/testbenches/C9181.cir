@@ -1,0 +1,10 @@
+Datasheet qualification
+Vtemp t 0 50
+Itest 0 out 1u
+X1 out 0 t 0 DS_C9181
+.subckt DS_C9181 P N TEMP_C REF
+Bntc P N I=V(P,N)/(8*exp(2800*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C9181
+.temp 25
+.op
+.end

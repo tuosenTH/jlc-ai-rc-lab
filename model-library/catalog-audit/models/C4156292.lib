@@ -1,0 +1,6 @@
+* C4156292 CR20362J
+* https://jlcpcb.com/partdetail/C4156292
+* 标称电阻，忽略温升与容差
+.subckt DS_C4156292 P N
+R1 P N 3600
+.ends DS_C4156292

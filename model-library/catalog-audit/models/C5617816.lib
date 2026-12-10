@@ -1,0 +1,6 @@
+* C5617816 CF18JB510R
+* https://jlcpcb.com/partdetail/C5617816
+* 标称电阻，忽略温升与容差
+.subckt DS_C5617816 P N
+R1 P N 510
+.ends DS_C5617816

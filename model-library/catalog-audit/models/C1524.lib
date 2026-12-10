@@ -1,0 +1,6 @@
+* C1524 0402B103K500NT
+* https://jlcpcb.com/partdetail/C1524
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1524 P N
+C1 P N 1e-08
+.ends DS_C1524

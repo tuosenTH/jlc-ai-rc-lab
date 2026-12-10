@@ -1,0 +1,6 @@
+* C4986275 T491B105K035AT4513
+* https://jlcpcb.com/partdetail/C4986275
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4986275 P N
+C1 P N 1e-06
+.ends DS_C4986275

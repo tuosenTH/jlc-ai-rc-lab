@@ -1,0 +1,6 @@
+* C4221338 RN732ATTD89R8D50
+* https://jlcpcb.com/partdetail/C4221338
+* 标称电阻，忽略温升与容差
+.subckt DS_C4221338 P N
+R1 P N 89.8
+.ends DS_C4221338

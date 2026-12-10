@@ -1,0 +1,12 @@
+Datasheet qualification
+Vcc hi 0 5
+Vref ref 0 1
+Vin in 0 0
+Rpull hi out 10k
+X1 in ref out hi 0 DS_C41431784
+.subckt DS_C41431784 PLUS MINUS OUT VDD VSS
+Bpull OUT VSS I=V(OUT,VSS)*((V(PLUS,MINUS)>0.0008) ? 1e-12 : 1)
+.ends DS_C41431784
+.temp 25
+.dc Vin 0.9 1.1 0.0001
+.end

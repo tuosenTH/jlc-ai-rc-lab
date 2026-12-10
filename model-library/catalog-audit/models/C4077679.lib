@@ -1,0 +1,6 @@
+* C4077679 RN732BTTD2052C50
+* https://jlcpcb.com/partdetail/C4077679
+* 标称电阻，忽略温升与容差
+.subckt DS_C4077679 P N
+R1 P N 20500
+.ends DS_C4077679

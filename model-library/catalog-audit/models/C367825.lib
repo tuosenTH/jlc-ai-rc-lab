@@ -1,0 +1,6 @@
+* C367825 WR08W1404FTL
+* https://jlcpcb.com/partdetail/C367825
+* 标称电阻，忽略温升与容差
+.subckt DS_C367825 P N
+R1 P N 1400000
+.ends DS_C367825

@@ -1,0 +1,6 @@
+* C4044624 M55342K03B205ERTSV
+* https://jlcpcb.com/partdetail/C4044624
+* 标称电阻，忽略温升与容差
+.subckt DS_C4044624 P N
+R1 P N 205000
+.ends DS_C4044624

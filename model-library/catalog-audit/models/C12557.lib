@@ -1,0 +1,6 @@
+* C12557 SMD1812P075TF/24
+* https://jlcpcb.com/partdetail/C12557
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C12557 P N
+R1 P N 0.09
+.ends DS_C12557

@@ -1,0 +1,6 @@
+* C4348191 TNPW1206510KBETA
+* https://jlcpcb.com/partdetail/C4348191
+* 标称电阻，忽略温升与容差
+.subckt DS_C4348191 P N
+R1 P N 510000
+.ends DS_C4348191

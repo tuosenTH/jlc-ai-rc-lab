@@ -1,0 +1,6 @@
+* C247197 1206W4F7153T5E
+* https://jlcpcb.com/partdetail/C247197
+* 标称电阻，忽略温升与容差
+.subckt DS_C247197 P N
+R1 P N 715000
+.ends DS_C247197

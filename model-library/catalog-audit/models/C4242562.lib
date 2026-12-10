@@ -1,0 +1,6 @@
+* C4242562 RN73H1JTTD1300F50
+* https://jlcpcb.com/partdetail/C4242562
+* 标称电阻，忽略温升与容差
+.subckt DS_C4242562 P N
+R1 P N 130
+.ends DS_C4242562

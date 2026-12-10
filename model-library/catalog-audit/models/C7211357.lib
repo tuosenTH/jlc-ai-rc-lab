@@ -1,0 +1,6 @@
+* C7211357 ISC1210EB3R3J
+* https://jlcpcb.com/partdetail/C7211357
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7211357 P N
+L1 P N 3.3e-06
+.ends DS_C7211357

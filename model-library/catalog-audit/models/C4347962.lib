@@ -1,0 +1,6 @@
+* C4347962 CRCW04022K87FKTD
+* https://jlcpcb.com/partdetail/C4347962
+* 标称电阻，忽略温升与容差
+.subckt DS_C4347962 P N
+R1 P N 2870
+.ends DS_C4347962

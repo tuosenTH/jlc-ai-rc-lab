@@ -1,0 +1,7 @@
+* C151322 S1BB-13-F
+* https://jlcpcb.com/partdetail/C151322
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C151322 A K
+D1 A K localD
+.model localD D (IS=4.97782271622e-15 N=1.3 TNOM=25)
+.ends DS_C151322

@@ -1,0 +1,6 @@
+* C4104232 SG73P1EWTTP4R42F
+* https://jlcpcb.com/partdetail/C4104232
+* 标称电阻，忽略温升与容差
+.subckt DS_C4104232 P N
+R1 P N 4.42
+.ends DS_C4104232

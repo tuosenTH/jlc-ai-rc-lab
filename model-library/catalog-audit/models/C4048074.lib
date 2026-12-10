@@ -1,0 +1,6 @@
+* C4048074 RM02J564CT
+* https://jlcpcb.com/partdetail/C4048074
+* 标称电阻，忽略温升与容差
+.subckt DS_C4048074 P N
+R1 P N 560000
+.ends DS_C4048074

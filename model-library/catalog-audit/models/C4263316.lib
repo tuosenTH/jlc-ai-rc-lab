@@ -1,0 +1,6 @@
+* C4263316 RC1608J121CS
+* https://jlcpcb.com/partdetail/C4263316
+* 标称电阻，忽略温升与容差
+.subckt DS_C4263316 P N
+R1 P N 120
+.ends DS_C4263316

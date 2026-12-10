@@ -1,0 +1,6 @@
+* C22966 0603WAF2700T5E
+* https://jlcpcb.com/partdetail/C22966
+* 标称电阻，忽略温升与容差
+.subckt DS_C22966 P N
+R1 P N 270
+.ends DS_C22966

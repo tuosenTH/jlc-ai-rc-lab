@@ -1,0 +1,6 @@
+* C1211 0603WAJ0470T5E
+* https://jlcpcb.com/partdetail/C1211
+* 标称电阻，忽略温升与容差
+.subckt DS_C1211 P N
+R1 P N 47
+.ends DS_C1211

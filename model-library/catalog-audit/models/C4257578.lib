@@ -1,0 +1,6 @@
+* C4257578 73E6R082G
+* https://jlcpcb.com/partdetail/C4257578
+* 标称电阻，忽略温升与容差
+.subckt DS_C4257578 P N
+R1 P N 0.082
+.ends DS_C4257578

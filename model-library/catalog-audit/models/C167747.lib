@@ -1,0 +1,6 @@
+* C167747 FNR3015S2R2MT
+* https://jlcpcb.com/partdetail/C167747
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C167747 P N
+L1 P N 2.2e-06
+.ends DS_C167747

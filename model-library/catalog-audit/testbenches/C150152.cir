@@ -1,0 +1,10 @@
+Datasheet qualification
+Itest 0 out 1
+X1 out 0 DS_C150152
+.subckt DS_C150152 A K
+D1 A K localD
+.model localD D (IS=2.08468354405e-05 N=1.3 TNOM=25)
+.ends DS_C150152
+.temp 25
+.op
+.end

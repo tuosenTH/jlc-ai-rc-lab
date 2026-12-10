@@ -1,0 +1,6 @@
+* C473516 1206W4F390MT5E
+* https://jlcpcb.com/partdetail/C473516
+* 标称电阻，忽略温升与容差
+.subckt DS_C473516 P N
+R1 P N 0.039
+.ends DS_C473516

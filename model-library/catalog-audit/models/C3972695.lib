@@ -1,0 +1,6 @@
+* C3972695 Y1496499R000T0W
+* https://jlcpcb.com/partdetail/C3972695
+* 标称电阻，忽略温升与容差
+.subckt DS_C3972695 P N
+R1 P N 499
+.ends DS_C3972695

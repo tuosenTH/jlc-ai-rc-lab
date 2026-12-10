@@ -1,0 +1,6 @@
+* C4169629 Y16254K02000T9W
+* https://jlcpcb.com/partdetail/C4169629
+* 标称电阻，忽略温升与容差
+.subckt DS_C4169629 P N
+R1 P N 4020
+.ends DS_C4169629

@@ -1,0 +1,6 @@
+* C1535 0402B331K500NT
+* https://jlcpcb.com/partdetail/C1535
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1535 P N
+C1 P N 3.3e-10
+.ends DS_C1535

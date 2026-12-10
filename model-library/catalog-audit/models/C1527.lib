@@ -1,0 +1,6 @@
+* C1527 0402B151K500NT
+* https://jlcpcb.com/partdetail/C1527
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1527 P N
+C1 P N 1.5e-10
+.ends DS_C1527

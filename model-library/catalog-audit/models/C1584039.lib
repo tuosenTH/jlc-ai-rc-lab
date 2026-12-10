@@ -1,0 +1,6 @@
+* C1584039 ALS70A112DE350
+* https://jlcpcb.com/partdetail/C1584039
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1584039 P N
+C1 P N 0.0011
+.ends DS_C1584039

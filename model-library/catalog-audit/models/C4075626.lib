@@ -1,0 +1,6 @@
+* C4075626 M55342E11B8E45RWS
+* https://jlcpcb.com/partdetail/C4075626
+* 标称电阻，忽略温升与容差
+.subckt DS_C4075626 P N
+R1 P N 8450
+.ends DS_C4075626

@@ -1,0 +1,6 @@
+* C5580122 CT0603CSF-39NK
+* https://jlcpcb.com/partdetail/C5580122
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5580122 P N
+L1 P N 3.9e-08
+.ends DS_C5580122

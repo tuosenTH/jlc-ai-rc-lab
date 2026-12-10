@@ -1,0 +1,6 @@
+* C4205986 RMCP2010JT820K
+* https://jlcpcb.com/partdetail/C4205986
+* 标称电阻，忽略温升与容差
+.subckt DS_C4205986 P N
+R1 P N 820000
+.ends DS_C4205986

@@ -1,0 +1,6 @@
+* C9889 SM5845-470MT
+* https://jlcpcb.com/partdetail/C9889
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C9889 P N
+L1 P N 4.7e-05
+.ends DS_C9889

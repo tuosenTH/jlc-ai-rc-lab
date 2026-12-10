@@ -1,0 +1,6 @@
+* C4178288 M55342H04B53E6RWS
+* https://jlcpcb.com/partdetail/C4178288
+* 标称电阻，忽略温升与容差
+.subckt DS_C4178288 P N
+R1 P N 53600
+.ends DS_C4178288

@@ -1,0 +1,6 @@
+* C7084698 SR0805FR-074R87L
+* https://jlcpcb.com/partdetail/C7084698
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084698 P N
+R1 P N 4.87
+.ends DS_C7084698

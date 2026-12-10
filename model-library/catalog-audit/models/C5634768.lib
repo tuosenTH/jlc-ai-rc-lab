@@ -1,0 +1,6 @@
+* C5634768 ERJ-H3ED2802V
+* https://jlcpcb.com/partdetail/C5634768
+* 标称电阻，忽略温升与容差
+.subckt DS_C5634768 P N
+R1 P N 28000
+.ends DS_C5634768

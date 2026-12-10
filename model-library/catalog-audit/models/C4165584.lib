@@ -1,0 +1,6 @@
+* C4165584 RN732ATTD9421A05
+* https://jlcpcb.com/partdetail/C4165584
+* 标称电阻，忽略温升与容差
+.subckt DS_C4165584 P N
+R1 P N 9420
+.ends DS_C4165584

@@ -1,0 +1,6 @@
+* C3577691 RWR82N39R0FRBSL
+* https://jlcpcb.com/partdetail/C3577691
+* 标称电阻，忽略温升与容差
+.subckt DS_C3577691 P N
+R1 P N 39
+.ends DS_C3577691

@@ -1,0 +1,6 @@
+* C7210049 AC0805FR-7W332KL
+* https://jlcpcb.com/partdetail/C7210049
+* 标称电阻，忽略温升与容差
+.subckt DS_C7210049 P N
+R1 P N 332000
+.ends DS_C7210049

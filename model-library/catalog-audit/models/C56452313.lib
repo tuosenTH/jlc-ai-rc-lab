@@ -1,0 +1,6 @@
+* C56452313 PCT252010-100-M
+* https://jlcpcb.com/partdetail/C56452313
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56452313 P N
+L1 P N 1e-05
+.ends DS_C56452313

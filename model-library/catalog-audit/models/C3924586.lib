@@ -1,0 +1,6 @@
+* C3924586 RN73H2BTTD7150D100
+* https://jlcpcb.com/partdetail/C3924586
+* 标称电阻，忽略温升与容差
+.subckt DS_C3924586 P N
+R1 P N 715
+.ends DS_C3924586

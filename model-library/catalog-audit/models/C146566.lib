@@ -1,0 +1,6 @@
+* C146566 TC0325B390JT5E
+* https://jlcpcb.com/partdetail/C146566
+* 标称电阻，忽略温升与容差
+.subckt DS_C146566 P N
+R1 P N 39
+.ends DS_C146566

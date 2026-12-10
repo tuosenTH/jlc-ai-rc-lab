@@ -1,0 +1,6 @@
+* C3351621 RLR05C1741FRB14
+* https://jlcpcb.com/partdetail/C3351621
+* 标称电阻，忽略温升与容差
+.subckt DS_C3351621 P N
+R1 P N 1740
+.ends DS_C3351621

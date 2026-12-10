@@ -1,0 +1,6 @@
+* C4018127 CRCW02017K68FNED
+* https://jlcpcb.com/partdetail/C4018127
+* 标称电阻，忽略温升与容差
+.subckt DS_C4018127 P N
+R1 P N 7680
+.ends DS_C4018127

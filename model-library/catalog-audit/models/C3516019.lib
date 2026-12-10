@@ -1,0 +1,6 @@
+* C3516019 RN65D1783FBSL
+* https://jlcpcb.com/partdetail/C3516019
+* 标称电阻，忽略温升与容差
+.subckt DS_C3516019 P N
+R1 P N 178000
+.ends DS_C3516019

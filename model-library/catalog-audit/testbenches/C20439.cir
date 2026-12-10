@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C20439
+.subckt DS_C20439 P N
+R1 P N 56
+.ends DS_C20439
+.temp 25
+.op
+.end

@@ -1,0 +1,6 @@
+* C4112725 RPC2512FT20K0
+* https://jlcpcb.com/partdetail/C4112725
+* 标称电阻，忽略温升与容差
+.subckt DS_C4112725 P N
+R1 P N 20000
+.ends DS_C4112725

@@ -1,0 +1,6 @@
+* C4950877 150D476X9010R2BE3
+* https://jlcpcb.com/partdetail/C4950877
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4950877 P N
+C1 P N 4.7e-05
+.ends DS_C4950877

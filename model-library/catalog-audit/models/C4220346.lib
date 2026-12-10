@@ -1,0 +1,6 @@
+* C4220346 SG73P1ETTP6653D
+* https://jlcpcb.com/partdetail/C4220346
+* 标称电阻，忽略温升与容差
+.subckt DS_C4220346 P N
+R1 P N 665000
+.ends DS_C4220346

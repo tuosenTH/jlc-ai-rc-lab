@@ -1,0 +1,6 @@
+* C3394381 RNC55J4531BSRE5
+* https://jlcpcb.com/partdetail/C3394381
+* 标称电阻，忽略温升与容差
+.subckt DS_C3394381 P N
+R1 P N 4530
+.ends DS_C3394381

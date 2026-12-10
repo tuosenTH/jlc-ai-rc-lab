@@ -1,0 +1,6 @@
+* C145018 2010W2F2153T4E
+* https://jlcpcb.com/partdetail/C145018
+* 标称电阻，忽略温升与容差
+.subckt DS_C145018 P N
+R1 P N 215000
+.ends DS_C145018

@@ -1,0 +1,6 @@
+* C36460 HFD3/5
+* https://jlcpcb.com/partdetail/C36460
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C36460 COILP COILN
+RCOIL COILP COILN 178
+.ends LCSC_C36460

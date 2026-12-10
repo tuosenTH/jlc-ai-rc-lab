@@ -1,0 +1,6 @@
+* C3922962 RNCF1206DTC14K3
+* https://jlcpcb.com/partdetail/C3922962
+* 标称电阻，忽略温升与容差
+.subckt DS_C3922962 P N
+R1 P N 14300
+.ends DS_C3922962

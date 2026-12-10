@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C4008097
+.subckt DS_C4008097 P N
+R1 P N 3900
+.ends DS_C4008097
+.temp 25
+.op
+.end

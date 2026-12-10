@@ -1,0 +1,6 @@
+* C3646 HFD23/012-1ZS
+* https://jlcpcb.com/partdetail/C3646
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C3646 COILP COILN
+RCOIL COILP COILN 960
+.ends LCSC_C3646

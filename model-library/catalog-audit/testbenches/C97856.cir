@@ -1,0 +1,15 @@
+open-load winding transfer
+V1 pa0 0 dc 0 ac 1
+Vret pa1 0 0
+Vret2 pa3 0 0
+RL pa2 0 1e9
+XWRAP pa0 pa1 pa2 pa3 STOCK_C97856
+.subckt STOCK_C97856 P1 P2 P3 P4
+Rzpa1xp P1 zpa1xa 0.35
+Rzpa1xs P3 zpa1xb 0.35
+Lzpa1xp zpa1xa P2 7.21609314591e-08
+Lzpa1xs zpa1xb P4 7.21609314591e-08
+Kzpa1xcouple Lzpa1xp Lzpa1xs 0.985
+.ends STOCK_C97856
+.ac lin 1 100000000.0 100000000.0
+.end

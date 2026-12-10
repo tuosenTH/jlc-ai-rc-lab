@@ -1,0 +1,6 @@
+* C227464 AC0603DR-07210KL
+* https://jlcpcb.com/partdetail/C227464
+* 标称电阻，忽略温升与容差
+.subckt DS_C227464 P N
+R1 P N 210000
+.ends DS_C227464

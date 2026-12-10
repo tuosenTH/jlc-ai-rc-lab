@@ -1,0 +1,7 @@
+* C266551 SS14
+* https://item.szlcsc.com/256900.html
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C266551 A K
+D1 A K localD
+.model localD D (IS=7.05536917434e-08 N=1.3 TNOM=25)
+.ends DS_C266551

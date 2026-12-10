@@ -1,0 +1,6 @@
+* C4266064 M55342E11B8B66TTI
+* https://jlcpcb.com/partdetail/C4266064
+* 标称电阻，忽略温升与容差
+.subckt DS_C4266064 P N
+R1 P N 8660
+.ends DS_C4266064

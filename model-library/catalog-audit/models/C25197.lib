@@ -1,0 +1,6 @@
+* C25197 0603WAF510KT5E
+* https://jlcpcb.com/partdetail/C25197
+* 标称电阻，忽略温升与容差
+.subckt DS_C25197 P N
+R1 P N 5.1
+.ends DS_C25197

@@ -1,0 +1,6 @@
+* C4227476 HRG3216P-5622-B-T5
+* https://jlcpcb.com/partdetail/C4227476
+* 标称电阻，忽略温升与容差
+.subckt DS_C4227476 P N
+R1 P N 56200
+.ends DS_C4227476

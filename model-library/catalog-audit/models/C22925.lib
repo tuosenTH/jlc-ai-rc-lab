@@ -1,0 +1,6 @@
+* C22925 0603WAF2610T5E
+* https://jlcpcb.com/partdetail/C22925
+* 标称电阻，忽略温升与容差
+.subckt DS_C22925 P N
+R1 P N 261
+.ends DS_C22925

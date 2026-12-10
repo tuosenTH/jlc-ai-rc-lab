@@ -1,0 +1,13 @@
+* C56596975 YXY-PZ2.0-1X8PIN-SMT-L
+* https://jlcpcb.com/partdetail/C56596975
+* 仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输
+.subckt DS_C56596975 A1 B1 A2 B2 A3 B3 A4 B4 A5 B5 A6 B6 A7 B7 A8 B8
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+R4 A4 B4 1m
+R5 A5 B5 1m
+R6 A6 B6 1m
+R7 A7 B7 1m
+R8 A8 B8 1m
+.ends DS_C56596975

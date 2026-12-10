@@ -1,0 +1,6 @@
+* C21926 SMD1210-005
+* https://jlcpcb.com/partdetail/C21926
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C21926 P N
+R1 P N 2.8
+.ends DS_C21926

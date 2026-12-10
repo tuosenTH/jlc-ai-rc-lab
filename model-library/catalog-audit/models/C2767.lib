@@ -1,0 +1,6 @@
+* C2767 KM107M400L30RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2767
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2767 P N
+C1 P N 0.0001
+.ends DS_C2767

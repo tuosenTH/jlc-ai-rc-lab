@@ -1,0 +1,6 @@
+* C4127787 RG1608V-1820-W-T1
+* https://jlcpcb.com/partdetail/C4127787
+* 标称电阻，忽略温升与容差
+.subckt DS_C4127787 P N
+R1 P N 182
+.ends DS_C4127787

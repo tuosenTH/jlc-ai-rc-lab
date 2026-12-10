@@ -1,0 +1,6 @@
+* C5583731 AHN12012
+* https://jlcpcb.com/partdetail/C5583731
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C5583731 COILP COILN
+RCOIL COILP COILN 270
+.ends LCSC_C5583731

@@ -1,0 +1,6 @@
+* C3967880 RN73H1JTTD2740A10
+* https://jlcpcb.com/partdetail/C3967880
+* 标称电阻，忽略温升与容差
+.subckt DS_C3967880 P N
+R1 P N 274
+.ends DS_C3967880

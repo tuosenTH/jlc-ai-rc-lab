@@ -1,0 +1,6 @@
+* C1771 CL21F225ZAFNNNE
+* https://jlcpcb.com/partdetail/C1771
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1771 P N
+C1 P N 2.2e-06
+.ends DS_C1771

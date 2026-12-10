@@ -1,0 +1,6 @@
+* C4187258 RMCF2512JT8M20
+* https://jlcpcb.com/partdetail/C4187258
+* 标称电阻，忽略温升与容差
+.subckt DS_C4187258 P N
+R1 P N 8200000
+.ends DS_C4187258

@@ -1,0 +1,6 @@
+* C123269 CA45-D010K227T
+* https://jlcpcb.com/partdetail/C123269
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C123269 P N
+C1 P N 0.00022
+.ends DS_C123269

@@ -1,0 +1,6 @@
+* C247226 1206W4F5763T5E
+* https://jlcpcb.com/partdetail/C247226
+* 标称电阻，忽略温升与容差
+.subckt DS_C247226 P N
+R1 P N 576000
+.ends DS_C247226

@@ -1,0 +1,6 @@
+* C4013913 M55342E04B23E2RWS
+* https://jlcpcb.com/partdetail/C4013913
+* 标称电阻，忽略温升与容差
+.subckt DS_C4013913 P N
+R1 P N 23200
+.ends DS_C4013913

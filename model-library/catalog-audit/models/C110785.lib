@@ -1,0 +1,6 @@
+* C110785 TC212B476K010Y
+* https://jlcpcb.com/partdetail/C110785
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C110785 P N
+C1 P N 4.7e-05
+.ends DS_C110785

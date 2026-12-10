@@ -1,0 +1,6 @@
+* C3483931 ERC70193K00BEEK500
+* https://jlcpcb.com/partdetail/C3483931
+* 标称电阻，忽略温升与容差
+.subckt DS_C3483931 P N
+R1 P N 193000
+.ends DS_C3483931

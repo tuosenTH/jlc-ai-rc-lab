@@ -1,0 +1,10 @@
+Typed qualification
+Vdrive out 0 2.25
+X1 out 0 0 LCSC_C61792
+.subckt LCSC_C61792 D G S
+J1 D G S LOCAL_J
+.model LOCAL_J NJF (VTO=-1.5 BETA=0.00622222222222222 LAMBDA=0)
+.ends LCSC_C61792
+.temp 25
+.op
+.end

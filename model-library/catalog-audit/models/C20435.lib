@@ -1,0 +1,6 @@
+* C20435 2010W2J0513T4S
+* https://jlcpcb.com/partdetail/C20435
+* 标称电阻，忽略温升与容差
+.subckt DS_C20435 P N
+R1 P N 51000
+.ends DS_C20435

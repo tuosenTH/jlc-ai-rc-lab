@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C37800
+.subckt DS_C37800 P N
+R1 P N 4700000
+.ends DS_C37800
+.temp 25
+.op
+.end

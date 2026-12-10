@@ -1,0 +1,6 @@
+* C3936234 CPF0201B84R5E
+* https://jlcpcb.com/partdetail/C3936234
+* 标称电阻，忽略温升与容差
+.subckt DS_C3936234 P N
+R1 P N 84.5
+.ends DS_C3936234

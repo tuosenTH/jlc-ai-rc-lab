@@ -1,0 +1,6 @@
+* C4012820 RN73H2BTTD2323A10
+* https://jlcpcb.com/partdetail/C4012820
+* 标称电阻，忽略温升与容差
+.subckt DS_C4012820 P N
+R1 P N 232000
+.ends DS_C4012820

@@ -1,0 +1,6 @@
+* C247304 1206W4F3401T5E
+* https://jlcpcb.com/partdetail/C247304
+* 标称电阻，忽略温升与容差
+.subckt DS_C247304 P N
+R1 P N 3400
+.ends DS_C247304

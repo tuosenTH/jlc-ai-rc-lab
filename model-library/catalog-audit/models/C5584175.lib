@@ -1,0 +1,6 @@
+* C5584175 C1206X110J1HAC7800
+* https://jlcpcb.com/partdetail/C5584175
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5584175 P N
+C1 P N 1.1e-11
+.ends DS_C5584175

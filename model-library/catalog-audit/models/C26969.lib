@@ -1,0 +1,6 @@
+* C26969 0402WGF2432TCE
+* https://jlcpcb.com/partdetail/C26969
+* 标称电阻，忽略温升与容差
+.subckt DS_C26969 P N
+R1 P N 24300
+.ends DS_C26969

@@ -1,0 +1,6 @@
+* C3402505 PF2472-390RF1
+* https://jlcpcb.com/partdetail/C3402505
+* 标称电阻，忽略温升与容差
+.subckt DS_C3402505 P N
+R1 P N 390
+.ends DS_C3402505

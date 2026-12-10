@@ -1,0 +1,6 @@
+* C151626 AZ2940D-5.0TRE1
+* https://jlcpcb.com/partdetail/C151626
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C151626 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),5))
+.ends DS_C151626

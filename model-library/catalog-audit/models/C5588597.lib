@@ -1,0 +1,6 @@
+* C5588597 APCI001212806R5T80
+* https://jlcpcb.com/partdetail/C5588597
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5588597 P N
+L1 P N 6.5e-06
+.ends DS_C5588597

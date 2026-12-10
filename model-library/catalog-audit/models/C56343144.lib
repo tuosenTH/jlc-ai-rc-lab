@@ -1,0 +1,6 @@
+* C56343144 CMF1327B470RF40UB50-T52
+* https://jlcpcb.com/partdetail/C56343144
+* 标称电阻，忽略温升与容差
+.subckt DS_C56343144 P N
+R1 P N 470
+.ends DS_C56343144

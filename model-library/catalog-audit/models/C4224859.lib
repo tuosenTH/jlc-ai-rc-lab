@@ -1,0 +1,6 @@
+* C4224859 RN732BTTD5421B25
+* https://jlcpcb.com/partdetail/C4224859
+* 标称电阻，忽略温升与容差
+.subckt DS_C4224859 P N
+R1 P N 5420
+.ends DS_C4224859

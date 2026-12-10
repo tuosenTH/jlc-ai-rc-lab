@@ -1,0 +1,6 @@
+* C116171 MF-PSMF010X-2
+* https://jlcpcb.com/partdetail/C116171
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C116171 P N
+R1 P N 1
+.ends DS_C116171

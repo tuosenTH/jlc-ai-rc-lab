@@ -1,0 +1,6 @@
+* C4085419 KTR10EZPF1104
+* https://jlcpcb.com/partdetail/C4085419
+* 标称电阻，忽略温升与容差
+.subckt DS_C4085419 P N
+R1 P N 1100000
+.ends DS_C4085419

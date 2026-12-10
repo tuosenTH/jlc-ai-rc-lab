@@ -1,0 +1,6 @@
+* C9184 SM7850-680MT
+* https://jlcpcb.com/partdetail/C9184
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C9184 P N
+L1 P N 6.8e-05
+.ends DS_C9184

@@ -1,0 +1,6 @@
+* C4173154 M55342E12B5B00PTP
+* https://jlcpcb.com/partdetail/C4173154
+* 标称电阻，忽略温升与容差
+.subckt DS_C4173154 P N
+R1 P N 5000
+.ends DS_C4173154

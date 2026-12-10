@@ -1,0 +1,6 @@
+* C56361762 ILF2920-250DR
+* https://jlcpcb.com/partdetail/C56361762
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56361762 P N
+R1 P N 0.035
+.ends DS_C56361762

@@ -1,0 +1,6 @@
+* C7235263 MSAST021SCG8R6CWNA01
+* https://jlcpcb.com/partdetail/C7235263
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7235263 P N
+C1 P N 8.6e-12
+.ends DS_C7235263

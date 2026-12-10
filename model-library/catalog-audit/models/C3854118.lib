@@ -1,0 +1,6 @@
+* C3854118 MA0603CG7R0C500
+* https://jlcpcb.com/partdetail/C3854118
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3854118 P N
+C1 P N 7e-12
+.ends DS_C3854118

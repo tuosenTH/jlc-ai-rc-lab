@@ -1,0 +1,6 @@
+* C4141208 RN732ATTD3282D50
+* https://jlcpcb.com/partdetail/C4141208
+* 标称电阻，忽略温升与容差
+.subckt DS_C4141208 P N
+R1 P N 32800
+.ends DS_C4141208

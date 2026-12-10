@@ -1,0 +1,6 @@
+* C4189293 AA2512FK-0713RL
+* https://jlcpcb.com/partdetail/C4189293
+* 标称电阻，忽略温升与容差
+.subckt DS_C4189293 P N
+R1 P N 13
+.ends DS_C4189293

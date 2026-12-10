@@ -1,0 +1,6 @@
+* C4048555 RN731ETTP5900B25
+* https://jlcpcb.com/partdetail/C4048555
+* 标称电阻，忽略温升与容差
+.subckt DS_C4048555 P N
+R1 P N 590
+.ends DS_C4048555

@@ -1,0 +1,6 @@
+* C7084806 BA18DD0T
+* https://jlcpcb.com/partdetail/C7084806
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C7084806 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),1.8))
+.ends DS_C7084806

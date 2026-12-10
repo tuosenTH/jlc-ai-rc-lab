@@ -1,0 +1,6 @@
+* C3572151 RNC55H1241FMR36
+* https://jlcpcb.com/partdetail/C3572151
+* 标称电阻，忽略温升与容差
+.subckt DS_C3572151 P N
+R1 P N 1240
+.ends DS_C3572151

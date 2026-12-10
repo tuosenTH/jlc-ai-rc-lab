@@ -1,0 +1,6 @@
+* C4297543 RG3216N-4303-W-T1
+* https://jlcpcb.com/partdetail/C4297543
+* 标称电阻，忽略温升与容差
+.subckt DS_C4297543 P N
+R1 P N 430000
+.ends DS_C4297543

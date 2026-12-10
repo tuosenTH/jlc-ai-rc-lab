@@ -1,0 +1,6 @@
+* C4090495 M55342K02B825ARWS
+* https://jlcpcb.com/partdetail/C4090495
+* 标称电阻，忽略温升与容差
+.subckt DS_C4090495 P N
+R1 P N 825
+.ends DS_C4090495

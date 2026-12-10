@@ -1,0 +1,6 @@
+* C56273579 RI0402L1103FT
+* https://jlcpcb.com/partdetail/C56273579
+* 标称电阻，忽略温升与容差
+.subckt DS_C56273579 P N
+R1 P N 110000
+.ends DS_C56273579

@@ -1,0 +1,6 @@
+* C4160763 RN73R2ETTD1780C10
+* https://jlcpcb.com/partdetail/C4160763
+* 标称电阻，忽略温升与容差
+.subckt DS_C4160763 P N
+R1 P N 178
+.ends DS_C4160763

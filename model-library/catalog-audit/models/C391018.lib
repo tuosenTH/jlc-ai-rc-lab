@@ -1,0 +1,6 @@
+* C391018 30M01-8T-H49
+* https://jlcpcb.com/partdetail/C391018
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C391018 P N
+R1 P N 8
+.ends DS_C391018

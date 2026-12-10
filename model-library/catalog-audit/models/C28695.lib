@@ -1,0 +1,6 @@
+* C28695 G5V-1 DC5
+* https://jlcpcb.com/partdetail/C28695
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C28695 COILP COILN
+RCOIL COILP COILN 167
+.ends LCSC_C28695

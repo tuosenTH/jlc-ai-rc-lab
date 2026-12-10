@@ -1,0 +1,6 @@
+* C56588430 FRC0201F15R0TS
+* https://jlcpcb.com/partdetail/C56588430
+* 标称电阻，忽略温升与容差
+.subckt DS_C56588430 P N
+R1 P N 15
+.ends DS_C56588430

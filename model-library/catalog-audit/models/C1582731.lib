@@ -1,0 +1,6 @@
+* C1582731 ALS70A302KF400
+* https://jlcpcb.com/partdetail/C1582731
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1582731 P N
+C1 P N 0.003
+.ends DS_C1582731

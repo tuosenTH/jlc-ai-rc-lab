@@ -1,0 +1,6 @@
+* C4129038 P0805Y1502PBT
+* https://jlcpcb.com/partdetail/C4129038
+* 标称电阻，忽略温升与容差
+.subckt DS_C4129038 P N
+R1 P N 15000
+.ends DS_C4129038

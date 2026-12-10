@@ -1,0 +1,6 @@
+* C7273828 ERJ-HP6D5230V
+* https://jlcpcb.com/partdetail/C7273828
+* 标称电阻，忽略温升与容差
+.subckt DS_C7273828 P N
+R1 P N 523
+.ends DS_C7273828

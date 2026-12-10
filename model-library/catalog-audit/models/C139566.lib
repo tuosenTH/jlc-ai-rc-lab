@@ -1,0 +1,6 @@
+* C139566 2R5TPE330M9
+* https://jlcpcb.com/partdetail/C139566
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C139566 P N
+C1 P N 0.00033
+.ends DS_C139566

@@ -1,0 +1,6 @@
+* C31113 G5V-1-DC12
+* https://jlcpcb.com/partdetail/C31113
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C31113 COILP COILN
+RCOIL COILP COILN 960
+.ends LCSC_C31113

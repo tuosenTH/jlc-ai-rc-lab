@@ -1,0 +1,6 @@
+* C3508420 RLR07C2372FSRE723
+* https://jlcpcb.com/partdetail/C3508420
+* 标称电阻，忽略温升与容差
+.subckt DS_C3508420 P N
+R1 P N 23700
+.ends DS_C3508420

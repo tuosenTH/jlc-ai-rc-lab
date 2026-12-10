@@ -1,0 +1,6 @@
+* C4196537 PLT0805Z1041LBTS
+* https://jlcpcb.com/partdetail/C4196537
+* 标称电阻，忽略温升与容差
+.subckt DS_C4196537 P N
+R1 P N 1040
+.ends DS_C4196537

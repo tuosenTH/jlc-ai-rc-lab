@@ -1,0 +1,6 @@
+* C4085456 RN73R2ETTD2490A10
+* https://jlcpcb.com/partdetail/C4085456
+* 标称电阻，忽略温升与容差
+.subckt DS_C4085456 P N
+R1 P N 249
+.ends DS_C4085456

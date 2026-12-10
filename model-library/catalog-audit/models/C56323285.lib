@@ -1,0 +1,6 @@
+* C56323285 RI1210L1071FT
+* https://jlcpcb.com/partdetail/C56323285
+* 标称电阻，忽略温升与容差
+.subckt DS_C56323285 P N
+R1 P N 1070
+.ends DS_C56323285
