@@ -156,8 +156,10 @@ details.readout pre{padding:0 10px 8px}
 @media(max-width:760px){#benchDock{top:auto;bottom:max(8px,env(safe-area-inset-bottom));right:8px;width:calc(100vw - 16px);max-height:54dvh} body:has(#schematic.bench-wire-pick) #benchDock{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#benchDock{scroll-behavior:auto}}
 
+.param-dialog{width:min(94vw,650px);max-height:88vh;overflow:auto;border:1px solid #577079;border-radius:10px;background:#202a30;color:#e5f1ed;padding:18px;box-sizing:border-box}.param-dialog::backdrop{background:#0b1219b0}.param-dialog h2{margin:0;font-size:19px}.param-dialog p{font-size:13px;line-height:1.4;color:#bdcfc9}.param-dialog label{display:grid;gap:4px;font-size:13px}.param-dialog input{width:100%;padding:6px 8px;box-sizing:border-box;border:1px solid #617781;border-radius:4px;background:#14212a;color:#eff8f4;font-size:14px}.param-dialog small{color:#a9c0be}.param-dialog details{margin:13px 0}.param-dialog summary{cursor:pointer}.param-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px 15px;margin:8px 0}.param-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.param-footer button{padding:7px 12px;border:1px solid #526b75;border-radius:4px;color:#e4f2ef;background:#2b4249;cursor:pointer}.param-footer button[type=submit]{background:#8fd0c0;color:#102829;font-weight:700}.param-dialog .param-error{display:block;color:#ff9e93;margin-top:8px}
+
 </style></head><body><header><div><strong>RC LAB</strong><span>仿真工作台</span><small>ngspice · AC / DC / TRAN</small></div></header><main><h1 class="sr-only">电路仿真工作台</h1>
-<div class="bar" aria-label="工作台工具栏"><button id="toggleNav" type="button" aria-controls="projectPane" aria-expanded="true">工程面板</button><a class="editor-entry" href="/editor">原理图编辑</a><a class="editor-entry" href="/editor/examples#stock-samples">仿真样例</a><button id="pick">导入 .eprj</button><input hidden type="file" id="file" accept=".eprj"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup><optgroup label="进阶有源电路"><option value="30C-active-audio-bandpass">有源音频带通 · 30 件</option><option value="32A-window-comparator">双比较器窗口报警 · 33 件</option><option value="34A-cmos-dual-edge">CMOS 双沿脉冲 · 34 件</option></optgroup></select><button id="demoMissing" type="button">缺模型演示</button><a href="/model-lab" target="_blank" rel="noopener">模型实验室</a><button id="openCAnalysis" type="button">高级分析</button><button id="openDGrapher" type="button">波形与后处理</button><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
+<div class="bar" aria-label="工作台工具栏"><button id="toggleNav" type="button" aria-controls="projectPane" aria-expanded="true">工程面板</button><a class="editor-entry" href="/editor">原理图编辑</a><a class="editor-entry" href="/editor/examples#stock-samples">仿真样例</a><button id="pick">导入工程</button><button id="pickEprj3">导入 .eprj3 文件夹</button><input hidden type="file" id="nativeFolder" webkitdirectory multiple><input hidden type="file" id="file" accept=".eprj,.eprj2,.eprj3"><select id="demo" aria-label="打开样例"><option value="">打开样例…</option><optgroup label="基础样例"><option value="Datasheet-rectifier">缺模型演示 · B0520W</option><option value="Diode-rectifier">二极管 · 半波整流</option><option value="BJT-common-emitter">NPN · 共射放大与开关</option><option value="BJT-switch">NPN · 0–5 V 方波开关</option><option value="BJT-PNP">PNP · 共射放大与开关</option><option value="RC-lowpass">RC 低通 · 100 nF</option><option value="RC-lowpass-200n">RC 低通 · 200 nF</option><option value="RC-highpass">RC 高通</option></optgroup><optgroup label="10 个实体元件"><option value="10A-twin-T-notch">双 T 陷波器</option><option value="10B-envelope-detector">二极管包络检波</option></optgroup><optgroup label="20 个实体元件"><option value="20A-bjt-audio-amplifier">两级共射音频放大器</option><option value="20B-diode-compressor">对称三段二极管软压缩</option></optgroup><optgroup label="30 个实体元件"><option value="30A-bjt-schmitt">三管施密特整形器</option><option value="30B-six-stage-multiplier">六级二极管电容倍压链</option></optgroup><optgroup label="进阶有源电路"><option value="30C-active-audio-bandpass">有源音频带通 · 30 件</option><option value="32A-window-comparator">双比较器窗口报警 · 33 件</option><option value="34A-cmos-dual-edge">CMOS 双沿脉冲 · 34 件</option></optgroup></select><button id="demoMissing" type="button">缺模型演示</button><a href="/model-lab" target="_blank" rel="noopener">模型实验室</a><button id="openCAnalysis" type="button">高级分析</button><button id="openDGrapher" type="button">波形与后处理</button><small id="status" role="status">拖入单页 V2 .eprj 工程，或打开样例</small></div>
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
 <div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><button id="benchOpen" type="button" aria-controls="benchDock" aria-expanded="false">虚拟仪器</button><button id="meterQuickProbe" type="button" title="添加可拖动的电压表笔" disabled>电压表笔</button><button id="meterQuickCurrent" type="button" title="添加可拖到导线或器件引脚的电流表笔" disabled>电流表笔</button><button id="meterJump" type="button" aria-controls="meterPanel" aria-expanded="false" disabled>测量仪表</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><div id="benchSourcePick" role="status" hidden><span id="benchPickWords"></span><button id="benchPickCancel" type="button">取消</button></div><div id="probeHint" role="status" aria-live="polite" hidden></div><div id="meterPickNotice" role="status" hidden><span id="meterPickText"></span><button id="meterCancelPick" type="button">取消选点</button></div><svg id="schematic" aria-label="仿真原理图"></svg></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
@@ -987,6 +989,82 @@ window.addEventListener('keydown',e=>{
 
 
 let editorPaperProject=null,editorPaperView=null,editorRegionProject=null,editorRegionView='',editorHandoffView=null;
+const RCParams=(()=>{
+ let on=false;
+ const node=(type,txt)=>{const el=document.createElement(type);if(txt!=null)el.textContent=txt;return el;};
+ async function rpc(payload){
+  const r=await fetch('/editor/device-params',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'参数服务暂不可用');return j;
+ }
+ const face=v=>v==null?'':String(v);
+ async function open(part,value,overrides,commit,report){
+   if(on)return;on=true;
+   const req={kind:part.kind,model:part.model||part.value,generated:Boolean(part.generated)};
+   try{
+    const spec=await rpc({action:'describe',part:req});
+    const dlg=node('dialog');dlg.className='param-dialog';dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','param-title');
+    const title=node('h2',(part.ref||'元件')+' · 元件参数');title.id='param-title';dlg.append(title,node('p',part.model_label||part.model||part.value||part.kind));
+    if(spec.scope||part.model_scope){const desc=node('p',spec.scope||part.model_scope);desc.className='param-scope';dlg.append(desc);}
+    const form=node('form');dlg.append(form);
+    function field(box,id,label,current,unit,hint){
+     const l=node('label',label+(unit?' / '+unit:''));l.htmlFor=id;
+     const input=node('input');input.type='text';input.id=id;input.value=face(current);input.autocomplete='off';input.spellcheck=false;
+     l.append(input);if(hint){const msg=node('small',hint);l.append(msg);}box.append(l);return input;
+    }
+    let input=null;if(spec.basic)input=field(form,'param-basic',spec.basic.label,value,spec.basic.unit,'例如 2.2k、100n 或 1e-9。');
+    const fields=new Map(),entries=Object.entries(spec.model||{});
+    if(entries.length){
+      const det=node('details');det.open=!input;det.append(node('summary','模型参数（'+entries.length+'）'));
+      const grid=node('div');grid.className='param-grid';det.append(grid);form.append(det);
+      for(const [key,m] of entries){
+       const el=field(grid,'param-model-'+key,m.label,Object.hasOwn(overrides,key)?overrides[key]:m.default,m.unit,'型号默认：'+face(m.default));
+       fields.set(key,{el,base:face(m.default),start:el.value,had:Object.hasOwn(overrides,key)});
+      }
+    }
+    if(!input&&!entries.length)form.append(node('p','此型号目前没有独立可改的仿真参数；接入电路后，可通过供电、负载和输入信号改变工况。'));
+    const footer=node('div');footer.className='param-footer';
+    const cancel=node('button','关闭');cancel.type='button';cancel.onclick=()=>dlg.close();
+    const reset=node('button','恢复型号参数');reset.type='button';reset.hidden=!entries.length;
+    let resetting=false;reset.onclick=()=>{resetting=true;for(const f of fields.values())f.el.value=f.base;};
+    const apply=node('button','应用');apply.type='submit';apply.hidden=!input&&!entries.length;
+    const msg=node('small');msg.className='param-error';msg.setAttribute('role','alert');
+    footer.append(reset,cancel,apply);form.append(footer,msg);
+    form.onsubmit=async e=>{
+      e.preventDefault();msg.textContent='';apply.disabled=true;
+      try{
+       const fieldsOut={};
+       for(const [key,f] of fields){const next=f.el.value.trim();if(next!==f.base.trim()&&next!=='')fieldsOut[key]=next;}
+       const payload={action:'validate',part:req,fields:fieldsOut};if(input)payload.basic=input.value;
+       const data=await rpc(payload);
+       if(!dlg.open)return;
+       await commit(data);dlg.close();
+      }catch(e){msg.textContent=e.message;}
+      finally{apply.disabled=false;}
+    };
+    dlg.addEventListener('close',()=>{dlg.remove();on=false;},{once:true});
+    document.body.append(dlg);dlg.showModal();if(input){input.focus();input.select();}
+    else if(fields.size)fields.values().next().value.el.focus();
+   }catch(e){on=false;report(e.message);}
+ }
+ return {open};
+})();
+
+function openBenchParams(part){
+ const snapshot=graph,el=[...$('values').querySelectorAll('input')].find(x=>x.dataset.part===part.id);
+ RCParams.open(part,el?.value||part.model_setting||part.value,part.sim_params||{},async data=>{
+  if(graph!==snapshot)throw Error('工程已切换，请重新选择元件');
+  if(el&&data.basic!==undefined)el.value=data.basic;
+  part.sim_params=data.fields;clearRun();drawSheet();status('已更新 '+part.ref+' 的仿真参数，重新运行后生效');
+ },msg=>status(msg,true));
+}
+function activeModelOverrides(){
+ return Object.fromEntries((graph?.parts||[]).filter(p=>Object.hasOwn(p,'sim_params')).map(p=>[p.id,p.sim_params]));
+}
+$('schematic').addEventListener('dblclick',e=>{
+ const hit=e.target.closest('[data-part]');if(!hit||!graph)return;
+ const p=graph.parts.find(p=>p.ref===hit.dataset.part);if(!p)return;
+ e.preventDefault();e.stopImmediatePropagation();openBenchParams(p);
+},true);
 function fitSimulationSheet(){editorRegionView='';editorHandoffView=null;drawSheet();}
 function drawWiredSheet(s,g){
  const source=g;
@@ -1079,7 +1157,7 @@ function drawWiredSheet(s,g){
   else if(q.kind==='power'){P(ls,'M '+x+' '+y+' v -13 m -5 5 5 -5 5 5',inkq,1.6);txt(ls,x+7,y-10,name,10,inkq);placed.push([x,y-20,x+85,y]);}
   else {P(ls,'M '+x+' '+y+' l 5 -5 h 6',inkq,1.6);txt(ls,x+12,y-4,name,10,inkq);placed.push([x,y-16,x+11+name.length*6,y]);}
  }
- for(const p of g.parts){let ps=p.pins.map(([x,y])=>[x,-y]),cx=p.x,cy=-p.y,kind=p.kind;const group=mk('g',{'data-part':p.ref});
+ for(const p of g.parts){let ps=p.pins.map(([x,y])=>[x,-y]),cx=p.x,cy=-p.y,kind=p.kind;const group=mk('g',{'data-part':p.ref});mk('rect',{x:cx-10,y:cy-9,width:20,height:18,fill:'transparent','pointer-events':'all',class:'param-part-hit'},group);
    if(kind==='U'||kind==='M'){
       group.setAttribute('data-active-family',p.model_type||kind);
       const by=Object.fromEntries(p.pin_roles.map((r,i)=>[r,ps[i]]));
@@ -1113,7 +1191,7 @@ function drawWiredSheet(s,g){
          P(group,pmos?'M '+(x+12)+' '+y+' l -6 -3 v 6 z':'M '+(x+2)+' '+y+' l 6 -3 v 6 z',ink,1.0,ink);
          parts.push([x-9,y-15,x+19,y+15]);
       }
-   } else if(kind==='Z'){
+   } else if(kind==='Z'||kind==='TERMINAL'||kind==='UNSUPPORTED'){
       const sx=Math.max(16,Math.min(32,Math.max(0,...ps.map(([x])=>Math.abs(x-cx)))-12));
       const sy=Math.max(12,Math.min(90,Math.max(0,...ps.map(([,y])=>Math.abs(y-cy)))));
       mk('rect',{x:cx-sx,y:cy-sy,width:2*sx,height:2*sy,rx:2,fill:paper,stroke:ink},group);
@@ -1206,14 +1284,14 @@ function drawSheet(){
  }
  let [a,b]=pins;if(!a||!b){label(s,p.x,-p.y,p.ref+' ?', '#ffb5a4');continue}
  let dx=b[0]-a[0],dy=a[1]-b[1],len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
- let group=el('g',{transform:'translate('+a[0]+' '+(-a[1])+') rotate('+angle+')',stroke:'#e1e8de','stroke-width':1.4,fill:'#182023'});s.append(group);
+ let group=el('g',{'data-part':p.ref,transform:'translate('+a[0]+' '+(-a[1])+') rotate('+angle+')',stroke:'#e1e8de','stroke-width':1.4,fill:'#182023'});s.append(group);
  const mid=len/2;
  if(p.kind==='R'){line(group,0,0,mid-9,0,'#d4e3d9',1.3);group.append(el('rect',{x:mid-9,y:-3.6,width:18,height:7.2}));line(group,mid+9,0,len,0,'#d4e3d9',1.3)}
  else if(p.kind==='C'){line(group,0,0,mid-2,0,'#d4e3d9');line(group,mid+2,0,len,0,'#d4e3d9');for(let u of [mid-2,mid+2])line(group,u,-7,u,7,'#d4e3d9',1.6)}
  else if(p.kind==='D'){line(group,0,0,mid-5,0,'#d4e3d9');line(group,mid+5,0,len,0,'#d4e3d9');group.append(el('polygon',{points:(mid-5)+',-6 '+(mid+5)+',0 '+(mid-5)+',6'}));line(group,mid+5,-6,mid+5,6,'#d4e3d9',1.4)}
  else if(p.kind==='Q' && p.pins.length===3){
    const [cp,bp,ep]=pins, cx=p.x, cy=-p.y;
-   s.append(el('circle',{cx,cy,r:8,fill:'#243536',stroke:'#8dacaa'}));
+   s.append(el('circle',{'data-part':p.ref,cx,cy,r:8,fill:'#243536',stroke:'#8dacaa'}));
    pins.forEach(([x,y],i)=>{line(s,x,-y,cx+(x-cx)*.27,cy+(-y-cy)*.27,'#d4e3d9',1.2);label(s,x+2,-y+4,['C','B','E'][i],'#a3d6c4',4.5)});
    label(s,cx-5,cy+1.5,p.model_type==='PNP'?'PNP':'NPN','#d4e3d9',4);
    label(s,ep[0]+8,-ep[1],p.ref+' '+p.value,'#dceae7',6);continue
@@ -1255,7 +1333,7 @@ function drawPlot(){
 $('run').onclick=async()=>{
  let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
- try{let t={project:graph.project,values,pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;benchSourcesInto(t);const ms=meterPayload();if(ms.length)t.meters=ms;
+ try{let t={project:graph.project,values,param_overrides:activeModelOverrides(),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;benchSourcesInto(t);const ms=meterPayload();if(ms.length)t.meters=ms;
  let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;meterSuccess(r);benchState.lastResult=r;benchEvent('run',r);
  const changed=graph.parts.filter(p=>p.value!==values[p.id]).map(p=>p.ref+' '+values[p.id]);
  r.name='#'+(++serial)+' '+t.output+' / '+t.input+(changed.length?' · '+changed.slice(0,4).join(' · ')+(changed.length>4?' 等':''):'');if(t.analysis==='ac'){history.push(r);history=history.slice(-2)}else{history=[r];const ch=$('channel');const old=ch.value;ch.replaceChildren(new Option('输入与输出电压','both'));r.channels.slice(2).forEach((v,i)=>ch.add(new Option(v.name+' / '+v.unit,String(i+2))));ch.value=[...ch.options].some(o=>o.value===old)?old:'both'}drawPlot();
@@ -1314,7 +1392,54 @@ function drawSignal(svg){
  $('cursor').textContent='移动到曲线上可查看该点的电压、电流'+(r.analysis==='dc'?'与偏置状态':'');
 
 }
-$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{let f=e.target.files[0];if(f){++demoTicket;loadFile(f,f.name)}e.target.value=''};
+const RCEdaNative=(()=>{
+ const limits={file:20*1024*1024,paths:240}; const ext=/\.(?:eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)$/i;
+ async function encode(f){return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',',2)[1]||'');r.onerror=()=>no(new Error('无法读取 '+f.name));r.readAsDataURL(f);});}
+ async function folder(input){
+   const roots=new Set(), files=[];
+   for(const f of input){
+    const full=f.webkitRelativePath;if(!full||!ext.test(f.name))continue;
+    const [root,...rest]=full.split('/');if(!root||!rest.length)continue;
+    roots.add(root);files.push({path:rest.join('/'),file:f});
+   }
+   if(roots.size!==1)throw Error('请选择包含 .eprj3 的完整嘉立创工程文件夹。');
+   if(!files.some(o=>/^[^/]+\.eprj3$/i.test(o.path)))throw Error('所选目录没有 .eprj3 索引，请选上一级工程文件夹。');
+   if(!files.some(o=>/\.esch2$/i.test(o.path)))throw Error('没有找到 .esch2 原理图。请选择包含 sch 的完整工程。');
+   if(files.length>limits.paths||files.reduce((n,x)=>n+x.file.size,0)>limits.file)throw Error('工程原理图和库文件合计超过 20 MB 或 240 个文件。');
+   const encoded=Object.create(null);
+   for(const {path,file} of files){if(Object.hasOwn(encoded,path))throw Error('文件夹存在重复相对路径。');encoded[path]=await encode(file);}
+   return {name:[...roots][0],files:encoded};
+ }
+ async function post(path,data){
+   const req=data instanceof File?{method:'POST',body:data}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};
+   const r=await fetch(path,req);let j;try{j=await r.json()}catch{throw Error('导入服务未返回有效结果。');}
+   if(!r.ok||j.error)throw Error(j.error||'导入失败');return j;
+ }
+ return {folder,post};
+})();
+
+let nativeImportTicket=0;
+async function loadNative(which,payload,label){
+ const n=++nativeImportTicket;const initialDemo=++demoTicket;status('正在读取 '+label+' …');
+ try{
+  const body=which==='eprj3'?await RCEdaNative.folder(payload):payload;
+  const r=await RCEdaNative.post('/import-native-'+which,body);
+  if(n!==nativeImportTicket||initialDemo!==demoTicket)return;
+  const aliases={input:['IN','VIN','INPUT'],output:['OUT','VOUT','OUTPUT'],ground:['GND','0']};
+ const settings=Object.fromEntries(Object.entries(aliases).flatMap(([k,ns])=>{const n=ns.find(v=>r.nets?.includes(v));return n?[[k,n]]:[];}));
+ const measure=r.importWarnings?.length?'原理图已读入；部分图元或元件模型需要复核。':'原理图已读入，不会修改嘉立创原工程。';
+ await loadFile(null,label,r,{settings,measure});
+ }catch(e){if(n===nativeImportTicket&&initialDemo===demoTicket)status(e.message,true);}
+}
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(/\.eprj3$/i.test(f.name)){status('这个 .eprj3 只是索引。请点「导入 .eprj3 文件夹」，选择包含 sch 的工程目录。',true);return;}
+ if(/\.eprj2$/i.test(f.name)){loadNative('eprj2',f,f.name);return;}
+ ++demoTicket;loadFile(f,f.name);
+};
+$('pickEprj3').onclick=()=>$('nativeFolder').click();
+$('nativeFolder').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loadNative('eprj3',f,(f[0].webkitRelativePath||'嘉立创工程').split('/')[0]);};
+
 $('demoMissing').onclick=()=>{$('demo').value='Datasheet-rectifier';$('demo').dispatchEvent(new Event('change'))};
 $('demo').onchange=async e=>{
  const choice=e.target.value;if(!choice)return;
@@ -1429,7 +1554,7 @@ const benchRegistry=()=>window.RCBenchPlugins.filter(p=>p&&typeof p.id==='string
 const benchNotice=msg=>{$('benchNotice').textContent=msg??'';$('benchNotice').hidden=!msg;};
 function benchDefaults(){
  if(!graph)throw Error('请先打开或导入原理图。');
- const t={project:graph.project,values:Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value])),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};
+ const t={project:graph.project,param_overrides:activeModelOverrides(),values:Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value])),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};
  for(const k of sweepFields)t[k]=$(k).value;
  return benchSourcesInto(t);
 }

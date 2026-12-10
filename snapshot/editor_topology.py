@@ -233,6 +233,9 @@ class Compiler:
             try:magnitude(value,kind)
             except (ValueError, OverflowError):
                 err('invalid-value',r+' 的元件值无效：'+value,'采用正有限数值，例如 10k 或 100nF。')
+        elif kind=='TERMINAL':
+            if not 1<=len(pr)<=64:err('pin-count',r+' 的无源端子引脚数无效','检查来源图纸上的端子。')
+            typ='TERMINAL';scope='无源连接器或测试端子。焊盘之间默认互不相连，不提供激励。'
         elif kind=='Z':
             from stock_devices import registry
             value=(model or value).upper()
@@ -266,6 +269,14 @@ class Compiler:
                 else: typ=CATALOG.get(value,{}).get('type',kind)
         else:
             err('unsupported-model',r+' 类型 '+kind+' 尚未接入求解器','可以继续绘图或导出；进行仿真前请换成支持的模型。')
+        changes=(raw.get('props') or {}).get('simParams')
+        if changes:
+            from device_params import validate_model
+            try:
+                if not hasattr(self,'sim_params'): self.sim_params={}
+                self.sim_params[i,k]=validate_model({'kind':kind,'value':value},changes)
+            except ValueError as e:
+                err('invalid-model-parameter',r+' '+str(e),'重新打开元件参数修改或恢复型号默认。')
         self.parts.append((i,k,r,kind,value,pos,pr,roles,typ,scope,unresolved))
 
     def simxy(self,i,p): return plain((p[0]+self.xyoff[i],-p[1]))
@@ -344,11 +355,12 @@ class Compiler:
                 from stock_devices import registry
                 stock=registry().get(value,{})
                 rec.update(sku=stock.get('sku'),model_label=stock.get('mpn') or stock.get('title') or value, model_setting=getattr(self,'model_values',{}).get((i,k),'') )
+            if (i,k) in getattr(self,'sim_params',{}):rec['sim_params']=self.sim_params[i,k]
             if scope:rec['model_scope']=scope
             parts.append(rec)
             for j,rr in enumerate(roles):
                 rolehits[roots_part[j]].append((kind,rr,i,pr[j][2],r,k,pr[j][3]))
-                if rr=='OUT':drivers[roots_part[j]].append((i,pr[j][2],r,k))
+                if rr=='OUT' and kind!='TERMINAL':drivers[roots_part[j]].append((i,pr[j][2],r,k))
             if kind=='U' and 'VP' in roles and 'VN' in roles and roots_part[roles.index('VP')]==roots_part[roles.index('VN')]:
                 self.report('error','supply-short',r+' 的正负供电脚短接','把 VP 与 VN 接到不同的供电网络。',i,pos,r,k)
             if kind in ('R','C','D') and len(roots_part)==2 and roots_part[0]==roots_part[1]:

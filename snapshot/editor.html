@@ -78,12 +78,15 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 .example-decision{width:min(510px,90vw);max-width:none;padding:22px;border:1px solid #c6d4e2;border-radius:12px;color:#17263a;background:#fff}
 .example-decision::backdrop{background:#14244473}.example-decision h2{margin:0}.example-decision p{margin:8px 0 16px}.example-decision label{display:block;font-weight:600}.example-decision input{width:100%;padding:8px;margin:5px 0 12px}
 .example-decision-actions{display:flex;gap:8px;flex-wrap:wrap}.example-decision-actions button{padding:7px 10px;cursor:pointer}.example-decision-actions [data-action=update]{background:#1d5a88;color:#fff;border:1px solid #154a76;border-radius:5px}
+
+.param-dialog{width:min(94vw,650px);max-height:88vh;overflow:auto;border:1px solid #577079;border-radius:10px;background:#202a30;color:#e5f1ed;padding:18px;box-sizing:border-box}.param-dialog::backdrop{background:#0b1219b0}.param-dialog h2{margin:0;font-size:19px}.param-dialog p{font-size:13px;line-height:1.4;color:#bdcfc9}.param-dialog label{display:grid;gap:4px;font-size:13px}.param-dialog input{width:100%;padding:6px 8px;box-sizing:border-box;border:1px solid #617781;border-radius:4px;background:#14212a;color:#eff8f4;font-size:14px}.param-dialog small{color:#a9c0be}.param-dialog details{margin:13px 0}.param-dialog summary{cursor:pointer}.param-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px 15px;margin:8px 0}.param-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.param-footer button{padding:7px 12px;border:1px solid #526b75;border-radius:4px;color:#e4f2ef;background:#2b4249;cursor:pointer}.param-footer button[type=submit]{background:#8fd0c0;color:#102829;font-weight:700}.param-dialog .param-error{display:block;color:#ff9e93;margin-top:8px}
+
 </style></head>
 <body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
 <main class="ed-main">
 <div class="ed-toolbar" aria-label="工程工具">
 <button id="eNew" type="button">新建空白</button><button id="eDemo" type="button">RC 演示</button><button id="eOpen" type="button">打开工程</button>
-<input id="eFile" type="file" hidden accept=".json,.eprj,.cir,.sp,.spice,.net,text/plain,application/json">
+<button id="eFolderPick" type="button">导入 .eprj3 文件夹</button><input id="eFolder" type="file" webkitdirectory multiple hidden><input id="eFile" type="file" hidden accept=".json,.eprj,.eprj2,.eprj3,.cir,.sp,.spice,.net,text/plain,application/json">
 <button id="eCopy" type="button">导出编辑副本</button><button id="eUndo" type="button">撤销</button><button id="eRedo" type="button">重做</button>
 <button id="eCheck" type="button">电气检查</button><button id="eSim" class="ed-primary" type="button">送入仿真</button><span id="eNotice" role="status">新建空白工程，或打开 RC 演示开始。</span>
 </div>
@@ -878,7 +881,8 @@ function renderChrome(event){
  const found=p.parts.filter(q=>st.selection.includes(q.id));
  if(found.length===1){
   const part=found[0];root.append(h('small',part.kind+' · '+(part.model||'通用器件')));
-  const write=(k,v)=>change((_,p)=>{p.parts.find(z=>z.id===part.id)[k]=v;},'已更新'+(k==='ref'?'位号':'参数'));
+  const paramsButton=h('button','编辑仿真参数');paramsButton.type='button';paramsButton.onclick=()=>quickPart(part.id);root.append(paramsButton);
+  const write=(k,v)=>change((_,p)=>{const item=p.parts.find(z=>z.id===part.id);item[k]=v;if(k==='model'&&item.props)delete item.props.simParams;},'已更新'+(k==='ref'?'位号':'参数'));
   root.append(field('位号',part.ref,v=>write('ref',v)),field('数值',part.value,v=>write('value',v)));
   if(part.kind!=='R'&&part.kind!=='C')root.append(field('型号',part.model,v=>write('model',v)));
   root.append(field('封装',part.props?.package||'',v=>change((_,p)=>{let q=p.parts.find(z=>z.id===part.id);q.props={...q.props,package:v};},'已更新封装')));
@@ -902,10 +906,51 @@ $('eDemo').onclick=()=>{window.RCExampleRecord=null;
  p.junctions=[{x:350,y:140}];p.labels=[{id:'d_i',kind:'port',name:'IN',x:130,y:140},{id:'d_o',kind:'port',name:'OUT',x:440,y:140},{id:'d_g',kind:'ground',name:'GND',x:350,y:280}];
  replace(d,'已打开 RC 低通演示');setTimeout(()=>cv('fit'),0);
 };
+const RCEdaNative=(()=>{
+ const limits={file:20*1024*1024,paths:240}; const ext=/\.(?:eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)$/i;
+ async function encode(f){return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',',2)[1]||'');r.onerror=()=>no(new Error('无法读取 '+f.name));r.readAsDataURL(f);});}
+ async function folder(input){
+   const roots=new Set(), files=[];
+   for(const f of input){
+    const full=f.webkitRelativePath;if(!full||!ext.test(f.name))continue;
+    const [root,...rest]=full.split('/');if(!root||!rest.length)continue;
+    roots.add(root);files.push({path:rest.join('/'),file:f});
+   }
+   if(roots.size!==1)throw Error('请选择包含 .eprj3 的完整嘉立创工程文件夹。');
+   if(!files.some(o=>/^[^/]+\.eprj3$/i.test(o.path)))throw Error('所选目录没有 .eprj3 索引，请选上一级工程文件夹。');
+   if(!files.some(o=>/\.esch2$/i.test(o.path)))throw Error('没有找到 .esch2 原理图。请选择包含 sch 的完整工程。');
+   if(files.length>limits.paths||files.reduce((n,x)=>n+x.file.size,0)>limits.file)throw Error('工程原理图和库文件合计超过 20 MB 或 240 个文件。');
+   const encoded=Object.create(null);
+   for(const {path,file} of files){if(Object.hasOwn(encoded,path))throw Error('文件夹存在重复相对路径。');encoded[path]=await encode(file);}
+   return {name:[...roots][0],files:encoded};
+ }
+ async function post(path,data){
+   const req=data instanceof File?{method:'POST',body:data}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};
+   const r=await fetch(path,req);let j;try{j=await r.json()}catch{throw Error('导入服务未返回有效结果。');}
+   if(!r.ok||j.error)throw Error(j.error||'导入失败');return j;
+ }
+ return {folder,post};
+})();
+
+$('eFolderPick').onclick=()=>$('eFolder').click();
+$('eFolder').onchange=async e=>{
+ const f=[...e.target.files];e.target.value='';if(!f.length)return;
+ const b=$('eFolderPick');b.disabled=true;note('读取 .eprj3 工程文件夹…');
+ try{
+  const body=await RCEdaNative.folder(f);
+  const r=await RCEdaNative.post('/editor/import-eprj3',body);
+  if(replace(r.doc,'已导入 .eprj3 图纸 · 原文件未改动')){window.RCExampleRecord=null;cv('fit');if(r.doc.importWarnings?.length)note('已导入 .eprj3；有 '+r.doc.importWarnings.length+' 条导入提示。请运行电气检查。');}
+ }catch(e){note(e.message,true);}
+ finally{b.disabled=false;}
+};
 $('eOpen').onclick=()=>$('eFile').click();$('eFile').onchange=async e=>{
  const f=e.target.files?.[0];if(!f)return;
- try{if(f.size>8*1024*1024)throw Error('文件最大 8 MB');let r;
- if(/\.eprj$/i.test(f.name))r=await request('/editor/import-eprj',f);
+ try{
+ if(/\.eprj3$/i.test(f.name))throw Error('这个 .eprj3 只是工程索引。请点「导入 .eprj3 文件夹」，选择包含它和 sch 的完整目录。');
+ const newer=/\.eprj2$/i.test(f.name),max=newer?20:8;
+ if(f.size>max*1024*1024)throw Error('文件最大 '+max+' MB');let r;
+ if(newer)r=await RCEdaNative.post('/editor/import-eprj2',f);
+ else if(/\.eprj$/i.test(f.name))r=await request('/editor/import-eprj',f);
  else if(/\.(cir|net|sp|spice)$/i.test(f.name))r=await request('/editor/import-spice',{text:await f.text()});
  else {r=JSON.parse(await f.text());if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(r.doc||r);}
  if(replace(r.doc||r,'已打开 '+f.name+' 的编辑副本')){window.RCExampleRecord=null;setTimeout(()=>cv('fit'),0);}
@@ -928,6 +973,91 @@ $('eCheck').onclick=async()=>{if(checking)return;checking=true;$('eCheck').disab
  try{const r=await request('/editor/validate',{doc});findings(r);note('电气规则检查完成');}catch(e){note(e.message,true);}
  finally{checking=false;$('eCheck').disabled=false;}
 };
+const RCParams=(()=>{
+ let on=false;
+ const node=(type,txt)=>{const el=document.createElement(type);if(txt!=null)el.textContent=txt;return el;};
+ async function rpc(payload){
+  const r=await fetch('/editor/device-params',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'参数服务暂不可用');return j;
+ }
+ const face=v=>v==null?'':String(v);
+ async function open(part,value,overrides,commit,report){
+   if(on)return;on=true;
+   const req={kind:part.kind,model:part.model||part.value,generated:Boolean(part.generated)};
+   try{
+    const spec=await rpc({action:'describe',part:req});
+    const dlg=node('dialog');dlg.className='param-dialog';dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','param-title');
+    const title=node('h2',(part.ref||'元件')+' · 元件参数');title.id='param-title';dlg.append(title,node('p',part.model_label||part.model||part.value||part.kind));
+    if(spec.scope||part.model_scope){const desc=node('p',spec.scope||part.model_scope);desc.className='param-scope';dlg.append(desc);}
+    const form=node('form');dlg.append(form);
+    function field(box,id,label,current,unit,hint){
+     const l=node('label',label+(unit?' / '+unit:''));l.htmlFor=id;
+     const input=node('input');input.type='text';input.id=id;input.value=face(current);input.autocomplete='off';input.spellcheck=false;
+     l.append(input);if(hint){const msg=node('small',hint);l.append(msg);}box.append(l);return input;
+    }
+    let input=null;if(spec.basic)input=field(form,'param-basic',spec.basic.label,value,spec.basic.unit,'例如 2.2k、100n 或 1e-9。');
+    const fields=new Map(),entries=Object.entries(spec.model||{});
+    if(entries.length){
+      const det=node('details');det.open=!input;det.append(node('summary','模型参数（'+entries.length+'）'));
+      const grid=node('div');grid.className='param-grid';det.append(grid);form.append(det);
+      for(const [key,m] of entries){
+       const el=field(grid,'param-model-'+key,m.label,Object.hasOwn(overrides,key)?overrides[key]:m.default,m.unit,'型号默认：'+face(m.default));
+       fields.set(key,{el,base:face(m.default),start:el.value,had:Object.hasOwn(overrides,key)});
+      }
+    }
+    if(!input&&!entries.length)form.append(node('p','此型号目前没有独立可改的仿真参数；接入电路后，可通过供电、负载和输入信号改变工况。'));
+    const footer=node('div');footer.className='param-footer';
+    const cancel=node('button','关闭');cancel.type='button';cancel.onclick=()=>dlg.close();
+    const reset=node('button','恢复型号参数');reset.type='button';reset.hidden=!entries.length;
+    let resetting=false;reset.onclick=()=>{resetting=true;for(const f of fields.values())f.el.value=f.base;};
+    const apply=node('button','应用');apply.type='submit';apply.hidden=!input&&!entries.length;
+    const msg=node('small');msg.className='param-error';msg.setAttribute('role','alert');
+    footer.append(reset,cancel,apply);form.append(footer,msg);
+    form.onsubmit=async e=>{
+      e.preventDefault();msg.textContent='';apply.disabled=true;
+      try{
+       const fieldsOut={};
+       for(const [key,f] of fields){const next=f.el.value.trim();if(next!==f.base.trim()&&next!=='')fieldsOut[key]=next;}
+       const payload={action:'validate',part:req,fields:fieldsOut};if(input)payload.basic=input.value;
+       const data=await rpc(payload);
+       if(!dlg.open)return;
+       await commit(data);dlg.close();
+      }catch(e){msg.textContent=e.message;}
+      finally{apply.disabled=false;}
+    };
+    dlg.addEventListener('close',()=>{dlg.remove();on=false;},{once:true});
+    document.body.append(dlg);dlg.showModal();if(input){input.focus();input.select();}
+    else if(fields.size)fields.values().next().value.el.focus();
+   }catch(e){on=false;report(e.message);}
+ }
+ return {open};
+})();
+
+function quickPart(id){
+ const page=api.page(),part=page.parts.find(x=>x.id===id);if(!part)return;
+ const pid=page.id;
+ RCParams.open(part,part.value,part.props?.simParams||{},async data=>{
+   if(api.page().id!==pid)throw Error('图纸已切换，请重新选择元件');
+   if(!api.page().parts.some(x=>x.id===id))throw Error('元件已不存在');
+   change((_,p)=>{const q=p.parts.find(x=>x.id===id);if(data.basic!==undefined)q.value=data.basic;
+     q.props={...q.props};if(Object.keys(data.fields).length)q.props.simParams=data.fields;else delete q.props.simParams;
+   },'已更新 '+part.ref+' 的仿真参数');
+ },m=>note(m,true));
+}
+// The editor redraws SVG on selection; use the stable part ID across the two clicks.
+let paramDown=null,paramPrevious=null;
+$('eCanvas').addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.ac-part[data-id]');
+ paramDown=g?.dataset.id&&e.button===0&&!e.shiftKey&&!e.ctrlKey&&st.tool==='select'?{id:g.dataset.id,x:e.clientX,y:e.clientY,time:performance.now(),pid:e.pointerId}:null;
+},true);
+$('eCanvas').addEventListener('pointerup',e=>{
+ const d=paramDown;paramDown=null;
+ if(!d||e.pointerId!==d.pid||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||performance.now()-d.time>550){paramPrevious=null;return;}
+ if(paramPrevious?.id===d.id&&d.time-paramPrevious.time<470&&Math.hypot(d.x-paramPrevious.x,d.y-paramPrevious.y)<12){
+   paramPrevious=null;quickPart(d.id);
+ }else paramPrevious=d;
+},true);
+$('eCanvas').addEventListener('pointercancel',()=>{paramDown=paramPrevious=null;},true);
 $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
  const record=window.RCExampleRecord;
  let decision={how:'none'};

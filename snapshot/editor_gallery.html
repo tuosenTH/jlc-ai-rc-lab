@@ -3,8 +3,16 @@
 <title>嘉立创 AI · 专业仿真样例</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#1b2e44;background:#f2f5f8}header{padding:16px 5%;background:#15283e;color:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#d6e9ff}main{max-width:1280px;margin:0 auto;padding:30px clamp(16px,4vw,42px)}h1{font-size:clamp(26px,5vw,39px);margin:0}p{margin:.55em 0;color:#43546b}section{margin:24px 0}h2{margin-bottom:8px}article{background:#fff;border:1px solid #cfd9e4;border-radius:12px;padding:20px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:5px}h3{margin:0;font-size:20px}small{color:#4c647e}details{margin:8px 0 12px}summary{cursor:pointer;font-weight:bold}nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}nav a,.actions a{padding:7px 11px;border-radius:5px;border:1px solid #c5d3e3;color:#164b80;text-decoration:none;background:#eef4fa}.actions a:first-child{background:#174e86;color:#fff;border-color:#174e86}.actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}.fold{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}li{margin:5px 0}a:focus-visible,summary:focus-visible{outline:3px solid #1873d2;outline-offset:2px}.pill{font-family:monospace}
+.stock-samples{background:#fff;padding:20px 24px;border:1px solid #cfd9e4;border-radius:12px;scroll-margin:16px}.stock-samples h2{margin-top:0}.stock-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.stock-controls label{display:grid;gap:4px;font-weight:650;max-width:100%}.stock-controls input,.stock-controls select,.stock-run{font:inherit;padding:7px 10px;border:1px solid #b2c4d6;border-radius:5px;background:#fff;color:#19334b;max-width:100%;min-height:40px}.stock-run{background:#174e86;color:#fff;cursor:pointer}.stock-run:disabled{opacity:.62}.stock-output:not(:empty){margin-top:14px;background:#eff6fb;border-radius:8px;padding:12px}.stock-output svg{display:block;width:min(100%,650px);height:auto}.stock-output dl{display:grid;grid-template-columns:minmax(68px,1fr) 4fr;gap:2px 12px}.stock-output dd{margin:0}#stock-detail h3{margin-top:10px}
+
 </style><header><strong>RC LAB / 测试样例</strong><span><a href="/editor">原理图编辑</a> · <a href="/">仿真工作台</a></span></header>
-<main><h1>专业仿真样例</h1><p>按真实电气元件数分档。每个样例只有一张完整原理图，按功能分区，不分页。每张图给出测点、建议分析和验收参考。打开的是独立副本，可以改元件、拖表笔或导出，不影响原始样例或已有工程。</p><nav id="tiers" aria-label="按元件数定位"></nav><div id="examples" aria-live="polite">正在读取样例…</div></main>
+<main><h1>专业仿真样例</h1><p>按真实电气元件数分档。每个样例只有一张完整原理图，按功能分区，不分页。每张图给出测点、建议分析和验收参考。打开的是独立副本，可以改元件、拖表笔或导出，不影响原始样例或已有工程。</p><section id="stock-samples" class="stock-samples" aria-labelledby="stock-heading">
+<h2 id="stock-heading">立创元件仿真样例</h2><p>按类别筛选，或直接输入 C 料号和型号。每个料号都有预设测试工况，可以直接运行，不需要先搭原理图。</p>
+<div class="stock-controls"><label>按料号或型号搜索<input type="search" placeholder="如 C34846 或 NE555"></label><label>元件类别<select id="stock-category"><option value="">全部类别</option></select></label><label>选择料号<select id="stock-model"></select></label></div>
+<p id="stock-status" role="status">正在读取元件样例…</p><div id="stock-detail"></div>
+</section>
+
+<nav id="tiers" aria-label="按元件数定位"></nav><div id="examples" aria-live="polite">正在读取样例…</div></main>
 <script>
 (()=>{const K='rc-editor-sample-edits-v1',h=(t,s)=>{const x=document.createElement(t);if(s)x.textContent=s;return x;};
 function read(){try{const o=JSON.parse(localStorage.getItem(K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}}
@@ -79,4 +87,73 @@ if(!items.length)grid.textContent='样例正在整理，暂未上线。';
 }
 window.addEventListener('storage',e=>{if(e.key==='rc-editor-sample-edits-v1')main();});
 main().catch(e=>document.getElementById('examples').textContent=e.message);
+</script>
+<script>
+(()=>{'use strict';
+const root=document.querySelector('#stock-samples'), s=(t,v)=>{const x=document.createElement(t);if(v!==undefined)x.textContent=v;return x;};
+const captions={op:'直流工作点',dc:'直流扫描',ac:'交流分析',tran:'瞬态仿真'};
+const fmt=v=>v==null?'不可用':new Intl.NumberFormat('zh-CN',{maximumSignificantDigits:7}).format(v);
+const query=root.querySelector('input'), group=root.querySelector('#stock-category'), item=root.querySelector('#stock-model'), details=root.querySelector('#stock-detail'), status=root.querySelector('#stock-status');
+function field(title,control){const l=s('label',title);l.append(control);return l;}
+async function fetchJSON(url,opts){const r=await fetch(url,opts);const body=await r.json();if(!r.ok||body.error)throw new Error(body.error||'请求失败');return body;}
+function spark(points,axis,name){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 640 190');svg.setAttribute('role','img');svg.setAttribute('aria-label',name+' 仿真波形');
+ const xs=points.map(p=>axis==='frequency'&&p[0]>0?Math.log10(p[0]):p[0]),ys=points.map(p=>p[1]);
+ const lo=Math.min(...ys), hi=Math.max(...ys);
+ const fx=i=>42+(xs[i]-xs[0])/Math.max(1e-30,xs.at(-1)-xs[0])*576,fy=y=>Math.abs(hi-lo)<1e-25?90:157-(y-lo)/(hi-lo)*132;
+ function n(tag,attrs,text){const x=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);if(text!==undefined)x.textContent=text;svg.append(x);}
+ n('path',{d:'M42 20V159H618',stroke:'#a4b1bf',fill:'none'});
+ n('polyline',{points:ys.map((y,i)=>fx(i)+','+fy(y)).join(' '),stroke:'#16658e','stroke-width':2,fill:'none'});
+ n('text',{x:43,y:177,fill:'#455973','font-size':12},fmt(points[0][0]));
+ n('text',{x:618,y:177,fill:'#455973','font-size':12,'text-anchor':'end'},fmt(points.at(-1)[0])+(axis==='frequency'?' Hz':axis==='time'?' s':''));
+ return svg;
+}
+function show(r){
+ details.replaceChildren();if(!r){details.append(s('p','没有匹配料号。试试 C 开头的完整料号、器件型号，或清除类别筛选。'));return;}
+ details.append(s('h3',r.mpn+' · '+r.sku),s('p',r.title+' · '+r.family+(r.package?' · '+r.package:'')),s('p',r.scope));
+ if(r.behavior?.length){const ul=s('ul');r.behavior.forEach(x=>ul.append(s('li',x)));details.append(ul);}
+ const choice=s('select');choice.id='stock-case';r.cases.forEach((c,i)=>choice.add(new Option((i+1)+' · '+c.label+' / '+captions[c.mode],String(i))));
+ const run=s('button','运行仿真');run.type='button';run.className='stock-run';
+ const out=s('div');out.className='stock-output';out.setAttribute('aria-live','polite');
+ const row=s('div');row.className='stock-controls';row.append(field('验证工况',choice),run);details.append(row,out);
+ let request=0;
+ choice.onchange=()=>{request++;out.replaceChildren();run.disabled=false;};
+ run.onclick=async()=>{
+  const n=++request;run.disabled=true;const index=Number(choice.value),c=r.cases[index];
+  out.replaceChildren(s('p','正在运行 ngspice…'));
+  try{
+   const v=await fetchJSON('/editor/stock-samples/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:r.sku,case:index})});
+   if(n!==request)return;
+   out.replaceChildren(s('strong','仿真完成 · '+captions[v.mode]));
+   if(v.points.length>1)out.append(spark(v.points,v.axis,v.trace));
+   if(c.reference!=null)out.append(s('p','该工况的已验证参考值：'+fmt(c.reference)+' '+(c.unit??'')));
+   const dl=s('dl');for(const [name,n] of Object.entries(v.channels)){dl.append(s('dt',name),s('dd',v.mode==='op'?fmt(n.last):'末点 '+fmt(n.last)+' · 最小 '+fmt(n.min)+' · 最大 '+fmt(n.max)));}out.append(dl);
+  }catch(e){if(n===request)out.replaceChildren(s('p','仿真未完成：'+e.message));}
+  finally{if(n===request)run.disabled=false;}
+ };
+}
+async function main(){
+ try {
+  const {items}=await fetchJSON('/editor/stock-samples');
+  const cats=new Map(items.map(r=>[r.category,r.family]));
+  for(const [id,name] of [...cats].sort((a,b)=>a[0]-b[0]))group.add(new Option(name,String(id)));
+  const normalized=x=>String(x).normalize('NFKC').toLowerCase().trim();
+  function render(){
+   const prev=item.value, q=normalized(query.value), category=group.value;
+   const list=items.filter(r=>(!category||String(r.category)===category)&&(!q||[r.sku,r.mpn,r.title,r.family].some(x=>normalized(x).includes(q))));
+   item.replaceChildren(...list.map(r=>new Option(r.sku+' · '+r.mpn,r.sku)));
+   if(list.some(r=>r.sku===prev))item.value=prev;
+   status.textContent=list.length+' / '+items.length+' 个真实料号';
+   show(list.find(r=>r.sku===item.value));
+  }
+  query.oninput=group.onchange=render;
+  item.onchange=()=>show(items.find(r=>r.sku===item.value));
+  const initial=new URLSearchParams(location.search).get('part');if(initial){query.value=initial;root.scrollIntoView();}
+  render();
+ } catch(e){status.textContent='暂时无法读取元件样例：'+e.message;}
+}
+main();
+})();
+
 </script></html>

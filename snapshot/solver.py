@@ -380,7 +380,17 @@ def run(task, *, build_ac_only=False):
     bound_pins={}
     currents=[]
     named_parameters={}
+    from device_params import validate_model,amend_card
+    plan=task.get('param_overrides',{})
+    if not isinstance(plan,dict) or any(k not in {p['id'] for p in graph['parts']} for k in plan):
+        raise ValueError('找不到要修改参数的元件')
     for i,p in enumerate(graph['parts']):
+        if p['id'] in plan:
+            # Browser-side changes override only this instance, never the cached graph.
+            p={**p,'sim_params':validate_model(p,plan[p['id']])}
+        elif p.get('sim_params'):
+            p={**p,'sim_params':validate_model(p,p['sim_params'])}
+        overrides=p.get('sim_params') or {}
         kind=p['kind']; pins=p['nets']
         physical_order=list(range(len(pins)))
         if p.get('pending_roles'):
@@ -391,6 +401,10 @@ def run(task, *, build_ac_only=False):
             physical_order=[mapping.index(role) for role in required]
             pins=[pins[j] for j in physical_order]
         bound_pins[p['id']]=pins
+        if kind=='TERMINAL':
+            if any(k[0]==p['id'] for k in probes):
+                raise ValueError(p['ref']+' 是无源外部端子，不会自行产生电流；请改测导线或外接负载。')
+            continue
         spice_id=kind+str(i+1)
         if kind in ('R','C'):
             try: value=magnitude(task.get('values',{}).get(p['id'],p['value']),kind)
@@ -400,15 +414,16 @@ def run(task, *, build_ac_only=False):
             model=p['value']
             generated=p.get('generated')
             if not generated and model_kind(model)!=kind: raise ValueError('模型未验证 '+model)
-            if model not in models:
+            variant=(model,tuple(sorted(overrides.items()))) if overrides else model
+            if variant not in models:
                 source=generated['native'] if generated else (CATALOG[model]['card'] if model in CATALOG else (Path(__file__).parent/'models'/(model+'.lib')).read_text('latin1').splitlines())
                 card=[line for line in source if line.lower().split()[:1]==['.model'] or line.startswith('+')]
                 # Separate instances of differently sourced models with the same vendor identifier.
                 identifier='DEV'+str(len(models)+1)
                 card[0]='.model '+identifier+' '+card[0].split(None,2)[2]
-                models[model]=card
-                named_parameters[model]=identifier
-            parameters=named_parameters[model]
+                models[variant]=amend_card(card,overrides)
+                named_parameters[variant]=identifier
+            parameters=named_parameters[variant]
             for param in ([] if kind=='D' else ['ic','ib']):
                 currents.append((p['ref']+'.'+param.upper(),'@'+spice_id.lower()+'['+param+']'))
         elif kind in ('U','M'):
@@ -418,7 +433,12 @@ def run(task, *, build_ac_only=False):
             if len(pins)!=len(EDUCATIONAL_MODELS[model][2]):
                 raise ValueError(p['ref']+' 引脚数量与教学模型不匹配')
             name,card=TEACHING_DECKS[model]
-            models[model]=card
+            if overrides and kind=='M':
+                name='MOSINST'+str(i+1)
+                ch=list(card)
+                ch[0]=re.sub(r'(?i)^([.]model)\s+\S+',lambda m:m[1]+' '+name,ch[0],count=1)
+                models[name]=amend_card(ch,overrides)
+            else: models[model]=card
             if kind=='U':
                 # This first powered workflow intentionally has one explicit positive source.
                 _,_,vp,vn,_=pins

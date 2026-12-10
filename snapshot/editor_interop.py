@@ -243,6 +243,7 @@ def _netlist(doc,g,sub):
     out=[];inst=set();decks={}
     for i,p in enumerate(g['parts']):
         k=p['kind'];r=str(p['ref']);m=p.get('value','')
+        if k=='TERMINAL':continue
         if k not in ROLES or len(p['nets'])!=len(ROLES[k]):raise ValueError(r+' 不支持网表导出')
         pref='X' if k=='U' else k
         candidate='X'+r if k=='U' else r
@@ -276,6 +277,8 @@ def report(doc,kind):
     def prop(p,key):return source(p).get('props',{}).get(key,'')
     def cap(p):return prop(p,'package') or ('无实体封装' if p.get('value') in TEACHING_DECKS else '未指定')
     if kind in ('netlist','subckt'):
+        if any(p.get('sim_params') for p in parts):
+            raise ValueError('此 SPICE 导出暂不支持逐元件模型覆盖；请保留 .rceda.json，或在仿真后查看实际 SPICE 网表。')
         body=_netlist(doc,g,kind=='subckt');ext='cir' if kind=='netlist' else 'lib';mime='text/plain;charset=utf-8'
     elif kind=='stats':
         stats={'工程':doc['name'],'图纸数':len(pages),'展开后元件数':len(parts),'电气网络数':len(g['nets']),'源图纸导线段数':sum(len(pg['wires']) for pg in pages),'展开后电气导线段数':len(g['wires']),'总引脚数':sum(len(p['nets']) for p in parts),'按器件类型':dict(Counter(p['kind'] for p in parts)),'ERC':dict(Counter(x['severity'] for x in g.get('erc',[])))}

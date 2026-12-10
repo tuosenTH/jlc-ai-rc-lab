@@ -93,7 +93,35 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
             raw=self.rfile.read(size)
             with post_lock:
-                if self.path=='/editor/stock-samples/run':
+                if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
+                    from native_eda import import_native
+                    which=self.path[-5:]
+                    doc=import_native(which,raw)
+                    if self.path.startswith('/editor/'):
+                        result={'doc':doc}
+                    else:
+                        from editor_topology import compile_document
+                        graph=compile_document(doc)
+                        graph['editorPageNames']={p['id']:p['name'] for p in doc['pages']}
+                        if len(doc['pages'])==1:
+                            page=doc['pages'][0]
+                            graph['editorDrawing']={k:page.get(k,[]) for k in ('labels','notes','junctions')}
+                        graph['source_sha256']=hashlib.sha256(raw).hexdigest()
+                        key=secrets.token_urlsafe(16);projects[key]=graph
+                        if len(projects)>16:projects.popitem(last=False)
+                        result={'project':key,**graph}
+                elif self.path=='/editor/device-params':
+                    from device_params import describe,validate_model,validate_value
+                    if len(raw)>16384:raise ValueError('元件参数请求超过限制')
+                    t=json.loads(raw)
+                    if not isinstance(t,dict) or not isinstance(t.get('part'),dict):raise ValueError('元件描述无效')
+                    part=t['part']
+                    if t.get('action')=='describe':result=describe(part)
+                    elif t.get('action')=='validate':
+                        result={'fields':validate_model(part,t.get('fields'))}
+                        if 'basic' in t:result['basic']=validate_value(part,t['basic'])
+                    else:raise ValueError('参数请求操作无效')
+                elif self.path=='/editor/stock-samples/run':
                     if len(raw)>512:raise ValueError('只接受料号和工况编号')
                     sample=json.loads(raw)
                     if not isinstance(sample,dict) or set(sample)!={'sku','case'}:raise ValueError('只接受料号和工况编号')
