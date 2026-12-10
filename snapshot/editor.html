@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC LAB · 原理图编辑器</title><style>*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#14191c;color:#dbe7e3;font:13px/1.52 "Segoe UI","Microsoft YaHei",sans-serif}a{color:#9edbc7}
+.ed-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;background:#1b2125;border-bottom:1px solid #39484b}
+.ed-head div{display:flex;gap:11px;align-items:baseline}.ed-head b{font:700 16px Consolas,monospace;color:#91ddc4}.ed-head strong{font-size:13px}
+small{color:#acbfbb}.ed-main{padding:0 10px 15px}
+.ed-toolbar,.ed-canvas-tools{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:7px 8px;background:#20282c;border-bottom:1px solid #35454a}
+.ed-toolbar{margin:0 -10px 9px;padding:7px 10px}.ed-toolbar span{margin-left:auto;color:#abc5bf;font-size:12px}.ed-toolbar span.danger{color:#ffac9d}
+button,input,select,textarea{font:inherit;color:#e2ece8;background:#253034;border:1px solid #455b5d;border-radius:4px;padding:5px 8px}
+button:not(:disabled){cursor:pointer}button:hover:not(:disabled){border-color:#92cbb9;background:#2c4141}button:disabled{opacity:.45}
+button.ed-primary{background:#93dfc6;color:#142c25;border-color:transparent;font-weight:750}
+button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
+.ed-work{display:grid;grid-template-columns:minmax(168px,218px) minmax(0,1fr) minmax(230px,290px);gap:8px;align-items:start}
+.ed-dock,.ed-central{border:1px solid #39484b;border-radius:5px;background:#1b2327;min-width:0;overflow:hidden}.ed-dock{padding:7px;max-height:calc(100dvh - 108px);overflow:auto}
+.ed-central h1,.ed-central h2,.ed-inspector h3{font-weight:650;font-size:13px;margin:0}.ed-panel-heading{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 9px;background:#242d32;border-bottom:1px solid #35454a}
+.ed-canvas-tools{padding:5px 8px}.ed-canvas-tools button,.ed-canvas-tools select{font-size:12px}.ed-inline{display:flex;align-items:center;gap:5px}
+#eCanvas{background:#182023;min-height:clamp(420px,63dvh,740px);position:relative;overflow:hidden}
+#eCanvas>svg{display:block;width:100%;height:clamp(420px,63dvh,740px)}
+.ed-canvas-foot{padding:4px 8px;font-size:11px;color:#9bb6b0;background:#222c30;border-top:1px solid #39484b}
+.ed-find-card{border-top:1px solid #39484b}.ed-find-card #eFindings{padding:8px;max-height:220px;overflow:auto}#eFindings[data-stale=true]{opacity:.68}
+.finding{display:block;margin:3px 0;text-align:left;width:100%}
+.ed-inspector{border-top:1px solid #39484b;margin-top:10px;padding:6px 3px}
+.ed-inspector label{display:block;margin:7px 0;color:#afc5bf}.ed-inspector input{display:block;width:100%}.ed-inspector small{overflow-wrap:anywhere}
+@media(max-width:1100px){.ed-work{grid-template-columns:178px minmax(0,1fr) 226px}}
+@media(max-width:820px){.ed-work{grid-template-columns:minmax(0,1fr) 220px}.ed-work>#eProjects{grid-column:1/-1;max-height:260px}}
+@media(max-width:600px){.ed-work{display:flex;flex-direction:column}.ed-work>*{width:100%}.ed-dock{max-height:480px}.ed-toolbar span{width:100%;margin:0}.ed-head small{display:none}}
+
+
+/* Isolated styles, inherits host size. */
+.ac-host{min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#101821;color:#dae6ed}
+.ac-editor{flex:1;position:relative;min-height:230px;min-width:0;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;background:var(--ac-bg,#111a24)}
+.ac-sheet{display:block;flex:1;width:100%;min-height:0;outline:none;user-select:none;-webkit-user-select:none;touch-action:none;color:#cad9e6}
+.ac-sheet:focus-visible{outline:1px solid #559aa9;outline-offset:-2px}
+.ac-dot{fill:#435766}.ac-body,.ac-label,.ac-bus-link,.ac-nc{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.ac-part{color:#d8e4eb;cursor:move}.ac-body rect,.ac-body ellipse,.ac-body circle{fill:var(--ac-bg,#111a24)}
+.ac-sheet text{font-family:ui-monospace,Consolas,"Microsoft YaHei",sans-serif;stroke:none;fill:currentColor}
+.ac-sheet .ac-ref,.ac-sheet .ac-value,.ac-sheet .ac-pin-id,.ac-sheet .ac-bus-name,.ac-label text{paint-order:stroke;stroke:var(--ac-bg,#111a24);stroke-width:2.3px;stroke-linejoin:round}
+.ac-sheet .ac-ref{font-weight:650;font-size:10px;color:#d6e3eb}.ac-sheet .ac-value{font-size:8px;color:#89a1b4}.ac-sheet .ac-pin-id,.ac-sheet .ac-mini{font-size:6.8px;color:#a2bbca}.ac-sheet .ac-note{font-size:12px;fill:#e0c990;cursor:move}
+.ac-wire .ac-ink{stroke:#67cdbc;stroke-width:1.7;stroke-linecap:round;pointer-events:none}.ac-bus .ac-ink{stroke:#8aaae9;stroke-width:4;stroke-linecap:round;pointer-events:none}
+.ac-bus-name{font-size:9px;color:#a3bcee}.ac-wire-hit{stroke:transparent;fill:none;stroke-width:11;pointer-events:stroke;vector-effect:non-scaling-stroke}.ac-pin-hit,.ac-part-hit{fill:transparent;stroke:none;pointer-events:all}.ac-pin{fill:var(--ac-bg,#111a24);stroke:#96c9c2;stroke-width:1;pointer-events:none}.ac-junction{fill:#86dfc9}.ac-label{color:#a0d7ca;cursor:move}.ac-label text{font-size:9px;font-weight:650}.ac-bus-link{stroke:#8daaec;stroke-width:2;stroke-dasharray:3 2}.ac-nc{stroke:#ffb09a;stroke-width:1.7}
+.ac-selected .ac-part-hit{fill:#34b79c12;stroke:#65e7ce;stroke-width:1;stroke-dasharray:3 2}.ac-selected .ac-ink{stroke:#ffd477}.ac-label.ac-selected,.ac-sheet .ac-note.ac-selected{color:#ffd072;fill:#ffd072}.ac-junction.ac-selected{fill:#ffcd6f}
+.ac-sheet:not([data-tool=select]){cursor:crosshair}.ac-sheet:not([data-tool=select]) *{cursor:inherit}.ac-sheet.ac-panning,.ac-sheet.ac-panning *{cursor:grabbing!important}.ac-sheet[data-tool=pan]{cursor:grab}
+.ac-target{stroke:#ffca65;stroke-width:1.7;fill:#ffcb5a28}.ac-box{fill:#56e2bf1e;stroke:#5dd1b6;stroke-width:1;stroke-dasharray:4 3}.ac-draft{stroke:#ffd483;stroke-width:1.8;fill:none;stroke-dasharray:6 3}.ac-ghost{opacity:.65}
+.ac-footer{min-height:22px;padding:3px 10px;color:#9bb0c3;border-top:1px solid #2a3947;display:flex;justify-content:space-between;gap:8px;align-items:center;font:11px/1.35 system-ui,"Microsoft YaHei",sans-serif;background:#111b25}.ac-footer span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ac-nav{position:absolute;bottom:36px;right:10px;border:1px solid #334452;background:#17232eef;border-radius:7px;display:flex;align-items:center;box-shadow:0 2px 8px #0003}.ac-nav button{border:0;padding:0;min-width:28px;height:28px;cursor:pointer;font:16px/1 system-ui;background:transparent;color:#cee0e7}.ac-nav button:hover{background:#294151}.ac-nav span{font-size:10px;width:36px;text-align:center;color:#9bb4c7;font-variant-numeric:tabular-nums}
+
+.ac-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b4c8d1;margin-left:auto}.ac-footer span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ac-footer span:last-child{margin-left:6px}
+
+.prj-desk{--pr-fg:#23344a;--pr-muted:#5a6b7e;--pr-border:#ced9e3;--pr-accent:#176c7b;--pr-light:#edf6f7;display:block;min-width:0;padding:.75rem;color:var(--pr-fg);background:#f7fafc;font:13px/1.45 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}.prj-desk *{box-sizing:border-box}.prj-head,.prj-tabs,.prj-row,.prj-actions{display:flex;align-items:center;gap:.3rem}.prj-head{margin:0 0 .6rem;gap:.5rem}.prj-head strong{font-size:1rem;letter-spacing:.02em}.prj-kicker,.prj-badge{font-size:10px;font-weight:700;letter-spacing:.07em;padding:.14rem .35rem;border-radius:3px;color:var(--pr-accent);background:#deeff0}.prj-tabs{gap:0;border:1px solid var(--pr-border);border-radius:5px;overflow:hidden;background:white;margin-bottom:.6rem}.prj-desk .prj-btn{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-width:0;height:auto;min-height:25px;line-height:1.4;margin:0;padding:.18rem .45rem;font:inherit;font-size:12px;white-space:normal;overflow-wrap:anywhere;color:var(--pr-fg);border:1px solid var(--pr-border);border-radius:4px;background:#fff;cursor:pointer;box-shadow:none}.prj-desk .prj-btn:hover:not(:disabled){background:#e8f2f4;border-color:#5599a2}.prj-desk .prj-btn:disabled{cursor:not-allowed;opacity:.48}.prj-desk .prj-primary,.prj-tabs>.prj-btn.prj-active{border-color:var(--pr-accent);background:var(--pr-accent);color:#fff}.prj-desk .prj-primary:hover:not(:disabled),.prj-tabs>.prj-btn.prj-active:hover{background:#125963;color:#fff}.prj-tabs>.prj-btn{flex:1;border:0;border-radius:0;min-height:28px;padding:.2rem .05rem;font-weight:600;white-space:nowrap}.prj-btn:focus-visible,.prj-input:focus-visible{outline:2px solid #179cab;outline-offset:1px}.prj-body{display:grid;gap:.55rem;min-width:0}.prj-group{min-width:0;margin:0;padding:.55rem .6rem;border:1px solid var(--pr-border);border-radius:5px;background:white}.prj-group-title{margin:0 0 .3rem;font:700 13px/1.4 inherit;font-size:13px}.prj-hint,.prj-note{font-size:12px;line-height:1.5;color:var(--pr-muted);margin:.25rem 0}.prj-actions{flex-wrap:wrap}.prj-page,.prj-entry{padding:.34rem 0;margin:.15rem 0;display:flex;align-items:center;justify-content:space-between;gap:.35rem;border-top:1px solid #e8edf1}.prj-page{display:grid;grid-template-columns:minmax(0,1fr) max-content}.prj-page>.prj-btn:first-child{justify-content:flex-start;text-align:left;border:0;background:transparent;min-height:25px}.prj-page>.prj-actions{grid-column:1 / -1}.prj-page.prj-current>.prj-btn:first-child{font-weight:700;color:var(--pr-accent);background:var(--pr-light);border-left:2px solid var(--pr-accent)}.prj-page small,.prj-entry-copy small{color:var(--pr-muted);font-size:10px}.prj-entry-copy{min-width:0}.prj-entry-copy strong,.prj-entry-copy small{display:block}.prj-entry-copy strong{font-weight:600;font-size:12px}.prj-entry>.prj-actions{flex-shrink:0;max-width:60%}.prj-form,.prj-confirm,.prj-titlecard{padding:.45rem;margin:.45rem 0 .1rem;border-radius:4px;background:var(--pr-light);border:1px solid #cfdee2}.prj-form,.prj-confirm{display:grid;gap:.35rem}.prj-confirm p,.prj-titlecard p{margin:0}.prj-titlecard{background:#f5f8fa; margin-bottom:.45rem}.prj-titlecard strong,.prj-titlecard small{display:block}.prj-titlecard small{font-size:10px;color:var(--pr-muted)}.prj-titlecard strong{font-size:15px}.prj-field{display:grid;gap:.2rem;min-width:0;width:100%;margin:0;font-size:12px;font-weight:500}.prj-row>.prj-field{flex:1}.prj-desk .prj-input{width:100%;min-width:0;max-width:100%;border:1px solid #b7c8d4;border-radius:4px;background:white;color:var(--pr-fg);padding:.23rem .38rem;font:13px/1.4 inherit;min-height:27px}.prj-desk textarea.prj-input{resize:vertical;min-height:50px}.prj-results{max-height:40vh;overflow:auto;overscroll-behavior:contain}.prj-status{font-size:12px;color:var(--pr-accent);margin-top:.4rem;min-height:1.3em}.prj-status.prj-error{color:#a52635}.prj-file[hidden]{display:none!important}
+
+/* Scoped to the design-tools dock; never changes the canvas or the bench background. */
+.ai-interop{display:block;min-width:0;font:12px/1.45 system-ui,"Microsoft YaHei",sans-serif;color:#24394c}
+.ai-interop .ai-nav,.ai-interop .ai-row{display:flex;align-items:center;gap:5px;min-width:0}
+.ai-interop .ai-nav{border-bottom:1px solid #d3e0e7;padding-bottom:6px;margin-bottom:8px;flex-wrap:wrap}
+.ai-interop .ai-nav button[aria-pressed=true]{color:#0d596e;background:#e7f3f6;border-color:#7eb7c1}
+.ai-interop .ai-pane{display:grid;gap:7px}
+.ai-interop button,.ai-interop input,.ai-interop select,.ai-interop textarea{font:inherit;min-width:0;box-sizing:border-box}
+.ai-interop input:not([type=file]),.ai-interop select,.ai-interop textarea{padding:4px 6px;border:1px solid #becfd7;border-radius:4px;color:#17384b;background:#fff;width:100%}
+.ai-interop input:focus-visible,.ai-interop button:focus-visible,.ai-interop select:focus-visible{outline:2px solid #2489a1;outline-offset:1px}
+.ai-interop button{white-space:normal;min-height:27px;padding:3px 7px;line-height:1.3;cursor:pointer;color:#194e64;background:#f7fbfc;border:1px solid #bdcfd7;border-radius:4px}
+.ai-interop button:hover{background:#e8f3f6}.ai-interop button.ai-primary{color:#fff;background:#116a7d;border-color:#116a7d}
+.ai-interop .ai-row>input[type=search]{flex:2 1 62%;width:64%}.ai-interop .ai-row>select{flex:1 1 38%;width:36%}
+.ai-interop .ai-list{height:97px}.ai-interop .ai-list option{padding:2px 3px}
+.ai-interop .ai-card,.ai-interop .ai-more{border:1px solid #d1dee4;background:#f6fafb;border-radius:5px;padding:7px;display:grid;gap:5px}
+.ai-interop .ai-more{display:block}.ai-interop .ai-more summary{cursor:pointer;color:#245366;font-weight:600}
+.ai-interop .ai-more[open]>:not(summary){margin-top:6px}.ai-interop .ai-entry{justify-content:flex-end}.ai-interop .ai-entry>span{margin-right:auto}
+.ai-interop .ai-meta,.ai-interop small{font-size:11px;color:#4e6879;display:block;overflow-wrap:anywhere}
+.ai-interop .ai-wrap{flex-wrap:wrap}.ai-interop .ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ai-interop .ai-field{display:grid;gap:2px;min-width:0;font-size:11px}
+.ai-interop .ai-pins{display:grid;align-items:center;grid-template-columns:minmax(28px,.75fr) minmax(45px,1.25fr) minmax(36px,.9fr) minmax(36px,.9fr);gap:3px}
+.ai-interop .ai-symbol{border:1px solid #d6e4e9;border-radius:4px;background:white;color:#245064}
+.ai-interop .ai-symbol svg{width:100%;height:96px;display:block}
+.ai-interop .ai-file{width:55%}.ai-interop .ai-status{color:#07685f;min-height:0;font-size:11px;overflow-wrap:anywhere;margin-top:4px}
+.ai-interop .ai-status.bad{color:#a13232}.ai-interop .ai-import-preview p{margin:2px 0 4px}
+
+.ai-interop .ai-footprint{background:#18464a;border-radius:4px;padding:5px}.ai-interop .ai-footprint svg{display:block;width:100%;height:77px}
+</style></head>
+<body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
+<main class="ed-main">
+<div class="ed-toolbar" aria-label="工程工具">
+<button id="eNew" type="button">新建空白</button><button id="eDemo" type="button">RC 演示</button><button id="eOpen" type="button">打开工程</button>
+<input id="eFile" type="file" hidden accept=".json,.eprj,.cir,.sp,.spice,.net,text/plain,application/json">
+<button id="eCopy" type="button">导出编辑副本</button><button id="eUndo" type="button">撤销</button><button id="eRedo" type="button">重做</button>
+<button id="eCheck" type="button">电气检查</button><button id="eSim" class="ed-primary" type="button">送入仿真</button><span id="eNotice" role="status">新建空白工程，或打开 RC 演示开始。</span>
+</div>
+<div class="ed-work">
+<aside class="ed-dock" id="eProjects" aria-label="工程与图纸"></aside>
+<section class="ed-central">
+<div class="ed-panel-heading"><h1 id="eDocTitle">未命名工程</h1><small id="eCount"></small></div>
+<div class="ed-canvas-tools"><label class="ed-inline">画图工具<select id="eTool" aria-label="画图工具">
+<option value="select">选择 / 移动</option><option value="wire">绘制导线</option><option value="autoWire">两点辅助连线</option><option value="junction">接点</option><option value="net">网络标签</option><option value="ground">参考地</option><option value="power">电源网名</option><option value="port">跨页端口</option><option value="bus">总线</option><option value="busTap">总线引出</option><option value="text">注释</option><option value="nc">标记不接</option><option value="erase">擦除</option><option value="place">放置所选元件</option>
+</select></label><button id="eRotate" type="button">旋转</button><button id="eMirror" type="button">镜像</button><button id="eDelete" type="button">删除</button><button id="eAutoRoute" type="button" title="用正交线连接所选的两个元件端口">辅助接线</button><button id="eFit" type="button">适合画布</button></div>
+<div id="eCanvas" aria-label="原理图画布"></div>
+<div class="ed-canvas-foot">默认 10 单位网格 · 放大后可精细布线 · 全程编辑副本，不改原工程</div>
+<section class="ed-find-card"><div class="ed-panel-heading"><h2>电气规则检查</h2><small id="eErcSummary">尚未运行</small></div><div id="eFindings"><small>完成连线后，点击「电气检查」。选择报告中的项目可定位。</small></div></section>
+</section>
+<aside class="ed-dock"><section id="eLibrary" aria-label="元件库与文件工具"></section><section id="eInspector" class="ed-inspector" aria-label="选中对象属性"></section></aside>
+</div>
+</main>
+<script>
+window.RCEditorModules=[];
+/* RC Lab | SVG schematic editor, local assets only. */
+(function (global) {
+'use strict';
+const NS='http://www.w3.org/2000/svg', G=10;
+const snap=n=>Math.round(n/G)*G, grid=p=>[snap(p[0]),snap(p[1])], key=p=>p[0]+','+p[1], eq=(a,b)=>!!(a&&b&&a[0]===b[0]&&a[1]===b[1]), xy=o=>[+o.x,+o.y], cp=o=>JSON.parse(JSON.stringify(o)), dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function pin(p,i){let x=(i.dx||0)*(p.mirror?-1:1),y=i.dy||0;switch(((+p.rotation||0)%360+360)%360){case 90:[x,y]=[-y,x];break;case 180:x=-x;y=-y;break;case 270:[x,y]=[y,-x];}return [p.x+x,p.y+y]}
+function on(p,w){const [x,y]=p,[a,b]=[w.a,w.b];return (b[0]-a[0])*(y-a[1])===(b[1]-a[1])*(x-a[0])&&x>=Math.min(a[0],b[0])&&x<=Math.max(a[0],b[0])&&y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1])}
+function proj(p,w){let a=w.a,b=w.b,v=[b[0]-a[0],b[1]-a[1]],f=Math.max(0,Math.min(1,((p[0]-a[0])*v[0]+(p[1]-a[1])*v[1])/(v[0]*v[0]+v[1]*v[1]||1)));return [a[0]+v[0]*f,a[1]+v[1]*f]}
+function compact(points){let out=[];for(const p of points){if(eq(out.at(-1),p))continue;while(out.length>=2&&on(out.at(-1),{a:out.at(-2),b:p}))out.pop();out.push(p)}return out}
+function elbow(a,b,vertical=false){return compact([a,vertical?[a[0],b[1]]:[b[0],a[1]],b])}
+function pins(page){return page.parts.flatMap(p=>(p.pins||[]).map(i=>({point:pin(p,i),part:p,pin:i})))}
+function splitAt(page,q,id,only){let newer=[];for(const w of page.wires){if((!only||only===w.id)&&on(q,w)&&!eq(w.a,q)&&!eq(w.b,q)){newer.push({id:id('w'),a:q.slice(),b:w.b.slice()});w.b=q.slice()}}page.wires.push(...newer)}
+function arms(pg,q){let n=0;for(const w of pg.wires)if(on(q,w))n+=eq(w.a,q)||eq(w.b,q)?1:2;return n+pins(pg).filter(v=>eq(v.point,q)).length}
+function mark(pg,q,id){splitAt(pg,q,id);if(arms(pg,q)>=3&&!pg.junctions.some(j=>eq(xy(j),q)))pg.junctions.push({x:q[0],y:q[1]})}
+function cleanup(pg){const seen=new Set;pg.wires=pg.wires.filter(w=>{let k=[key(w.a),key(w.b)].sort().join(';');if(eq(w.a,w.b)||seen.has(k))return false;seen.add(k);return true});const js=new Set;pg.junctions=pg.junctions.filter(j=>{let p=xy(j),k=key(p);if(js.has(k)||arms(pg,p)<3)return false;js.add(k);return true})}
+function makePath(pg,points,id){const path=compact(points);if(path.length<2)return;const anchors=[path[0],path.at(-1)];anchors.forEach(q=>splitAt(pg,q,id));const oldEnds=pg.wires.flatMap(w=>[w.a,w.b]).concat(pins(pg).map(o=>o.point),pg.labels.map(xy),pg.junctions.map(xy));let touched=new Map;
+ for(let i=1;i<path.length;i++){let a=path[i-1],b=path[i],seg={a,b};let m=new Map([a,b,...oldEnds.filter(q=>on(q,seg))].map(q=>[key(q),q]));let pts=[...m.values()].sort((l,r)=>dist(a,l)-dist(a,r));for(const q of pts)touched.set(key(q),q);for(let k=1;k<pts.length;k++)pg.wires.push({id:id('w'),a:pts[k-1].slice(),b:pts[k].slice()})}
+ cleanup(pg);for(const q of touched.values())if(arms(pg,q)>=3)mark(pg,q,id);cleanup(pg)}
+function autoJoin(pg,parts,id){for(const p of parts)for(const i of p.pins||[]){let q=pin(p,i);if(pg.wires.some(w=>on(q,w)))mark(pg,q,id)}cleanup(pg)}
+function stretch(pg,previous,changed,id){let moved=new Map, anchors=new Map, stationary=new Set(pins(pg).filter(o=>!changed.has(o.part.id)).map(o=>key(o.point)));for(let l of pg.labels)stationary.add(key(xy(l)));
+ for(const p of pg.parts.filter(p=>changed.has(p.id))){const orig=previous.get(p.id);if(!orig)continue;for(const op of orig.pins||[]){let np=p.pins.find(i=>String(i.id)===String(op.id));if(!np)continue;const before=pin(orig,op),after=pin(p,np),k=key(before);if(eq(before,after)){stationary.add(k);continue}anchors.set(k,before);const list=moved.get(k)||[];list.push(after);moved.set(k,list)}}
+ for(const [k,before] of anchors){if(pg.wires.some(w=>on(before,w)&&!eq(w.a,before)&&!eq(w.b,before)))splitAt(pg,before,id)}
+ const keep=new Set;for(const [k,old] of anchors){let degree=pg.wires.filter(w=>eq(w.a,old)||eq(w.b,old)).length, ends=moved.get(k);if(stationary.has(k)||degree>1||ends.some(p=>!eq(p,ends[0])))keep.add(k)}
+ const jobs=[];pg.wires=pg.wires.filter(w=>{let a=(!keep.has(key(w.a))&&moved.get(key(w.a))?.[0])||w.a,b=(!keep.has(key(w.b))&&moved.get(key(w.b))?.[0])||w.b;if(eq(a,w.a)&&eq(b,w.b))return true;
+ // Preserve the approach to the stationary end when stretching a single orthogonal segment.
+ let vertical=w.a[0]===w.b[0];if(eq(b,w.b)&&!eq(a,w.a))vertical=!vertical;jobs.push(elbow(a,b,vertical));return false});
+ for(const k of keep)for(const dest of moved.get(k))if(!eq(anchors.get(k),dest))jobs.push(elbow(anchors.get(k),dest));for(const j of jobs)makePath(pg,j,id);autoJoin(pg,pg.parts.filter(p=>changed.has(p.id)),id);cleanup(pg)}
+function svg(tag,attrs={},text=''){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))if(v!=null)n.setAttribute(k,String(v));if(text!=='')n.textContent=text;return n}
+function add(g,tag,attrs,text){const n=svg(tag,attrs,text);g.appendChild(n);return n}
+function path(g,d,more={}){return add(g,'path',{d,...more})}
+function line(g,a,b,more={}){return add(g,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...more})}
+function txt(g,x,y,t,more){return add(g,'text',{x,y,...more},t)}
+function kind(p){return String(p.kind||'').toUpperCase().replace(/[\s-]/g,'_')}
+function partName(p){return String(p.ref||p.kind||'器件')}
+function bounds(p){let a=p.pins||[];return {x:Math.max(18,...a.map(i=>Math.abs(i.dx||0))),y:Math.max(13,...a.map(i=>Math.abs(i.dy||0)))}}
+function showSymbol(g,p){const k=kind(p),items=p.pins||[];// Normalize angled/vertical two-pin imports to a canonical horizontal symbol, then rotate it back.
+ if(items.length===2&&(!((items[0].dy||0)===0&&(items[1].dy||0)===0)||items[0].dx>items[1].dx)){const a=items[0],b=items[1],dx=b.dx-a.dx,dy=b.dy-a.dy,len=Math.hypot(dx,dy);if(len>0){const g2=add(g,'g',{transform:'translate('+((a.dx+b.dx)/2)+' '+((a.dy+b.dy)/2)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')'});showSymbol(g2,{...p,pins:[{...a,dx:-len/2,dy:0},{...b,dx:len/2,dy:0}]});return}}
+ const mono=items.length===2&&items[0].dy===items[1].dy&&items[0].dy===0;const bipolar= /^(R|RES|RESISTOR|C|CAP|CAPACITOR|L|IND|INDUCTOR|D|DIODE|LED|V|VDC|VSIN|VPULSE|VAC|VSOURCE|VOLTAGE|BAT|BATTERY|I|IDC|ISOURCE|CURRENT|S|SW|SWITCH)$/.test(k);
+ const body=add(g,'g',{class:'ac-body'});if(mono&&bipolar){const left=Math.min(...items.map(i=>i.dx)),right=Math.max(...items.map(i=>i.dx)),h=Math.min(13,(right-left)*.22),center=(left+right)/2;
+ const sy=add(body,'g',{transform:'translate('+center+' 0) scale('+h/13+')'});let sw=13;if(/^R/.test(k))path(sy,'M-13 -5 H13 V5 H-13 Z');else if(/^C/.test(k)&&!/^CURRENT/.test(k)){sw=4;path(sy,'M-4 -10 V10 M4 -10 V10')}else if(/^L($|_)/.test(k)||/^IND/.test(k)){path(sy,'M-13 0 c0 -8 6.5 -8 6.5 0 c0 -8 6.5 -8 6.5 0 c0 -8 6.5 -8 6.5 0 c0 -8 6.5 -8 6.5 0')}else if(/^D|^LED/.test(k)){sw=8;path(sy,'M-8 -8 L8 0 L-8 8 Z M8 -9 V9');if(k==='LED')path(sy,'M-2 -10 l4 -5 h-3 m3 0 v3 M4 -10 l4 -5 h-3 m3 0 v3')}else if(/^S/.test(k)){path(sy,'M-13 0 L9 -10 M10 0 H13')}else{add(sy,'circle',{cx:0,cy:0,r:13});if(/^I|^CURRENT/.test(k))path(sy,'M-7 0 H7 l-4 -4 M7 0 l-4 4');else if(/^VSIN|^VAC/.test(k))path(sy,'M-8 0 Q-4 -9 0 0 T8 0');else path(sy,'M-9 0 h6 m-3 -3 v6 M4 0 h6')}
+ line(body,[left,0],[center-sw*h/13,0]);line(body,[center+sw*h/13,0],[right,0]);return}
+ const dims=bounds(p),hx=Math.max(12,Math.min(28,dims.x-9)),hy=Math.max(12,Math.min(28,dims.y-5));
+ if(/OPAMP|COMP|^OP$|^U$/.test(k)&&(!/^U$/.test(k)||(p.pins||[]).some(i=>/^(POS|NEG|IN\+|IN-)$/.test(String(i.id).toUpperCase())))&&items.length>=3){let h=Math.max(17,hy),w=Math.max(18,hx);path(body,'M'+(-w)+' '+(-h)+' L'+w+' 0 L'+(-w)+' '+h+' Z');for(const i of items){const x=i.dx||0,y=i.dy||0;let e;if(x<-w/2){e=[-w,Math.max(-h+4,Math.min(h-4,y))];txt(body,-w+2,e[1]+3,/[+]|^non|^in(p|plus)|^plus|^pos/i.test(String(i.id)+' '+String(i.role))?'+':'−',{class:'ac-mini'})}else if(x>w/2)e=[w,0];else e=[0,y<0?-h/2:h/2];line(body,[x,y],e)}return}
+ if(/^(N?MOS(FET)?|P?MOS(FET)?|M|BJT|NPN|PNP|Q)$/.test(k)&&items.length>=3){let mos=/MOS|^M$/.test(k);path(body,mos?'M-7 -9 V9 M-3 -9 V9 M-3 -7 H8 V-12 M-3 7 H8 V12':'M-4 -9 V9 M-4 -4 L9 -12 M-4 4 L9 12');for(const [idx,i] of items.entries()){const id=String(i.id).toLowerCase(),r=String(i.role).toLowerCase();let gate=(mos?/^(g|gate)$/:/^(b|base)$/).test(id)||/^(base|gate)$/.test(r);if(gate){line(body,[i.dx,i.dy],[mos?-7:-4,0]);continue}if(mos&&(/^(b|bulk|body|sub)$/.test(id)||/^(bulk|body|substrate)$/.test(r))){line(body,[i.dx,i.dy],[-3,0]);path(body,'M3 -2.8 l-4 2.8 4 2.8');continue}let bot=/^(s|e|source|emitter)$/.test(id)||/^(source|emitter)$/.test(r)||i.dy>0;line(body,[i.dx,i.dy],[mos?8:9,bot?12:-12])}if(!mos)path(body,k==='PNP'?'M4 5 l-3 1 3 3':'M7 7 l1 4 -4 -1');return}
+ if(k==='GND'||k==='GROUND'){path(body,'M0 -10 V0 M-9 0 H9 M-6 4 H6 M-3 8 H3');for(const i of items)line(body,[i.dx,i.dy],[0,-10]);return}
+ add(body,'rect',{x:-hx,y:-hy,width:hx*2,height:hy*2,rx:2});for(const i of items){let p=[i.dx||0,i.dy||0],e=Math.abs(p[0]/hx)>Math.abs(p[1]/hy)?[Math.sign(p[0])*hx,Math.max(-hy,Math.min(hy,p[1]))]:[Math.max(-hx,Math.min(hx,p[0])),Math.sign(p[1])*hy];line(body,p,e)}
+ txt(body,0,3,String(p.symbol||p.kind||'IC').slice(0,8),{class:'ac-mini','text-anchor':'middle'})}
+
+
+function mount(host,api){
+ host.classList.add('ac-host');const editor=document.createElement('div');editor.className='ac-editor';host.append(editor);
+ const scene=svg('svg',{class:'ac-sheet',tabindex:0,role:'application','aria-label':'原理图画布，滚轮缩放，中键拖动平移；按 Escape 结束操作'});editor.append(scene);
+ const defs=add(scene,'defs'),dotpat=add(defs,'pattern',{id:'ac-dot-grid',width:G,height:G,patternUnits:'userSpaceOnUse'});add(dotpat,'circle',{cx:0,cy:0,r:.95,class:'ac-dot'});
+ const board=add(scene,'g'),dots=add(board,'rect',{x:-2e5,y:-2e5,width:4e5,height:4e5,fill:'url(#ac-dot-grid)','pointer-events':'none'}),drawing=add(board,'g'),overlay=add(board,'g',{class:'ac-overlay','pointer-events':'none'});
+ const footer=document.createElement('div');footer.className='ac-footer';const hint=document.createElement('span'),meta=document.createElement('span'),coord=document.createElement('span');meta.className='ac-title';footer.append(hint,meta,coord);editor.append(footer);
+ const controls=document.createElement('div');controls.className='ac-nav';const nav=(t,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;controls.append(b)};nav('−','缩小',()=>zoom(1/1.25));const pct=document.createElement('span');controls.append(pct);nav('+','放大',()=>zoom(1.25));nav('⛶','适合画布',()=>fit());editor.append(controls);
+ const say=(s,b=false)=>api.notify?.(s,b), uid=prefix=>api.id(prefix);
+ let autoPreview=null;let z=1,tx=150,ty=120, lastPage=null,lastTool=null,seenFocus=null,route=[],draftBusMembers=null,member=null,routeV=false,drag=null,hover=null,mouse=null,preview=null,justMoved=false,views=new Map, panningSpace=false, selClick=null, previewRot=0,previewMirror=false,toolAtLast=null;
+ const tools={select:'选择 · 拖动元件；按住 Shift 多选或框选',place:'放置元件 · 单击放置；R 旋转，M 镜像，Esc 返回',wire:'布线 · 单击起点、折点、终点；Tab 切换折弯；双击留空端',junction:'连接点 · 单击导线交叉处建立电气连接',net:'网络标签 · 单击导线或引脚',ground:'接地 · 单击导线或引脚',power:'电源标识 · 单击连接位置',port:'页端口 · 单击连接位置',text:'文字注释 · 单击放置',erase:'删除 · 单击对象（元件、线段或标记）',bus:'总线 · 单击起点与终点（仅水平/垂直）',busTap:'总线引出 · 单击总线选择成员，再单击导线或引脚',nc:'未连接标记 · 单击引脚切换',pan:'平移 · 拖动画布'};
+ const state=()=>api.state(),pg=()=>api.page(),idList=()=>state().selection||[], selected=id=>idList().includes(id);
+ function size(){return [Math.max(1,scene.clientWidth),Math.max(1,scene.clientHeight)]}
+ function world(e){const r=scene.getBoundingClientRect();return [(e.clientX-r.left-tx)/z,(e.clientY-r.top-ty)/z]}
+ function trans(){board.setAttribute('transform','translate('+tx+' '+ty+') scale('+z+')');pct.textContent=Math.round(z*100)+'%'}
+ function zoom(f,anchor){const [w,h]=size(),s=anchor||[(w/2-tx)/z,(h/2-ty)/z],nz=Math.min(6,Math.max(.12,z*f));tx+=(z-nz)*s[0];ty+=(z-nz)*s[1];z=nz;trans()}
+ function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.12,Math.min(1.55,(w-65)/Math.max(70,r-l),(h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
+ function cancel(toSelect=true){route=[];member=null;draftBusMembers=null;drag=null;preview=null;hover=null;previewRot=0;previewMirror=false;if(toSelect&&state().tool!=='select')api.set({tool:'select'});else draw()}
+ function symbol(root,p,ghost=false){const layer=add(root,'g',{'data-id':p.id,'data-type':'part',class:'ac-part'+(selected(p.id)?' ac-selected':'')+(ghost?' ac-ghost':'')});
+ const dim=bounds(p),frame=add(layer,'g',{transform:'translate('+p.x+' '+p.y+') rotate('+(p.rotation||0)+') scale('+(p.mirror?-1:1)+' 1)'}), hit=add(frame,'rect',{x:-dim.x-4,y:-dim.y-4,width:2*dim.x+8,height:2*dim.y+8,class:'ac-part-hit',rx:4});
+ const shape=p.props?.symbolShape;if(shape&&shape!=='standard'){let hx=Math.max(11,Math.min(29,dim.x-9)),hy=Math.max(12,Math.min(32,dim.y-8)),b=add(frame,'g',{class:'ac-body'});
+ if(shape==='triangle')path(b,'M'+(-hx)+' '+(-hy)+' L'+hx+' 0 L'+(-hx)+' '+hy+' Z');else if(shape==='circle')add(b,'ellipse',{cx:0,cy:0,rx:hx,ry:hy});else add(b,'rect',{x:-hx,y:-hy,width:2*hx,height:2*hy,rx:2});
+ for(const i of p.pins||[]){let xv=i.dx||0,yv=i.dy||0;let edge=Math.abs(xv/hx)>Math.abs(yv/hy)?[Math.sign(xv)*hx,Math.max(-hy,Math.min(hy,yv))]:[Math.max(-hx,Math.min(hx,xv)),Math.sign(yv)*hy];line(b,[xv,yv],edge)}
+ }else showSymbol(frame,p);
+ let pp=p.pins||[],abs=pp.map(i=>pin(p,i));for(const [ix,i] of pp.entries()){let a=abs[ix],g=add(layer,'g',{'data-pin':i.id});add(g,'circle',{cx:a[0],cy:a[1],r:5,class:'ac-pin-hit'});add(g,'circle',{cx:a[0],cy:a[1],r:2.1,class:'ac-pin'});if((p.nc||[]).includes(i.id))path(g,'M'+(a[0]-3)+' '+(a[1]-3)+' l6 6 m-6 0 l6 -6',{class:'ac-nc'});add(g,'title',{},partName(p)+' · '+i.id+(i.role?' / '+i.role:''));
+ if(shape&&shape!=='standard'||pp.length>=3){let dx=a[0]-p.x,dy=a[1]-p.y,lr=Math.abs(dx)>=Math.abs(dy);txt(layer,a[0]+(lr?(dx<0?4:-4):3),a[1]+(lr?-3:(dy<0?9:-5)),String(i.name||i.id).slice(0,12),{class:'ac-pin-id','text-anchor':lr&&dx>0?'end':'start'})}}
+ let ymax=Math.max(p.y+10,...abs.map(a=>a[1])),top=Math.min(p.y-9,...abs.map(a=>a[1]));txt(layer,p.x,top-6,partName(p),{class:'ac-ref','text-anchor':'middle'});let val=String(p.value??p.model??'').slice(0,28);if(val)txt(layer,p.x,ymax+12,val,{class:'ac-value','text-anchor':'middle'});return layer}
+ function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});line(group,w.a,w.b,{class:'ac-wire-hit'});line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')txt(group,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
+ function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label',transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});switch(l.kind){case 'ground':path(g,'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');txt(g,7,-10,l.name||'VCC');break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});path(g,'M0 0 l7 -7 h5');txt(g,14,-6,l.name);break}default:path(g,'M0 0 l5 -5 h6');txt(g,12,-4,l.name||'NET')}return g}
+ function drawingFor(p){drawing.replaceChildren();for(const b of p.buses)addWire(b,'bus');for(const w of p.wires)addWire(w);
+ for(const j of p.junctions){add(drawing,'circle',{cx:j.x,cy:j.y,r:3.5,'data-id':'j:'+key(xy(j)),'data-type':'junction',class:'ac-junction'+(selected('j:'+key(xy(j)))?' ac-selected':'')})}
+ for(const l of p.labels)addLabel(l);for(const v of p.parts)symbol(drawing,v);for(const n of p.notes)txt(drawing,n.x,n.y,n.text,{'data-id':n.id,'data-type':'note',class:'ac-note'+(selected(n.id)?' ac-selected':'')})}
+ function nearest(p,page=pg(),includeBus=false){const lim=Math.min(22,Math.max(3,10/z));let best=null;const take=(point,category,detail,rank)=>{let d=dist(point,p);if(d<=lim&&(!best||rank<best.rank||rank===best.rank&&d<best.d))best={point,category,detail,rank,d}};
+ for(const entry of pins(page))take(entry.point,'pin',entry,0);for(const w of page.wires){take(w.a,'end',w,1);take(w.b,'end',w,1);let c=proj(p,w),q=grid(c);if(!on(q,w))q=c.map(Math.round);take(q,'wire',w,2)}for(const l of page.labels)take(xy(l),'label',l,1);
+ if(includeBus)for(const b of page.buses)take(grid(proj(p,b)),'bus',b,-1);return best}
+ function hintText(){const t=pg().titleBlock||{};meta.textContent=[t.number,t.title,t.revision&&('Rev '+t.revision)].filter(Boolean).join(' · ');meta.title=[t.title,t.number,t.revision,t.author,t.description].filter(Boolean).join(' / ');hint.textContent=route.length?(state().tool==='bus'?'总线 · 单击终点':'布线中 · 单击导线/引脚完成；Tab 换向，Esc 取消'):member?'总线 '+member.name+' · 单击引出的标量导线或引脚':(tools[state().tool]||tools.select)}
+ function overlays(){overlay.replaceChildren();hintText();if(mouse)coord.textContent=Math.round(mouse[0])+', '+Math.round(mouse[1]);
+ if(drag?.mode==='box'){let a=drag.start,b=drag.end||a;add(overlay,'rect',{x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),width:Math.abs(a[0]-b[0]),height:Math.abs(a[1]-b[1]),class:'ac-box'});return}
+ let tool=state().tool, pt=hover?.point||(mouse&&grid(mouse));if(!pt||drag)return;
+ if(tool==='place'&&state().partTemplate){let v=Object.assign(cp(state().partTemplate),{id:'',ref:state().partTemplate.prefix||state().partTemplate.ref||'',x:pt[0],y:pt[1]});v.rotation=((v.rotation||0)+previewRot)%360;v.mirror=!!v.mirror!==previewMirror;symbol(overlay,v,true)}
+ if(route.length){const end=tool==='bus'?orthoSingle(route[0],pt):pt;let pathPts=tool==='bus'?[route[0],end]:compact([...route,...elbow(route.at(-1),end,routeV)]);if(tool==='autoWire'&&hover){const k=key(end)+'|'+key(route[0])+'|'+routeV;if(!autoPreview||autoPreview.page!==pg()||autoPreview.k!==k)autoPreview={page:pg(),k,pts:routeAround(pg(),route[0],end)};pathPts=autoPreview.pts||[]}add(overlay,'polyline',{points:pathPts.map(key).join(' '),class:'ac-draft'})}if(member)line(overlay,member.from,pt,{class:'ac-draft'});
+ if(hover&&['autoWire','wire','junction','net','ground','power','port','busTap','nc','place'].includes(tool)){add(overlay,'circle',{cx:pt[0],cy:pt[1],r:5.7,class:'ac-target'})}}
+ function draw(){const page=pg();if(!page)return;const st=state();if(st.pageId!==lastPage){if(lastPage!=null)views.set(lastPage,[z,tx,ty]);lastPage=st.pageId;drag=null;route=[];preview=null;member=null;hover=null;mouse=null;
+ const v=views.get(lastPage);if(v){[z,tx,ty]=v;trans()}else fit()}
+ if(lastTool!==st.tool){route=[];member=null;hover=null;preview=null;drag=null;previewRot=0;previewMirror=false;lastTool=st.tool}
+ if(st.focus&&st.focus!==seenFocus){const s=st.focus;seenFocus=s;if(Number.isFinite(s.x)&&Number.isFinite(s.y)){const [w,h]=size();tx=w/2-s.x*z;ty=h/2-s.y*z;trans()}}
+ scene.dataset.tool=st.tool||'select';drawingFor(preview||page);overlays()}
+ function orthoSingle(a,b){return Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?[b[0],a[1]]:[a[0],b[1]]}
+
+
+ function routeAround(page,a,b){const boxes=page.parts.map(p=>{let pts=(p.pins||[]).map(i=>pin(p,i));let w=Math.max(14,Math.min(29,Math.max(14,...pts.map(s=>Math.abs(s[0]-p.x)))-9)),h=Math.max(10,Math.min(25,Math.max(10,...pts.map(s=>Math.abs(s[1]-p.y)))-7));return [p.x-w,p.y-h,p.x+w,p.y+h]}).filter(([l,t,r,d])=>!(a[0]>l&&a[0]<r&&a[1]>t&&a[1]<d||b[0]>l&&b[0]<r&&b[1]>t&&b[1]<d));
+ const clear=(a,b)=>!boxes.some(([l,t,r,d])=>a[0]===b[0]?(a[0]>l&&a[0]<r&&Math.max(a[1],b[1])>t&&Math.min(a[1],b[1])<d):(a[1]>t&&a[1]<d&&Math.max(a[0],b[0])>l&&Math.min(a[0],b[0])<r));const valid=ps=>ps.slice(1).every((q,i)=>clear(ps[i],q));
+ for(const v of [routeV,!routeV]){const ps=elbow(a,b,v);if(valid(ps))return ps}
+ let xs=new Set([a[0],b[0]]),ys=new Set([a[1],b[1]]);for(const [l,t,r,d] of boxes){xs.add(Math.floor((l-3)/G)*G);xs.add(Math.ceil((r+3)/G)*G);ys.add(Math.floor((t-3)/G)*G);ys.add(Math.ceil((d+3)/G)*G)}
+ xs=[...xs].sort((l,r)=>l-r);ys=[...ys].sort((l,r)=>l-r);if(xs.length*ys.length>50000)return null;
+ // A* on sparse Manhattan routing lanes; a heap limits latency on larger drawings.
+ const h=(i,j)=>Math.abs(xs[i]-b[0])+Math.abs(ys[j]-b[1]);let heap=[],cost=new Map,prev=new Map;
+ const push=(v)=>{let i=heap.length;heap.push(v);while(i){let p=(i-1)>>1;if(heap[p][0]<=v[0])break;heap[i]=heap[p];i=p}heap[i]=v};
+ const pop=()=>{let top=heap[0],last=heap.pop();if(heap.length){let i=0;while(2*i+1<heap.length){let c=2*i+1;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=last[0])break;heap[i]=heap[c];i=c}heap[i]=last}return top};
+ let ai=xs.indexOf(a[0]),aj=ys.indexOf(a[1]),sk=[ai,aj,2].join(':');cost.set(sk,0);push([h(ai,aj),0,ai,aj,2,sk]);while(heap.length){let [,w,i,j,dir,k]=pop();if(cost.get(k)!==w)continue;if(xs[i]===b[0]&&ys[j]===b[1]){let out=[];while(k){let [u,v]=k.split(':').map(Number);out.push([xs[u],ys[v]]);k=prev.get(k)}return compact(out.reverse())}
+ for(const [di,dj,s] of [[1,0,0],[-1,0,0],[0,1,1],[0,-1,1]]){let ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=xs.length||nj>=ys.length)continue;let p=[xs[i],ys[j]],q=[xs[ni],ys[nj]];if(!clear(p,q))continue;let nk=[ni,nj,s].join(':'),nw=w+dist(p,q)+(dir!==2&&dir!==s?10:0);if(nw<(cost.get(nk)??Infinity)){cost.set(nk,nw);prev.set(nk,k);push([nw+h(ni,nj),nw,ni,nj,s,nk])}}}return null}
+ function nextRef(doc,t,reserved=new Set()){const prefix=String(t.prefix||t.ref||t.kind||'U').replace(/[\d?]+$/,'')||'U';const used=new Set(doc.pages.flatMap(p=>p.parts.map(v=>String(v.ref).toUpperCase())));let n=1;while(used.has((prefix+n).toUpperCase())||reserved.has(prefix+n))n++;return prefix+n}
+ function place(q){const t=state().partTemplate;if(!t){say('请先在元件库中选择一个器件。',true);return}let partId=uid('p');api.change((doc,page)=>{let v=Object.assign(cp(t),{id:partId,ref:nextRef(doc,t),x:q[0],y:q[1]});v.rotation=((v.rotation||0)+previewRot)%360;v.mirror=!!v.mirror!==previewMirror;v.pins=v.pins||[];v.props=v.props||{};v.nc=v.nc||[];page.parts.push(v);autoJoin(page,[v],uid)},'放置元件');api.set({selection:[partId]})}
+ function unjoin(page,q){const ends=page.wires.filter(w=>eq(w.a,q)||eq(w.b,q));if(ends.length!==4||pins(page).some(o=>eq(o.point,q))||page.labels.some(o=>eq(xy(o),q)))return false;const others=ends.map(w=>eq(w.a,q)?w.b:w.a);const h=others.filter(p=>p[1]===q[1]),v=others.filter(p=>p[0]===q[0]);if(h.length!==2||v.length!==2||!on(q,{a:h[0],b:h[1]})||!on(q,{a:v[0],b:v[1]}))return false;const rm=new Set(ends.map(x=>x.id));page.wires=page.wires.filter(w=>!rm.has(w.id));page.wires.push({id:uid('w'),a:h[0],b:h[1]},{id:uid('w'),a:v[0],b:v[1]});return true}
+ function remove(ids=idList()){if(!Array.isArray(ids))ids=idList();if(!ids.length)return false;const set=new Set(ids);let failedJoin=false;api.change((doc,page)=>{for(const j of page.junctions.filter(j=>set.has('j:'+key(xy(j)))))if(!unjoin(page,xy(j))){set.delete('j:'+key(xy(j)));failedJoin=true}for(const key of ['parts','wires','labels','notes','buses'])page[key]=page[key].filter(o=>!set.has(o.id));page.junctions=page.junctions.filter(j=>!set.has('j:'+key(xy(j))));cleanup(page)},'删除选中对象');api.set({selection:[]});if(failedJoin)say('T 形分支须删除该支线；不能只隐藏仍连接的结点。');return true}
+ function mutateParts(fn,label){const ids=new Set(idList()),parts=pg().parts.filter(p=>ids.has(p.id));if(parts.length===0)return false;api.change((doc,page)=>{let olds=new Map;for(const p of page.parts.filter(p=>ids.has(p.id))){olds.set(p.id,cp(p));fn(p,doc,page)}stretch(page,olds,ids,uid)},label);return true}
+ function rotate(n=90){if(state().tool==='place'){previewRot=(previewRot+(Number(n)||90)+360)%360;overlays();return true}return mutateParts(p=>p.rotation=((p.rotation||0)+(Number(n)||90)+360)%360,'旋转元件')}
+ function mirror(){if(state().tool==='place'){previewMirror=!previewMirror;overlays();return true}return mutateParts(p=>p.mirror=!p.mirror,'镜像元件')}
+ function replaceSelected(t){if(!t||!Array.isArray(t.pins)){say('请先选择替换器件。',true);return false}let chosen=pg().parts.filter(p=>selected(p.id));if(!chosen.length){say('没有选中的元件。',true);return false}if(chosen.some(p=>p.pins.length!==t.pins.length||p.pins.some(i=>!t.pins.some(j=>String(j.id)===String(i.id))))){say('引脚编号不兼容，未替换。请选相同引脚编号的型号。',true);return false}
+ return mutateParts(p=>{const {id,ref,x,y,rotation,mirror,nc}=p;for(const k of Object.keys(p))delete p[k];Object.assign(p,cp(t),{id,ref,x,y,rotation,mirror,nc})},'批量替换元件')}
+ function ask(msg,def=''){const s=global.prompt(msg,def);return s==null?null:String(s).trim().slice(0,250)}
+ function act(tool,e,p,target){let found=nearest(p,pg(),tool==='busTap'&&!member);let q=found?.point||grid(p);
+ if(tool==='place'){const t=state().partTemplate;if(!t)return place(q);const placement=placementPoint(t,p);return place(placement)}
+ if(tool==='wire'||tool==='autoWire'){const auto=tool==='autoWire';if(!route.length){if(auto&&!found){say('自动布线：请从引脚或已有导线开始。');return}route=[q];overlays();return}if(auto&&!found){say('请选择终点引脚或已有导线。');return}
+ if(!auto&&(!found&&e.detail<2)){const ps=elbow(route.at(-1),q,routeV);route=compact([...route,...ps]);overlays();return}
+ let ps=auto?routeAround(pg(),route[0],q):compact([...route,...elbow(route.at(-1),q,routeV)]);if(!ps){say('未找到无障碍路径，请改用手动布线。',true);return}route=[];if(ps.length>1)api.change((d,s)=>makePath(s,ps,uid),auto?'自动正交布线':'手动布线');else overlays();return}
+ if(tool==='junction'){if(!found||!pg().wires.some(w=>on(q,w))||arms(pg(),q)<3){say('请选择 T 形分支或两条导线的交叉处。');return}api.change((d,s)=>mark(s,q,uid),'连接交叉导线');return}
+ if(tool==='erase'){if(target?.id)remove([target.id]);return}
+ if(tool==='nc'){if(found?.category!=='pin'){say('请单击需要标记的引脚。');return}const {part,pin:i}=found.detail;api.change((d,s)=>{let v=s.parts.find(t=>t.id===part.id);v.nc=v.nc||[];v.nc=v.nc.includes(i.id)?v.nc.filter(n=>n!==i.id):[...v.nc,i.id]},'切换未连接标记');return}
+ if(tool==='bus'){q=grid(p);if(!route.length){let raw=ask('总线成员（用逗号分隔，例如 D0,D1,D2,D3）','D0,D1,D2,D3');if(!raw)return;draftBusMembers=[...new Set(raw.split(/[\s,，、;；]+/).filter(Boolean))];if(!draftBusMembers.length)return;route=[q];overlays();return}let a=route[0],b=orthoSingle(a,q),members=draftBusMembers;route=[];if(eq(a,b))return overlays();api.change((d,s)=>s.buses.push({id:uid('bus'),a,b,members}),'放置总线');return}
+ if(tool==='busTap'){if(!member){if(found?.category!=='bus'){say('先单击总线，再选择一条成员线。');return}let bus=found.detail,val=ask('选择总线成员：'+bus.members.join('、'),bus.members[0]||'');if(!val)return;if(!bus.members.includes(val)){say('名称不在总线成员中。',true);return}member={name:val,from:q,busId:bus.id};overlays();return}if(!found){say('请单击引脚或信号线，不能把整条总线接到一个节点。',true);return}let m=member;member=null;api.change((d,s)=>{mark(s,q,uid);s.labels.push({id:uid('l'),name:m.name,kind:'bus',x:q[0],y:q[1],busAt:m.from,busId:m.busId})},'放置总线引出');return}
+ if(tool==='text'){let text=state().labelName||ask('注释文字');if(!text)return;api.change((d,s)=>s.notes.push({id:uid('n'),text,x:q[0],y:q[1]}),'添加注释');return}
+ if(['ground','power','net','port'].includes(tool)){let name=tool==='ground'?'0':(state().labelName||ask(tool==='port'?'端口名（与子页或父页端口一致）':'网络名称',tool==='power'?'VCC':'OUT'));if(!name)return;api.change((d,s)=>{mark(s,q,uid);s.labels.push({id:uid('l'),name,kind:tool,x:q[0],y:q[1]})},'添加连接标记');return}}
+ function placementPoint(t,p,base=null,skip=new Set){let q=base||grid(p);let test={...t,x:q[0],y:q[1],rotation:base?(t.rotation||0):((t.rotation||0)+previewRot)%360,mirror:base?!!t.mirror:!!t.mirror!==previewMirror};
+ const targets=[...pins(pg()).filter(o=>!skip.has(o.part.id)).map(o=>o.point),...pg().wires.flatMap(w=>[w.a,w.b])];let best=null,min=6/z;for(const a of t.pins||[]){let pt=pin(test,a);for(const b of targets){let d=dist(pt,b);if(d<min){min=d;best=[b[0]-pt[0],b[1]-pt[1]]}}}return best?[q[0]+best[0],q[1]+best[1]]:q}
+ function targetOf(e){let n=e.target.closest?.('[data-id]');return n?{id:n.dataset.id,type:n.dataset.type}:null}
+ function pickBox(page,a,b){let l=Math.min(a[0],b[0]),r=Math.max(a[0],b[0]),t=Math.min(a[1],b[1]),d=Math.max(a[1],b[1]),inside=q=>q[0]>=l&&q[0]<=r&&q[1]>=t&&q[1]<=d;
+ return [...page.parts,...page.notes,...page.labels].filter(o=>inside(xy(o))).map(o=>o.id).concat([...page.wires,...page.buses].filter(w=>inside(w.a)&&inside(w.b)).map(w=>w.id))}
+ function translateItems(page,selectedIds,dx,dy,stretchWires=true){let set=new Set(selectedIds),olds=new Map;for(const part of page.parts.filter(o=>set.has(o.id))){olds.set(part.id,cp(part));part.x+=dx;part.y+=dy}for(const o of [...page.notes,...page.labels].filter(o=>set.has(o.id))){o.x+=dx;o.y+=dy}
+ for(const o of page.buses.filter(o=>set.has(o.id))){o.a=[o.a[0]+dx,o.a[1]+dy];o.b=[o.b[0]+dx,o.b[1]+dy];for(const l of page.labels.filter(l=>l.busId===o.id&&Array.isArray(l.busAt)))l.busAt=[l.busAt[0]+dx,l.busAt[1]+dy]}
+ if(stretchWires){let temp=0;stretch(page,olds,set,preview?(s)=>s+'_preview_'+(++temp):uid)}}
+ function delta(p){let dx=snap(p[0]-drag.start[0]),dy=snap(p[1]-drag.start[1]),primary=pg().parts.find(i=>i.id===drag.primary);if(primary){let c=placementPoint(primary,p,[primary.x+dx,primary.y+dy],new Set(drag.ids));dx=c[0]-primary.x;dy=c[1]-primary.y}return [dx,dy]}
+ scene.addEventListener('pointerdown',e=>{if(e.button===2)return;e.preventDefault();scene.focus({preventScroll:true});const tool=state().tool||'select',p=world(e),target=targetOf(e);mouse=p;
+ if(e.button===1||panningSpace||tool==='pan'){drag={mode:'pan',sx:e.clientX,sy:e.clientY,tx,ty};scene.classList.add('ac-panning');scene.setPointerCapture(e.pointerId);return}if(e.button!==0)return;
+ if(tool!=='select'){act(tool,e,p,target);return}const ids=idList();if(!target){if(!e.shiftKey)api.set({selection:[]});drag={mode:'box',start:p,init:e.shiftKey?ids.slice():[]};scene.setPointerCapture(e.pointerId);return}
+ const id=target.id;let next=e.shiftKey?ids.includes(id)?ids.filter(i=>i!==id):[...ids,id]:ids.includes(id)?ids.slice():[id];api.set({selection:next});if(!next.includes(id))return;
+ if(['part','note','label','bus'].includes(target.type)){drag={mode:'move',start:p,primary:id,ids:next,sx:e.clientX,sy:e.clientY,dx:0,dy:0};scene.setPointerCapture(e.pointerId)}});
+ scene.addEventListener('pointermove',e=>{let p=world(e);mouse=p;if(drag?.mode==='pan'){tx=drag.tx+e.clientX-drag.sx;ty=drag.ty+e.clientY-drag.sy;trans();return}if(drag?.mode==='box'){drag.end=p;overlays();return}
+ if(drag?.mode==='move'){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<3)return;let [dx,dy]=delta(p);if(dx===drag.dx&&dy===drag.dy)return;drag.dx=dx;drag.dy=dy;preview=cp(pg());translateItems(preview,drag.ids,dx,dy,true);drawingFor(preview);return}
+ const tool=state().tool;hover=tool!=='select'&&tool!=='place'?nearest(p,pg(),tool==='busTap'&&!member):null;if(tool==='place'&&state().partTemplate)hover={point:placementPoint(state().partTemplate,p)};overlays()});
+ function endPointer(e,abandon=false){if(!drag)return;const old=drag;drag=null;preview=null;scene.classList.remove('ac-panning');if(scene.hasPointerCapture(e.pointerId))scene.releasePointerCapture(e.pointerId);
+ if(!abandon&&old.mode==='move'&&(old.dx||old.dy))api.change((d,s)=>translateItems(s,old.ids,old.dx,old.dy),'移动并保持连线');else if(!abandon&&old.mode==='box'&&old.end){let pick=pickBox(pg(),old.start,old.end);api.set({selection:[...new Set([...old.init,...pick])]})}draw()}
+ scene.addEventListener('dblclick',e=>{if(state().tool!=='wire'||route.length<2||nearest(world(e),pg()))return;e.preventDefault();const ps=route;route=[];api.change((d,p)=>makePath(p,ps,uid),'完成开路导线');overlays()});
+ scene.addEventListener('pointerup',e=>endPointer(e));scene.addEventListener('pointercancel',e=>endPointer(e,true));scene.addEventListener('pointerleave',()=>{if(!drag){mouse=null;hover=null;overlays()}});
+ scene.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,world(e))},{passive:false});scene.addEventListener('contextmenu',e=>{e.preventDefault();cancel()});
+ scene.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(e.key===' '){panningSpace=true;e.preventDefault();return}
+ if(k==='escape'){e.preventDefault();cancel();return}if(k==='tab'&&route.length){e.preventDefault();routeV=!routeV;overlays();return}if(k==='enter'&&route.length>1&&state().tool==='wire'){e.preventDefault();const s=route;route=[];api.change((d,p)=>makePath(p,s,uid),'完成布线');return}
+ if((e.ctrlKey||e.metaKey)&&['z','y','a'].includes(k)){e.preventDefault();e.stopPropagation();if(k==='a')api.set({selection:[...pg().parts,...pg().labels,...pg().notes,...pg().wires,...pg().buses].map(x=>x.id)});else if(k==='z'&&!e.shiftKey)api.undo();else api.redo();return}
+ if(e.altKey||e.ctrlKey||e.metaKey)return;switch(k){case 'delete':case 'backspace':e.preventDefault();e.stopPropagation();remove();break;case 'r':e.preventDefault();e.stopPropagation();rotate();break;case 'm':e.preventDefault();e.stopPropagation();mirror();break;case 'w':e.preventDefault();api.set({tool:'wire'});break;case 'f':e.preventDefault();fit();break}});
+ scene.addEventListener('keyup',e=>{if(e.key===' ')panningSpace=false});scene.addEventListener('blur',()=>{panningSpace=false});
+ tools.autoWire='自动布线 · 单击起点与终点，绕开元件正交连接';const commands={rotate,mirror,remove,fit,zoom,cancel,autoRoute:()=>api.set({tool:'autoWire'}),replaceSelected};global.RCCanvas=Object.assign(global.RCCanvas||{},commands);
+ api.subscribe(draw);trans();draw();return commands}
+(global.RCEditorModules=global.RCEditorModules||[]).push({id:'canvas',mount});
+})(window);
+
+
+
+/* RC-Lab · A3 project desk. Script-only native project editor add-on. */
+(function(global){
+"use strict";
+const SCHEMA="rc-lab-editor", SNAP_KEY="rc-lab.editor.project-snapshots.v1";
+const AS=["parts","wires","labels","junctions","notes","buses"];
+const titles={project:"工程",library:"复用",variant:"变体",search:"查找",archive:"文件"};
+const clone=x=>JSON.parse(JSON.stringify(x)), clean=s=>String(s??"").trim();
+const line = o=>o.name||o.ref||o.text||o.content||o.kind||o.id;
+const live=(page)=>!page.template;
+const byId=(list,id)=>list.find(e=>e.id===id);
+function textValue(v,n=12000){return typeof v==="string"&&v.length<=n;}
+function assert(ok,message){if(!ok)throw Error(message);}
+function assertList(a,label){assert(Array.isArray(a)&&a.length<=50000,label+" 列表无效或太大。");}
+function safeTree(obj,depth=0){assert(depth<=45,"文件嵌套过深。");
+ if(obj&&typeof obj==="object")for(const k of Object.keys(obj)){
+ assert(!["__proto__","prototype","constructor"].includes(k),"文件包含不支持的属性。"); safeTree(obj[k],depth+1);}
+}
+function cycle(doc,from,to){const seen=new Set();function reaches(id){
+ if(id===from)return true;if(seen.has(id))return false;seen.add(id);
+ return (byId(doc.pages,id)?.parts||[]).some(p=>p.sheetId&&reaches(p.sheetId));}
+ return reaches(to);}
+function validate(obj){
+ assert(obj&&obj.format===SCHEMA&&obj.version===1,"请选择 RC-Lab 原生工程 JSON（版本 1），不是 EPRJ 或网表。");
+ safeTree(obj);assert(textValue(obj.name),"工程名无效。");assertList(obj.pages,"图纸");
+ assert(obj.pages.length&&obj.pages.length<=30&&obj.pages.some(live),"工程须有 1 至 30 张图纸，且至少一张不是模板。");
+ const ids=new Set();for(const page of obj.pages){
+ assert(page&&textValue(page.id,200)&&page.id&&!ids.has(page.id)&&textValue(page.name,500),"图纸名称或 ID 无效/重复。");ids.add(page.id);
+ const keys=new Set();for(const name of AS){assertList(page[name],name);assert(page[name].length<=1500,"单张图纸对象过多。");for(const e of page[name]){
+ assert(e&&typeof e==="object","图面对象无效。");if(name!=="junctions"||e.id!=null){assert(textValue(e.id,200)&&e.id&&!keys.has(e.id),"图纸内对象 ID 无效或重复。");keys.add(e.id);}
+ if(["parts","labels","notes","junctions"].includes(name))assert(Number.isFinite(e.x)&&Number.isFinite(e.y),"图面对象坐标无效。");
+ if(name==="parts"){assert(textValue(e.kind,100),"元件类型无效。");assertList(e.pins,"引脚");
+ const pinIds=new Set();for(const pin of e.pins){assert(pin&&textValue(pin.id,200)&&pin.id&&!pinIds.has(pin.id)&&Number.isFinite(pin.dx)&&Number.isFinite(pin.dy),"引脚 ID 或坐标无效。");pinIds.add(pin.id);}
+ }
+ if(name==="wires"||name==="buses"){assert([e.a,e.b].every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite)),"导线或总线端点坐标无效。");if(name==="buses")assert(Array.isArray(e.members)&&e.members.every(v=>textValue(v,200)),"总线成员无效。");}
+ }}
+ }
+ const children=new Map(),visited=new Set(),visiting=new Set(),templates=new Set(obj.pages.filter(p=>p.template).map(p=>p.id));
+ for(const page of obj.pages){const next=new Set();for(const p of page.parts)if(p.sheetId){assert(templates.has(p.sheetId),"子图引用不存在或不是模板。");next.add(p.sheetId);}children.set(page.id,next);}
+ function walk(id){assert(!visiting.has(id),"子图引用形成循环。");if(visited.has(id))return;visiting.add(id);for(const next of children.get(id))walk(next);visiting.delete(id);visited.add(id);}for(const page of obj.pages)walk(page.id);
+ for(const name of ["library","variants"]){assertList(obj[name],name);const ids=new Set(); for(const x of obj[name]){assert(x&&textValue(x.id,200)&&x.id&&!ids.has(x.id)&&textValue(x.name,500),name+" 条目无效。");ids.add(x.id);}}
+ for(const item of obj.library){const p=item.part;assert(p&&textValue(p.kind,100)&&Array.isArray(p.pins)&&p.pins.length<=512,"预设元件无效。");assert(p.pins.every(q=>q&&textValue(q.id,200)&&Number.isFinite(q.dx)&&Number.isFinite(q.dy)),"预设元件引脚无效。");}
+ if(obj.activeVariant)assert(byId(obj.variants,obj.activeVariant),"启用的变体不存在。");
+ return obj;
+}
+const empty=(id,name,template=false)=>({id,name,template,parts:[],wires:[],labels:[],junctions:[],notes:[],buses:[]});
+function dupPage(page,id){
+ const p=clone(page);p.id=id("page");p.name=page.name+" 副本";
+ const mapping=new Map();for(const a of AS)for(const item of p[a]){if(item.id){const old=item.id;item.id=id(a.slice(0,3));mapping.set(old,item.id);}}for(const l of p.labels)if(mapping.has(l.busId))l.busId=mapping.get(l.busId);
+ return p;
+}
+function templatePart(page){const ports=page.labels.filter(l=>l.kind==="port"); const seen=new Set(), pins=[];
+ for(const port of ports){const n=clean(port.name);if(!n||seen.has(n))continue;seen.add(n);pins.push(port);}
+ assert(pins.length,"请先在模板图纸上放置至少一个有名称的层级端口。");
+ const sorted=pins.sort((a,b)=>a.x-b.x||a.y-b.y),mid=Math.ceil(pins.length/2);
+ const groups=[sorted.slice(0,mid),sorted.slice(mid)].map(g=>g.sort((a,b)=>a.y-b.y||a.x-b.x));
+ const out=[];for(let i=0;i<2;i++){const l=groups[i];l.forEach((p,k)=>out.push({id:"p"+(out.length+1),dx:i?60:-60,dy:20*k-10*(l.length-1),role:p.name}));}
+ return {kind:"X",sheetId:page.id,value:page.name,model:"",rotation:0,mirror:false,pins:out,nc:[],props:{}};
+}
+function partSpec(part){const p=clone(part);for(const k of ["x","y","id","ref","selected"])delete p[k];return p;}
+const snapKey=(page,p)=>JSON.stringify([page.id,p.id]);
+function snapshot(doc){const values={};for(const page of doc.pages)for(const p of page.parts){
+ if(p.sheetId)continue;values[snapKey(page,p)]={value:p.value??"",model:p.model??""};}return values;}
+function applyValues(doc,values){for(const page of doc.pages)for(const p of page.parts){const v=values?.[snapKey(page,p)];if(v&&!p.sheetId){
+ if(typeof v.value==="string"||Number.isFinite(v.value))p.value=v.value;
+ if(typeof v.model==="string")p.model=v.model;}}}
+function stashVariant(doc){const curr=byId(doc.variants,doc.activeVariant);if(curr)curr.values=snapshot(doc);else doc.variantBase=snapshot(doc);}
+function switchVariant(doc,id){if((doc.activeVariant||"")===(id||""))return;const v=id&&byId(doc.variants,id);assert(!id||v,"变体不存在。");stashVariant(doc);
+ if(doc.variantBase)applyValues(doc,doc.variantBase);if(v)applyValues(doc,v.values);doc.activeVariant=id||"";}
+function find(doc,term){term=clean(term).toLocaleLowerCase();if(!term)return[];const hits=[];
+ for(const page of doc.pages)for(const [group,key] of [["parts","元件"],["labels","网络/端口"],["notes","注释"],["wires","导线"],["buses","总线"]]){
+  for(const e of page[group]){const fields=[e.ref,e.name,e.value,e.model,e.text,e.content,e.id];if(!fields.some(v=>v!=null&&String(v).toLocaleLowerCase().includes(term)))continue;
+ const point=Number.isFinite(e.x)?e:(e.a?{x:e.a[0],y:e.a[1]}:null);
+ hits.push({pageId:page.id,id:e.id,group,x:point?.x,y:point?.y,label:((e.ref&&e.value)?e.ref+" · "+e.value:line(e))||e.id,detail:page.name+" · "+key});if(hits.length===120)return hits;}}
+ return hits;
+}
+const apiPure={validate,empty,templatePart,partSpec,dupPage,cycle,snapshot,applyValues,switchVariant,find};
+if(typeof module==="object"&&module.exports)module.exports=apiPure;
+if(!global.document)return;
+global.RCProjectFiles={validate};
+function mount(host,a){
+ const D=host.ownerDocument,win=D.defaultView;
+ if(host.querySelector(".prj-desk"))return;
+ let section="project", dirtyForm=null, panelSig="", unsub=null, resultMap=[], saveTimer=0, pendingImport=null, searchWord="";
+ const E=(tag,cls,text)=>{let e=D.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;};
+ const el=(par,tag,cls,txt)=>{const e=E(tag,cls,txt);par.append(e);return e;};
+ const btn=(par,action,txt,val="",primary=false)=>{const e=el(par,"button",primary?"prj-btn prj-primary":"prj-btn",txt);e.type="button";e.dataset.prj=action;if(val)e.dataset.key=val;return e;};
+ const desk=el(host,"section","prj-desk"), head=el(desk,"header","prj-head"), kicker=el(head,"span","prj-kicker","PROJECT"),heading=el(head,"strong","","工程管理"), tabs=el(desk,"nav","prj-tabs");
+ desk.setAttribute("aria-label","原理图工程管理");tabs.setAttribute("aria-label","工程管理视图");for(const [k,v] of Object.entries(titles))btn(tabs,"tab",v,k);
+ let body=el(desk,"div","prj-body"),status=el(desk,"div","prj-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ function say(s,bad=false){status.textContent=s;status.classList.toggle("prj-error",bad);if(bad)a.notify?.(s,true);}
+ function group(title,help){const box=el(body,"section","prj-group");el(box,"h4","prj-group-title",title);if(help)el(box,"p","prj-hint",help);return box;}
+ function row(box){return el(box,"div","prj-row");}
+ function field(parent,key,label,value="",opts={}){const wrap=el(parent,"label","prj-field");el(wrap,"span","",label);
+ const e=el(wrap,opts.select?"select":opts.area?"textarea":"input","prj-input");e.dataset.field=key;
+ if(!opts.select){if(!opts.area)e.type=opts.type||"text";e.value=value;e.maxLength=opts.max||200;if(opts.placeholder)e.placeholder=opts.placeholder;}
+ else {for(const [v,n] of opts.select){const op=el(e,"option","",n);op.value=v;}e.value=value;}
+ return e;}
+ function val(k){return clean(body.querySelector('[data-field="'+k+'"]')?.value);}
+ function txt(box,t){return el(box,"p","prj-hint",t);}
+ function entry(box,name,meta){const r=el(box,"div","prj-entry");let t=el(r,"div","prj-entry-copy");el(t,"strong","",name);if(meta)el(t,"small","",meta);
+ return el(r,"div","prj-actions");}
+ function strip(box){return el(box,"div","prj-actions");}
+ const curPage=()=>a.page(), currentDoc=()=>a.doc();
+ const docPages=()=>currentDoc().pages;
+ function mut(label,fn){const ok=a.change((doc,page)=>fn(doc,page),label);panelSig="";paint();return ok;}
+ function switchPage(id){if(!byId(docPages(),id))throw Error("图纸已移除。");a.set({pageId:id,selection:[],tool:"select",focus:null});dirtyForm=null;panelSig="";paint();}
+ function backupRead(){const raw=win.localStorage.getItem(SNAP_KEY);if(!raw)return[];const v=JSON.parse(raw);assert(Array.isArray(v),"本地备份格式异常；未覆盖备份。");return v;}
+ function putBackup(doc,name){const lst=backupRead();const v={id:a.id("bk"),name:name||doc.name,project:doc.name,at:new Date().toISOString(),doc:clone(doc)};
+ win.localStorage.setItem(SNAP_KEY,JSON.stringify([v,...lst].slice(0,12)));return v;}
+ function dismiss(){dirtyForm=null;panelSig="";paint();}
+ function ask(k,id){dirtyForm={k,id:id||""};panelSig="";paint();const input=body.querySelector('[data-autofocus]');input?.focus({preventScroll:true});}
+ function addConfirm(box,msg,action,key,label="确认"){const b=el(box,"div","prj-confirm");el(b,"p","",msg);const r=strip(b);btn(r,action,label,key,true);btn(r,"cancel","取消");return b;}
+ function makeName(box,k,label,original,action,txtButton,extra=null){const f=el(box,"form","prj-form");f.dataset.submit=action;f.dataset.key=k||"";field(f,"name",label,original,{max:100}).dataset.autofocus="1";
+ if(extra)extra(f);const r=strip(f);const go=btn(r,action,txtButton,k,true);go.type="submit";delete go.dataset.prj;btn(r,"cancel","取消");}
+ function named(name,already){assert(name&&name.length<=100,"请输入 1 至 100 字的名称。");assert(!already.includes(name),"同名条目已存在，请换个名称。");return name;}
+
+ function projectView(doc,p){
+ let g=group("图纸 · "+doc.pages.length,"普通图纸组成工程；模板只在被实例引用时进入电路。");
+ const r=strip(g);btn(r,"new-page","＋ 图纸");btn(r,"new-template","＋ 子图模板");
+ for(const page of doc.pages){let item=el(g,"div","prj-page");item.classList.toggle("prj-current",page.id===p.id);
+ const name=btn(item,"page",page.name,page.id);name.setAttribute("aria-current",page.id===p.id?"page":"false");
+ name.title=page.name;el(item,"small","",page.template?"模板":"图纸");
+ if(page.id===p.id){let ops=strip(item);btn(ops,"rename-page","改名",p.id);btn(ops,"copy-page","复制",p.id);btn(ops,"remove-page","删除",p.id);}}
+ const k=dirtyForm?.k;if(["new-page","new-template","rename-page"].includes(k))makeName(g,dirtyForm.id,k==="rename-page"?"图纸新名称":k==="new-template"?"模板名称":"图纸名称",k==="rename-page"?p.name:"",k+"-ok",k==="rename-page"?"保存":"创建");
+ if(k==="remove-page")addConfirm(g,"删除「"+p.name+"」及图面对象？可用撤销恢复。","remove-page-ok",p.id,"删除图纸");
+ g=group("标题栏","标题栏随工程文件保存，每张图纸可分别填写。");
+ const title=p.titleBlock||{}, meta=doc.meta||{};
+ const card=el(g,"div","prj-titlecard");el(card,"small","",doc.name);el(card,"strong","",title.title||p.name);
+ el(card,"div","prj-hint",[title.number||"未编图号",title.revision?"Rev "+title.revision:"未定版",title.author||meta.author||"未署名"].join(" / "));
+ if(title.description)el(card,"p","prj-note",title.description);
+ const ar=strip(g);btn(ar,"edit-title","编辑标题栏");btn(ar,"edit-project","工程改名");
+ if(k==="edit-project")makeName(g,"","工程名称",doc.name,"rename-project-ok","保存");
+ if(k==="edit-title"){let f=el(g,"form","prj-form");f.dataset.submit="title-ok";
+ for(const [key,label] of [["title","图名"],["number","图号"],["revision","版次"],["author","设计者"],["description","说明"]])field(f,key,label,title[key]||"",{area:key==="description",max:key==="description"?1500:120});
+ const rr=strip(f),s=btn(rr,"title-ok","保存标题栏","",true);s.type="submit";delete s.dataset.prj;btn(rr,"cancel","取消");}
+ g=group("图面注释");txt(g,"注释放在当前图纸；可以通过工程查找定位。");
+ btn(strip(g),"add-note","＋ 放置文字注释");
+ if(k==="add-note"){const f=el(g,"form","prj-form");f.dataset.submit="note-ok";field(f,"note","注释文字","",{area:true,max:500}).dataset.autofocus="1";
+ const xy=row(f);field(xy,"x","X 坐标",String(Math.round(a.state().focus?.x??120)),{type:"number"});
+ field(xy,"y","Y 坐标",String(Math.round(a.state().focus?.y??100)),{type:"number"});const rr=strip(f),s=btn(rr,"note-ok","放置注释","",true);s.type="submit";delete s.dataset.prj;btn(rr,"cancel","取消");}
+ }
+ function libraryView(doc,p){
+ let g=group("层级模块","在模板图纸上放置命名端口，然后返回主图，点击「放置」并在画布上落下实例。模板内部的改动由所有实例共用。");
+ const templates=doc.pages.filter(x=>x.template);
+ if(!templates.length)txt(g,"还没有子图模板。");btn(strip(g),"new-lib-template","＋ 建立模板");
+ for(const t of templates){const ports=[...new Set(t.labels.filter(l=>l.kind==="port").map(l=>l.name).filter(Boolean))];const r=entry(g,t.name,ports.length?ports.join(" · "):"未定义端口");btn(r,"page", "编辑",t.id);
+ const place=btn(r,"place-module","放置",t.id,true);
+ const why=!ports.length?"先编辑模板并添加命名端口":cycle(doc,p.id,t.id)?"引用会形成循环":"";if(why){place.disabled=true;place.title=why;}}
+ g=group("工程元件库","把现有元件保存为预设，重复放置时沿用引脚、模型和参数，位号自动分配。");
+ const list=p.parts.filter(v=>!v.sheetId);
+ if(list.length){const selected=list.find(c=>(a.state().selection||[]).includes(c.id));
+ if(dirtyForm?.k==="save-part"){const rr=el(g,"form","prj-form");rr.dataset.submit="save-part-ok";field(rr,"part","来源元件",selected?.id||list[0].id,{select:list.map(c=>[c.id,c.ref+" · "+(c.value||c.kind)])});
+ field(rr,"name","库名称",selected?.value?String(selected.value):"",{max:100});const rr2=strip(rr),b=btn(rr2,"save-part-ok","保存到工程库","",true);b.type="submit";delete b.dataset.prj;btn(rr2,"cancel","取消");}
+ else btn(strip(g),"save-part","＋ 保存现有元件");}else txt(g,"当前图纸还没有可保存的独立元件。");
+ if(!doc.library.length)txt(g,"工程元件库为空。");
+ for(const it of doc.library){const e=entry(g,it.name,[it.part?.kind,it.part?.value].filter(Boolean).join(" · "));btn(e,"place-preset","放置",it.id,true);btn(e,"remove-preset","移除",it.id);
+ if(dirtyForm?.k==="remove-preset"&&dirtyForm.id===it.id)addConfirm(g,"仅从工程库移除「"+it.name+"」，已放置的实例不变。","remove-preset-ok",it.id,"移除");}
+ }
+ function variantsView(doc){
+ let g=group("参数变体","各变体共用拓扑，但分别保存元件的值和模型。切换会把参数应用到实际图纸；重新运行即可比较仿真。");
+ const active=doc.activeVariant||"",baseRow=entry(g,"基准设计",!active?"当前使用":"原始参数集");
+ if(active)btn(baseRow,"variant-switch","切回基准");else el(baseRow,"span","prj-badge","已启用");
+ for(const v of doc.variants){const r=entry(g,v.name,(v.id===active?"当前使用 · ":"")+Object.keys(v.values||{}).length+" 个参数条目");
+ if(v.id===active)el(r,"span","prj-badge","已启用");else btn(r,"variant-switch","启用",v.id,true);
+ btn(r,"delete-variant","移除",v.id);if(dirtyForm?.k==="delete-variant"&&dirtyForm.id===v.id)addConfirm(g,"移除该变体？若正在使用，将切回基准。","delete-variant-ok",v.id,"移除");}
+ btn(strip(g),"new-variant","＋ 从当前参数新建变体");
+ if(dirtyForm?.k==="new-variant")makeName(g,"","变体名称","","new-variant-ok","建立并启用");
+ const v=byId(doc.variants,active);if(v){g=group("调整当前变体","支持修改数值或替换模型；不改变元件类型、引脚数及连线。");
+ const page=curPage(),parts=page.parts.filter(p=>!p.sheetId),selected=parts.find(p=>(a.state().selection||[]).includes(p.id));
+ if(parts.length){const part=byId(parts,dirtyForm?.k==="variant-part"?dirtyForm.id:"")||selected||parts[0];
+ let f=el(g,"form","prj-form");f.dataset.submit="variant-part-ok";field(f,"which-part","图内元件",part.id,{select:parts.map(i=>[i.id,i.ref+" · "+(i.value||i.kind)])});
+ field(f,"value","元件值",String(part.value??""));field(f,"model","模型名",String(part.model??""));
+ const b=btn(strip(f),"variant-part-ok","应用参数","",true);b.type="submit";delete b.dataset.prj;}
+ else txt(g,"先切换到有独立元件的图纸。");}}
+ function searchView(doc){
+ const g=group("跨图纸查找","按位号、数值、模型、网络名或注释搜索，点击结果定位到画布。");
+ const input=field(g,"search","搜索关键词",searchWord,{placeholder:"例如 R3、VOUT、滤波",max:150});input.type="search";
+ const list=el(g,"div","prj-results");list.dataset.results="1";drawResults(list,doc);}
+ function drawResults(box,doc){box.replaceChildren();resultMap=find(doc,searchWord);if(!searchWord){txt(box,"输入关键词开始查找。");return;}
+ if(!resultMap.length){txt(box,"没有匹配项，试试更短的关键词。");return;}txt(box,resultMap.length+(resultMap.length===120?"+":"")+" 个结果");
+ for(const [i,h] of resultMap.entries()){const r=entry(box,h.label,h.detail);btn(r,"locate","定位",String(i));}}
+ function archiveView(doc){
+ let g=group("工程文件","原生 .rceda.json，包含图纸、模板、样式参数、元件库和变体。不是嘉立创 EPRJ 文件。");
+ const r=strip(g);btn(r,"export","导出工程","",true);btn(r,"import-pick","导入工程");
+ const fi=el(g,"input","prj-file");fi.type="file";fi.accept=".json,.rceda.json,application/json";fi.dataset.file="1";fi.hidden=true;
+ if(pendingImport)addConfirm(g,"用「"+pendingImport.name+"」（"+pendingImport.pages.length+" 张图纸）替换当前工程？当前工程会先写入本地备份。","import-ok","","备份并导入");
+ g=group("本地备份","自动保存用于续接上次编辑。这里可另存命名备份；最多保留 12 份，仅存在当前浏览器。重要工程请另行导出。");
+ if(dirtyForm?.k==="backup-name")makeName(g,"","备份名称",doc.name+" · 备份","backup-ok","保存备份");else btn(strip(g),"backup-name","＋ 命名备份");
+ let list=[];try{list=backupRead();}catch(err){txt(g,"浏览器本地存储不可用："+err.message);return;}
+ if(!list.length)txt(g,"还没有手动备份。");
+ for(const v of list){const r=entry(g,v.name,v.project+" · "+new Date(v.at).toLocaleString());btn(r,"restore","恢复",v.id);btn(r,"delete-backup","删除",v.id);
+ if(dirtyForm?.id===v.id){if(dirtyForm.k==="restore")addConfirm(g,"恢复「"+v.name+"」？当前工程会先做一份安全备份。","restore-ok",v.id,"备份并恢复");
+ if(dirtyForm.k==="delete-backup")addConfirm(g,"永久删除这份浏览器备份？不会修改当前图纸。","delete-backup-ok",v.id,"删除备份");}}
+ }
+ function paint(force=false){
+ const doc=currentDoc(),p=curPage();if(!doc||!p)return;const sig=JSON.stringify([section,doc.name,p.id,doc.pages.map(s=>[s.id,s.name,s.template]),section==="project"?[p.titleBlock,p.notes.length]:section==="library"?[doc.library,p.parts.map(c=>[c.id,c.ref,c.kind,c.value]),doc.pages.map(s=>s.labels)]:section==="variant"?[doc.activeVariant,doc.variants,p.parts.map(c=>[c.id,c.ref,c.value,c.model])]:null]);
+ if(!force&&section==="search"&&panelSig===sig){let e=body.querySelector("[data-results]");if(e)drawResults(e,doc);return;}if(!force&&panelSig===sig)return;
+ if(!force&&dirtyForm&&body.contains(D.activeElement)&&D.activeElement.matches("input,select,textarea")&&panelSig.startsWith('["'+section+'"'))return;
+ panelSig=sig;for(const b of tabs.children){const on=b.dataset.key===section;b.setAttribute("aria-pressed",String(on));b.classList.toggle("prj-active",on);}
+ body.replaceChildren();({project:projectView,library:libraryView,variant:variantsView,search:searchView,archive:archiveView})[section](doc,p);
+ }
+
+ function place(t){a.set({tool:"place",selection:[],partTemplate:clone(t)});say("已拿起「"+(t.value||t.kind)+"」，点击画布放置；Esc 取消。");}
+ function handle(action,id,form){
+ const doc=currentDoc(), p=curPage(), k=dirtyForm?.k;
+ switch(action){
+ case "tab":section=id;dirtyForm=null;pendingImport=null;panelSig="";paint(true);say("");return;
+ case "page":switchPage(id);say("当前图纸："+curPage().name);return;
+ case "cancel":pendingImport=null;dismiss();say("");return;
+ case "new-lib-template":section="project";ask("new-template");return;
+ case "new-page":case "new-template":case "rename-page":case "edit-title":case "edit-project":case "add-note":case "save-part":case "remove-preset":case "delete-variant":case "new-variant":case "backup-name":case "restore":case "delete-backup":ask(action,id);return;
+ case "remove-page":{assert(p.template||doc.pages.filter(live).length>1,"工程至少要保留一张普通图纸。");assert(!doc.pages.some(pg=>pg.parts.some(c=>c.sheetId===p.id)),"模板正被引用，先移除相应实例。");ask(action,id);return;}
+ case "new-page-ok":case "new-template-ok":{
+ const name=named(val("name"),doc.pages.map(s=>s.name)),pid=a.id("page");assert(doc.pages.length<30,"本编辑器最多支持 30 张图纸。");
+ dirtyForm=null;mut("新建图纸",(d)=>d.pages.push(empty(pid,name,action==="new-template-ok")));switchPage(pid);say("已创建「"+name+"」。");return;}
+ case "rename-page-ok":{const target=byId(doc.pages,id);assert(target,"图纸已移除。");const name=named(val("name"),doc.pages.filter(s=>s.id!==id).map(s=>s.name));dirtyForm=null;mut("图纸改名",(d)=>{const pg=byId(d.pages,id);pg.name=name;for(const sheet of d.pages)for(const q of sheet.parts)if(q.sheetId===id&&q.value===target.name)q.value=name;});say("已保存图纸名称。");return;}
+ case "copy-page":{assert(doc.pages.length<30,"本编辑器最多支持 30 张图纸。");const copy=dupPage(p,a.id);if(!copy.template){const refs=new Set(doc.pages.filter(live).flatMap(s=>s.parts).map(q=>String(q.ref).toUpperCase()));for(const q of copy.parts){const prefix=(q.ref||q.kind).replace(/\d+$/,"");let n=1;while(refs.has((prefix+n).toUpperCase()))n++;q.ref=prefix+n;refs.add(q.ref.toUpperCase());}}const base=copy.name;let n=2;while(doc.pages.some(s=>s.name===copy.name))copy.name=base+" "+n++;
+ dirtyForm=null;mut("已复制图纸",d=>d.pages.push(copy));switchPage(copy.id);say("已建立独立副本。");return;}
+ case "remove-page-ok":{const target=byId(doc.pages,id);assert(target&&(target.template||doc.pages.filter(live).length>1),"工程至少要保留一张普通图纸。");assert(!doc.pages.some(pg=>pg.parts.some(c=>c.sheetId===id)),"模板仍被引用。");dirtyForm=null;
+ mut("已删除图纸",d=>{d.pages=d.pages.filter(pg=>pg.id!==id);if(d.rootPageId===id)delete d.rootPageId;});say("图纸已删除，可撤销。");return;}
+ case "rename-project-ok":{const name=named(val("name"),[]);dirtyForm=null;mut("工程改名",d=>{d.name=name;});say("已保存工程名称。");return;}
+ case "title-ok":{const value={};for(const key of ["title","number","revision","author","description"])value[key]=val(key);dirtyForm=null;mut("已更新标题栏",(_,pg)=>{pg.titleBlock=value;});say("已保存本页标题栏。");return;}
+ case "note-ok":{const text=val("note"),xs=val("x"),ys=val("y"),x=Number(xs),y=Number(ys);assert(text&&xs&&ys&&Number.isFinite(x)&&Number.isFinite(y),"请输入注释与有效坐标。");
+ dirtyForm=null;const nid=a.id("note");mut("放置图面注释",(_,pg)=>pg.notes.push({id:nid,x,y,text}));a.set({focus:{x,y},selection:[nid],tool:"select"});say("已在画布放置注释。");return;}
+ case "place-module":{const t=byId(doc.pages,id);assert(t?.template&&!cycle(doc,p.id,id),"模板已移除或会形成循环。");place({...templatePart(t),prefix:"X"});return;}
+ case "save-part-ok":{const name=named(val("name"),doc.library.map(l=>l.name)),part=byId(p.parts,val("part"));assert(part&&!part.sheetId,"请选择独立元件。");
+ const spec={...partSpec(part),prefix:(part.ref||part.kind).replace(/[0-9]+$/,"")||part.kind};dirtyForm=null;mut("已保存库预设",d=>d.library.push({id:a.id("preset"),name,part:spec}));say("「"+name+"」已加入工程元件库。");return;}
+ case "place-preset":{const spec=byId(doc.library,id)?.part;assert(spec?.kind&&Array.isArray(spec.pins),"该库条目缺少引脚定义。");place(spec);return;}
+ case "remove-preset-ok":dirtyForm=null;mut("已移除库预设",d=>{d.library=d.library.filter(l=>l.id!==id);});say("已移除库预设；图纸不变。");return;
+ case "new-variant-ok":{const name=named(val("name"),doc.variants.map(s=>s.name)),vid=a.id("var");dirtyForm=null;
+ mut("已建立参数变体",d=>{stashVariant(d);d.variants.push({id:vid,name,values:snapshot(d)});d.activeVariant=vid;});say("正在编辑「"+name+"」；基准参数已保留。");return;}
+ case "variant-switch":{dirtyForm=null;mut("已切换工程变体",d=>switchVariant(d,id));say("已应用参数："+(id?byId(currentDoc().variants,id).name:"基准设计")+"。");return;}
+ case "variant-part-ok":{const pid=val("which-part"),v=val("value"),m=val("model");assert(doc.activeVariant&&byId(p.parts,pid),"请选择当前变体的元件。");
+ dirtyForm={k:"variant-part",id:pid};mut("已应用变体参数",(d,pg)=>{const part=byId(pg.parts,pid);part.value=v;part.model=m;stashVariant(d);});say("已更新 "+byId(curPage().parts,pid).ref+"，可重新运行仿真。");return;}
+ case "delete-variant-ok":dirtyForm=null;mut("已移除变体",d=>{if(d.activeVariant===id)switchVariant(d,"");d.variants=d.variants.filter(v=>v.id!==id);});say("已移除变体。");return;
+ case "locate":{const hit=resultMap[Number(id)];assert(hit,"该对象已变更，请重新搜索。");a.set({pageId:hit.pageId,selection:[hit.id],tool:"select",focus:Number.isFinite(hit.x)&&Number.isFinite(hit.y)?{x:hit.x,y:hit.y}:null});say("已定位："+hit.label);return;}
+ case "export":{let base=(doc.name||"RC-Lab").replace(/[<>:"/\\|?*\u0000-\u001F]/g,"_").slice(0,90);const name=base+".rceda.json";
+ if(a.download)a.download(doc,name);else{const blob=new Blob([JSON.stringify(doc,null,2)],{type:"application/json"});const link=D.createElement("a"),u=URL.createObjectURL(blob);link.href=u;link.download=name;D.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);}say("已导出 "+name);return;}
+ case "import-pick":body.querySelector("[data-file]").click();return;
+ case "import-ok":{const next=pendingImport;assert(next,"请先选择工程文件。");validate(next);putBackup(doc,"导入前 · "+doc.name);assert(a.replace(next,"已导入工程")!==false,"原生编辑器拒绝了此工程；原工程未改动。");a.set({tool:"select",partTemplate:null,selection:[],focus:null});pendingImport=null;dirtyForm=null;paint(true);say("已导入「"+next.name+"」，原工程已备份。");return;}
+ case "backup-ok":{const name=named(val("name"),[]);putBackup(doc,name);dismiss();say("已保存本地备份「"+name+"」。");return;}
+ case "restore-ok":{const snap=backupRead().find(s=>s.id===id);assert(snap,"备份已不存在。");validate(snap.doc);putBackup(doc,"恢复前 · "+doc.name);assert(a.replace(snap.doc,"已恢复工程备份")!==false,"无法恢复，当前工程未替换。");a.set({tool:"select",partTemplate:null,selection:[],focus:null});dirtyForm=null;paint(true);say("已恢复「"+snap.name+"」，替换前的工程已备份。");return;}
+ case "delete-backup-ok":{win.localStorage.setItem(SNAP_KEY,JSON.stringify(backupRead().filter(s=>s.id!==id)));dismiss();say("已删除指定备份。");return;}
+ }}
+ function run(action,key,form){try{handle(action,key||"",form);}catch(err){say(err.message||String(err),true);}}
+ desk.addEventListener("click",e=>{const button=e.target.closest("[data-prj]");if(!button||!desk.contains(button)||button.disabled)return;
+ run(button.dataset.prj,button.dataset.key);});
+ desk.addEventListener("submit",e=>{const f=e.target.closest("form[data-submit]");if(!f)return;e.preventDefault();run(f.dataset.submit,f.dataset.key,f);});
+ desk.addEventListener("input",e=>{if(e.target.dataset.field==="search"){searchWord=e.target.value;const box=body.querySelector("[data-results]");if(box)drawResults(box,currentDoc());}});
+ desk.addEventListener("change",async e=>{if(e.target.dataset.field==="which-part"){dirtyForm={k:"variant-part",id:e.target.value};paint(true);return;}if(!e.target.matches("[data-file]"))return;
+ const file=e.target.files?.[0];if(!file)return;try{assert(file.size<=10*1024*1024,"工程文件大于 10 MiB。");
+ let raw=(await file.text()).replace(/^\uFEFF/,"");let obj;try{obj=JSON.parse(raw);}catch{throw Error("不是有效的 JSON 工程文件。");}
+ pendingImport=validate(obj);if(section==="archive"){paint(true);say("文件已校验，确认后才替换当前工程。");}else pendingImport=null;
+ }catch(err){pendingImport=null;e.target.value="";say(err.message,true);}});
+ unsub=a.subscribe(()=>{clearTimeout(saveTimer);saveTimer=setTimeout(()=>{if(desk.isConnected)paint();else{unsub?.();}},0);});paint(true);
+ return ()=>{clearTimeout(saveTimer);unsub?.();desk.remove();};
+}
+(global.RCEditorModules=global.RCEditorModules||[]).push({id:"projects",mount});
+})(typeof window!=="undefined"?window:globalThis);
+
+
+/* RC-Lab A5/A6. No uploaded SVG, HTML, scripts or SPICE code are evaluated. */
+(function(g){
+'use strict';
+const roles={R:['1','2'],C:['1','2'],D:['A','K'],Q:['C','B','E'],M:['D','G','S','B'],U:['POS','NEG','VP','VN','OUT']};
+const pos={R:[[-40,0],[40,0]],C:[[-40,0],[40,0]],D:[[-40,0],[40,0]],Q:[[20,-40],[-40,0],[20,40]],M:[[20,-40],[-40,0],[20,40],[40,0]],U:[[-50,-20],[-50,20],[0,-40],[0,40],[50,0]]};
+const families={R:'电阻',C:'电容',D:'二极管',Q:'双极晶体管',M:'MOS 管',U:'运放 / 比较器'};
+const seed=[['R','','10k'],['C','','100n'],['D','1N4148W'],['D','1N4007'],['D','BAT54'],['Q','MMBT3904'],['Q','MMBT3906'],['M','GENERIC-NMOS-1'],['M','GENERIC-PMOS-1'],['U','GENERIC-OPAMP-1'],['U','GENERIC-COMP-1']].map(([kind,model,val])=>({name:model||families[kind],title:model||families[kind],prefix:kind,kind,model,value:val||model,family:families[kind],status:model.startsWith('GENERIC')?'教学模型 / 无实体封装':model?'型号模型 · 封装未绑定':'理想元件 / 未指定封装',pins:roles[kind].map((role,i)=>({id:String(i+1),role,dx:pos[kind][i][0],dy:pos[kind][i][1]})),props:{family:families[kind]}}));
+const footprints=[{"name":"R_0603_1608Metric","lib":"Resistor_SMD","pads":[["1",-0.825,0.0,0.8,0.95,0.0],["2",0.825,0.0,0.8,0.95,0.0]],"sha256":"03fc7902b2661df01b4d828fdb6eab9eddf974e7130ed2b98892607387a50c4b"},{"name":"R_0805_2012Metric","lib":"Resistor_SMD","pads":[["1",-0.9125,0.0,1.025,1.4,0.0],["2",0.9125,0.0,1.025,1.4,0.0]],"sha256":"949bbbe025b509557866ddd9fcb0403244571f3ceb4f954c9766ee622d18421c"},{"name":"C_0603_1608Metric","lib":"Capacitor_SMD","pads":[["1",-0.775,0.0,0.9,0.95,0.0],["2",0.775,0.0,0.9,0.95,0.0]],"sha256":"d45eebd5cb9faace255d4ec95a0f9484efde898359507b02e2ba9bbb3ef6d857"},{"name":"C_0805_2012Metric","lib":"Capacitor_SMD","pads":[["1",-0.95,0.0,1.0,1.45,0.0],["2",0.95,0.0,1.0,1.45,0.0]],"sha256":"e890bdf55fa18fc6df6878eb1b5251a991e1b93985509175eb269d3d002880b4"},{"name":"D_SOD-123","lib":"Diode_SMD","pads":[["1",-1.65,0.0,0.9,1.2,0.0],["2",1.65,0.0,0.9,1.2,0.0]],"sha256":"1594c737edf4922415ffb3768701c033c5cd3288f99bb0e2a6d273f83d843a35"},{"name":"SOT-23","lib":"Package_TO_SOT_SMD","pads":[["1",-0.9375,-0.95,1.475,0.6,0.0],["2",-0.9375,0.95,1.475,0.6,0.0],["3",0.9375,0.0,1.475,0.6,0.0]],"sha256":"7fb2859c6463f3a37966a1a20c31d8bfe7d4e8459d00bb165d5a7488270816c5"},{"name":"SOT-23-5","lib":"Package_TO_SOT_SMD","pads":[["1",-1.1375,-0.95,1.325,0.6,0.0],["2",-1.1375,0.0,1.325,0.6,0.0],["3",-1.1375,0.95,1.325,0.6,0.0],["4",1.1375,0.95,1.325,0.6,0.0],["5",1.1375,-0.95,1.325,0.6,0.0]],"sha256":"684a94089f59798a46492dac8dd0242edfa4d915e76a210abdca369e4faa4f9b"},{"name":"SOIC-8_3.9x4.9mm_P1.27mm","lib":"Package_SO","pads":[["1",-2.475,-1.905,1.95,0.6,0.0],["2",-2.475,-0.635,1.95,0.6,0.0],["3",-2.475,0.635,1.95,0.6,0.0],["4",-2.475,1.905,1.95,0.6,0.0],["5",2.475,1.905,1.95,0.6,0.0],["6",2.475,0.635,1.95,0.6,0.0],["7",2.475,-0.635,1.95,0.6,0.0],["8",2.475,-1.905,1.95,0.6,0.0]],"sha256":"3c9b63198dd4dbf5e6c28c84702c29fad46a35103b821a19306c4ac888ad8e76"}]; // measured KiCad 10 pad centers/sizes in mm
+const clone=v=>JSON.parse(JSON.stringify(v)), libKey='rc-lab.editor.user-library.v1';
+const catalog=g.RCEditorCatalog=seed.slice();
+function check(cond,msg){if(!cond)throw Error(msg);}
+function txt(v,max=80,empty=true){check(typeof v==='string'&&v.trim().length<=max&&!(/[\u0000-\u001f]/.test(v))&&(empty||v.trim()),'名称或文本栏格式无效');return v.trim();}
+function safeSpec(raw,items=catalog){
+ check(raw&&typeof raw==='object'&&raw.part,'库条目缺少元件');const t=raw.part,k=t.kind,name=txt(raw.name,80,false),model=txt(t.model||'',70);
+ check(Object.hasOwn(roles,k),'不支持的元件类型');
+ const base=items.find(x=>x.kind===k&&(x.model||'')===model);check(base,'模型未在本机固定库中找到：'+model);
+ const value=txt(String(t.value||''),64,false);
+ if(k==='R'||k==='C'){
+   const mm=value.replace(/[μµ]/g,'u').match(k==='R'?/^(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?(meg|[GgMkKmunpf]?)(?:Ω|[Oo]hms?)?$/:/^(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?(meg|[GgMkKmunpf]?)[Ff]?$/);
+   check(mm&&Number.isFinite(Number(mm[1]+(mm[2]||'')))&&Number(mm[1]+(mm[2]||''))>0,'R/C 需要正的有限元件值，如 10k 或 100n');
+ }else check(value===model,'有源器件不可替换为未知模型');
+ const pins=t.pins;check(Array.isArray(pins)&&pins.length===roles[k].length,'符号引脚数与固定模型不匹配');
+ const ids=new Set(),rs=new Set(),ps=new Set();const pp=pins.map(p=>{
+   const id=txt(p.id,24,false),role=txt(p.role,16,false),dx=p.dx,dy=p.dy;
+   check(!ids.has(id)&&roles[k].includes(role)&&!rs.has(role),'引脚编号或模型角色重复 / 无效');
+   check(Number.isInteger(dx)&&Number.isInteger(dy)&&Math.abs(dx)<=180&&Math.abs(dy)<=180&&(Math.abs(dx)>=25||Math.abs(dy)>=25)&&!ps.has(dx+','+dy),'引脚须在主体外侧且互不重叠，范围 ±180');
+   ids.add(id);rs.add(role);ps.add(dx+','+dy);return{id,role,dx,dy};
+ });
+ const a=t.props||{},props={symbolName:name,symbolShape:txt(a.symbolShape||'standard',24),family:txt(a.family||base.family,80),package:txt(a.package||'',80),sku:txt(a.sku||'',80)};
+ check(['standard','box','triangle','circle'].includes(props.symbolShape),'仅接收结构化符号图元（标准、矩形、三角、圆形）');
+ const fp=footprints.find(f=>props.package===f.lib+':'+f.name);
+ if(fp)check(fp.pads.length===ids.size&&fp.pads.every(p=>ids.has(p[0])),'引脚编号必须与所选封装的焊盘编号逐一对应');
+ return {name,part:{prefix:k,kind:k,model,value,pins:pp,props}};
+}
+function libIn(raw){
+ check(raw&&raw.format==='rc-lab-user-library'&&raw.version===1&&Array.isArray(raw.entries)&&raw.entries.length<=500,'请选择 RC-Lab 用户 / 共享元件库 JSON，最多 500 项');
+ const es=raw.entries.map(e=>safeSpec(e)),names=new Set();
+ for(const e of es){check(!names.has(e.name),'库内有重复名称：'+e.name);names.add(e.name);}return es;
+}
+function el(tag,cls,parent,s){let n=document.createElement(tag);if(cls)n.className=cls;if(s!=null)n.textContent=s;if(parent)parent.append(n);return n;}
+function btn(par,s,cb,kind=''){let e=el('button',kind,par,s);e.type='button';e.onclick=cb;return e;}
+function sel(par,keys,val){let e=el('select','',par);for(const [v,s] of keys){let o=el('option','',e,s);o.value=v;}e.value=val;return e;}
+function field(par,s,build){let l=el('label','ai-field',par);el('span','',l,s);let n=build(l);n.setAttribute('aria-label',s);return n;}
+function inp(par,val,type='text'){let i=el('input','',par);i.type=type;i.value=val;i.autocomplete='off';return i;}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));let a=el('a','',document.body);a.href=url;a.download=name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);}
+async function request(path,init){let r=await fetch(path,init),v=await r.json();if(!r.ok||v.error)throw Error(typeof v.error==='string'?v.error:'请求失败（'+r.status+'）');return v;}
+const post=(url,v)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)});
+function symPreview(box,spec){
+ box.replaceChildren();let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.append(svg);svg.setAttribute('aria-label','符号及引脚映射预览');svg.setAttribute('role','img');
+ const w=Math.max(85,...spec.pins.map(p=>Math.abs(Number(p.dx)||0)+40)),h=Math.max(55,...spec.pins.map(p=>Math.abs(Number(p.dy)||0)+16));svg.setAttribute('viewBox',[-w,-h,2*w,2*h].join(' '));
+ function s(tag,attrs,text){let n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;svg.append(n);return n;}
+ const ink='currentColor',shape=spec.props?.symbolShape||'standard';
+ for(const p of spec.pins){let x=Number(p.dx)||0,y=Number(p.dy)||0,sc=Math.min(19/(Math.abs(x)||1),16/(Math.abs(y)||1),1);s('line',{x1:x*sc,y1:y*sc,x2:x,y2:y,stroke:ink,'stroke-width':1.4});s('circle',{cx:x,cy:y,r:2.3,fill:'#158488'});s('text',{x:x+(x<0?-4:4),y:y-3,'font-size':8,'text-anchor':x<0?'end':'start',fill:ink},p.id+':'+p.role);}
+ const a={fill:'#fff',stroke:ink,'stroke-width':1.5};
+ if(shape==='circle')s('circle',{...a,cx:0,cy:0,r:18});else if(shape==='triangle'||(shape==='standard'&&spec.kind==='U'))s('polygon',{...a,points:'-19,-19 20,0 -19,19'});
+ else if(shape==='standard'&&spec.kind==='C'){s('rect',{x:-20,y:-16,width:40,height:32,fill:'white'});s('path',{d:'M-22 0 H-4 M-4 -15 V15 M4 -15 V15 M4 0 H22',stroke:ink,fill:'none','stroke-width':2});}
+ else if(shape==='standard'&&spec.kind==='D')s('path',{...a,d:'M-16 -12 L9 0 L-16 12 Z M9 -13 V13'});
+ else s('rect',{...a,x:-19,y:-15,width:38,height:30,rx:2});
+ if(!(shape==='standard'&&['C','D'].includes(spec.kind)))s('text',{'text-anchor':'middle',y:3,'font-size':9,fill:ink},spec.kind);
+}
+function footprintPicker(box,choose){
+ const panel=el('details','ai-more',box);el('summary','',panel,'实物封装：查看焊盘图（8 种）');
+ el('small','ai-meta',panel,'顶视图，尺寸单位 mm。图形取自本机 KiCad 10 封装库；不自动判断某型号可用该封装。');
+ const selector=sel(panel,footprints.map(f=>[f.name,f.name]),footprints[0].name);selector.setAttribute('aria-label','选择实物封装');
+ const board=el('div','ai-footprint',panel),caption=el('small','ai-meta',panel);
+ function draw(){const f=footprints.find(x=>x.name===selector.value);board.replaceChildren();
+  const ns='http://www.w3.org/2000/svg';let svg=document.createElementNS(ns,'svg');board.append(svg);svg.setAttribute('role','img');svg.setAttribute('aria-label',f.name+' 顶面焊盘');
+  const limX=Math.max(...f.pads.map(v=>Math.abs(v[1])+Math.max(v[3],v[4])/2))+.35,limY=Math.max(...f.pads.map(v=>Math.abs(v[2])+Math.max(v[3],v[4])/2))+.35;
+  svg.setAttribute('viewBox',[-limX,-limY,2*limX,2*limY].join(' '));
+  for(const [id,x,y,w,h,rot] of f.pads){
+   const g=document.createElementNS(ns,'g');g.setAttribute('transform','translate('+x+' '+y+') rotate('+(-rot)+')');svg.append(g);
+   let pad=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:-w/2,y:-h/2,width:w,height:h,rx:Math.min(w,h)*.13,fill:id==='1'?'#efbc57':'#7fd4c2'}))pad.setAttribute(k,v);g.append(pad);
+   let label=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({x:x,y:y+.11,fill:'#103b3b','font-size':Math.min(.36,h*.72),'text-anchor':'middle'}))label.setAttribute(k,v);label.textContent=id;svg.append(label);
+  }
+  let maxX=-Infinity,minX=Infinity,maxY=-Infinity,minY=Infinity;
+  for(const [id,x,y,w,h,deg] of f.pads){const r=deg*Math.PI/180,hw=(Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r)))/2,hh=(Math.abs(w*Math.sin(r))+Math.abs(h*Math.cos(r)))/2;
+    minX=Math.min(minX,x-hw);maxX=Math.max(maxX,x+hw);minY=Math.min(minY,y-hh);maxY=Math.max(maxY,y+hh);}
+  caption.textContent=f.lib+' · '+f.pads.length+' 个焊盘 · 焊盘总外廓 '+(maxX-minX).toFixed(2)+' × '+(maxY-minY).toFixed(2)+' mm（非本体尺寸）';
+ }
+ selector.onchange=draw;draw();if(choose)btn(panel,'选用此封装名',()=>choose(footprints.find(x=>x.name===selector.value)));
+}
+function mount(host,a){
+ if(host.dataset.interopReady)return;host.dataset.interopReady='1';host.classList.add('ai-interop');
+ const nav=el('div','ai-nav',host),pane=el('div','ai-pane',host),status=el('div','ai-status',host);
+ status.setAttribute('role','status');let mode='library',selected='R:',libItem='',full=false,catError='',query='',family='',pending=null,sig='';
+ const qs=()=>a.doc(), info=(s,err=false)=>{status.textContent=s;status.classList.toggle('bad',err);};
+ function wrap(fn){return async(...ev)=>{try{await fn(...ev);}catch(e){info(e.message||String(e),true);}}}
+ function add(p,s,fn,kind){return btn(p,s,wrap(fn),kind);}
+ function pick(){return catalog.find(x=>x.kind+':'+(x.model||'')===selected)||catalog[0];}
+ function place(p){a.set({tool:'place',selection:[],partTemplate:clone(p)});info('点击画布放置 '+(p.props?.symbolName||p.name||p.value)+'，Esc 取消。');}
+ function repaint(){pane.replaceChildren();for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');if(mode==='library')library();else if(mode==='custom')custom();else exchange();}
+ function change(mode0){mode=mode0;info('');repaint();}
+ for(const [k,title] of [['library','元件库'],['custom','自建符号'],['io','导入 / 报表']]){let b=btn(nav,title,()=>change(k));b.dataset.tab=k;}
+ const getEntries=()=>qs().library||[];
+ function library(){
+  const row=el('div','ai-row',pane),search=inp(row,query,'search');search.placeholder='查型号、系列或器件名';search.setAttribute('aria-label','搜索元件库');
+  const ff=sel(row,[['','全部类型'],...Object.entries(families)],family);ff.setAttribute('aria-label','元件类型');
+  const count=el('small','ai-meta',pane),list=el('select','ai-list',pane);list.size=5;list.setAttribute('aria-label','匹配元件');const card=el('div','ai-card',pane);
+  function details(){
+   card.replaceChildren();if(!list.value){el('p','',card,'无匹配元件。试试其他型号或清除筛选。');return;}
+   selected=list.value;const p=pick();el('strong','',card,p.name);el('small','ai-meta',card,p.family+' · '+p.status);el('small','ai-meta',card,'模型端序：'+p.pins.map(i=>i.role).join(' / ')+' · 来源：'+(p.source||'本机固定库'));
+   const act=el('div','ai-row',card);add(act,'放置元件',()=>place(p),'ai-primary');add(act,'以它自建符号',()=>{libItem='';change('custom');});
+  }
+  function searchNow(){
+   query=search.value;family=ff.value;let text=query.trim().toUpperCase(),matches=catalog.filter(p=>(!family||p.kind===family)&&[p.name,p.kind,p.family,p.status].join(' ').toUpperCase().includes(text));
+   list.replaceChildren();for(const p of matches.slice(0,120)){let o=el('option','',list,p.name+' · '+p.family);o.value=p.kind+':'+(p.model||'');}
+   count.textContent=matches.length+' 项匹配 / '+catalog.length+' 项'+(matches.length>120?'，显示前 120 项，请细化搜索':'')+(catError?' · '+catError:!full?' · 读取完整库…':'');
+   if([...list.options].some(o=>o.value===selected))list.value=selected;details();
+  }
+  search.oninput=searchNow;ff.onchange=searchNow;list.onchange=details;list.ondblclick=()=>{if(list.value)place(pick());};searchNow();
+  footprintPicker(pane);
+  const my=el('details','ai-more',pane);el('summary','',my,'工程中的用户元件（'+getEntries().length+'）');
+  for(const entry of getEntries()){
+   const rr=el('div','ai-row ai-entry',my);el('span','',rr,entry.name);add(rr,'放置',()=>place(entry.part));
+   add(rr,'编辑映射',()=>{libItem=entry.id;change('custom');});
+  }
+ }
+ function custom(){
+  const original=getEntries().find(e=>e.id===libItem);const t=clone(original?.part||pick()),p0=t.props||{},validatedBase=catalog.find(v=>v.kind===t.kind&&(v.model||'')===(t.model||''));check(validatedBase,'未识别的基础模型');
+  const heading=el('div','ai-card',pane);el('strong','',heading,original?'编辑库条目':'新建模型映射');el('small','ai-meta',heading,'固定模型：'+(t.model||families[t.kind])+'。模型角色决定电气端序，脚号对应实物焊盘。编辑只影响以后放置的实例。');
+  const grid=el('div','ai-grid',pane);
+  let name=field(grid,'符号名',l=>inp(l,original?.name||''));name.placeholder='例如：实验板输入二极管';
+  let value=field(grid,'值 / 模型',l=>inp(l,t.value));value.readOnly=!['R','C'].includes(t.kind);
+  let shp=field(grid,'轮廓',l=>sel(l,[['standard','标准符号'],['box','矩形'],['triangle','三角形'],['circle','圆形']],p0.symbolShape||'standard'));
+  let fam=field(grid,'器件系列',l=>inp(l,p0.family||validatedBase.family));
+  let pkg=field(grid,'封装名（手工关联）',l=>inp(l,p0.package||''));pkg.placeholder='例如：SOT-23';
+  footprintPicker(pane,f=>{if(f.pads.length!==t.pins.length){info('焊盘数量与模型端子数不同，未绑定。',true);return;}pkg.value=f.lib+':'+f.name;info('封装名已填入，请按器件资料核对每个脚号与模型角色；封装几何不证明电气兼容。');});
+  let sku=field(grid,'料号（可选）',l=>inp(l,p0.sku||''));
+  el('small','ai-meta',pane,'引脚映射：每个角色只能分配一次。X 向右、Y 向下，位置范围 ±180。');
+  let map=el('div','ai-pins',pane);for(const h of ['脚号','角色','X','Y'])el('small','',map,h);
+  const rows=t.pins.map(p=>{let id=inp(map,p.id),role=sel(map,roles[t.kind].map(v=>[v,v]),p.role),x=inp(map,p.dx,'number'),y=inp(map,p.dy,'number');
+   [id,role,x,y].forEach((n,i)=>n.setAttribute('aria-label','引脚 '+p.id+' '+['脚号','角色','X','Y'][i]));return{id,role,x,y};});
+  function current(){return{name:name.value,part:{kind:t.kind,model:t.model||'',value:value.value,props:{family:fam.value,package:pkg.value,sku:sku.value,symbolShape:shp.value},pins:rows.map(q=>({id:q.id.value,role:q.role.value,dx:Number(q.x.value),dy:Number(q.y.value)}))}};}
+  const prev=el('div','ai-symbol',pane);let show=()=>symPreview(prev,current().part);for(const n of [...map.querySelectorAll('input,select'),shp])n.addEventListener('input',show);show();
+  const act=el('div','ai-row',pane);
+  function save(alsoPlace){const e=safeSpec(current());check(!getEntries().some(x=>x.id!==libItem&&x.name===e.name),'库中已有同名条目，请换名');
+   const target=original?.id||a.id('lib');a.change(doc=>{doc.library=doc.library||[];const j=doc.library.findIndex(x=>x.id===target),item={...e,id:target};if(j<0)doc.library.push(item);else doc.library[j]=item;},'保存用户符号');
+   libItem=target;change('library');if(alsoPlace)place(e.part);else info('「'+e.name+'」已保存到工程元件库。');
+  }
+  add(act,'保存到工程库',()=>save(false),'ai-primary');add(act,'保存并放置',()=>save(true));
+ }
+ async function merge(es){
+  const old=getEntries(),additions=[];for(const e of es){
+   const same=old.find(x=>x.name===e.name);
+   if(same){check(JSON.stringify(safeSpec(same))===JSON.stringify(e),'存在不同的同名条目「'+e.name+'」，请先重命名再合并。');}else additions.push(e);
+  }
+  if(additions.length)a.change(d=>{d.library.push(...additions.map(e=>({...e,id:a.id('lib')})));},'合并用户元件库');
+  info('已合并 '+additions.length+' 项；相同条目跳过 '+(es.length-additions.length)+' 项。');
+ }
+ function exchange(){
+  el('strong','',pane,'结构化 SPICE / PSpice 子集');
+  el('small','ai-meta',pane,'导入 R、C、白名单 D/Q/M/X 及单层 .SUBCKT；SPICE 的 M=milli，MEG=百万。激励在仿真台设置。拒绝自定义代码、.INCLUDE 和分析指令；不读取 OrCAD .dsn / .opj 二进制。');
+  const area=el('textarea','',pane);area.rows=3;area.placeholder='R1 IN OUT 1k\nC1 OUT 0 100n\n.end';area.setAttribute('aria-label','SPICE 网表');
+  const row=el('div','ai-row',pane),preview=el('div','ai-import-preview',pane);
+  function newPreview(d){pending=d;preview.replaceChildren();el('p','',preview,'待导入：'+d.name+' · '+d.pages[0].parts.length+' 个元件。将替换编辑区，原始文件不会改动。');
+   add(preview,'备份当前图并载入',()=>{check(pending,'无待导入图纸');const v=pending;download('导入前_'+(qs().name||'工程')+'.json',JSON.stringify(qs(),null,2),'application/json');check(a.replace(v,'载入结构化图纸')!==false,'载入失败，当前图未变');pending=null;preview.replaceChildren();info('已载入 '+v.name+'。');},'ai-primary');}
+  async function parse(value){pending=null;preview.replaceChildren();const out=await post('/editor/import-spice',{text:value});newPreview(out.doc||out);}
+  add(row,'预览粘贴网表',()=>parse(area.value));const file=el('input','ai-file',row);file.type='file';file.accept='.cir,.net,.sp,.spice,.lib,.txt,.eprj';file.setAttribute('aria-label','网表或单页 EPRJ 文件');
+  file.onchange=wrap(async()=>{pending=null;preview.replaceChildren();let f=file.files[0];if(!f)return;
+   if(/\.eprj$/i.test(f.name)){check(f.size<=32*1024*1024,'EPRJ 超过 32 MB');const v=await request('/editor/import-eprj',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});newPreview(v.doc||v);}
+   else{check(f.size<=512000,'网表超过 500 KB');await parse(await f.text());}});
+  if(pending)newPreview(pending);
+  const reports=el('div','ai-card',pane);el('strong','',reports,'从当前图纸导出');const buttons=el('div','ai-row ai-wrap',reports);
+  for(const [k,text] of [['netlist','SPICE 网表'],['subckt','纯 SPICE 子电路'],['bom','BOM 清单'],['details','元件明细'],['xref','引脚交叉引用'],['stats','工程统计']])add(buttons,text,async()=>{const v=await post('/editor/report',{doc:qs(),kind:k});download(v.filename,v.text,v.mime);info('已导出 '+v.filename);});
+  el('small','ai-meta',reports,'网表不含激励或分析条件。子电路使用顶层端口 / 电源名作为外部引脚，地为全局 0。');
+  const share=el('details','ai-more',pane);el('summary','',share,'用户库 / 共享库交换');el('small','ai-meta',share,'导出 JSON 给同事即可离线共用；没有联网团队库。封装和采购料号为手工标注，不代表已验货。');
+  const buttons2=el('div','ai-row ai-wrap',share);
+  function lib(){check(getEntries().length,'工程库为空');return{format:'rc-lab-user-library',version:1,entries:getEntries().map(e=>safeSpec(e))};}
+  add(buttons2,'导出库 JSON',()=>{download('RC-Lab_用户元件库.json',JSON.stringify(lib(),null,2),'application/json');info('库文件已导出。');});
+  add(buttons2,'存为此浏览器的用户库',()=>{let old=localStorage.getItem(libKey);let next=lib();if(old){const prior=libIn(JSON.parse(old));let merged=new Map(prior.map(e=>[e.name,e]));for(const e of next.entries){const same=merged.get(e.name);check(!same||JSON.stringify(same)===JSON.stringify(e),'浏览器库有不同的同名符号：'+e.name+'，请先重命名。');merged.set(e.name,e);}next.entries=[...merged.values()];}localStorage.setItem(libKey,JSON.stringify(next));info('已保存 '+next.entries.length+' 项；其他本地工程也可合并。');});
+  add(buttons2,'合并浏览器用户库',()=>{let v=localStorage.getItem(libKey);check(v,'本浏览器尚无用户库');return merge(libIn(JSON.parse(v)));});
+  let lf=field(share,'从共享 JSON 合并',l=>inp(l,'','file'));lf.accept='.json';lf.onchange=wrap(async()=>{let f=lf.files[0];if(!f)return;check(f.size<=1024*1024,'库文件超过 1 MB');await merge(libIn(JSON.parse((await f.text()).replace(/^\ufeff/,''))));});
+ }
+ repaint();
+ request('/editor/catalog').then(v=>{const list=v.catalog||v;check(Array.isArray(list)&&list.length>0,'未取得完整库');catalog.splice(0,catalog.length,...list);full=true;if(mode==='library')repaint();}).catch(()=>{catError='仅显示离线常用元件';if(mode==='library')repaint();});
+ if(a.subscribe)a.subscribe(()=>{const s=JSON.stringify(getEntries().map(t=>[t.id,t.name]));if(s!==sig){sig=s;if(mode==='library')repaint();}});
+}
+g.RCEditorInterop={safeSpec,libIn,catalog,footprints,mount};
+(g.RCEditorModules=g.RCEditorModules||[]).push({id:'interop',mount});
+})(typeof window!=='undefined'?window:globalThis);
+
+
+
+/* RC Lab editor document state and application chrome (unprivileged, copy-on-edit). */
+(()=>{
+const $=x=>document.getElementById(x), h=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+const after=new Set(), back=[], next=[];let serial=0,timer;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function blank(name='未命名工程'){return {format:'rc-lab-editor',version:1,name,pages:[{id:'page1',name:'图纸 1',parts:[],wires:[],labels:[],junctions:[],notes:[],buses:[]}],library:[],variants:[]}}
+function valid(d){
+ if(!d||d.format!=='rc-lab-editor'||d.version!==1||!Array.isArray(d.pages)||!d.pages.length||d.pages.length>30)throw Error('不是有效的 RC Lab 编辑工程');
+ if(typeof d.name!=='string')d.name='未命名工程';
+ if(!Array.isArray(d.library))d.library=[];if(!Array.isArray(d.variants))d.variants=[];
+ const ids=new Set();
+ for(const p of d.pages){
+  if(!p||typeof p.id!=='string'||!p.id||ids.has(p.id))throw Error('图纸编号为空或重复');ids.add(p.id);
+  if(typeof p.name!=='string')p.name='图纸';
+  for(const k of ['parts','wires','labels','junctions','notes','buses']){
+    if(p[k]==null)p[k]=[];
+    if(!Array.isArray(p[k])||p[k].length>1500)throw Error('图纸内容过多或格式有误');
+  }
+ }
+ return d;
+}
+let doc;
+try{doc=valid(JSON.parse(localStorage.getItem('rc-editor-autosave-v1')||'null'))}catch{doc=blank();}
+let st={pageId:doc.pages[0].id,tool:'select',selection:[],partTemplate:null,focus:null};
+const getPage=(id=st.pageId)=>doc.pages.find(p=>p.id===id)||doc.pages[0];
+function hset(p){st={...st,...p};if('pageId'in p)st.selection=p.selection||[];emit('view')}
+function note(msg,bad=false){$('eNotice').textContent=msg;$('eNotice').className=bad?'danger':'';}
+function snapshot(){if(back.length>=45)back.shift();back.push({doc:clone(doc),pageId:st.pageId});next.length=0}
+function apply(d,event){
+ doc=valid(d);if(!doc.pages.some(p=>p.id===st.pageId)){st.pageId=doc.pages[0].id;st.selection=[];}
+ const selected=new Set([...getPage().parts,...getPage().wires,...getPage().labels,...getPage().notes,...getPage().buses].map(x=>x.id));
+ st.selection=st.selection.filter(id=>selected.has(id));
+ clearTimeout(timer);
+ if(!window.RCExampleMode)timer=setTimeout(()=>{try{localStorage.setItem('rc-editor-autosave-v1',JSON.stringify(doc));}catch(e){note('浏览器保存空间不足，请导出工程副本。',true);}},350);
+ emit(event);
+}
+function change(fn,label='编辑'){
+ try{const d=clone(doc),p=d.pages.find(p=>p.id===st.pageId)||d.pages[0];fn(d,p);valid(d);
+  if(JSON.stringify(d)===JSON.stringify(doc))return false;snapshot();apply(d,'document');note(label);return true;
+ }catch(e){note(e.message,true);return false;}
+}
+function replace(d,label='已打开工程副本'){
+ try{d=valid(clone(d));snapshot();st.pageId=d.pages[0].id;st.selection=[];st.focus=null;apply(d,'replace');note(label);return true;}
+ catch(e){note(e.message,true);return false;}
+}
+function go(from,to,label){
+ if(!from.length)return false;const r=from.pop();to.push({doc:clone(doc),pageId:st.pageId});st.pageId=r.pageId;st.selection=[];apply(r.doc,'document');note(label);return true;
+}
+function pinAt(p,q){const m=p.mirror?-1:1;const x=(Number(q.dx)||0)*m,y=Number(q.dy)||0,a=(Number(p.rotation)||0)*Math.PI/180;return [p.x+Math.round(x*Math.cos(a)-y*Math.sin(a)),p.y+Math.round(x*Math.sin(a)+y*Math.cos(a))];}
+async function request(path,data){
+ const init=data===undefined?{}:{method:'POST',body:data instanceof Blob?data:JSON.stringify(data)};
+ const r=await fetch(path,init);let j;try{j=await r.json()}catch{throw Error('编辑服务暂不可用。')}
+ if(!r.ok||j?.error)throw Error(j?.error||('请求失败 '+r.status));return j;
+}
+function download(data,name,type='application/json'){
+ const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}));
+ const a=h('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const api=window.RCEditor={doc:()=>doc,page:getPage,change,replace,state:()=>st,set:hset,subscribe:fn=>{after.add(fn);return()=>after.delete(fn)},undo:()=>go(back,next,'已撤销'),redo:()=>go(next,back,'已重做'),id:p=>String(p||'id')+'_'+Date.now().toString(36)+'_'+(++serial).toString(36),notify:note,pinAt,request,download};
+function emit(event){renderChrome(event);for(const fn of after)try{fn(event,api)}catch(e){console.error(e)}}
+function field(name,value,fn,options){
+ const l=h('label',name),i=h(options?'select':'input');
+ i.setAttribute('aria-label',name);
+ for(const x of options||[])i.add(new Option(String(x),String(x)));
+ i.value=value??'';i.onchange=()=>fn(i.value);l.append(i);return l;
+}
+function renderChrome(event){
+ const p=getPage();$('eDocTitle').textContent=doc.name+' / '+p.name;
+ $('eTool').value=st.tool;$('eUndo').disabled=!back.length;$('eRedo').disabled=!next.length;
+ const count=p.parts.length+' 元件 · '+p.wires.length+' 线段';$('eCount').textContent=count;
+ const root=$('eInspector');root.replaceChildren(h('h3','选中对象'));
+ const found=p.parts.filter(q=>st.selection.includes(q.id));
+ if(found.length===1){
+  const part=found[0];root.append(h('small',part.kind+' · '+(part.model||'通用器件')));
+  const write=(k,v)=>change((_,p)=>{p.parts.find(z=>z.id===part.id)[k]=v;},'已更新'+(k==='ref'?'位号':'参数'));
+  root.append(field('位号',part.ref,v=>write('ref',v)),field('数值',part.value,v=>write('value',v)));
+  if(part.kind!=='R'&&part.kind!=='C')root.append(field('型号',part.model,v=>write('model',v)));
+  root.append(field('封装',part.props?.package||'',v=>change((_,p)=>{let q=p.parts.find(z=>z.id===part.id);q.props={...q.props,package:v};},'已更新封装')));
+  const pin=h('small','引脚 '+(part.pins||[]).map(x=>x.id+' '+(x.role||'')).join(' · '));root.append(pin);
+ }else root.append(h('small',st.selection.length?'选中 '+st.selection.length+' 项':'点击图中的器件查看位号、参数和引脚。'));
+ if(event==='document'||event==='replace')$('eFindings').dataset.stale='true';
+}
+function setTool(value){hset({tool:value});note($('eTool').selectedOptions[0]?.textContent||'已选择工具')}
+$('eTool').onchange=e=>setTool(e.target.value);
+const cv=(key,...args)=>{if(typeof window.RCCanvas?.[key]==='function')window.RCCanvas[key](...args);};
+$('eUndo').onclick=api.undo;$('eRedo').onclick=api.redo;
+$('eFit').onclick=()=>cv('fit');
+$('eRotate').onclick=()=>cv('rotate');$('eMirror').onclick=()=>cv('mirror');$('eDelete').onclick=()=>cv('remove');
+$('eAutoRoute').onclick=()=>cv('autoRoute');
+$('eNew').onclick=()=>replace(blank(),'已建空白工程，可撤销');
+$('eDemo').onclick=()=>{
+ let d=blank('RC 低通演示'),p=d.pages[0];
+ const P=(id,ref,kind,val,x,y)=>({id,ref,kind,value:val,model:kind,x,y,rotation:0,mirror:false,pins:[{id:'1',dx:-20,dy:0,role:'1'},{id:'2',dx:20,dy:0,role:'2'}],nc:[],props:{}});
+ p.parts=[P('d_r','R1','R','1k',230,140),{...P('d_c','C1','C','100n',350,210),rotation:90}];
+ p.wires=[{id:'d_w1',a:[130,140],b:[210,140]},{id:'d_w2',a:[250,140],b:[350,140]},{id:'d_w3',a:[350,140],b:[440,140]},{id:'d_w4',a:[350,140],b:[350,190]},{id:'d_w5',a:[350,230],b:[350,280]}];
+ p.junctions=[{x:350,y:140}];p.labels=[{id:'d_i',kind:'port',name:'IN',x:130,y:140},{id:'d_o',kind:'port',name:'OUT',x:440,y:140},{id:'d_g',kind:'ground',name:'GND',x:350,y:280}];
+ replace(d,'已打开 RC 低通演示');setTimeout(()=>cv('fit'),0);
+};
+$('eOpen').onclick=()=>$('eFile').click();$('eFile').onchange=async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{if(f.size>8*1024*1024)throw Error('文件最大 8 MB');let r;
+ if(/\.eprj$/i.test(f.name))r=await request('/editor/import-eprj',f);
+ else if(/\.(cir|net|sp|spice)$/i.test(f.name))r=await request('/editor/import-spice',{text:await f.text()});
+ else {r=JSON.parse(await f.text());if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(r.doc||r);}
+ if(replace(r.doc||r,'已打开 '+f.name+' 的编辑副本'))setTimeout(()=>cv('fit'),0);
+ }catch(e){note(e.message,true)}finally{$('eFile').value=''}
+};
+$('eCopy').onclick=()=>download(doc,(doc.name||'RC-Lab').replace(/[\\/:*?"<>|]/g,'_')+'.rceda.json');
+let checking=false;function findings(r){
+ const S=$('eFindings');S.replaceChildren();S.dataset.stale='false';
+ const all=r.erc||r.findings||r.report||[];
+ for(const x of all.slice(0,300)){
+  const obj=typeof x==='string'?{message:x}:x;const b=h('button',(obj.severity==='error'?'错误 · ':'提示 · ')+(obj.message||obj.text||obj.code||'电气检查'));
+  b.type='button';b.className='finding';b.onclick=()=>{const xy=Array.isArray(obj.at)?{x:obj.at[0],y:obj.at[1]}:obj.pos||((Number.isFinite(obj.x)&&Number.isFinite(obj.y))?{x:obj.x,y:obj.y}:null);
+  hset({pageId:obj.pageId||obj.page||st.pageId,focus:xy,selection:obj.objectId?[obj.objectId]:obj.partId?[obj.partId]:obj.part?[obj.part]:[]});};S.append(b);
+ }
+ if(!all.length)S.append(h('small','没有发现电气规则问题。'));
+ const hard=Array.isArray(r.issues)?r.issues.length:0;
+ $('eErcSummary').textContent=all.length+' 项发现 · '+hard+' 项阻止仿真';
+}
+$('eCheck').onclick=async()=>{if(checking)return;checking=true;$('eCheck').disabled=true;
+ try{const r=await request('/editor/validate',{doc});findings(r);note('电气规则检查完成');}catch(e){note(e.message,true);}
+ finally{checking=false;$('eCheck').disabled=false;}
+};
+$('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
+ try{const g=await request('/editor/project',{doc});
+   if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
+   sessionStorage.setItem('rc-editor-transfer-v1',JSON.stringify({name:doc.name,graph:g,sample:window.RCExampleRecord&&window.RCExampleRecord.docName===doc.name?{settings:window.RCExampleRecord.setup||{},measure:(window.RCExampleRecord.probes||[]).join(' · ')}:null}));location.href='/?editor=1';
+ }catch(e){note(e.message,true);}finally{b.disabled=false;}
+};
+window.addEventListener('keydown',e=>{
+ if(e.target?.closest?.('input,select,textarea,[contenteditable]'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?api.redo():api.undo();}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();api.redo();}
+ if(e.key==='Escape'){cv('cancel');setTool('select');}
+ if(e.key==='Delete'){e.preventDefault();cv('remove');}
+});
+for(const spec of window.RCEditorModules||[]){const host=$({canvas:'eCanvas',projects:'eProjects',interop:'eLibrary'}[spec.id]);if(host)try{spec.mount(host,api)}catch(e){console.error(e);host.append(h('p','模块加载失败：'+e.message));}}
+emit('ready');
+})();
+
+
+
+(()=>{const slug=new URLSearchParams(location.search).get('example');if(!slug||!/^0[4-9]0[ab]$|^100[ab]$/.test(slug))return;
+(async()=>{try{
+ const api=window.RCEditor,r=await fetch('/editor/examples/'+slug+'.rceda.json');if(!r.ok)throw Error('该样例暂未上线。');
+ const [d,all]=await Promise.all([r.json(),fetch('/editor/examples.json').then(q=>q.ok?q.json():{}).catch(()=>({}))]);
+ const item=(all.items||[]).find(x=>x.slug===slug);if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(d);
+ // A gallery example opens in a separate tab and must not replace the main editor autosave.
+ window.RCExampleMode=true;window.RCExampleRecord=item?{...item,docName:d.name}:null;
+ if(api.replace(d,'已打开样例副本，可编辑、检查或送入仿真')){window.RCCanvas?.fit();}
+ }catch(e){window.RCEditor?.notify(e.message,true);}})();
+})();
+
+</script></body></html>
+
