@@ -25,7 +25,7 @@ python verification/contest-divider/guards.py
 
 ## 公开仓库的建模实验室
 
-在没有本地 `datasheet_lab` 的克隆中，按 README 安装资料读取依赖，并启动 8799 服务。运行 `python tools/check_clean_model_lab.py 8799`。脚本在浏览器加载内置 B0520W（C7428000）并运行 ngspice，正向压降应约为 0.385 V。脚本也检查历史测试报告没有出现在下载区，直接访问下载地址时应收到 HTTP 404。
+按 README 安装资料读取依赖并启动 8799 服务，运行 `python tools/check_clean_model_lab.py 8799`。浏览器加载 B0520W（C7428000）并运行 ngspice，正向压降约为 0.385 V。带公开模型库的克隆应显示 170 个样本且报告可下载；若某份最小部署没有 `datasheet_lab`，则显示内置的两个备用样本，下载区隐藏，报告端点返回 HTTP 404。
 
 ## 入库时的干净克隆验收
 
