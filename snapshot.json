@@ -1,54 +1,14 @@
 {
-  "time_of_evidence": "2026-12-09T01:22:42+08:00",
-  "title": "六个内置样例入口",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。可比对菜单接入前后的源码。",
+  "time_of_evidence": "2026-12-09T01:33:52+08:00",
+  "title": "有线原理图切换前",
+  "note": "保留前一版页面，便于核对样例切换。",
   "matched_files": [
     {
-      "name": "circuit.py",
-      "sha256": "e5cca190edf45a84270561d3111a42cbdfda45c575e8c0df4e534e834df50a0d"
-    },
-    {
       "name": "index.html",
-      "sha256": "59c0971f2cfe36e7bd1c49c0c8374004001aa7aaafeec86ef862ac2cae2a871d"
-    },
-    {
-      "name": "model_lab.html",
-      "sha256": "af8ff7f466f0d8da7fbe6db7cd49b32c3294ffa0d3955616f8168cc7decf75c2"
-    },
-    {
-      "name": "pdf_fit.py",
-      "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
-    },
-    {
-      "name": "server.py",
-      "sha256": "3101246b28d0e9f02bfecec7185118e42004967896776f607e85994b481d51d8"
-    },
-    {
-      "name": "sheet_models.py",
-      "sha256": "82fbaaafec92a8d457f5a4c490870bfc6f1d989a6b4bbf5913708bf50ae4d466"
-    },
-    {
-      "name": "sheet_service.py",
-      "sha256": "3efd5a5344f1b7b042d27b8f66902a4e8620c25847ca913d46bcbcded951dc61"
-    },
-    {
-      "name": "shop_evidence.py",
-      "sha256": "8897f2bf04622aef88ce747ed5f3521b470de99eea86e1a048a6e45f29071612"
-    },
-    {
-      "name": "solver.py",
-      "sha256": "b2e331a1f5ac0cb9ae2935a7e115b819e3e04ced5e978af90d38035ac571c6df"
+      "sha256": "7603d6e743301617224b35ec15022f5bf56d397e53c2876588d654a7693d9f83"
     }
   ],
   "changed_since_prior_capture": [
-    "circuit.py",
-    "index.html",
-    "model_lab.html",
-    "pdf_fit.py",
-    "server.py",
-    "sheet_models.py",
-    "sheet_service.py",
-    "shop_evidence.py",
-    "solver.py"
+    "index.html"
   ]
 }
