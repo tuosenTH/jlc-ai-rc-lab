@@ -92,7 +92,7 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 <div class="ed-panel-heading"><h1 id="eDocTitle">未命名工程</h1><small id="eCount"></small></div>
 <div class="ed-canvas-tools"><label class="ed-inline">画图工具<select id="eTool" aria-label="画图工具">
 <option value="select">选择 / 移动</option><option value="wire">绘制导线</option><option value="autoWire">两点辅助连线</option><option value="junction">接点</option><option value="net">网络标签</option><option value="ground">参考地</option><option value="power">电源网名</option><option value="port">跨页端口</option><option value="bus">总线</option><option value="busTap">总线引出</option><option value="text">注释</option><option value="nc">标记不接</option><option value="erase">擦除</option><option value="place">放置所选元件</option>
-</select></label><button id="eRotate" type="button">旋转</button><button id="eMirror" type="button">镜像</button><button id="eDelete" type="button">删除</button><button id="eAutoRoute" type="button" title="用正交线连接所选的两个元件端口">辅助接线</button><button id="eFit" type="button">适合画布</button></div>
+</select></label><button id="eRotate" type="button">旋转</button><button id="eMirror" type="button">镜像</button><button id="eDelete" type="button">删除</button><button id="eAutoRoute" type="button" title="用正交线连接所选的两个元件端口">辅助接线</button><button id="eFit" type="button">适合画布</button><select hidden id="eRegion" aria-label="在同一图纸内定位功能区"></select></div>
 <div id="eCanvas" aria-label="原理图画布"></div>
 <div class="ed-canvas-foot">默认 10 单位网格 · 放大后可精细布线 · 全程编辑副本，不改原工程</div>
 <section class="ed-find-card"><div class="ed-panel-heading"><h2>电气规则检查</h2><small id="eErcSummary">尚未运行</small></div><div id="eFindings"><small>完成连线后，点击「电气检查」。选择报告中的项目可定位。</small></div></section>
@@ -102,6 +102,13 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 </main>
 <script>
 window.RCEditorModules=[];
+function schematicRegions(page){
+ const raw=page?.regions||page?.sections||[];
+ if(!Array.isArray(raw))return [];
+ return raw.slice(0,40).map((v,i)=>({id:String(v.id||i),title:String(v.title||v.name||('区域 '+(i+1))).slice(0,110),x:Number(v.x),y:Number(v.y),w:Number(v.w??v.width),h:Number(v.h??v.height)}))
+  .filter(v=>[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0&&v.w<50000&&v.h<50000);
+}
+
 /* RC Lab | SVG schematic editor, local assets only. */
 (function (global) {
 'use strict';
@@ -166,6 +173,9 @@ function mount(host,api){
  function world(e){const r=scene.getBoundingClientRect();return [(e.clientX-r.left-tx)/z,(e.clientY-r.top-ty)/z]}
  function trans(){board.setAttribute('transform','translate('+tx+' '+ty+') scale('+z+')');pct.textContent=Math.round(z*100)+'%'}
  function zoom(f,anchor){const [w,h]=size(),s=anchor||[(w/2-tx)/z,(h/2-ty)/z],nz=Math.min(6,Math.max(.12,z*f));tx+=(z-nz)*s[0];ty+=(z-nz)*s[1];z=nz;trans()}
+ function regionFit(region){if(!region)return fit();const [w,h]=size(),pad=50;
+ z=Math.max(.12,Math.min(2.8,(w-pad)/region.w,(h-pad)/region.h));
+ tx=w/2-(region.x+region.w/2)*z;ty=h/2-(region.y+region.h/2)*z;trans();}
  function fit(){const p=pg(),coords=[...p.wires.flatMap(w=>[w.a,w.b]),...p.buses.flatMap(w=>[w.a,w.b]),...p.labels.map(xy),...p.notes.map(xy)];for(const i of p.parts){const b=bounds(i),r=Math.max(b.x,b.y);coords.push([i.x-r-14,i.y-r-19],[i.x+r+30,i.y+r+20])}const [w,h]=size();if(!coords.length){z=1;tx=Math.round(w*.35/10)*10;ty=Math.round(h*.35/10)*10}else{let xs=coords.map(s=>s[0]),ys=coords.map(s=>s[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);z=Math.max(.12,Math.min(1.55,(w-65)/Math.max(70,r-l),(h-70)/Math.max(70,b-t)));tx=(w-(r+l)*z)/2;ty=(h-(b+t)*z)/2}trans()}
  function cancel(toSelect=true){route=[];member=null;draftBusMembers=null;drag=null;preview=null;hover=null;previewRot=0;previewMirror=false;if(toSelect&&state().tool!=='select')api.set({tool:'select'});else draw()}
  function symbol(root,p,ghost=false){const layer=add(root,'g',{'data-id':p.id,'data-type':'part',class:'ac-part'+(selected(p.id)?' ac-selected':'')+(ghost?' ac-ghost':'')});
@@ -179,7 +189,9 @@ function mount(host,api){
  let ymax=Math.max(p.y+10,...abs.map(a=>a[1])),top=Math.min(p.y-9,...abs.map(a=>a[1]));txt(layer,p.x,top-6,partName(p),{class:'ac-ref','text-anchor':'middle'});let val=String(p.value??p.model??'').slice(0,28);if(val)txt(layer,p.x,ymax+12,val,{class:'ac-value','text-anchor':'middle'});return layer}
  function addWire(w,t='wire'){let group=add(drawing,'g',{'data-id':w.id,'data-type':t,class:'ac-'+t+(selected(w.id)?' ac-selected':'')});line(group,w.a,w.b,{class:'ac-wire-hit'});line(group,w.a,w.b,{class:'ac-ink'});if(t==='bus')txt(group,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2-7,(w.name||'BUS')+' ['+(w.members||[]).length+']',{class:'ac-bus-name','text-anchor':'middle'});return group}
  function addLabel(l){const g=add(drawing,'g',{'data-id':l.id,'data-type':'label',transform:'translate('+l.x+' '+l.y+')',class:'ac-label'+(selected(l.id)?' ac-selected':'')});add(g,'circle',{r:5,class:'ac-pin-hit'});switch(l.kind){case 'ground':path(g,'M0 0 v8 m-9 0 h18 m-15 4 h12 m-9 4 h6');break;case 'power':path(g,'M0 0 v-13 m-5 5 5 -5 5 5');txt(g,7,-10,l.name||'VCC');break;case 'bus':{if(Array.isArray(l.busAt))line(g,[0,0],[l.busAt[0]-l.x,l.busAt[1]-l.y],{class:'ac-bus-link'});path(g,'M0 0 l7 -7 h5');txt(g,14,-6,l.name);break}default:path(g,'M0 0 l5 -5 h6');txt(g,12,-4,l.name||'NET')}return g}
- function drawingFor(p){drawing.replaceChildren();for(const b of p.buses)addWire(b,'bus');for(const w of p.wires)addWire(w);
+ function drawingFor(p){drawing.replaceChildren();
+ for(const q of schematicRegions(p))add(drawing,'rect',{'data-region':q.id,x:q.x,y:q.y,width:q.w,height:q.h,rx:7,fill:'none',stroke:'#91aebb','stroke-opacity':.55,'stroke-width':1.4,'stroke-dasharray':'9 5','pointer-events':'none'});
+for(const b of p.buses)addWire(b,'bus');for(const w of p.wires)addWire(w);
  for(const j of p.junctions){add(drawing,'circle',{cx:j.x,cy:j.y,r:3.5,'data-id':'j:'+key(xy(j)),'data-type':'junction',class:'ac-junction'+(selected('j:'+key(xy(j)))?' ac-selected':'')})}
  for(const l of p.labels)addLabel(l);for(const v of p.parts)symbol(drawing,v);for(const n of p.notes)txt(drawing,n.x,n.y,n.text,{'data-id':n.id,'data-type':'note',class:'ac-note'+(selected(n.id)?' ac-selected':'')})}
  function nearest(p,page=pg(),includeBus=false){const lim=Math.min(22,Math.max(3,10/z));let best=null;const take=(point,category,detail,rank)=>{let d=dist(point,p);if(d<=lim&&(!best||rank<best.rank||rank===best.rank&&d<best.d))best={point,category,detail,rank,d}};
@@ -260,7 +272,7 @@ function mount(host,api){
  if((e.ctrlKey||e.metaKey)&&['z','y','a'].includes(k)){e.preventDefault();e.stopPropagation();if(k==='a')api.set({selection:[...pg().parts,...pg().labels,...pg().notes,...pg().wires,...pg().buses].map(x=>x.id)});else if(k==='z'&&!e.shiftKey)api.undo();else api.redo();return}
  if(e.altKey||e.ctrlKey||e.metaKey)return;switch(k){case 'delete':case 'backspace':e.preventDefault();e.stopPropagation();remove();break;case 'r':e.preventDefault();e.stopPropagation();rotate();break;case 'm':e.preventDefault();e.stopPropagation();mirror();break;case 'w':e.preventDefault();api.set({tool:'wire'});break;case 'f':e.preventDefault();fit();break}});
  scene.addEventListener('keyup',e=>{if(e.key===' ')panningSpace=false});scene.addEventListener('blur',()=>{panningSpace=false});
- tools.autoWire='自动布线 · 单击起点与终点，绕开元件正交连接';const commands={rotate,mirror,remove,fit,zoom,cancel,autoRoute:()=>api.set({tool:'autoWire'}),replaceSelected};global.RCCanvas=Object.assign(global.RCCanvas||{},commands);
+ tools.autoWire='自动布线 · 单击起点与终点，绕开元件正交连接';const commands={rotate,mirror,remove,fit,regionFit,zoom,cancel,autoRoute:()=>api.set({tool:'autoWire'}),replaceSelected};global.RCCanvas=Object.assign(global.RCCanvas||{},commands);
  api.subscribe(draw);trans();draw();return commands}
 (global.RCEditorModules=global.RCEditorModules||[]).push({id:'canvas',mount});
 })(window);
@@ -785,6 +797,10 @@ function field(name,value,fn,options){
 function renderChrome(event){
  const p=getPage();$('eDocTitle').textContent=doc.name+' / '+p.name;
  $('eTool').value=st.tool;$('eUndo').disabled=!back.length;$('eRedo').disabled=!next.length;
+ const region=schematicRegions(p),rsel=$('eRegion'),focused=rsel.value;
+ rsel.hidden=!region.length;rsel.replaceChildren(new Option('定位功能区',''),...region.map(v=>new Option(v.title,v.id)));
+ if(region.some(v=>v.id===focused)&&event!=='replace')rsel.value=focused;
+ rsel.onchange=()=>rsel.value?window.RCCanvas?.regionFit(region.find(v=>v.id===rsel.value)):window.RCCanvas?.fit();
  const count=p.parts.length+' 元件 · '+p.wires.length+' 线段';$('eCount').textContent=count;
  const root=$('eInspector');root.replaceChildren(h('h3','选中对象'));
  const found=p.parts.filter(q=>st.selection.includes(q.id));
@@ -849,6 +865,7 @@ $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
 
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
    g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
+   if(doc.pages.length===1)g.editorRegions=schematicRegions(doc.pages[0]);
    const out=record&&decision.how!=='none'?RCExampleSave.save(record,doc,decision.how,decision.name):record;
    let editorHref=out?RCExampleSave.href(out):'/editor';
    if(decision.how==='none'&&new URLSearchParams(location.search).has('factory'))editorHref+='&factory=1';
