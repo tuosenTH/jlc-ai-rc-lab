@@ -1,14 +1,184 @@
 {
-  "time_of_evidence": "2026-12-09T04:09:38+08:00",
-  "title": "导线段拖拽验收页",
-  "note": "导线段拖动的浏览器验收副本。",
+  "time_of_evidence": "2026-12-09T04:11:46+08:00",
+  "title": "100–500 件样例阶段",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。复原大样例功能入口的源码，仅源代码片段，不重复上传样例压包。",
   "matched_files": [
     {
+      "name": "c_analysis.py",
+      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
+    },
+    {
+      "name": "circuit.py",
+      "sha256": "2fa722327aa1da8e1274c63cb5ea8a9f3f36fcfa763be434771b0b6266e6fc3a"
+    },
+    {
+      "name": "d_faults.py",
+      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
+    },
+    {
+      "name": "device_params.py",
+      "sha256": "3b6cbbfb1075f6c00fd4c5a4a98f53678a083ec4427edcb0a1cca4138909d8cf"
+    },
+    {
       "name": "editor.html",
-      "sha256": "2e8d55beed88f065c399aa61fffdbccf267b46c9248062a55ed852c55ba45077"
+      "sha256": "67d8c5a4f93a94e54eacaa3acddb79bfa167221deecfe52c69be9a70dcf6ee32"
+    },
+    {
+      "name": "editor_gallery.html",
+      "sha256": "cb0343ba1ee23901eed11a2f013fca8ecc75ab0e5a0af7d0ea1eb759ade50310"
+    },
+    {
+      "name": "editor_interop.py",
+      "sha256": "668573ecc7f121906cca568de987f7b9fb140840f74f3a24f65295bf1fc9d634"
+    },
+    {
+      "name": "editor_topology.py",
+      "sha256": "729de8b1ceee351c37c4f765a4a15f4deec8a4285fe2c4fc4b1a13dcdae58715"
+    },
+    {
+      "name": "import_eprj2.py",
+      "sha256": "6b09079a70dc2a8c0f330b443e670c54908ca53782400ccdecba7ad489abfcf1"
+    },
+    {
+      "name": "import_eprj3.py",
+      "sha256": "6768f08ba0598bb7eb0eca5b4f2c886609d02731c5be82cf4139ec87d8aedd1e"
+    },
+    {
+      "name": "index.html",
+      "sha256": "52b52d7367643e4caa255362098a911e7d72b2f64328f8e95fd643995734de37"
+    },
+    {
+      "name": "instrument_lab.py",
+      "sha256": "4a201c63457dce85f3e294159f2fa4a3c3f9497457740b0bb4449d4a0b9d6865"
+    },
+    {
+      "name": "instrument_sources.py",
+      "sha256": "b1b29cc15f0af476122b86790092fa59ece9812884afd702ada66843814c2a67"
+    },
+    {
+      "name": "launch_preview.py",
+      "sha256": "ccad6f2a7c6e1ca2c1f18218023cf44620235187cd6057496a1774ac65aad8c2"
+    },
+    {
+      "name": "link_model_assistant.py",
+      "sha256": "1595585386ca43f6a83ad261443e8c2c93f49a007003f8f803c57333dc0a16ee"
+    },
+    {
+      "name": "model_analog.py",
+      "sha256": "129e490c0b37990012e3b3eef5ec496b3835c5558644b68c65be7e4681dc2523"
+    },
+    {
+      "name": "model_lab.html",
+      "sha256": "a42233f8b0423d01e8ad3b97b451e7855fc660630d15fbc678e41eb4d291347f"
+    },
+    {
+      "name": "model_passives.py",
+      "sha256": "69acafcc1505ff2997b3fd8f39c5c340888c8cde1cb350544fa23300a8376bc6"
+    },
+    {
+      "name": "model_reader.py",
+      "sha256": "fec04d6933bed96656597dceb12abae3db80120258fc03c9a18d3c0b52ec880e"
+    },
+    {
+      "name": "model_system.py",
+      "sha256": "107ce8957e23f68ca54c3f55ccc8a2b5401454d21c5a9bc9e8d862fe2bd11eda"
+    },
+    {
+      "name": "model_virtual.py",
+      "sha256": "29a93ddacd734415eaee42186a5aa9b2d7c5accae9215987f60b34402a42839b"
+    },
+    {
+      "name": "native_eda.py",
+      "sha256": "aff69d8375c455a516296f5f531325c07802e0e6cfb37b0ed9cb7a08e0ccd9d2"
+    },
+    {
+      "name": "native_part_metadata.py",
+      "sha256": "c1daa0b790f6849624a7ffd2721d14ef379912ba0e812475b3a403771e63ab1b"
+    },
+    {
+      "name": "pcb_import.py",
+      "sha256": "580e93071ae08d83ca6ef963040be167e2a4e5f3808c0c00843b38599ff3077b"
+    },
+    {
+      "name": "pcb_native.py",
+      "sha256": "a8b0508f4fb62666431dee07a5fe91a9e3a075d10183db8d06423f64c677a33c"
+    },
+    {
+      "name": "pdf_fit.py",
+      "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
+    },
+    {
+      "name": "pdf_sources.py",
+      "sha256": "902d715019a824b4ea299e7f31cc36dd2fc1c984fa384b0e3fec52b0b833b4cc"
+    },
+    {
+      "name": "recover_models.py",
+      "sha256": "9ff684ef406d82820a26e380fff92167e4e978f2f369709bbd24e7cf494fa0f2"
+    },
+    {
+      "name": "server.py",
+      "sha256": "17604563c73cfc881a2232301db22fb4b6260538df91b0e710adb2f49aab9614"
+    },
+    {
+      "name": "sheet_models.py",
+      "sha256": "82fbaaafec92a8d457f5a4c490870bfc6f1d989a6b4bbf5913708bf50ae4d466"
+    },
+    {
+      "name": "sheet_service.py",
+      "sha256": "87c0012c9a2886979153b7676bd5db75561a7ad41e7ecbbc57d86a45f9fbeb79"
+    },
+    {
+      "name": "shop_evidence.py",
+      "sha256": "8897f2bf04622aef88ce747ed5f3521b470de99eea86e1a048a6e45f29071612"
+    },
+    {
+      "name": "solver.py",
+      "sha256": "0525f4edd33138997256ce632b84aa05a174a80c71b12648f2ac68940297d0d2"
+    },
+    {
+      "name": "stock_devices.py",
+      "sha256": "7c1e956fadc3482d65610bef9971d5267705bfe72b2e63790b0258fecc22a1a6"
+    },
+    {
+      "name": "stock_samples.py",
+      "sha256": "91a737cffddd433dbeafba8e7c680544f0c6815e0e850580793a692d36755e78"
+    },
+    {
+      "name": "switch_candidate.py",
+      "sha256": "1a586643ea71f6a1286f6e73d191f8ba9a45fc0832be2506072526c4ff077211"
+    },
+    {
+      "name": "verify.py",
+      "sha256": "c32c6a2aad3bb556e8dd9298190c748a2b919fa0a5f990bec5c96e7057977c8d"
+    },
+    {
+      "name": "verify_active.py",
+      "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
+    },
+    {
+      "name": "verify_meters.py",
+      "sha256": "cf66a4a686812e55933a797b576130c8f9ad4a7eec7d0b791b878a1e12d0d5d2"
+    },
+    {
+      "name": "verify_powered.py",
+      "sha256": "4b36c166952436b6c48337039976b669bdc29cb21c70a59ff6c33b205cf40a4b"
+    },
+    {
+      "name": "verify_preview.py",
+      "sha256": "a5c589d099bbe7018d316a09a44ee22833259dd29a594903848ef1ee198147e5"
+    },
+    {
+      "name": "verify_sheet.py",
+      "sha256": "8da94ee3c4ef9eb1a153a6b4978cf40a50d4e916fbbd1aed787648fe7cd6420f"
     }
   ],
   "changed_since_prior_capture": [
-    "editor.html"
+    "editor.html",
+    "editor_interop.py",
+    "import_eprj2.py",
+    "import_eprj3.py",
+    "index.html",
+    "native_part_metadata.py",
+    "server.py"
   ]
 }

@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/editor/examples/'):
             from re import fullmatch
             name=path.rsplit('/',1)[-1]
-            if fullmatch(r'(?:0[4-9]0|100)[ab][.]rceda[.]json',name):
+            if fullmatch(r'(?:(?:0[4-9]0|100)[ab]|afe(?:[1-4]\d0|500))[.]rceda[.]json',name):
                 f=ROOT/'editor_examples'/name
                 if f.is_file():
                     return self.reply(200,f.read_bytes(),'application/json')

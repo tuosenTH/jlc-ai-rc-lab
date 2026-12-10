@@ -13,7 +13,7 @@ from native_part_metadata import metadata_from_native
 
 LIMIT = 32 << 20
 MAX_ROWS = 160000
-KEEP = {'SYMBOL': {'META', 'ATTR', 'PIN', 'PART'},
+KEEP = {'SYMBOL': {'META', 'ATTR', 'PIN', 'PART', 'RECT'},
         'DEVICE': {'META'},
         'SCH_PAGE': None}
 IGNORED_GRAPHICS = {'DOCHEAD','META','CANVAS','META_PLACEHOLDER','ELE_PLACEHOLDER','GROUP','POLY','POLYGON','RECT','ARC','CIRCLE','ELLIPSE','BEZIER','TABLE','OBJ','IMAGE','FILL','LAYER','PREFERENCE','FONTSTYLE','LINESTYLE'}
@@ -74,7 +74,7 @@ def parse_native_records(data):
                 continue
             if dt is None:raise ValueError('记录前缺少 DOCHEAD')
             if current is None or (KEEP[dt] is not None and t not in KEEP[dt]):continue
-            if t in IGNORED_GRAPHICS and t not in ('META',):continue
+            if t in IGNORED_GRAPHICS and t!='META' and not (dt=='SYMBOL' and t=='RECT'):continue
             key=h.get('id')
             if key is None and t=='META':key='META'
             if not isinstance(key,str) or len(key)>2048:raise ValueError('记录 ID 无效')
@@ -124,8 +124,19 @@ def attr_value(a,key):
     v=a.get(key)
     return v if isinstance(v,(str,int,float)) else ''
 
-def from_page(uid,records,libs,name):
+def from_page(uid,records,libs,name,default_y_direction='up'):
     symbols,devices=libs
+    declared={r['yAxisDirection'] for kind in ('COMPONENT','LINE','JUNCTION','NETLABEL','PORT','TEXT') for r in records.get(kind,{}).values() if r.get('yAxisDirection') not in ('',None)}
+    if not declared.issubset({'up','down'}) or len(declared)>1:
+        raise ValueError('同一张原理图的原生坐标方向冲突')
+    direction=next(iter(declared),default_y_direction)
+    if direction not in ('up','down'):raise ValueError('未知的原理图坐标方向')
+    if direction=='up':
+        map_point=point
+    else:
+        def map_point(x,y):
+            a,b=point(x,y)
+            return a,-b
     meta=records.get('META',{}).get('META',{})
     pg=dict(id='s_'+uid,name=string(meta.get('title') or name),parts=[],wires=[],labels=[],
             junctions=[],notes=[],buses=[],importWarnings=[],sourceFormat='LCEDA 原生图纸')
@@ -141,7 +152,6 @@ def from_page(uid,records,libs,name):
         pg['labels'].append(dict(id='n'+str(len(pg['labels'])+1),name=nn,kind=kind,x=xy[0],y=xy[1],sourceId=k))
     for cid,c in records.get('COMPONENT',{}).items():
         identifier(cid,'原生器件 ID')
-        if c.get('yAxisDirection','up')!='up':raise ValueError('暂不支持该器件的坐标方向')
         ca=a[cid];inp=c.get('attrs') or {};di=ca.get('Device')
         if not di and isinstance(inp,dict) and isinstance(inp.get('DeviceName'),str):
             try:
@@ -161,12 +171,12 @@ def from_page(uid,records,libs,name):
             counts['图框']+=1
             continue
         ref=string(ca.get('Designator') or cid,80)
-        x,y=point(c.get('x'),c.get('y'))
+        x,y=map_point(c.get('x'),c.get('y'))
         angle=number(c.get('rotation',0))%360; mirror=c.get('isMirror',False)
         if angle not in (0,90,180,270) or type(mirror)!=bool:raise ValueError(ref+' 含编辑器不支持的旋转/镜像')
         # LCEDA mirrors around sheet Y after CCW rotation. Editor mirrors
         # about local Y before clockwise rotation; reflection reverses rotation.
-        rot=int(angle if mirror else -angle)%360
+        rot=int((angle if mirror else -angle)*(1 if direction=='up' else -1))%360
         if sid not in pins_by_symbol:pins_by_symbol[sid]=group_attrs(sym)
         sa=pins_by_symbol[sid];pins=[];nc=[];seen=set();pin_ids_ok=True
         for pid,pr in sym.get('PIN',{}).items():
@@ -181,7 +191,7 @@ def from_page(uid,records,libs,name):
                 num=identifier('pin_'+pid,'未编号原生引脚',80)
                 pin_ids_ok=False
             if num in seen:raise ValueError(ref+' 引脚标识冲突')
-            seen.add(num);dx,dy=point(pr.get('x'),pr.get('y'))
+            seen.add(num);dx,dy=map_point(pr.get('x'),pr.get('y'))
             pins.append(dict(id=num,name=pname or num,role=pname or num,dx=dx,dy=dy,sourceId=pid,
                              sourceNumber=source_num,sourceName=pname,sourceType=string(attr_value(pa,'Pin Type'),60)))
             if str(a.get(cid+'-'+pid,{}).get('NO_CONNECT','')).lower() in ('yes','true','1'):nc.append(num)
@@ -205,6 +215,24 @@ def from_page(uid,records,libs,name):
                    modelStatus=status,symbolShape='standard' if k in ('R','C','D','Q','M','U') else 'box',
                    package=string(attrs.get('Supplier Footprint')),
                    sourceMetadata=metadata_from_native(ca,dm.get('attributes',{}),sm.get('title')))
+        # Optional display evidence, not electrical data. Select an axis-aligned native
+        # rectangle only if each pin projects normally onto one of its four edges.
+        if props['symbolShape']=='box' and len(pins)>=6:
+            candidates=[]
+            for rect in sym.get('RECT',{}).values():
+                if rect.get('partId')!=partid or rect.get('rotation',0) not in (0,180):continue
+                try:
+                    a1,b1=map_point(rect.get('dotX1'),rect.get('dotY1'))
+                    a2,b2=map_point(rect.get('dotX2'),rect.get('dotY2'))
+                except (ValueError,TypeError):continue
+                l,r=sorted((a1,a2));t,b=sorted((b1,b2));span=max(r-l,b-t)
+                if not (r>l and b>t):continue
+                def projects(p):
+                    x,y=p['dx'],p['dy'];limit=max(12,span*.40)
+                    return (t<=y<=b and (0<=l-x<=limit or 0<=x-r<=limit) or
+                            l<=x<=r and (0<=t-y<=limit or 0<=y-b<=limit))
+                if all(projects(p) for p in pins):candidates.append(((r-l)*(b-t),[l,t,r,b]))
+            if candidates:props['nativeBodyRect']=max(candidates,key=lambda z:z[0])[1]
         pg['parts'].append(dict(id='p_'+cid,ref=ref,kind=k,value=v,model=m,x=x,y=y,
             rotation=rot,mirror=mirror,pins=pins,nc=nc,props=props))
     wires=records.get('WIRE',{})
@@ -213,8 +241,7 @@ def from_page(uid,records,libs,name):
         group=l.get('lineGroup')
         if not group:continue  # plain drawing line; not a net
         if group not in wires:raise ValueError('导线段所属的 WIRE 不存在：'+string(group))
-        if l.get('yAxisDirection','up')!='up':raise ValueError('未知的导线坐标方向')
-        p=point(l.get('startX'),l.get('startY'));q=point(l.get('endX'),l.get('endY'))
+        p=map_point(l.get('startX'),l.get('startY'));q=map_point(l.get('endX'),l.get('endY'))
         grouped[group].append((p,q))
         if p==q:continue  # dot used by native NO_CONNECT, or a label anchor
         pg['wires'].append(dict(id='w_'+identifier(lid,'线段 ID'),a=list(p),b=list(q),sourceWireId=group))
@@ -243,31 +270,31 @@ def from_page(uid,records,libs,name):
                 if s not in (p,q) and min(p[0],q[0])<=s[0]<=max(p[0],q[0]) and min(p[1],q[1])<=s[1]<=max(p[1],q[1]) and abs((s[0]-p[0])*(q[1]-p[1])-(s[1]-p[1])*(q[0]-p[0]))<1e-7:
                     parents[find(s)]=find(p)
         seen=set()
-        for xy in sorted(parents):
+        for xy in sorted(parents,key=lambda pt:(pt[0],pt[1] if direction=='up' else -pt[1])):
             top=find(xy)
             if top not in seen:
                 seen.add(top);label(group,nn,xy,'ground' if nn.upper() in ('GND','0') else 'net')
     junctions={pt for pt,count in degree.items() if count>=3}
-    for j in records.get('JUNCTION',{}).values():junctions.add(point(j.get('x'),j.get('y')))
-    pg['junctions']=[dict(id='j'+str(i+1),x=x,y=y) for i,(x,y) in enumerate(sorted(junctions))]
+    for j in records.get('JUNCTION',{}).values():junctions.add(map_point(j.get('x'),j.get('y')))
+    pg['junctions']=[dict(id='j'+str(i+1),x=x,y=y) for i,(x,y) in enumerate(sorted(junctions,key=lambda pt:(pt[0],pt[1] if direction=='up' else -pt[1])))]
     for typ in ('PORT','NETLABEL'):
         for idx,l in records.get(typ,{}).items():
             nn=l.get('netName') or l.get('name') or a.get(idx,{}).get('NET')
             if not nn:raise ValueError(typ+' 缺少可识别的网络名')
-            label(idx,nn,point(l.get('x'),l.get('y')),'port' if typ=='PORT' else 'net')
+            label(idx,nn,map_point(l.get('x'),l.get('y')),'port' if typ=='PORT' else 'net')
     for idx,t in records.get('TEXT',{}).items():
-        xy=point(t.get('x'),t.get('y'));ss=string(t.get('text') or t.get('value'),500)
+        xy=map_point(t.get('x'),t.get('y'));ss=string(t.get('text') or t.get('value'),500)
         if ss:pg['notes'].append(dict(id='t_'+identifier(idx,'文字 ID'),x=xy[0],y=xy[1],text=ss))
     if counts['待配模型']:warnings.append(f"{counts['待配模型']} 个器件保留原生符号引脚，尚未匹配可执行模型；不会代用近似型号。")
     if any(len(pg[f])>6000 for f in ('parts','wires','labels','junctions','notes')):raise ValueError('图纸对象数量超出编辑器范围')
     return pg
 
-def _convert_docs(docs,name):
+def _convert_docs(docs,name,default_y_direction='up'):
     sy={u:r for t,u,r in docs if t=='SYMBOL'};de={u:r.get('META',{}).get('META',{}) for t,u,r in docs if t=='DEVICE'}
-    return [from_page(u,r,(sy,de),name) for t,u,r in docs if t=='SCH_PAGE']
+    return [from_page(u,r,(sy,de),name,default_y_direction) for t,u,r in docs if t=='SCH_PAGE']
 
-def convert_esch2(data, name='P1'):
-    pages=_convert_docs(parse_native_records(data),name)
+def convert_esch2(data, name='P1',*,default_y_direction='up'):
+    pages=_convert_docs(parse_native_records(data),name,default_y_direction)
     if not pages:raise ValueError('未找到 SCH_PAGE 原理图数据')
     return pages
 

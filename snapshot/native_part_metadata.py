@@ -197,6 +197,13 @@ def metadata_for_graph(raw_part, compiled_pin_numbers):
     out['provenance']=used
     pins={p['id']:p for p in raw_part.get('pins',[]) if isinstance(p,Mapping) and isinstance(p.get('id'),str)}
     nc=raw_part.get('nc',[])
+    # A bounded presentation hint only. Keep pin positions/netlist as the sole
+    # electrical source of truth. The reader rejects rectangles inconsistent with them.
+    box=props.get('nativeBodyRect');rot=raw_part.get('rotation',0);mir=raw_part.get('mirror',False)
+    if (isinstance(box,list) and len(box)==4 and
+            all(type(n) in (int,float) and -4_000_000<=n<=4_000_000 for n in box) and
+            box[2]>box[0] and box[3]>box[1] and rot in (0,90,180,270) and type(mir) is bool):
+        out.update(nativeBodyRect=list(box),nativeBodyRotation=rot,nativeBodyMirror=mir)
     out['pins']=[]
     for pinid in compiled_pin_numbers:
         pin=pins.get(pinid,{})

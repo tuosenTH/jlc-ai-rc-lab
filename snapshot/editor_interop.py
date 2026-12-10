@@ -15,7 +15,7 @@ ROLES = {'R':('1','2'),'C':('1','2'),'D':('A','K'),'Q':('C','B','E'),
          'M':('D','G','S','B'),'U':('POS','NEG','VP','VN','OUT')}
 FAMILIES={'R':'电阻','C':'电容','D':'二极管','Q':'双极晶体管','M':'MOS 管','U':'模拟集成电路'}
 IDENT = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.:+-]{0,63}\Z')
-MAX_PARTS=400
+MAX_PARTS=500
 
 def template(kind, model='', value=''):
     family=FAMILIES[kind]

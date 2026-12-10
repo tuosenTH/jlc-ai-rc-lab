@@ -274,5 +274,5 @@ def unpack_eprj2(data: bytes):
 def import_eprj2(data: bytes) -> dict:
     from import_eprj3 import convert_esch2, make_document
     name, atoms = unpack_eprj2(data)
-    return make_document(name, convert_esch2(atoms, name=name))
+    return make_document(name, convert_esch2(atoms, name=name, default_y_direction='down'))
 
