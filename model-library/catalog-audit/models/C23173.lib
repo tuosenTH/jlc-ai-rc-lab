@@ -1,0 +1,6 @@
+* C23173 0603WAF430JT5E
+* https://jlcpcb.com/partdetail/C23173
+* 标称电阻，忽略温升与容差
+.subckt DS_C23173 P N
+R1 P N 43
+.ends DS_C23173

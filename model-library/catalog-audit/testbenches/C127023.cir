@@ -1,0 +1,10 @@
+Datasheet qualification
+Vin in 0 14
+X1 in out 0 DS_C127023
+Rload out 0 100k
+.subckt DS_C127023 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),12))
+.ends DS_C127023
+.temp 25
+.op
+.end

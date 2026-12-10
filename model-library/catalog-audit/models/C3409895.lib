@@ -1,0 +1,6 @@
+* C3409895 RC1/21R0MTB
+* https://jlcpcb.com/partdetail/C3409895
+* 标称电阻，忽略温升与容差
+.subckt DS_C3409895 P N
+R1 P N 1
+.ends DS_C3409895

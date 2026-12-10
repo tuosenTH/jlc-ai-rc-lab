@@ -1,0 +1,6 @@
+* C4165470 RN731ETTP1262B50
+* https://jlcpcb.com/partdetail/C4165470
+* 标称电阻，忽略温升与容差
+.subckt DS_C4165470 P N
+R1 P N 12600
+.ends DS_C4165470

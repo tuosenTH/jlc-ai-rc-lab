@@ -1,0 +1,6 @@
+* C5578795 CP0005150R0JE14
+* https://jlcpcb.com/partdetail/C5578795
+* 标称电阻，忽略温升与容差
+.subckt DS_C5578795 P N
+R1 P N 150
+.ends DS_C5578795

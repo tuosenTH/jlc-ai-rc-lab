@@ -1,0 +1,7 @@
+* C125095 LTST-C190KSKT
+* https://jlcpcb.com/partdetail/C125095
+* 以 2.1 V@20 mA 拟合电气特性；不由电流推断实际光强、结温或光谱。 包装模型只与现有工作台的同料号台架回归比对，不等于原厂精度。
+.subckt STOCK_C125095 P1 P2
+Dzpa1xd P1 P2 zpa1xmod
+.model zpa1xmod D(is=1.802213946627e-15 n=2.6 rs=4 tt=0)
+.ends STOCK_C125095

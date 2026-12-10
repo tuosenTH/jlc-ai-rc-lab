@@ -1,0 +1,6 @@
+* C4293153 RN732ATTD4810D10
+* https://jlcpcb.com/partdetail/C4293153
+* 标称电阻，忽略温升与容差
+.subckt DS_C4293153 P N
+R1 P N 481
+.ends DS_C4293153

@@ -1,0 +1,6 @@
+* C4302698 PHP00603E3400BST1
+* https://jlcpcb.com/partdetail/C4302698
+* 标称电阻，忽略温升与容差
+.subckt DS_C4302698 P N
+R1 P N 340
+.ends DS_C4302698

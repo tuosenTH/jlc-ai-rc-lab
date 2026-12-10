@@ -1,0 +1,6 @@
+* C3917533 RCP1206B220RGEB
+* https://jlcpcb.com/partdetail/C3917533
+* 标称电阻，忽略温升与容差
+.subckt DS_C3917533 P N
+R1 P N 220
+.ends DS_C3917533

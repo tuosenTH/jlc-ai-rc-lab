@@ -1,0 +1,6 @@
+* C43379 SMD1206P050TF/13.2
+* https://jlcpcb.com/partdetail/C43379
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C43379 P N
+R1 P N 0.15
+.ends DS_C43379

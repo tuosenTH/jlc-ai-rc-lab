@@ -1,0 +1,6 @@
+* C21437 0805W8F5621T5E
+* https://jlcpcb.com/partdetail/C21437
+* 标称电阻，忽略温升与容差
+.subckt DS_C21437 P N
+R1 P N 5620
+.ends DS_C21437

@@ -1,0 +1,6 @@
+* C53436304 74LVC1G04GW,125-JSM
+* https://item.szlcsc.com/56583187.html
+* 单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征
+.subckt DS_C53436304 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C53436304

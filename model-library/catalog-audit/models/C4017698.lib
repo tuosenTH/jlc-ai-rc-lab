@@ -1,0 +1,6 @@
+* C4017698 RN73R2ATTD4171B05
+* https://jlcpcb.com/partdetail/C4017698
+* 标称电阻，忽略温升与容差
+.subckt DS_C4017698 P N
+R1 P N 4170
+.ends DS_C4017698

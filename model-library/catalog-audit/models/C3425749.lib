@@ -1,0 +1,6 @@
+* C3425749 RN60C6041FRE6
+* https://jlcpcb.com/partdetail/C3425749
+* 标称电阻，忽略温升与容差
+.subckt DS_C3425749 P N
+R1 P N 6040
+.ends DS_C3425749

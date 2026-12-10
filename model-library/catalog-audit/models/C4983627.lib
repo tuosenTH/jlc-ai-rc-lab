@@ -1,0 +1,6 @@
+* C4983627 M39003/09-3010H
+* https://jlcpcb.com/partdetail/C4983627
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4983627 P N
+C1 P N 0.00033
+.ends DS_C4983627

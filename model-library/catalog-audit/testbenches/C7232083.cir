@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C7232083
+.subckt DS_C7232083 P N
+R1 P N 4990
+.ends DS_C7232083
+.temp 25
+.op
+.end

@@ -1,0 +1,6 @@
+* C17652 0805W8F3833T5E
+* https://jlcpcb.com/partdetail/C17652
+* 标称电阻，忽略温升与容差
+.subckt DS_C17652 P N
+R1 P N 383000
+.ends DS_C17652

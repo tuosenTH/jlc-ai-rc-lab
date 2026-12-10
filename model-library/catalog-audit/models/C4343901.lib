@@ -1,0 +1,6 @@
+* C4343901 M55342E09B78A7RTS
+* https://jlcpcb.com/partdetail/C4343901
+* 标称电阻，忽略温升与容差
+.subckt DS_C4343901 P N
+R1 P N 78.7
+.ends DS_C4343901

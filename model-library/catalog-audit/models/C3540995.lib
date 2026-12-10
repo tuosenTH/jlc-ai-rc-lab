@@ -1,0 +1,6 @@
+* C3540995 RN65C1781FBSL
+* https://jlcpcb.com/partdetail/C3540995
+* 标称电阻，忽略温升与容差
+.subckt DS_C3540995 P N
+R1 P N 1780
+.ends DS_C3540995

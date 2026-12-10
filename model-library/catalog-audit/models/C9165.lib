@@ -1,0 +1,6 @@
+* C9165 SM5845-330MT
+* https://jlcpcb.com/partdetail/C9165
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C9165 P N
+L1 P N 3.3e-05
+.ends DS_C9165

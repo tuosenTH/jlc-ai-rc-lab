@@ -1,0 +1,6 @@
+* C1541 0402B681K500NT
+* https://jlcpcb.com/partdetail/C1541
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1541 P N
+C1 P N 6.8e-10
+.ends DS_C1541

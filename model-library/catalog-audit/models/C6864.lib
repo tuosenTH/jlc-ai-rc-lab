@@ -1,0 +1,6 @@
+* C6864 SPX5205M5-L-3-3/TR
+* https://jlcpcb.com/partdetail/C6864
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C6864 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),3.3))
+.ends DS_C6864

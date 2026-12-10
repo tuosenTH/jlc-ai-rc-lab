@@ -1,0 +1,6 @@
+* C3949960 MCS0402MD5603BE000
+* https://jlcpcb.com/partdetail/C3949960
+* 标称电阻，忽略温升与容差
+.subckt DS_C3949960 P N
+R1 P N 560000
+.ends DS_C3949960

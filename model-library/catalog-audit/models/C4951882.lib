@@ -1,0 +1,6 @@
+* C4951882 592D337X06R3R2T15H
+* https://jlcpcb.com/partdetail/C4951882
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4951882 P N
+C1 P N 0.00033
+.ends DS_C4951882

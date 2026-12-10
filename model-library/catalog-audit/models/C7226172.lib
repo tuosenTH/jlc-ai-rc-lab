@@ -1,0 +1,6 @@
+* C7226172 MFLA2010R2500FI
+* https://jlcpcb.com/partdetail/C7226172
+* 标称电阻，忽略温升与容差
+.subckt DS_C7226172 P N
+R1 P N 0.25
+.ends DS_C7226172

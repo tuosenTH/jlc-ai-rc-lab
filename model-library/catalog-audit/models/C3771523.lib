@@ -1,0 +1,6 @@
+* C3771523 BFC237028153
+* https://jlcpcb.com/partdetail/C3771523
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3771523 P N
+C1 P N 1.5e-08
+.ends DS_C3771523

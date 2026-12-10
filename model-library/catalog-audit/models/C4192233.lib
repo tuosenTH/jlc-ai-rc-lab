@@ -1,0 +1,6 @@
+* C4192233 RN73C2A48K7BTDF
+* https://jlcpcb.com/partdetail/C4192233
+* 标称电阻，忽略温升与容差
+.subckt DS_C4192233 P N
+R1 P N 48700
+.ends DS_C4192233

@@ -1,0 +1,6 @@
+* C3436611 RNC50H3002BSRE5
+* https://jlcpcb.com/partdetail/C3436611
+* 标称电阻，忽略温升与容差
+.subckt DS_C3436611 P N
+R1 P N 30000
+.ends DS_C3436611

@@ -1,0 +1,6 @@
+* C4053902 M55342E02B15B6PWS
+* https://jlcpcb.com/partdetail/C4053902
+* 标称电阻，忽略温升与容差
+.subckt DS_C4053902 P N
+R1 P N 15600
+.ends DS_C4053902

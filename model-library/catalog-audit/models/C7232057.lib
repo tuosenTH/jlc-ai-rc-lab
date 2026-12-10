@@ -1,0 +1,6 @@
+* C7232057 MR08X185 JTL
+* https://jlcpcb.com/partdetail/C7232057
+* 标称电阻，忽略温升与容差
+.subckt DS_C7232057 P N
+R1 P N 1800000
+.ends DS_C7232057

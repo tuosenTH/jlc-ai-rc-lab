@@ -1,0 +1,5 @@
+.subckt DS_C429954 A1 B1 A2 B2 A3 B3
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+.ends DS_C429954

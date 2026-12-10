@@ -1,0 +1,6 @@
+* C180214 SCF150-2920R
+* https://jlcpcb.com/partdetail/C180214
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C180214 P N
+R1 P N 0.05
+.ends DS_C180214

@@ -1,0 +1,6 @@
+* C25162 0402WGJ0361TCE
+* https://jlcpcb.com/partdetail/C25162
+* 标称电阻，忽略温升与容差
+.subckt DS_C25162 P N
+R1 P N 360
+.ends DS_C25162

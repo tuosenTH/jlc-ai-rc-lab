@@ -1,0 +1,6 @@
+* C4319341 RT0603CRE0717R4L
+* https://jlcpcb.com/partdetail/C4319341
+* 标称电阻，忽略温升与容差
+.subckt DS_C4319341 P N
+R1 P N 17.4
+.ends DS_C4319341

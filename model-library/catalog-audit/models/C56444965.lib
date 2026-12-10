@@ -1,0 +1,6 @@
+* C56444965 WVT1J221M1010
+* https://jlcpcb.com/partdetail/C56444965
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56444965 P N
+C1 P N 0.00022
+.ends DS_C56444965

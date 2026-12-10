@@ -1,0 +1,6 @@
+* C3536710 RLR07C12R0GPB14
+* https://jlcpcb.com/partdetail/C3536710
+* 标称电阻，忽略温升与容差
+.subckt DS_C3536710 P N
+R1 P N 12
+.ends DS_C3536710

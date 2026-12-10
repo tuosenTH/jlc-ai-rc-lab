@@ -1,0 +1,6 @@
+* C15990 G6S-2 DC24
+* https://jlcpcb.com/partdetail/C15990
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C15990 COILP COILN
+RCOIL COILP COILN 2880
+.ends LCSC_C15990

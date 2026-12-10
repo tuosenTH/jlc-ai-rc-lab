@@ -1,0 +1,6 @@
+* C3366282 RNC55H4421FSR36
+* https://jlcpcb.com/partdetail/C3366282
+* 标称电阻，忽略温升与容差
+.subckt DS_C3366282 P N
+R1 P N 4420
+.ends DS_C3366282

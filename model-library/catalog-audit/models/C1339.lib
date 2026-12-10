@@ -1,0 +1,6 @@
+* C1339 0805W8J0181T5E
+* https://jlcpcb.com/partdetail/C1339
+* 标称电阻，忽略温升与容差
+.subckt DS_C1339 P N
+R1 P N 180
+.ends DS_C1339

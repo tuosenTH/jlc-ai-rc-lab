@@ -1,0 +1,6 @@
+* C153719 CL21B562KBANNNC
+* https://jlcpcb.com/partdetail/C153719
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C153719 P N
+C1 P N 5.6e-09
+.ends DS_C153719

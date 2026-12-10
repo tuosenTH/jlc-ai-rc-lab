@@ -1,0 +1,6 @@
+* C482321 FS57MS0820-H8.4
+* https://jlcpcb.com/partdetail/C482321
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C482321 P N
+R1 P N 8
+.ends DS_C482321

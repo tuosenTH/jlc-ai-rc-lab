@@ -1,0 +1,6 @@
+* C7230579 MLFA1JTD820R
+* https://jlcpcb.com/partdetail/C7230579
+* 标称电阻，忽略温升与容差
+.subckt DS_C7230579 P N
+R1 P N 820
+.ends DS_C7230579

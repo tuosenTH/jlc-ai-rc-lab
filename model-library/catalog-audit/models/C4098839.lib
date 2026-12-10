@@ -1,0 +1,6 @@
+* C4098839 RN73H2ETTD1323C10
+* https://jlcpcb.com/partdetail/C4098839
+* 标称电阻，忽略温升与容差
+.subckt DS_C4098839 P N
+R1 P N 132000
+.ends DS_C4098839

@@ -1,0 +1,4 @@
+.subckt DS_C402219 A K
+D1 A K localD
+.model localD D (IS=5.95249399984e-12 N=1.3 TNOM=25)
+.ends DS_C402219

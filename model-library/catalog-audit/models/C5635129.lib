@@ -1,0 +1,6 @@
+* C5635129 ERJ-HP6F3830V
+* https://jlcpcb.com/partdetail/C5635129
+* 标称电阻，忽略温升与容差
+.subckt DS_C5635129 P N
+R1 P N 383
+.ends DS_C5635129

@@ -1,0 +1,6 @@
+* C56452452 HSB-1040-4R3-M
+* https://jlcpcb.com/partdetail/C56452452
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56452452 P N
+L1 P N 4.3e-06
+.ends DS_C56452452

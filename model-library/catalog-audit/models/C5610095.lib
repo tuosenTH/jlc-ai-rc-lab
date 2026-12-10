@@ -1,0 +1,6 @@
+* C5610095 CWR11HK226JB
+* https://jlcpcb.com/partdetail/C5610095
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5610095 P N
+C1 P N 2.2e-05
+.ends DS_C5610095

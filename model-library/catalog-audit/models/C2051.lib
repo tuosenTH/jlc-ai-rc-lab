@@ -1,0 +1,6 @@
+* C2051 KM337M025F12RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2051
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2051 P N
+C1 P N 0.00033
+.ends DS_C2051

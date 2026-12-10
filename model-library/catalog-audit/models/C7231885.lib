@@ -1,0 +1,6 @@
+* C7231885 MR04X3160FTL
+* https://jlcpcb.com/partdetail/C7231885
+* 标称电阻，忽略温升与容差
+.subckt DS_C7231885 P N
+R1 P N 316
+.ends DS_C7231885

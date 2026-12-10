@@ -1,0 +1,6 @@
+* C2846678 0603B104K160NT
+* https://item.szlcsc.com/3041402.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2846678 P N
+C1 P N 1e-07
+.ends DS_C2846678

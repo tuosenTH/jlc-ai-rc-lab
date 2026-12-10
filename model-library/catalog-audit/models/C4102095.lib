@@ -1,0 +1,6 @@
+* C4102095 RN73H1JTTD15R2C25
+* https://jlcpcb.com/partdetail/C4102095
+* 标称电阻，忽略温升与容差
+.subckt DS_C4102095 P N
+R1 P N 15.2
+.ends DS_C4102095

@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out AC 1u
+X1 out 0 DS_C3310888
+.subckt DS_C3310888 P N
+R1 P N 1055
+.ends DS_C3310888
+.temp 25
+.ac lin 1 1000 1000
+.end

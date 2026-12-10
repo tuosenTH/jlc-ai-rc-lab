@@ -1,0 +1,6 @@
+* C38440 HRS1H-S-DC5V
+* https://jlcpcb.com/partdetail/C38440
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C38440 COILP COILN
+RCOIL COILP COILN 125
+.ends LCSC_C38440

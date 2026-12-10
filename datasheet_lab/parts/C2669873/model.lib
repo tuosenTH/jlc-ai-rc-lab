@@ -1,0 +1,3 @@
+.subckt DS_C2669873 ANALOG REF CODE_V GND
+Bcode CODE_V GND V=min(4095,max(0,floor(4096*V(ANALOG,GND)/max(1u,V(REF,GND)))))
+.ends DS_C2669873

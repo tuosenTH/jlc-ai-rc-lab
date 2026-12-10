@@ -1,0 +1,6 @@
+* C4256287 CR101543F
+* https://jlcpcb.com/partdetail/C4256287
+* 标称电阻，忽略温升与容差
+.subckt DS_C4256287 P N
+R1 P N 154000
+.ends DS_C4256287

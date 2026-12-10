@@ -1,0 +1,6 @@
+* C1580552 ALS40A472DB063
+* https://jlcpcb.com/partdetail/C1580552
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1580552 P N
+C1 P N 0.0047
+.ends DS_C1580552

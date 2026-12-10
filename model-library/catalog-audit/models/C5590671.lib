@@ -1,0 +1,6 @@
+* C5590671 CA42A6R3M476BA
+* https://jlcpcb.com/partdetail/C5590671
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5590671 P N
+C1 P N 4.7e-05
+.ends DS_C5590671

@@ -1,0 +1,6 @@
+* C7233803 CT1008PSF-124M
+* https://jlcpcb.com/partdetail/C7233803
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7233803 P N
+L1 P N 0.00012
+.ends DS_C7233803

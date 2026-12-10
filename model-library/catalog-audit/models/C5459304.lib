@@ -1,0 +1,6 @@
+* C5459304 0201ZK4R4BBSTR
+* https://jlcpcb.com/partdetail/C5459304
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5459304 P N
+C1 P N 4.4e-12
+.ends DS_C5459304

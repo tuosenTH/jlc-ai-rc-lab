@@ -1,0 +1,6 @@
+* C39676067 FTC404020SR47MGCA
+* https://jlcpcb.com/partdetail/C39676067
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C39676067 P N
+L1 P N 4.7e-07
+.ends DS_C39676067

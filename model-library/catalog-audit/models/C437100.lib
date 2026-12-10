@@ -1,0 +1,6 @@
+* C437100 O7510000153350
+* https://item.szlcsc.com/434948.html
+* 归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪
+.subckt DS_C437100 OUT REF
+Vosc OUT REF PULSE(0 1 0 1e-10 1e-10 4.99e-08 1e-07)
+.ends DS_C437100

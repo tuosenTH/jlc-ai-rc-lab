@@ -1,0 +1,6 @@
+* C5581516 BUK9Y19-55B/C6,115
+* https://jlcpcb.com/partdetail/C5581516
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C5581516 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 69.93006993007 : 1e-12)
+.ends DS_C5581516

@@ -1,0 +1,6 @@
+* C4248675 RT1206WRD0724RL
+* https://jlcpcb.com/partdetail/C4248675
+* 标称电阻，忽略温升与容差
+.subckt DS_C4248675 P N
+R1 P N 24
+.ends DS_C4248675

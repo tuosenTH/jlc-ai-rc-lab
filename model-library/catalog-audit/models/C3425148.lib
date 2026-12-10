@@ -1,0 +1,6 @@
+* C3425148 CNS020-3K48F
+* https://jlcpcb.com/partdetail/C3425148
+* 标称电阻，忽略温升与容差
+.subckt DS_C3425148 P N
+R1 P N 3480
+.ends DS_C3425148

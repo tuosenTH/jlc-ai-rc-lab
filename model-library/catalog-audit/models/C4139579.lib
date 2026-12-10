@@ -1,0 +1,6 @@
+* C4139579 D55342K07B33B6RT5
+* https://jlcpcb.com/partdetail/C4139579
+* 标称电阻，忽略温升与容差
+.subckt DS_C4139579 P N
+R1 P N 33600
+.ends DS_C4139579

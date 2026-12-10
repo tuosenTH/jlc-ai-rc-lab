@@ -1,0 +1,9 @@
+* C93687 TS922IDT
+* https://item.szlcsc.com/94885.html
+* 单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点
+.subckt DS_C93687 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 3.9788735772974e-06
+Ebuf OUT REF pole REF 1
+.ends DS_C93687

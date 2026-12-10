@@ -1,0 +1,6 @@
+* C22682 NCP18WF104J03RB
+* https://jlcpcb.com/partdetail/C22682
+* 列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间
+.subckt DS_C22682 P N TEMP_C REF
+Bntc P N I=V(P,N)/(100000*exp(4334*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C22682

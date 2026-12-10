@@ -1,0 +1,6 @@
+* C4074767 RN732ATTD5762A05
+* https://jlcpcb.com/partdetail/C4074767
+* 标称电阻，忽略温升与容差
+.subckt DS_C4074767 P N
+R1 P N 57600
+.ends DS_C4074767

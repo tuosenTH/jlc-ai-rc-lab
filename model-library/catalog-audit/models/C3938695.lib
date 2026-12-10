@@ -1,0 +1,6 @@
+* C3938695 RN73R2ATTD3121C10
+* https://jlcpcb.com/partdetail/C3938695
+* 标称电阻，忽略温升与容差
+.subckt DS_C3938695 P N
+R1 P N 3120
+.ends DS_C3938695

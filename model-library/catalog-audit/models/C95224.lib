@@ -1,0 +1,6 @@
+* C95224 TC0325F7502T5E
+* https://jlcpcb.com/partdetail/C95224
+* 标称电阻，忽略温升与容差
+.subckt DS_C95224 P N
+R1 P N 75000
+.ends DS_C95224

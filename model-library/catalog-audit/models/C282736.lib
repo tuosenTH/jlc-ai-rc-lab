@@ -1,0 +1,6 @@
+* C282736 TCC0805X7R105K500DTB
+* https://jlcpcb.com/partdetail/C282736
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C282736 P N
+C1 P N 1e-06
+.ends DS_C282736

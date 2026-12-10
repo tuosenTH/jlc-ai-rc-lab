@@ -1,0 +1,6 @@
+* C3879305 C0805X332K4HACAUTO
+* https://jlcpcb.com/partdetail/C3879305
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3879305 P N
+C1 P N 3.3e-09
+.ends DS_C3879305

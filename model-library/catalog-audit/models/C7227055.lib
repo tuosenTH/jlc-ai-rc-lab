@@ -1,0 +1,6 @@
+* C7227055 MLASE042SCG331JWNA01
+* https://jlcpcb.com/partdetail/C7227055
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7227055 P N
+C1 P N 3.3e-10
+.ends DS_C7227055

@@ -1,0 +1,6 @@
+* C3969739 D55342K07B43E0RWSV
+* https://jlcpcb.com/partdetail/C3969739
+* 标称电阻，忽略温升与容差
+.subckt DS_C3969739 P N
+R1 P N 43000
+.ends DS_C3969739

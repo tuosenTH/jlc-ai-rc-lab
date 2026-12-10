@@ -1,0 +1,6 @@
+* C2492185 RNCF0603BTC1K00
+* https://item.szlcsc.com/2584055.html
+* 标称电阻，忽略温升与容差
+.subckt DS_C2492185 P N
+R1 P N 1000
+.ends DS_C2492185

@@ -1,0 +1,6 @@
+* C39650 0402WGF1401TCE
+* https://jlcpcb.com/partdetail/C39650
+* 标称电阻，忽略温升与容差
+.subckt DS_C39650 P N
+R1 P N 1400
+.ends DS_C39650

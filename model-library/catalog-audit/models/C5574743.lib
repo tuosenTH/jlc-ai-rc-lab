@@ -1,0 +1,6 @@
+* C5574743 CMP0805AFX-47R0ELF
+* https://jlcpcb.com/partdetail/C5574743
+* 标称电阻，忽略温升与容差
+.subckt DS_C5574743 P N
+R1 P N 47
+.ends DS_C5574743

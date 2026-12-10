@@ -1,0 +1,6 @@
+* C5586383 CWR29JC226JCGC
+* https://jlcpcb.com/partdetail/C5586383
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5586383 P N
+C1 P N 2.2e-05
+.ends DS_C5586383

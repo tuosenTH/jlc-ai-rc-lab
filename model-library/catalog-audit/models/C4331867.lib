@@ -1,0 +1,6 @@
+* C4331867 D55342H07B274DRT1
+* https://jlcpcb.com/partdetail/C4331867
+* 标称电阻，忽略温升与容差
+.subckt DS_C4331867 P N
+R1 P N 274
+.ends DS_C4331867

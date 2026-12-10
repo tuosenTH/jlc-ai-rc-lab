@@ -1,0 +1,6 @@
+* C4224361 MCS04020D2870BE100
+* https://jlcpcb.com/partdetail/C4224361
+* 标称电阻，忽略温升与容差
+.subckt DS_C4224361 P N
+R1 P N 287
+.ends DS_C4224361

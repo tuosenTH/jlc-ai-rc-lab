@@ -1,0 +1,6 @@
+* C7225402 MCASL31LSB5475MTNA1J
+* https://jlcpcb.com/partdetail/C7225402
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7225402 P N
+C1 P N 4.7e-06
+.ends DS_C7225402

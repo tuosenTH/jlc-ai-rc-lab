@@ -1,0 +1,6 @@
+* C5628762 CR0402-FW-1005GLF
+* https://jlcpcb.com/partdetail/C5628762
+* 标称电阻，忽略温升与容差
+.subckt DS_C5628762 P N
+R1 P N 10000000
+.ends DS_C5628762

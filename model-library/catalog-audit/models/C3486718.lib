@@ -1,0 +1,6 @@
+* C3486718 RN55D4872FRE6
+* https://jlcpcb.com/partdetail/C3486718
+* 标称电阻，忽略温升与容差
+.subckt DS_C3486718 P N
+R1 P N 48700
+.ends DS_C3486718

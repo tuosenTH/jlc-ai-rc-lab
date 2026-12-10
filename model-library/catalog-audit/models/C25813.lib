@@ -1,0 +1,6 @@
+* C25813 0603WAF2943T5E
+* https://jlcpcb.com/partdetail/C25813
+* 标称电阻，忽略温升与容差
+.subckt DS_C25813 P N
+R1 P N 294000
+.ends DS_C25813

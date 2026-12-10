@@ -1,0 +1,6 @@
+* C3903308 C0603X6S0J104M030BC
+* https://item.szlcsc.com/4471840.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3903308 P N
+C1 P N 1e-07
+.ends DS_C3903308

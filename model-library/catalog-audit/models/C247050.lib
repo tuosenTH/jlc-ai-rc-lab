@@ -1,0 +1,6 @@
+* C247050 0603WAF475KT5E
+* https://jlcpcb.com/partdetail/C247050
+* 标称电阻，忽略温升与容差
+.subckt DS_C247050 P N
+R1 P N 4.75
+.ends DS_C247050

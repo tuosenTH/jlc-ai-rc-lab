@@ -1,0 +1,6 @@
+* C4342139 RS73G2BTTD5620F
+* https://jlcpcb.com/partdetail/C4342139
+* 标称电阻，忽略温升与容差
+.subckt DS_C4342139 P N
+R1 P N 562
+.ends DS_C4342139

@@ -1,0 +1,6 @@
+* C20812 SMD1812P200TF16
+* https://jlcpcb.com/partdetail/C20812
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C20812 P N
+R1 P N 0.02
+.ends DS_C20812

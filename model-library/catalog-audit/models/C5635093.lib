@@ -1,0 +1,6 @@
+* C5635093 CTSCH110DF-101L
+* https://jlcpcb.com/partdetail/C5635093
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5635093 P N
+L1 P N 0.0001
+.ends DS_C5635093

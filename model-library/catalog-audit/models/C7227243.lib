@@ -1,0 +1,6 @@
+* C7227243 MLASL168SC6105MTNA01
+* https://jlcpcb.com/partdetail/C7227243
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7227243 P N
+C1 P N 1e-06
+.ends DS_C7227243

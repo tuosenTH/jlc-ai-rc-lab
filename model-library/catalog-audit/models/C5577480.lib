@@ -1,0 +1,6 @@
+* C5577480 BMMA000808402R2MV1
+* https://jlcpcb.com/partdetail/C5577480
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5577480 P N
+L1 P N 2.2e-06
+.ends DS_C5577480

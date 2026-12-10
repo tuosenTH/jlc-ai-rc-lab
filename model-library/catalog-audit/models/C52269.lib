@@ -1,0 +1,6 @@
+* C52269 0402WGF4421TCE
+* https://jlcpcb.com/partdetail/C52269
+* 标称电阻，忽略温升与容差
+.subckt DS_C52269 P N
+R1 P N 4420
+.ends DS_C52269

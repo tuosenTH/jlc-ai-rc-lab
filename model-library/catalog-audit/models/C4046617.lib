@@ -1,0 +1,6 @@
+* C4046617 D55342E07B15B0RTP
+* https://jlcpcb.com/partdetail/C4046617
+* 标称电阻，忽略温升与容差
+.subckt DS_C4046617 P N
+R1 P N 15000
+.ends DS_C4046617

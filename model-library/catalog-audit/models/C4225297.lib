@@ -1,0 +1,6 @@
+* C4225297 RC0805DR-072K67L
+* https://jlcpcb.com/partdetail/C4225297
+* 标称电阻，忽略温升与容差
+.subckt DS_C4225297 P N
+R1 P N 2670
+.ends DS_C4225297

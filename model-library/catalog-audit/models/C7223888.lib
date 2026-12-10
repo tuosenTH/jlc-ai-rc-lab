@@ -1,0 +1,6 @@
+* C7223888 C1210C274G8JACAUTO
+* https://jlcpcb.com/partdetail/C7223888
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7223888 P N
+C1 P N 2.7e-07
+.ends DS_C7223888

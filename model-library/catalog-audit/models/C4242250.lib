@@ -1,0 +1,6 @@
+* C4242250 RN731JTTD3121F10
+* https://jlcpcb.com/partdetail/C4242250
+* 标称电阻，忽略温升与容差
+.subckt DS_C4242250 P N
+R1 P N 3120
+.ends DS_C4242250

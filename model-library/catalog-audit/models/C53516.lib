@@ -1,0 +1,6 @@
+* C53516 0402WGF182JTCE
+* https://jlcpcb.com/partdetail/C53516
+* 标称电阻，忽略温升与容差
+.subckt DS_C53516 P N
+R1 P N 18.2
+.ends DS_C53516

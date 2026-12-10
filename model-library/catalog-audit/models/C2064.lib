@@ -1,0 +1,6 @@
+* C2064 KM477M035G17RR0VH2FP0
+* https://jlcpcb.com/partdetail/C2064
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2064 P N
+C1 P N 0.00047
+.ends DS_C2064

@@ -1,0 +1,6 @@
+* C5633097 EMHS350ARA152MMH0S
+* https://jlcpcb.com/partdetail/C5633097
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5633097 P N
+C1 P N 0.0015
+.ends DS_C5633097

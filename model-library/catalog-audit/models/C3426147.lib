@@ -1,0 +1,6 @@
+* C3426147 ERC50160K00BHEK500
+* https://jlcpcb.com/partdetail/C3426147
+* 标称电阻，忽略温升与容差
+.subckt DS_C3426147 P N
+R1 P N 160000
+.ends DS_C3426147

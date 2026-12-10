@@ -1,0 +1,7 @@
+* C2459 1N5401
+* https://jlcpcb.com/partdetail/C2459
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C2459 A K
+D1 A K localD
+.model localD D (IS=7.47982671747e-16 N=1.3 TNOM=25)
+.ends DS_C2459

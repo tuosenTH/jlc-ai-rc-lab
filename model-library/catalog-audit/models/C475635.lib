@@ -1,0 +1,7 @@
+* C475635 BC850C
+* https://jlcpcb.com/partdetail/C475635
+* hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证
+.subckt DS_C475635 C B E
+Q1 C B E localQ
+.model localQ NPN (BF=240 IS=1e-15 TNOM=25)
+.ends DS_C475635

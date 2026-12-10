@@ -1,0 +1,6 @@
+* C4081320 RN73H2ETTD3053F25
+* https://jlcpcb.com/partdetail/C4081320
+* 标称电阻，忽略温升与容差
+.subckt DS_C4081320 P N
+R1 P N 305000
+.ends DS_C4081320

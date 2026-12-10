@@ -1,0 +1,6 @@
+* C3405823 CMF5529K100BER670
+* https://jlcpcb.com/partdetail/C3405823
+* 标称电阻，忽略温升与容差
+.subckt DS_C3405823 P N
+R1 P N 29100
+.ends DS_C3405823

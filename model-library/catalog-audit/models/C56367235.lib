@@ -1,0 +1,6 @@
+* C56367235 TCC0201X5R273M250ZT
+* https://jlcpcb.com/partdetail/C56367235
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56367235 P N
+C1 P N 2.7e-08
+.ends DS_C56367235

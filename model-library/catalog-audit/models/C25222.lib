@@ -1,0 +1,6 @@
+* C25222 0603WAJ0240T5E
+* https://jlcpcb.com/partdetail/C25222
+* 标称电阻，忽略温升与容差
+.subckt DS_C25222 P N
+R1 P N 24
+.ends DS_C25222

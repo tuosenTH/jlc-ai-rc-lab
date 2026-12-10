@@ -1,0 +1,6 @@
+* C22797 0603WAF1302T5E
+* https://jlcpcb.com/partdetail/C22797
+* 标称电阻，忽略温升与容差
+.subckt DS_C22797 P N
+R1 P N 13000
+.ends DS_C22797

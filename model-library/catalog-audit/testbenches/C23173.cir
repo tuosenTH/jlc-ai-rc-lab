@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C23173
+.subckt DS_C23173 P N
+R1 P N 43
+.ends DS_C23173
+.temp 25
+.op
+.end

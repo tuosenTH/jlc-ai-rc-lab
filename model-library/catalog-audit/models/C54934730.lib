@@ -1,0 +1,6 @@
+* C54934730 TCC0603X7R271K500CTM
+* https://jlcpcb.com/partdetail/C54934730
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C54934730 P N
+C1 P N 2.7e-10
+.ends DS_C54934730

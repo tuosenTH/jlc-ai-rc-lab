@@ -1,0 +1,6 @@
+* C22979 0603WAF330KT5E
+* https://jlcpcb.com/partdetail/C22979
+* 标称电阻，忽略温升与容差
+.subckt DS_C22979 P N
+R1 P N 3.3
+.ends DS_C22979

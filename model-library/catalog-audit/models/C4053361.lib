@@ -1,0 +1,6 @@
+* C4053361 CRCW08059K10FKTA
+* https://jlcpcb.com/partdetail/C4053361
+* 标称电阻，忽略温升与容差
+.subckt DS_C4053361 P N
+R1 P N 9100
+.ends DS_C4053361

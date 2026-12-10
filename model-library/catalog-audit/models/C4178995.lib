@@ -1,0 +1,6 @@
+* C4178995 TNPW0805768RBETY
+* https://jlcpcb.com/partdetail/C4178995
+* 标称电阻，忽略温升与容差
+.subckt DS_C4178995 P N
+R1 P N 768
+.ends DS_C4178995

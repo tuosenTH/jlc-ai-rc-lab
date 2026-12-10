@@ -1,0 +1,6 @@
+* C3833177 0805B471J201CT
+* https://jlcpcb.com/partdetail/C3833177
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3833177 P N
+C1 P N 4.7e-10
+.ends DS_C3833177

@@ -1,0 +1,6 @@
+* C56348 201007F1201T4E
+* https://jlcpcb.com/partdetail/C56348
+* 标称电阻，忽略温升与容差
+.subckt DS_C56348 P N
+R1 P N 1200
+.ends DS_C56348

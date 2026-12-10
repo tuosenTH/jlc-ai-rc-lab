@@ -1,0 +1,6 @@
+* C17576838 CTCDRH2D18/LDF-100N
+* https://item.szlcsc.com/18706069.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C17576838 P N
+L1 P N 1e-05
+.ends DS_C17576838

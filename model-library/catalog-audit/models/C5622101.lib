@@ -1,0 +1,6 @@
+* C5622101 D55342H07B21E0PTI
+* https://jlcpcb.com/partdetail/C5622101
+* 标称电阻，忽略温升与容差
+.subckt DS_C5622101 P N
+R1 P N 21000
+.ends DS_C5622101

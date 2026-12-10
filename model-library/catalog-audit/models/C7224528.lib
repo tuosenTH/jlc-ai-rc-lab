@@ -1,0 +1,6 @@
+* C7224528 C0805C820G3HACAUTO
+* https://jlcpcb.com/partdetail/C7224528
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7224528 P N
+C1 P N 8.2e-11
+.ends DS_C7224528

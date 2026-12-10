@@ -1,0 +1,6 @@
+* C4047393 RT0805WRD0739RL
+* https://jlcpcb.com/partdetail/C4047393
+* 标称电阻，忽略温升与容差
+.subckt DS_C4047393 P N
+R1 P N 39
+.ends DS_C4047393

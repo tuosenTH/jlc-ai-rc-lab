@@ -1,0 +1,6 @@
+* C4320651 RN73H1JTTD3010B25
+* https://jlcpcb.com/partdetail/C4320651
+* 标称电阻，忽略温升与容差
+.subckt DS_C4320651 P N
+R1 P N 301
+.ends DS_C4320651

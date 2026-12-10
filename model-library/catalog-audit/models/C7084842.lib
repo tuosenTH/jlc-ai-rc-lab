@@ -1,0 +1,6 @@
+* C7084842 SR1206FR-0733RL
+* https://jlcpcb.com/partdetail/C7084842
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084842 P N
+R1 P N 33
+.ends DS_C7084842

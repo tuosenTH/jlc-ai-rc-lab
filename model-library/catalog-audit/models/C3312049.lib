@@ -1,0 +1,6 @@
+* C3312049 AS02808MR-R
+* https://item.szlcsc.com/3876641.html
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C3312049 P N
+R1 P N 8
+.ends DS_C3312049

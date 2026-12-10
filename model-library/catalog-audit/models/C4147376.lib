@@ -1,0 +1,6 @@
+* C4147376 CRCW08053K01FKTA
+* https://jlcpcb.com/partdetail/C4147376
+* 标称电阻，忽略温升与容差
+.subckt DS_C4147376 P N
+R1 P N 3010
+.ends DS_C4147376

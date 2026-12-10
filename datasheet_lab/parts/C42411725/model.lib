@@ -1,0 +1,3 @@
+.subckt DS_C42411725 P N
+R1 P N 0.01
+.ends DS_C42411725

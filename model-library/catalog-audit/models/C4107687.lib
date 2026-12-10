@@ -1,0 +1,6 @@
+* C4107687 Y162513K7180T0R
+* https://jlcpcb.com/partdetail/C4107687
+* 标称电阻，忽略温升与容差
+.subckt DS_C4107687 P N
+R1 P N 13700
+.ends DS_C4107687

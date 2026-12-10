@@ -1,0 +1,6 @@
+* C16133 TAJB107K006RNJ
+* https://jlcpcb.com/partdetail/C16133
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C16133 P N
+C1 P N 0.0001
+.ends DS_C16133

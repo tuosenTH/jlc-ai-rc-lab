@@ -1,0 +1,6 @@
+* C3926071 RCP0505W47R0JWB
+* https://jlcpcb.com/partdetail/C3926071
+* 标称电阻，忽略温升与容差
+.subckt DS_C3926071 P N
+R1 P N 47
+.ends DS_C3926071

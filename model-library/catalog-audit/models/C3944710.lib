@@ -1,0 +1,6 @@
+* C3944710 CRCW0805560RJNEB
+* https://jlcpcb.com/partdetail/C3944710
+* 标称电阻，忽略温升与容差
+.subckt DS_C3944710 P N
+R1 P N 560
+.ends DS_C3944710

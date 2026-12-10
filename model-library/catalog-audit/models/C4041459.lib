@@ -1,0 +1,6 @@
+* C4041459 D55342E07B4E30RT5
+* https://jlcpcb.com/partdetail/C4041459
+* 标称电阻，忽略温升与容差
+.subckt DS_C4041459 P N
+R1 P N 4300
+.ends DS_C4041459

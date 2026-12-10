@@ -1,0 +1,6 @@
+* C264081 74LVC1G04SE-7
+* https://item.szlcsc.com/255290.html
+* 单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征
+.subckt DS_C264081 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C264081

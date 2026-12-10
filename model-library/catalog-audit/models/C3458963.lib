@@ -1,0 +1,6 @@
+* C3458963 RNR50J8451FRB14
+* https://jlcpcb.com/partdetail/C3458963
+* 标称电阻，忽略温升与容差
+.subckt DS_C3458963 P N
+R1 P N 8450
+.ends DS_C3458963

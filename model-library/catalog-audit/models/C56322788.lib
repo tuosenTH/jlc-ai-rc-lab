@@ -1,0 +1,6 @@
+* C56322788 RI2512L132JT
+* https://jlcpcb.com/partdetail/C56322788
+* 标称电阻，忽略温升与容差
+.subckt DS_C56322788 P N
+R1 P N 1300
+.ends DS_C56322788

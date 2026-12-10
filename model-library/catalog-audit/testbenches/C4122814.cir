@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C4122814
+.subckt DS_C4122814 P N
+R1 P N 51000
+.ends DS_C4122814
+.temp 25
+.op
+.end

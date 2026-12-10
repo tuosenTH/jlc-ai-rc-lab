@@ -1,0 +1,6 @@
+* C4188566 RN73H1JTTD8981D50
+* https://jlcpcb.com/partdetail/C4188566
+* 标称电阻，忽略温升与容差
+.subckt DS_C4188566 P N
+R1 P N 8980
+.ends DS_C4188566

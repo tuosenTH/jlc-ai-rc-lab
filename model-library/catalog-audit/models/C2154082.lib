@@ -1,0 +1,6 @@
+* C2154082 PFRA.050.2
+* https://item.szlcsc.com/2246130.html
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C2154082 P N
+R1 P N 0.41
+.ends DS_C2154082

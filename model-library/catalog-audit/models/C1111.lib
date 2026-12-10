@@ -1,0 +1,6 @@
+* C1111 RC-02W221JT
+* https://jlcpcb.com/partdetail/C1111
+* 标称电阻，忽略温升与容差
+.subckt DS_C1111 P N
+R1 P N 220
+.ends DS_C1111

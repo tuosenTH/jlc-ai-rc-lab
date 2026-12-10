@@ -1,0 +1,6 @@
+* C4029361 RS73F1JTTD5113C
+* https://jlcpcb.com/partdetail/C4029361
+* 标称电阻，忽略温升与容差
+.subckt DS_C4029361 P N
+R1 P N 511000
+.ends DS_C4029361

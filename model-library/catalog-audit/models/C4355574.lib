@@ -1,0 +1,6 @@
+* C4355574 CR163241F
+* https://jlcpcb.com/partdetail/C4355574
+* 标称电阻，忽略温升与容差
+.subckt DS_C4355574 P N
+R1 P N 3240
+.ends DS_C4355574

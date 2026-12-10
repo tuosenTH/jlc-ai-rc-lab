@@ -1,0 +1,6 @@
+* C4324959 CRGH2010J47K
+* https://jlcpcb.com/partdetail/C4324959
+* 标称电阻，忽略温升与容差
+.subckt DS_C4324959 P N
+R1 P N 47000
+.ends DS_C4324959

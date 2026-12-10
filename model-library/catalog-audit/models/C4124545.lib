@@ -1,0 +1,6 @@
+* C4124545 RN732ATTD3572A10
+* https://jlcpcb.com/partdetail/C4124545
+* 标称电阻，忽略温升与容差
+.subckt DS_C4124545 P N
+R1 P N 35700
+.ends DS_C4124545

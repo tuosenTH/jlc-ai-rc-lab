@@ -1,0 +1,7 @@
+* C463875 NSVJ3557SA3T1G
+* https://jlcpcb.com/partdetail/C463875
+* 平方律静态近似；只核对 VGS=0 的 IDSS，夹断电压取列示量级，未模拟频响、噪声、沟道长度效应。
+.subckt LCSC_C463875 D G S
+J1 D G S LOCAL_J
+.model LOCAL_J NJF (VTO=-0.3 BETA=0.111111111111111 LAMBDA=0)
+.ends LCSC_C463875

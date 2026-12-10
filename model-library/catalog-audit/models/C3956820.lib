@@ -1,0 +1,6 @@
+* C3956820 RN73H2ATTD48R7C25
+* https://jlcpcb.com/partdetail/C3956820
+* 标称电阻，忽略温升与容差
+.subckt DS_C3956820 P N
+R1 P N 48.7
+.ends DS_C3956820

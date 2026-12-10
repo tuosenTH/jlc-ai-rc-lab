@@ -1,0 +1,6 @@
+* C95204 RT0603BRD0710KL
+* https://item.szlcsc.com/96405.html
+* 标称电阻，忽略温升与容差
+.subckt DS_C95204 P N
+R1 P N 10000
+.ends DS_C95204

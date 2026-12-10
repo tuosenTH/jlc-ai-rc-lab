@@ -1,0 +1,7 @@
+* C55372651 1N4007W
+* https://jlcpcb.com/partdetail/C55372651
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C55372651 A K
+D1 A K localD
+.model localD D (IS=9.9382191313e-14 N=1.3 TNOM=25)
+.ends DS_C55372651

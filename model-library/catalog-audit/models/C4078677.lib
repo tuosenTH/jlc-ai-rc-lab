@@ -1,0 +1,6 @@
+* C4078677 RNCF2512BTE16K9
+* https://jlcpcb.com/partdetail/C4078677
+* 标称电阻，忽略温升与容差
+.subckt DS_C4078677 P N
+R1 P N 16900
+.ends DS_C4078677

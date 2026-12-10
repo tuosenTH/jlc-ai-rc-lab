@@ -1,0 +1,6 @@
+* C7223855 C1210C139C3HAC7800
+* https://jlcpcb.com/partdetail/C7223855
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7223855 P N
+C1 P N 1.3e-12
+.ends DS_C7223855

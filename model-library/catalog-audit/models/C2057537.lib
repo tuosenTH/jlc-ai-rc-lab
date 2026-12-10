@@ -1,0 +1,9 @@
+* C2057537 LM358YDT
+* https://item.szlcsc.com/2149109.html
+* 单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点
+.subckt DS_C2057537 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 1.4468631190172e-05
+Ebuf OUT REF pole REF 1
+.ends DS_C2057537

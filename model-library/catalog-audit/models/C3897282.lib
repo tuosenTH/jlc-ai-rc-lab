@@ -1,0 +1,6 @@
+* C3897282 C1812C241FBGAC7800
+* https://jlcpcb.com/partdetail/C3897282
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3897282 P N
+C1 P N 2.4e-10
+.ends DS_C3897282

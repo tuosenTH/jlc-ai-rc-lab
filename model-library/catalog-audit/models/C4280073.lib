@@ -1,0 +1,6 @@
+* C4280073 RN73R1JTTD7411D50
+* https://jlcpcb.com/partdetail/C4280073
+* 标称电阻，忽略温升与容差
+.subckt DS_C4280073 P N
+R1 P N 7410
+.ends DS_C4280073

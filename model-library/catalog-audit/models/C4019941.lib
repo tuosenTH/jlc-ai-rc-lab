@@ -1,0 +1,6 @@
+* C4019941 RNCF0603BKE12R1
+* https://jlcpcb.com/partdetail/C4019941
+* 标称电阻，忽略温升与容差
+.subckt DS_C4019941 P N
+R1 P N 12.1
+.ends DS_C4019941

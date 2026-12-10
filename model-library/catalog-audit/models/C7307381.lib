@@ -1,0 +1,6 @@
+* C7307381 MSAST021SCG7R6CWNA01
+* https://jlcpcb.com/partdetail/C7307381
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7307381 P N
+C1 P N 7.6e-12
+.ends DS_C7307381

@@ -1,0 +1,6 @@
+* C5575640 AC0603FR-1315RL
+* https://jlcpcb.com/partdetail/C5575640
+* 标称电阻，忽略温升与容差
+.subckt DS_C5575640 P N
+R1 P N 15
+.ends DS_C5575640

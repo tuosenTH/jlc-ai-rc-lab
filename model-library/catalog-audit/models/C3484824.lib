@@ -1,0 +1,6 @@
+* C3484824 RNC70H1821BRRE5
+* https://jlcpcb.com/partdetail/C3484824
+* 标称电阻，忽略温升与容差
+.subckt DS_C3484824 P N
+R1 P N 1820
+.ends DS_C3484824

@@ -1,0 +1,6 @@
+* C46488 0603WAJ0163T5E
+* https://jlcpcb.com/partdetail/C46488
+* 标称电阻，忽略温升与容差
+.subckt DS_C46488 P N
+R1 P N 16000
+.ends DS_C46488

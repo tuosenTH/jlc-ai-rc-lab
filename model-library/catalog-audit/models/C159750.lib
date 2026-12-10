@@ -1,0 +1,6 @@
+* C159750 CL31C101JGFNNNE
+* https://jlcpcb.com/partdetail/C159750
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C159750 P N
+C1 P N 1e-10
+.ends DS_C159750

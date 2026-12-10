@@ -1,0 +1,6 @@
+* C7086330 BFC237547101
+* https://jlcpcb.com/partdetail/C7086330
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7086330 P N
+C1 P N 1e-10
+.ends DS_C7086330

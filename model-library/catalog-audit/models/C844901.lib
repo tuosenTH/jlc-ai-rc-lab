@@ -1,0 +1,6 @@
+* C844901 WSL2512R0100FEA
+* https://jlcpcb.com/partdetail/C844901
+* 标称电阻，忽略温升与容差
+.subckt DS_C844901 P N
+R1 P N 0.01
+.ends DS_C844901

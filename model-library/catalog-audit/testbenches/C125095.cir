@@ -1,0 +1,10 @@
+forward voltage at catalog current 0.02 A
+I1 0 pa0 0.02
+Vend pa1 0 0
+XWRAP pa0 pa1 STOCK_C125095
+.subckt STOCK_C125095 P1 P2
+Dzpa1xd P1 P2 zpa1xmod
+.model zpa1xmod D(is=1.802213946627e-15 n=2.6 rs=4 tt=0)
+.ends STOCK_C125095
+.op
+.end

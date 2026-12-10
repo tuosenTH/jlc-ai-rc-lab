@@ -1,0 +1,6 @@
+* C3921878 CR161744F
+* https://jlcpcb.com/partdetail/C3921878
+* 标称电阻，忽略温升与容差
+.subckt DS_C3921878 P N
+R1 P N 1740000
+.ends DS_C3921878

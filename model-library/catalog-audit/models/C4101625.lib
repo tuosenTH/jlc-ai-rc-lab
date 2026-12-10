@@ -1,0 +1,6 @@
+* C4101625 CR205361F
+* https://jlcpcb.com/partdetail/C4101625
+* 标称电阻，忽略温升与容差
+.subckt DS_C4101625 P N
+R1 P N 5360
+.ends DS_C4101625

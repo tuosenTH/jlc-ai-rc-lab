@@ -1,0 +1,6 @@
+* C3510415 RNC50J9001BSRE5
+* https://jlcpcb.com/partdetail/C3510415
+* 标称电阻，忽略温升与容差
+.subckt DS_C3510415 P N
+R1 P N 9000
+.ends DS_C3510415

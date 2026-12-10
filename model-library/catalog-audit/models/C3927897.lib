@@ -1,0 +1,6 @@
+* C3927897 RN73R2BTTD8873F25
+* https://jlcpcb.com/partdetail/C3927897
+* 标称电阻，忽略温升与容差
+.subckt DS_C3927897 P N
+R1 P N 887000
+.ends DS_C3927897

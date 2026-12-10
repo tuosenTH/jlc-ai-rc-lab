@@ -1,0 +1,6 @@
+* C5576519 AC1218FK-075R6L
+* https://jlcpcb.com/partdetail/C5576519
+* 标称电阻，忽略温升与容差
+.subckt DS_C5576519 P N
+R1 P N 5.6
+.ends DS_C5576519

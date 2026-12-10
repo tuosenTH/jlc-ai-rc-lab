@@ -1,0 +1,6 @@
+* C17602 0805W8F2942T5E
+* https://jlcpcb.com/partdetail/C17602
+* 标称电阻，忽略温升与容差
+.subckt DS_C17602 P N
+R1 P N 29400
+.ends DS_C17602

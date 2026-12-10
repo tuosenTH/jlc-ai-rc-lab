@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C270900
+.subckt DS_C270900 P N
+R1 P N 0.02
+.ends DS_C270900
+.temp 25
+.op
+.end

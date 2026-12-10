@@ -1,0 +1,6 @@
+* C25082 0402WGF1500TCE
+* https://jlcpcb.com/partdetail/C25082
+* 标称电阻，忽略温升与容差
+.subckt DS_C25082 P N
+R1 P N 150
+.ends DS_C25082

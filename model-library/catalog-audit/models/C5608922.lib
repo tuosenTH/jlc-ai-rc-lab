@@ -1,0 +1,6 @@
+* C5608922 CWR11KH155KC\TR
+* https://jlcpcb.com/partdetail/C5608922
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5608922 P N
+C1 P N 1.5e-06
+.ends DS_C5608922

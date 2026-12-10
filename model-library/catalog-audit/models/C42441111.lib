@@ -1,0 +1,6 @@
+* C42441111 KPSMD020
+* https://item.szlcsc.com/44488447.html
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C42441111 P N
+R1 P N 0.65
+.ends DS_C42441111

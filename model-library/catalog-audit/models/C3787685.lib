@@ -1,0 +1,6 @@
+* C3787685 MKP385410100JI02W0
+* https://jlcpcb.com/partdetail/C3787685
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3787685 P N
+C1 P N 1e-07
+.ends DS_C3787685

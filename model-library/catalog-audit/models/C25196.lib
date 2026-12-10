@@ -1,0 +1,6 @@
+* C25196 0603WAF560JT5E
+* https://jlcpcb.com/partdetail/C25196
+* 标称电阻，忽略温升与容差
+.subckt DS_C25196 P N
+R1 P N 56
+.ends DS_C25196

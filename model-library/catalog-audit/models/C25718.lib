@@ -1,0 +1,6 @@
+* C25718 25121WJ0103T4E
+* https://jlcpcb.com/partdetail/C25718
+* 标称电阻，忽略温升与容差
+.subckt DS_C25718 P N
+R1 P N 10000
+.ends DS_C25718

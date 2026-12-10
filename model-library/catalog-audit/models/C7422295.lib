@@ -1,0 +1,6 @@
+* C7422295 FS3511NB0808-H5.2-R01
+* https://item.szlcsc.com/8404743.html
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C7422295 P N
+R1 P N 8
+.ends DS_C7422295

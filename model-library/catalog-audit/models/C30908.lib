@@ -1,0 +1,6 @@
+* C30908 0805W8F1242T5E
+* https://jlcpcb.com/partdetail/C30908
+* 标称电阻，忽略温升与容差
+.subckt DS_C30908 P N
+R1 P N 12400
+.ends DS_C30908

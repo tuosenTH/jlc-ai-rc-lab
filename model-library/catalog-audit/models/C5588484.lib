@@ -1,0 +1,6 @@
+* C5588484 APCI00101040560MY0
+* https://jlcpcb.com/partdetail/C5588484
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5588484 P N
+L1 P N 5.6e-05
+.ends DS_C5588484

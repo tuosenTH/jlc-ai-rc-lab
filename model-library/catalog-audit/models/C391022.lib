@@ -1,0 +1,6 @@
+* C391022 40M01-4T-H50-L36
+* https://jlcpcb.com/partdetail/C391022
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C391022 P N
+R1 P N 4
+.ends DS_C391022

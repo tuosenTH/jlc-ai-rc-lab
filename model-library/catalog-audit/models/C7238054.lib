@@ -1,0 +1,6 @@
+* C7238054 CWR09NK475JBA
+* https://jlcpcb.com/partdetail/C7238054
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7238054 P N
+C1 P N 4.7e-06
+.ends DS_C7238054

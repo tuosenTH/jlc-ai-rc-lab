@@ -1,0 +1,6 @@
+* C22921 0603WAF255JT5E
+* https://jlcpcb.com/partdetail/C22921
+* 标称电阻，忽略温升与容差
+.subckt DS_C22921 P N
+R1 P N 25.5
+.ends DS_C22921

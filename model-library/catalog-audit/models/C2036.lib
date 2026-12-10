@@ -1,0 +1,6 @@
+* C2036 GR227M010E11RR0VH4FP0
+* https://jlcpcb.com/partdetail/C2036
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C2036 P N
+C1 P N 0.00022
+.ends DS_C2036

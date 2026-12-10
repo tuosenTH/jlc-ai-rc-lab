@@ -1,0 +1,6 @@
+* C469660 RT0805BRD0720KL
+* https://jlcpcb.com/partdetail/C469660
+* 标称电阻，忽略温升与容差
+.subckt DS_C469660 P N
+R1 P N 20000
+.ends DS_C469660

@@ -1,0 +1,6 @@
+* C175525 HR2512F330RE04Z
+* https://jlcpcb.com/partdetail/C175525
+* 标称电阻，忽略温升与容差
+.subckt DS_C175525 P N
+R1 P N 330
+.ends DS_C175525

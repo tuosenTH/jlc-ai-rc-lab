@@ -1,0 +1,6 @@
+* C1545 0402CG100J500NT
+* https://jlcpcb.com/partdetail/C1545
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1545 P N
+C1 P N 1e-11
+.ends DS_C1545

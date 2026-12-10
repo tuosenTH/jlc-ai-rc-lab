@@ -1,0 +1,6 @@
+* C1546 0402CG101J500NT
+* https://jlcpcb.com/partdetail/C1546
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1546 P N
+C1 P N 1e-10
+.ends DS_C1546

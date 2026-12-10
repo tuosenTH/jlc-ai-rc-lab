@@ -1,0 +1,6 @@
+* C56390755 FRQ0603J392 TS
+* https://jlcpcb.com/partdetail/C56390755
+* 标称电阻，忽略温升与容差
+.subckt DS_C56390755 P N
+R1 P N 3900
+.ends DS_C56390755

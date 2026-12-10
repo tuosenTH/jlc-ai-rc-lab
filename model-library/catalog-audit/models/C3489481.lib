@@ -1,0 +1,6 @@
+* C3489481 RNC50H9532FSB1431
+* https://jlcpcb.com/partdetail/C3489481
+* 标称电阻，忽略温升与容差
+.subckt DS_C3489481 P N
+R1 P N 95300
+.ends DS_C3489481

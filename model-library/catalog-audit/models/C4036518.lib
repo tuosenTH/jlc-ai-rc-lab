@@ -1,0 +1,6 @@
+* C4036518 P0805Y38R8BBT
+* https://jlcpcb.com/partdetail/C4036518
+* 标称电阻，忽略温升与容差
+.subckt DS_C4036518 P N
+R1 P N 38.8
+.ends DS_C4036518

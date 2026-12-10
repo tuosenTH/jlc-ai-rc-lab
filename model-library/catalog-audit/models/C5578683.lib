@@ -1,0 +1,6 @@
+* C5578683 CRCW060312K0DHEAP
+* https://jlcpcb.com/partdetail/C5578683
+* 标称电阻，忽略温升与容差
+.subckt DS_C5578683 P N
+R1 P N 12000
+.ends DS_C5578683

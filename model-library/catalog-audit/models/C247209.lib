@@ -1,0 +1,6 @@
+* C247209 1206W4F6493T5E
+* https://jlcpcb.com/partdetail/C247209
+* 标称电阻，忽略温升与容差
+.subckt DS_C247209 P N
+R1 P N 649000
+.ends DS_C247209

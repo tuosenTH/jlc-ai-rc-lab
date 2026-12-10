@@ -1,0 +1,6 @@
+* C5583460 CWR09MC475JCA\TR
+* https://jlcpcb.com/partdetail/C5583460
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5583460 P N
+C1 P N 4.7e-06
+.ends DS_C5583460

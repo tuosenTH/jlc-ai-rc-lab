@@ -1,0 +1,6 @@
+* C5580394 CT1008LSCF-47NK
+* https://jlcpcb.com/partdetail/C5580394
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5580394 P N
+L1 P N 4.7e-08
+.ends DS_C5580394

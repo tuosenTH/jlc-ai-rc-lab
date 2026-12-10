@@ -1,0 +1,7 @@
+* C2090 A733-TA(RANGE:200-400)
+* https://jlcpcb.com/partdetail/C2090
+* hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证
+.subckt DS_C2090 C B E
+Q1 C B E localQ
+.model localQ PNP (BF=200 IS=1e-15 TNOM=25)
+.ends DS_C2090

@@ -1,0 +1,10 @@
+Datasheet qualification
+Vin in 0 0.374
+Vref ref 0 1
+X1 in ref out 0 DS_C28186
+.subckt DS_C28186 ANALOG REF CODE_V GND
+Bcode CODE_V GND V=min(16777215,max(0,floor(16777216*V(ANALOG,GND)/max(1u,V(REF,GND)))))
+.ends DS_C28186
+.temp 25
+.op
+.end

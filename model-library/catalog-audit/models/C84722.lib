@@ -1,0 +1,6 @@
+* C84722 CL10B681KB8NNNC
+* https://jlcpcb.com/partdetail/C84722
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C84722 P N
+C1 P N 6.8e-10
+.ends DS_C84722

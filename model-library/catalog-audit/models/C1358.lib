@@ -1,0 +1,6 @@
+* C1358 RTT05182JTP
+* https://jlcpcb.com/partdetail/C1358
+* 标称电阻，忽略温升与容差
+.subckt DS_C1358 P N
+R1 P N 1800
+.ends DS_C1358

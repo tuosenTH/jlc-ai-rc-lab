@@ -1,0 +1,6 @@
+* C19275 1206F1204T5E
+* https://jlcpcb.com/partdetail/C19275
+* 标称电阻，忽略温升与容差
+.subckt DS_C19275 P N
+R1 P N 1200000
+.ends DS_C19275

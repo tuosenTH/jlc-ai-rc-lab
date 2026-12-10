@@ -1,0 +1,6 @@
+* C25683 1210W3J0203T5E
+* https://jlcpcb.com/partdetail/C25683
+* 标称电阻，忽略温升与容差
+.subckt DS_C25683 P N
+R1 P N 20000
+.ends DS_C25683

@@ -1,0 +1,6 @@
+* C4251591 RN73R1JTTD1201B10
+* https://jlcpcb.com/partdetail/C4251591
+* 标称电阻，忽略温升与容差
+.subckt DS_C4251591 P N
+R1 P N 1200
+.ends DS_C4251591

@@ -1,0 +1,6 @@
+* C4267769 RS73G2BTTD14R0D
+* https://jlcpcb.com/partdetail/C4267769
+* 标称电阻，忽略温升与容差
+.subckt DS_C4267769 P N
+R1 P N 14
+.ends DS_C4267769

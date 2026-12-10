@@ -1,0 +1,6 @@
+* C7213197 AF0201JR-07130KL
+* https://jlcpcb.com/partdetail/C7213197
+* 标称电阻，忽略温升与容差
+.subckt DS_C7213197 P N
+R1 P N 130000
+.ends DS_C7213197

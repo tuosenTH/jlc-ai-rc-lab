@@ -1,0 +1,6 @@
+* C7274330 RC0603JR-7W3RL
+* https://jlcpcb.com/partdetail/C7274330
+* 标称电阻，忽略温升与容差
+.subckt DS_C7274330 P N
+R1 P N 3
+.ends DS_C7274330

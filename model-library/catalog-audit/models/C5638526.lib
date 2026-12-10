@@ -1,0 +1,6 @@
+* C5638526 ERJ-PA2F1623X
+* https://jlcpcb.com/partdetail/C5638526
+* 标称电阻，忽略温升与容差
+.subckt DS_C5638526 P N
+R1 P N 162000
+.ends DS_C5638526

@@ -1,0 +1,6 @@
+* C117416 LT1764EFE-3.3#PBF
+* https://jlcpcb.com/partdetail/C117416
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C117416 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),3.3))
+.ends DS_C117416

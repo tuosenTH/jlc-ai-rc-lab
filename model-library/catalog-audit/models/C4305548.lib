@@ -1,0 +1,6 @@
+* C4305548 RS73G2ATTD2402C
+* https://jlcpcb.com/partdetail/C4305548
+* 标称电阻，忽略温升与容差
+.subckt DS_C4305548 P N
+R1 P N 24000
+.ends DS_C4305548

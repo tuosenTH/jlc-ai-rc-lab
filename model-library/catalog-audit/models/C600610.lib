@@ -1,0 +1,6 @@
+* C600610 PEH200HC5220MB2
+* https://jlcpcb.com/partdetail/C600610
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C600610 P N
+C1 P N 0.022
+.ends DS_C600610

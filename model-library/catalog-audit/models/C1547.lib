@@ -1,0 +1,6 @@
+* C1547 0402CG120J500NT
+* https://jlcpcb.com/partdetail/C1547
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1547 P N
+C1 P N 1.2e-11
+.ends DS_C1547

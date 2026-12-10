@@ -1,0 +1,6 @@
+* C620826 25121WF250MT4E
+* https://jlcpcb.com/partdetail/C620826
+* 标称电阻，忽略温升与容差
+.subckt DS_C620826 P N
+R1 P N 0.025
+.ends DS_C620826

@@ -1,0 +1,6 @@
+* C4280986 CRCW20107K32FKEFHP
+* https://jlcpcb.com/partdetail/C4280986
+* 标称电阻，忽略温升与容差
+.subckt DS_C4280986 P N
+R1 P N 7320
+.ends DS_C4280986

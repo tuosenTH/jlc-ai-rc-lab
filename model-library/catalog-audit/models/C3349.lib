@@ -1,0 +1,6 @@
+* C3349 RVT1H470M0607
+* https://jlcpcb.com/partdetail/C3349
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3349 P N
+C1 P N 4.7e-05
+.ends DS_C3349

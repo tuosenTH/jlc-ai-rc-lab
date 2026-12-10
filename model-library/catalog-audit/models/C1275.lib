@@ -1,0 +1,6 @@
+* C1275 0603WAJ0823T5E
+* https://jlcpcb.com/partdetail/C1275
+* 标称电阻，忽略温升与容差
+.subckt DS_C1275 P N
+R1 P N 82000
+.ends DS_C1275

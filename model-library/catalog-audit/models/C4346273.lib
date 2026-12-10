@@ -1,0 +1,6 @@
+* C4346273 RG1005P-4751-B-T5
+* https://jlcpcb.com/partdetail/C4346273
+* 标称电阻，忽略温升与容差
+.subckt DS_C4346273 P N
+R1 P N 4750
+.ends DS_C4346273

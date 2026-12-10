@@ -1,0 +1,6 @@
+* C4151273 SLR1TTE1R30D
+* https://jlcpcb.com/partdetail/C4151273
+* 标称电阻，忽略温升与容差
+.subckt DS_C4151273 P N
+R1 P N 1.3
+.ends DS_C4151273

@@ -1,0 +1,6 @@
+* C4171923 RN73H2ATTD3003D10
+* https://jlcpcb.com/partdetail/C4171923
+* 标称电阻，忽略温升与容差
+.subckt DS_C4171923 P N
+R1 P N 300000
+.ends DS_C4171923

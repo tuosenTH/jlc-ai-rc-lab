@@ -1,0 +1,6 @@
+* C7218 TAJC336M020RNJ
+* https://jlcpcb.com/partdetail/C7218
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7218 P N
+C1 P N 3.3e-05
+.ends DS_C7218

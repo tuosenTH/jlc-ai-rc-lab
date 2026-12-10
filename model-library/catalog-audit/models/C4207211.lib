@@ -1,0 +1,6 @@
+* C4207211 RN73H1JTTD7230A25
+* https://jlcpcb.com/partdetail/C4207211
+* 标称电阻，忽略温升与容差
+.subckt DS_C4207211 P N
+R1 P N 723
+.ends DS_C4207211

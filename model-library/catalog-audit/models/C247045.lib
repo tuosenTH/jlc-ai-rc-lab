@@ -1,0 +1,6 @@
+* C247045 0603WAF8064T5E
+* https://jlcpcb.com/partdetail/C247045
+* 标称电阻，忽略温升与容差
+.subckt DS_C247045 P N
+R1 P N 8060000
+.ends DS_C247045

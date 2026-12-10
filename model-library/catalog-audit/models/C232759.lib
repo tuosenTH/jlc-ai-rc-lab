@@ -1,0 +1,7 @@
+* C232759 MMBFJ176
+* https://jlcpcb.com/partdetail/C232759
+* 平方律静态近似；只核对 VGS=0 的 IDSS，夹断电压取列示量级，未模拟频响、噪声、沟道长度效应。
+.subckt LCSC_C232759 D G S
+J1 D G S LOCAL_J
+.model LOCAL_J PJF (VTO=-1 BETA=0.002 LAMBDA=0)
+.ends LCSC_C232759

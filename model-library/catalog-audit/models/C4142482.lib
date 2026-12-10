@@ -1,0 +1,6 @@
+* C4142482 PHT0805E1002FGW
+* https://jlcpcb.com/partdetail/C4142482
+* 标称电阻，忽略温升与容差
+.subckt DS_C4142482 P N
+R1 P N 10000
+.ends DS_C4142482

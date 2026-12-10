@@ -1,0 +1,6 @@
+* C4126004 M55342E04B3B09RWS
+* https://jlcpcb.com/partdetail/C4126004
+* 标称电阻，忽略温升与容差
+.subckt DS_C4126004 P N
+R1 P N 3090
+.ends DS_C4126004

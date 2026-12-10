@@ -1,0 +1,6 @@
+* C3382195 RCMA02422R0BES03
+* https://jlcpcb.com/partdetail/C3382195
+* 标称电阻，忽略温升与容差
+.subckt DS_C3382195 P N
+R1 P N 422
+.ends DS_C3382195

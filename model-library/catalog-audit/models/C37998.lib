@@ -1,0 +1,6 @@
+* C37998 0805W8F7320T5E
+* https://jlcpcb.com/partdetail/C37998
+* 标称电阻，忽略温升与容差
+.subckt DS_C37998 P N
+R1 P N 732
+.ends DS_C37998

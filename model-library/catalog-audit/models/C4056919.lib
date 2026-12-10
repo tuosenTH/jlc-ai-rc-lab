@@ -1,0 +1,6 @@
+* C4056919 S2-100RJ1
+* https://jlcpcb.com/partdetail/C4056919
+* 标称电阻，忽略温升与容差
+.subckt DS_C4056919 P N
+R1 P N 100
+.ends DS_C4056919

@@ -1,0 +1,6 @@
+* C1537 0402B471K500NT
+* https://jlcpcb.com/partdetail/C1537
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1537 P N
+C1 P N 4.7e-10
+.ends DS_C1537

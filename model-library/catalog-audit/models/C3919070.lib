@@ -1,0 +1,6 @@
+* C3919070 CR165R10F
+* https://jlcpcb.com/partdetail/C3919070
+* 标称电阻，忽略温升与容差
+.subckt DS_C3919070 P N
+R1 P N 5.1
+.ends DS_C3919070

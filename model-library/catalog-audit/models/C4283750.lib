@@ -1,0 +1,6 @@
+* C4283750 M55342E02B100BRTI
+* https://jlcpcb.com/partdetail/C4283750
+* 标称电阻，忽略温升与容差
+.subckt DS_C4283750 P N
+R1 P N 100000
+.ends DS_C4283750

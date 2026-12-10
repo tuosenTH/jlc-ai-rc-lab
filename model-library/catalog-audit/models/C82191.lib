@@ -1,0 +1,6 @@
+* C82191 ADS7862YB/250
+* https://jlcpcb.com/partdetail/C82191
+* 单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI
+.subckt DS_C82191 ANALOG REF CODE_V GND
+Bcode CODE_V GND V=min(4095,max(0,floor(4096*V(ANALOG,GND)/max(1u,V(REF,GND)))))
+.ends DS_C82191

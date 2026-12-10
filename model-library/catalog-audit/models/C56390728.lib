@@ -1,0 +1,6 @@
+* C56390728 FRP0805J244 TS
+* https://jlcpcb.com/partdetail/C56390728
+* 标称电阻，忽略温升与容差
+.subckt DS_C56390728 P N
+R1 P N 240000
+.ends DS_C56390728

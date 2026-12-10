@@ -1,0 +1,6 @@
+* C60766 1812W2J0512T4E
+* https://jlcpcb.com/partdetail/C60766
+* 标称电阻，忽略温升与容差
+.subckt DS_C60766 P N
+R1 P N 5100
+.ends DS_C60766

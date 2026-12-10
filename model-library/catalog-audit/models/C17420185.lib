@@ -1,0 +1,6 @@
+* C17420185 103-182H
+* https://item.szlcsc.com/18549375.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C17420185 P N
+L1 P N 1.8e-06
+.ends DS_C17420185

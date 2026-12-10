@@ -1,0 +1,6 @@
+* C4116266 RCP1206B1K50GED
+* https://jlcpcb.com/partdetail/C4116266
+* 标称电阻，忽略温升与容差
+.subckt DS_C4116266 P N
+R1 P N 1500
+.ends DS_C4116266

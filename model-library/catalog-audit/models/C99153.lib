@@ -1,0 +1,6 @@
+* C99153 1210W2F620JT5E
+* https://jlcpcb.com/partdetail/C99153
+* 标称电阻，忽略温升与容差
+.subckt DS_C99153 P N
+R1 P N 62
+.ends DS_C99153

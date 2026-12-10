@@ -1,0 +1,3 @@
+.subckt DS_C12484 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C12484

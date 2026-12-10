@@ -1,0 +1,7 @@
+* C7087007 SS10P4CHM3_A/H
+* https://jlcpcb.com/partdetail/C7087007
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C7087007 A K
+D1 A K localD
+.model localD D (IS=6.42012673686e-07 N=1.3 TNOM=25)
+.ends DS_C7087007

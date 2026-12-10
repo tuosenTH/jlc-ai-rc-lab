@@ -1,0 +1,6 @@
+* C14207 TRF250-120U
+* https://jlcpcb.com/partdetail/C14207
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C14207 P N
+R1 P N 6
+.ends DS_C14207

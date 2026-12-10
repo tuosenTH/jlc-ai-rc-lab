@@ -1,0 +1,7 @@
+* C106763 MMBFJ177LT1G
+* https://jlcpcb.com/partdetail/C106763
+* 平方律静态近似；只核对 VGS=0 的 IDSS，夹断电压取列示量级，未模拟频响、噪声、沟道长度效应。
+.subckt LCSC_C106763 D G S
+J1 D G S LOCAL_J
+.model LOCAL_J PJF (VTO=-0.8 BETA=0.00234375 LAMBDA=0)
+.ends LCSC_C106763

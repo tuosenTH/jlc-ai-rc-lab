@@ -1,0 +1,6 @@
+* C9390 SMNR5040-330MT
+* https://jlcpcb.com/partdetail/C9390
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C9390 P N
+L1 P N 3.3e-05
+.ends DS_C9390

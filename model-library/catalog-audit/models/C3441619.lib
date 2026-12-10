@@ -1,0 +1,6 @@
+* C3441619 RLR07C2701GMBSL
+* https://jlcpcb.com/partdetail/C3441619
+* 标称电阻，忽略温升与容差
+.subckt DS_C3441619 P N
+R1 P N 2700
+.ends DS_C3441619

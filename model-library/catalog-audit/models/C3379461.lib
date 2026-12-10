@@ -1,0 +1,6 @@
+* C3379461 RNC60J5621BSR36
+* https://jlcpcb.com/partdetail/C3379461
+* 标称电阻，忽略温升与容差
+.subckt DS_C3379461 P N
+R1 P N 5620
+.ends DS_C3379461

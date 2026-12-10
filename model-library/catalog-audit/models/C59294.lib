@@ -1,0 +1,6 @@
+* C59294 1210W2F2003T5E
+* https://jlcpcb.com/partdetail/C59294
+* 标称电阻，忽略温升与容差
+.subckt DS_C59294 P N
+R1 P N 200000
+.ends DS_C59294

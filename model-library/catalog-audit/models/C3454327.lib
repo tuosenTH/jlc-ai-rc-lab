@@ -1,0 +1,6 @@
+* C3454327 RNC55H2103DSRE5
+* https://jlcpcb.com/partdetail/C3454327
+* 标称电阻，忽略温升与容差
+.subckt DS_C3454327 P N
+R1 P N 210000
+.ends DS_C3454327

@@ -1,0 +1,6 @@
+* C26087 0402WGJ0105TCE
+* https://jlcpcb.com/partdetail/C26087
+* 标称电阻，忽略温升与容差
+.subckt DS_C26087 P N
+R1 P N 1000000
+.ends DS_C26087

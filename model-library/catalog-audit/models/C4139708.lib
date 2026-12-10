@@ -1,0 +1,6 @@
+* C4139708 CRCW08059K31FKEAC
+* https://jlcpcb.com/partdetail/C4139708
+* 标称电阻，忽略温升与容差
+.subckt DS_C4139708 P N
+R1 P N 9310
+.ends DS_C4139708

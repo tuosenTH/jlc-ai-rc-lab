@@ -1,0 +1,6 @@
+* C501499 BSP372NH6327
+* https://jlcpcb.com/partdetail/C501499
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C501499 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>9.9) ? 4.3478260869565 : 1e-12)
+.ends DS_C501499

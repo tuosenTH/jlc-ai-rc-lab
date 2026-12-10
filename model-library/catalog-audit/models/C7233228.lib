@@ -1,0 +1,7 @@
+* C7233228 CS1214GF160
+* https://jlcpcb.com/partdetail/C7233228
+* 常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹
+.subckt DS_C7233228 P N CTRL REF
+S1 P N CTRL REF contact
+.model contact SW(Ron=0.01 Roff=1e12 Vt=0.5 Vh=0.05)
+.ends DS_C7233228

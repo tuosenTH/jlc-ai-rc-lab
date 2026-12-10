@@ -1,0 +1,7 @@
+* C2082 2N5401-TA(RANGE:150-200)
+* https://jlcpcb.com/partdetail/C2082
+* hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证
+.subckt DS_C2082 C B E
+Q1 C B E localQ
+.model localQ PNP (BF=150 IS=1e-15 TNOM=25)
+.ends DS_C2082

@@ -1,0 +1,6 @@
+* C3978247 RN73H2ATTD9883D50
+* https://jlcpcb.com/partdetail/C3978247
+* 标称电阻，忽略温升与容差
+.subckt DS_C3978247 P N
+R1 P N 988000
+.ends DS_C3978247

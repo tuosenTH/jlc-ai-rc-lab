@@ -1,0 +1,6 @@
+* C5635078 CTRLB9012F-391K
+* https://jlcpcb.com/partdetail/C5635078
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5635078 P N
+L1 P N 0.00039
+.ends DS_C5635078

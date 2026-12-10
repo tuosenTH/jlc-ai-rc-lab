@@ -1,0 +1,6 @@
+* C56323171 RI1210LR10JT
+* https://jlcpcb.com/partdetail/C56323171
+* 标称电阻，忽略温升与容差
+.subckt DS_C56323171 P N
+R1 P N 0.1
+.ends DS_C56323171

@@ -1,0 +1,6 @@
+* C4290812 RN73R2BTTD2710B05
+* https://jlcpcb.com/partdetail/C4290812
+* 标称电阻，忽略温升与容差
+.subckt DS_C4290812 P N
+R1 P N 271
+.ends DS_C4290812

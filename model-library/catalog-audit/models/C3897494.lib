@@ -1,0 +1,6 @@
+* C3897494 1825Y1K20332MXT
+* https://jlcpcb.com/partdetail/C3897494
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3897494 P N
+C1 P N 3.3e-09
+.ends DS_C3897494

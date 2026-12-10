@@ -1,0 +1,6 @@
+* C168900 CA45-A016K105T
+* https://jlcpcb.com/partdetail/C168900
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C168900 P N
+C1 P N 1e-06
+.ends DS_C168900

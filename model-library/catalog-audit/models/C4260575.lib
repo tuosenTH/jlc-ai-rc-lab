@@ -1,0 +1,6 @@
+* C4260575 RN73H1JTTD2643F25
+* https://jlcpcb.com/partdetail/C4260575
+* 标称电阻，忽略温升与容差
+.subckt DS_C4260575 P N
+R1 P N 264000
+.ends DS_C4260575

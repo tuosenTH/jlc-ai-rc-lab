@@ -1,0 +1,6 @@
+* C3498300 RLR07C2700GSRE5
+* https://jlcpcb.com/partdetail/C3498300
+* 标称电阻，忽略温升与容差
+.subckt DS_C3498300 P N
+R1 P N 270
+.ends DS_C3498300

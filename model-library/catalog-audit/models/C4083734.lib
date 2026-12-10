@@ -1,0 +1,6 @@
+* C4083734 RCP1206B47R0JTP
+* https://jlcpcb.com/partdetail/C4083734
+* 标称电阻，忽略温升与容差
+.subckt DS_C4083734 P N
+R1 P N 47
+.ends DS_C4083734

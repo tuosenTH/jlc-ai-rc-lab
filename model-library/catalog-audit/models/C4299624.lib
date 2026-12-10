@@ -1,0 +1,6 @@
+* C4299624 CRCW06035K60FKEC
+* https://jlcpcb.com/partdetail/C4299624
+* 标称电阻，忽略温升与容差
+.subckt DS_C4299624 P N
+R1 P N 5600
+.ends DS_C4299624

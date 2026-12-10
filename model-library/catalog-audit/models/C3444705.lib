@@ -1,0 +1,6 @@
+* C3444705 ERC551K0000FKEB500
+* https://jlcpcb.com/partdetail/C3444705
+* 标称电阻，忽略温升与容差
+.subckt DS_C3444705 P N
+R1 P N 1000
+.ends DS_C3444705

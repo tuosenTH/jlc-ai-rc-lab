@@ -1,0 +1,6 @@
+* C3415055 MRS25000C5499FRP00
+* https://jlcpcb.com/partdetail/C3415055
+* 标称电阻，忽略温升与容差
+.subckt DS_C3415055 P N
+R1 P N 54.9
+.ends DS_C3415055

@@ -1,0 +1,6 @@
+* C175529 HR2512F560KE04Z
+* https://jlcpcb.com/partdetail/C175529
+* 标称电阻，忽略温升与容差
+.subckt DS_C175529 P N
+R1 P N 560000
+.ends DS_C175529

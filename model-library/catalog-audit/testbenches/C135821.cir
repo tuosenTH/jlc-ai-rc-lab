@@ -1,0 +1,11 @@
+Datasheet qualification
+Vc out 0 -2
+Ib 0 base -1e-06
+X1 out base 0 DS_C135821
+.subckt DS_C135821 C B E
+Q1 C B E localQ
+.model localQ PNP (BF=63 IS=1e-15 TNOM=25)
+.ends DS_C135821
+.temp 25
+.op
+.end

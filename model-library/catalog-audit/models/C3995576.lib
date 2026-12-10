@@ -1,0 +1,6 @@
+* C3995576 CR082744F
+* https://jlcpcb.com/partdetail/C3995576
+* 标称电阻，忽略温升与容差
+.subckt DS_C3995576 P N
+R1 P N 2740000
+.ends DS_C3995576

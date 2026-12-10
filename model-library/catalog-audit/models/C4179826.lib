@@ -1,0 +1,6 @@
+* C4179826 RN73H2BTTD1140C10
+* https://jlcpcb.com/partdetail/C4179826
+* 标称电阻，忽略温升与容差
+.subckt DS_C4179826 P N
+R1 P N 114
+.ends DS_C4179826

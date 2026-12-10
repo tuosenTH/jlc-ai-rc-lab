@@ -1,0 +1,6 @@
+* C81248 25121WF120LT4E
+* https://jlcpcb.com/partdetail/C81248
+* 标称电阻，忽略温升与容差
+.subckt DS_C81248 P N
+R1 P N 0.12
+.ends DS_C81248

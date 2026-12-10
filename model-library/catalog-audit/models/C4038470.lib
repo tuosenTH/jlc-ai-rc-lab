@@ -1,0 +1,6 @@
+* C4038470 RN73R2ATTD1173F25
+* https://jlcpcb.com/partdetail/C4038470
+* 标称电阻，忽略温升与容差
+.subckt DS_C4038470 P N
+R1 P N 117000
+.ends DS_C4038470

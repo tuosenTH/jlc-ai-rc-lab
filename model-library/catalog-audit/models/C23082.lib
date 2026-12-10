@@ -1,0 +1,6 @@
+* C23082 0603WAF5762T5E
+* https://jlcpcb.com/partdetail/C23082
+* 标称电阻，忽略温升与容差
+.subckt DS_C23082 P N
+R1 P N 57600
+.ends DS_C23082

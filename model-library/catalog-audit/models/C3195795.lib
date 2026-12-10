@@ -1,0 +1,7 @@
+* C3195795 PBSS5255PAPS
+* https://jlcpcb.com/partdetail/C3195795
+* hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证
+.subckt DS_C3195795 C B E
+Q1 C B E localQ
+.model localQ PNP (BF=250 IS=1e-15 TNOM=25)
+.ends DS_C3195795

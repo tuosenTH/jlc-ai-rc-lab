@@ -1,0 +1,6 @@
+* C3988897 RCP0505B50R0JTP
+* https://jlcpcb.com/partdetail/C3988897
+* 标称电阻，忽略温升与容差
+.subckt DS_C3988897 P N
+R1 P N 50
+.ends DS_C3988897

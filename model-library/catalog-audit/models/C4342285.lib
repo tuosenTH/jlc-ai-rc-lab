@@ -1,0 +1,6 @@
+* C4342285 WSL0805R0290DEA
+* https://jlcpcb.com/partdetail/C4342285
+* 标称电阻，忽略温升与容差
+.subckt DS_C4342285 P N
+R1 P N 0.029
+.ends DS_C4342285

@@ -1,0 +1,6 @@
+* C3912165 CR252R21F
+* https://jlcpcb.com/partdetail/C3912165
+* 标称电阻，忽略温升与容差
+.subckt DS_C3912165 P N
+R1 P N 2.21
+.ends DS_C3912165

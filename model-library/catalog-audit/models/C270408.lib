@@ -1,0 +1,6 @@
+* C270408 0402WGJ0365TCE
+* https://jlcpcb.com/partdetail/C270408
+* 标称电阻，忽略温升与容差
+.subckt DS_C270408 P N
+R1 P N 3600000
+.ends DS_C270408

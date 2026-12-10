@@ -1,0 +1,6 @@
+* C25762 0402WGF1802TCE
+* https://jlcpcb.com/partdetail/C25762
+* 标称电阻，忽略温升与容差
+.subckt DS_C25762 P N
+R1 P N 18000
+.ends DS_C25762

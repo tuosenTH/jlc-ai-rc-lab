@@ -1,0 +1,6 @@
+* C19538 RVT1H4R7M0405
+* https://jlcpcb.com/partdetail/C19538
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C19538 P N
+C1 P N 4.7e-06
+.ends DS_C19538

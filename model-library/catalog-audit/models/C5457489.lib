@@ -1,0 +1,6 @@
+* C5457489 02013J2R3BBSTR
+* https://jlcpcb.com/partdetail/C5457489
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5457489 P N
+C1 P N 2.3e-12
+.ends DS_C5457489

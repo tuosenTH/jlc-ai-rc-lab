@@ -1,0 +1,6 @@
+* C5629378 CT0603CSF-3N3G
+* https://jlcpcb.com/partdetail/C5629378
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5629378 P N
+L1 P N 3.3e-09
+.ends DS_C5629378

@@ -1,0 +1,18 @@
+independent channel 1
+V0 pa4 0 0
+V1 pa5 0 0
+V2 pa6 0 0
+V3 pa7 0 0
+I0 0 pa0 0.0001
+I1 0 pa1 0.0002
+I2 0 pa2 0.00030000000000000003
+I3 0 pa3 0.0004
+XWRAP pa0 pa1 pa2 pa3 pa4 pa5 pa6 pa7 STOCK_C784821
+.subckt STOCK_C784821 P1 P2 P3 P4 P5 P6 P7 P8
+Rzpa1x0 P1 P5 10000.0
+Rzpa1x1 P2 P6 10000.0
+Rzpa1x2 P3 P7 10000.0
+Rzpa1x3 P4 P8 10000.0
+.ends STOCK_C784821
+.op
+.end

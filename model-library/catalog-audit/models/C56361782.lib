@@ -1,0 +1,6 @@
+* C56361782 ILF1206HPS035-30
+* https://jlcpcb.com/partdetail/C56361782
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56361782 P N
+R1 P N 0.4
+.ends DS_C56361782

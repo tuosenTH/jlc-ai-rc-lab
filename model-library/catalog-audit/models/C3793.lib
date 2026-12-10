@@ -1,0 +1,6 @@
+* C3793 L7808CV-DG
+* https://jlcpcb.com/partdetail/C3793
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C3793 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),8))
+.ends DS_C3793

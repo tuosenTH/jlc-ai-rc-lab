@@ -1,0 +1,3 @@
+.subckt DS_C531299 P N TEMP_C REF
+Bntc P N I=V(P,N)/(10000*exp(4067*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C531299

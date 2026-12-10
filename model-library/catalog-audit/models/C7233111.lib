@@ -1,0 +1,6 @@
+* C7233111 CQ0201CRNPO9BN1R8
+* https://jlcpcb.com/partdetail/C7233111
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7233111 P N
+C1 P N 1.8e-12
+.ends DS_C7233111

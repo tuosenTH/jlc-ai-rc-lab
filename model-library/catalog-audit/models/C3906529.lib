@@ -1,0 +1,6 @@
+* C3906529 CHV1206N1K0103KXT
+* https://jlcpcb.com/partdetail/C3906529
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3906529 P N
+C1 P N 1e-08
+.ends DS_C3906529

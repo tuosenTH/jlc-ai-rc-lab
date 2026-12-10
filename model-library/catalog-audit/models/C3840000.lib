@@ -1,0 +1,6 @@
+* C3840000 C1210C823JARAC7800
+* https://jlcpcb.com/partdetail/C3840000
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3840000 P N
+C1 P N 8.2e-08
+.ends DS_C3840000

@@ -1,0 +1,6 @@
+* C5585243 C1812C222F1HACAUTO
+* https://jlcpcb.com/partdetail/C5585243
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5585243 P N
+C1 P N 2.2e-09
+.ends DS_C5585243

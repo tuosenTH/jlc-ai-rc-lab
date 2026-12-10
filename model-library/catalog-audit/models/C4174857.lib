@@ -1,0 +1,6 @@
+* C4174857 CR0402-16W-2873FT
+* https://jlcpcb.com/partdetail/C4174857
+* 标称电阻，忽略温升与容差
+.subckt DS_C4174857 P N
+R1 P N 287000
+.ends DS_C4174857

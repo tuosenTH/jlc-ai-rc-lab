@@ -1,0 +1,6 @@
+* C4128079 RN732ATTD1150A25
+* https://jlcpcb.com/partdetail/C4128079
+* 标称电阻，忽略温升与容差
+.subckt DS_C4128079 P N
+R1 P N 115
+.ends DS_C4128079

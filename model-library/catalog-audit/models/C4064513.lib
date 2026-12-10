@@ -1,0 +1,6 @@
+* C4064513 RCP0505W62R0JEB
+* https://jlcpcb.com/partdetail/C4064513
+* 标称电阻，忽略温升与容差
+.subckt DS_C4064513 P N
+R1 P N 62
+.ends DS_C4064513

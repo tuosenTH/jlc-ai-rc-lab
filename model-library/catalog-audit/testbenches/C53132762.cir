@@ -1,0 +1,12 @@
+drain/collector at gate 0 V
+Vs s 0 4
+RL s pa0 1000
+Ve pa2 0 0
+Vg pa1 0 0
+XWRAP pa0 pa1 pa2 STOCK_C53132762
+.subckt STOCK_C53132762 P1 P2 P3
+Bzpa1xce P1 P3 I={v(P1,P3)*1e-10+(0.5+0.5*tanh((v(P2,P3)-5)/.4))*max(v(P1,P3)-0.85,0)/0.0425}
+Rzpa1xge P2 P3 10000000000.0
+.ends STOCK_C53132762
+.op
+.end

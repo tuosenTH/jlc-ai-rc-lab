@@ -1,0 +1,6 @@
+* C5111978 UPW2F2R2MPD1TD
+* https://jlcpcb.com/partdetail/C5111978
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5111978 P N
+C1 P N 2.2e-06
+.ends DS_C5111978

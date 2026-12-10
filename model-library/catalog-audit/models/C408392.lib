@@ -1,0 +1,7 @@
+* C408392 BAV99
+* https://jlcpcb.com/partdetail/C408392
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C408392 A K
+D1 A K localD
+.model localD D (IS=8.3700291325e-18 N=1.3 TNOM=25)
+.ends DS_C408392

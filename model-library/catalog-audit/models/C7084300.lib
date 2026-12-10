@@ -1,0 +1,6 @@
+* C7084300 SR732ARTTD2R0G
+* https://jlcpcb.com/partdetail/C7084300
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084300 P N
+R1 P N 2
+.ends DS_C7084300

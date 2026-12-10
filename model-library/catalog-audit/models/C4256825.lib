@@ -1,0 +1,6 @@
+* C4256825 Y11211K06000T9R
+* https://jlcpcb.com/partdetail/C4256825
+* 标称电阻，忽略温升与容差
+.subckt DS_C4256825 P N
+R1 P N 1060
+.ends DS_C4256825

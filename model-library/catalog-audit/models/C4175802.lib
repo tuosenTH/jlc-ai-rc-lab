@@ -1,0 +1,6 @@
+* C4175802 AA0201FR-071K37L
+* https://jlcpcb.com/partdetail/C4175802
+* 标称电阻，忽略温升与容差
+.subckt DS_C4175802 P N
+R1 P N 1370
+.ends DS_C4175802

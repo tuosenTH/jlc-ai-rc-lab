@@ -1,0 +1,6 @@
+* C5418 MINISMDC020F-2
+* https://jlcpcb.com/partdetail/C5418
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C5418 P N
+R1 P N 0.6
+.ends DS_C5418

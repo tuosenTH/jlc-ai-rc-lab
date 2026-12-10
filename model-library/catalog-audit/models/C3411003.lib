@@ -1,0 +1,6 @@
+* C3411003 RNC55K3163FSB14
+* https://jlcpcb.com/partdetail/C3411003
+* 标称电阻，忽略温升与容差
+.subckt DS_C3411003 P N
+R1 P N 316000
+.ends DS_C3411003

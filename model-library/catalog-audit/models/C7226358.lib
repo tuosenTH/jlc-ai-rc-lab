@@ -1,0 +1,6 @@
+* C7226358 MLAST042SCG2R7CWNA01
+* https://jlcpcb.com/partdetail/C7226358
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7226358 P N
+C1 P N 2.7e-12
+.ends DS_C7226358

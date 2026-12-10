@@ -1,0 +1,6 @@
+* C13466 HFD27/012-S
+* https://jlcpcb.com/partdetail/C13466
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C13466 COILP COILN
+RCOIL COILP COILN 720
+.ends LCSC_C13466

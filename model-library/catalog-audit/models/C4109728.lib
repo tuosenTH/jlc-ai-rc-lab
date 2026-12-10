@@ -1,0 +1,6 @@
+* C4109728 RN73R2BTTD54R9C50
+* https://jlcpcb.com/partdetail/C4109728
+* 标称电阻，忽略温升与容差
+.subckt DS_C4109728 P N
+R1 P N 54.9
+.ends DS_C4109728

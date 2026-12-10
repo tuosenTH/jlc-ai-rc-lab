@@ -1,0 +1,6 @@
+* C7238143 CWR29DC337KBHB
+* https://jlcpcb.com/partdetail/C7238143
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7238143 P N
+C1 P N 0.00033
+.ends DS_C7238143

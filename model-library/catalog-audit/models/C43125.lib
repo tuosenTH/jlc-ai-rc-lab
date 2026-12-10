@@ -1,0 +1,6 @@
+* C43125 G6E-134P-ST-US-DC5
+* https://jlcpcb.com/partdetail/C43125
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C43125 COILP COILN
+RCOIL COILP COILN 125
+.ends LCSC_C43125

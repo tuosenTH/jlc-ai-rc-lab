@@ -1,0 +1,6 @@
+* C4092333 RG1005P-9090-W-T5
+* https://jlcpcb.com/partdetail/C4092333
+* 标称电阻，忽略温升与容差
+.subckt DS_C4092333 P N
+R1 P N 909
+.ends DS_C4092333

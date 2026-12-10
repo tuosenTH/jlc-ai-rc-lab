@@ -1,0 +1,6 @@
+* C4186651 CRCW0603715KDKEAP
+* https://jlcpcb.com/partdetail/C4186651
+* 标称电阻，忽略温升与容差
+.subckt DS_C4186651 P N
+R1 P N 715000
+.ends DS_C4186651

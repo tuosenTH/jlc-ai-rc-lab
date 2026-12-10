@@ -1,0 +1,6 @@
+* C3387063 RLR05C1241FSBSL
+* https://jlcpcb.com/partdetail/C3387063
+* 标称电阻，忽略温升与容差
+.subckt DS_C3387063 P N
+R1 P N 1240
+.ends DS_C3387063

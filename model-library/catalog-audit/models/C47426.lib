@@ -1,0 +1,6 @@
+* C47426 1206W4F4421T5E
+* https://jlcpcb.com/partdetail/C47426
+* 标称电阻，忽略温升与容差
+.subckt DS_C47426 P N
+R1 P N 4420
+.ends DS_C47426

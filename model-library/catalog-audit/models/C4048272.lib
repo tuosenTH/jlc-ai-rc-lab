@@ -1,0 +1,6 @@
+* C4048272 RN731JTTD22R9F100
+* https://jlcpcb.com/partdetail/C4048272
+* 标称电阻，忽略温升与容差
+.subckt DS_C4048272 P N
+R1 P N 22.9
+.ends DS_C4048272

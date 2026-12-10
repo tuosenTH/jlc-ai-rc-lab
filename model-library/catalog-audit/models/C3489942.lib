@@ -1,0 +1,6 @@
+* C3489942 ERL07147R00FKEA500
+* https://jlcpcb.com/partdetail/C3489942
+* 标称电阻，忽略温升与容差
+.subckt DS_C3489942 P N
+R1 P N 147
+.ends DS_C3489942

@@ -1,0 +1,6 @@
+* C4172587 TNPW121049R9FEEA
+* https://jlcpcb.com/partdetail/C4172587
+* 标称电阻，忽略温升与容差
+.subckt DS_C4172587 P N
+R1 P N 49.9
+.ends DS_C4172587

@@ -1,0 +1,6 @@
+* C4240524 RT1206WRD0711K3L
+* https://jlcpcb.com/partdetail/C4240524
+* 标称电阻，忽略温升与容差
+.subckt DS_C4240524 P N
+R1 P N 11300
+.ends DS_C4240524

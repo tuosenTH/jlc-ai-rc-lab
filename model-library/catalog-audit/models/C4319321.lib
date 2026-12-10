@@ -1,0 +1,6 @@
+* C4319321 RNCF0805BKE5K76
+* https://jlcpcb.com/partdetail/C4319321
+* 标称电阻，忽略温升与容差
+.subckt DS_C4319321 P N
+R1 P N 5760
+.ends DS_C4319321

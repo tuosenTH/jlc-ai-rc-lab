@@ -1,0 +1,6 @@
+* C5573256 CK45-R3DD101KANRA
+* https://jlcpcb.com/partdetail/C5573256
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5573256 P N
+C1 P N 1e-10
+.ends DS_C5573256

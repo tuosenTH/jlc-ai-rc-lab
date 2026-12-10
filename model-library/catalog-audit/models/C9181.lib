@@ -1,0 +1,6 @@
+* C9181 NTC8D-11
+* https://jlcpcb.com/partdetail/C9181
+* 列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间
+.subckt DS_C9181 P N TEMP_C REF
+Bntc P N I=V(P,N)/(8*exp(2800*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C9181

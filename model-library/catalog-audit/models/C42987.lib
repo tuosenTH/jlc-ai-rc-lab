@@ -1,0 +1,6 @@
+* C42987 1206W4F3322T5E
+* https://jlcpcb.com/partdetail/C42987
+* 标称电阻，忽略温升与容差
+.subckt DS_C42987 P N
+R1 P N 33200
+.ends DS_C42987

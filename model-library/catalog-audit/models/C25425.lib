@@ -1,0 +1,6 @@
+* C25425 1210W3J0330T5E
+* https://jlcpcb.com/partdetail/C25425
+* 标称电阻，忽略温升与容差
+.subckt DS_C25425 P N
+R1 P N 33
+.ends DS_C25425

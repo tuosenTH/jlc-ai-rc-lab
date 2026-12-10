@@ -1,0 +1,6 @@
+* C50767322 TCC0603X7R911K500CT
+* https://jlcpcb.com/partdetail/C50767322
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C50767322 P N
+C1 P N 9.1e-10
+.ends DS_C50767322

@@ -1,0 +1,6 @@
+* C3918455 SG73W2HTTE154K
+* https://jlcpcb.com/partdetail/C3918455
+* 标称电阻，忽略温升与容差
+.subckt DS_C3918455 P N
+R1 P N 150000
+.ends DS_C3918455

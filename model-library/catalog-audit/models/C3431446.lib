@@ -1,0 +1,6 @@
+* C3431446 KNP100FR-52-1R5
+* https://jlcpcb.com/partdetail/C3431446
+* 标称电阻，忽略温升与容差
+.subckt DS_C3431446 P N
+R1 P N 1.5
+.ends DS_C3431446

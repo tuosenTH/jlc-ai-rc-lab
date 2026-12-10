@@ -1,0 +1,6 @@
+* C7084387 SR732ERTTD6R19F
+* https://jlcpcb.com/partdetail/C7084387
+* 标称电阻，忽略温升与容差
+.subckt DS_C7084387 P N
+R1 P N 6.19
+.ends DS_C7084387

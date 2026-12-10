@@ -1,0 +1,6 @@
+* C1404 RTT05564JTP
+* https://jlcpcb.com/partdetail/C1404
+* 标称电阻，忽略温升与容差
+.subckt DS_C1404 P N
+R1 P N 560000
+.ends DS_C1404

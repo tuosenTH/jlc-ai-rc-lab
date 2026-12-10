@@ -1,0 +1,6 @@
+* C5578850 CRM1206-FX-2372ELF
+* https://jlcpcb.com/partdetail/C5578850
+* 标称电阻，忽略温升与容差
+.subckt DS_C5578850 P N
+R1 P N 23700
+.ends DS_C5578850

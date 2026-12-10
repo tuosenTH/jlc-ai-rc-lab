@@ -1,0 +1,6 @@
+* C56322538 RI1206L1R47FT
+* https://jlcpcb.com/partdetail/C56322538
+* 标称电阻，忽略温升与容差
+.subckt DS_C56322538 P N
+R1 P N 1.47
+.ends DS_C56322538

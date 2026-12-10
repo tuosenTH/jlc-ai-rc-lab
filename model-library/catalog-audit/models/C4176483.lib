@@ -1,0 +1,6 @@
+* C4176483 HV73V2BTTD2873D
+* https://jlcpcb.com/partdetail/C4176483
+* 标称电阻，忽略温升与容差
+.subckt DS_C4176483 P N
+R1 P N 287000
+.ends DS_C4176483

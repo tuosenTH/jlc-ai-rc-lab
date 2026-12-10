@@ -1,0 +1,10 @@
+* C5577216 BG055-05A-1-0450-0530-0350-L-G
+* https://jlcpcb.com/partdetail/C5577216
+* 仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输
+.subckt DS_C5577216 A1 B1 A2 B2 A3 B3 A4 B4 A5 B5
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+R4 A4 B4 1m
+R5 A5 B5 1m
+.ends DS_C5577216

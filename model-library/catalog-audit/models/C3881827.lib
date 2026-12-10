@@ -1,0 +1,6 @@
+* C3881827 GMC02CG101J16NT
+* https://jlcpcb.com/partdetail/C3881827
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3881827 P N
+C1 P N 1e-10
+.ends DS_C3881827

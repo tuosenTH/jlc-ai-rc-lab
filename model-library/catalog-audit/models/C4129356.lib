@@ -1,0 +1,6 @@
+* C4129356 RN73H1ETTP4990B25
+* https://jlcpcb.com/partdetail/C4129356
+* 标称电阻，忽略温升与容差
+.subckt DS_C4129356 P N
+R1 P N 499
+.ends DS_C4129356

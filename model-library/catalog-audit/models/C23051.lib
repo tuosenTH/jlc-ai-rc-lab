@@ -1,0 +1,6 @@
+* C23051 0603WAF4120T5E
+* https://jlcpcb.com/partdetail/C23051
+* 标称电阻，忽略温升与容差
+.subckt DS_C23051 P N
+R1 P N 412
+.ends DS_C23051

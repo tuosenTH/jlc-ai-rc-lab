@@ -1,0 +1,7 @@
+* C144940 RS3J-E3/9AT
+* https://jlcpcb.com/partdetail/C144940
+* 正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容
+.subckt DS_C144940 A K
+D1 A K localD
+.model localD D (IS=3.1220592992e-17 N=1.3 TNOM=25)
+.ends DS_C144940

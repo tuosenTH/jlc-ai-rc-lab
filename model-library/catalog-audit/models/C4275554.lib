@@ -1,0 +1,6 @@
+* C4275554 RCP0603W360RJEB
+* https://jlcpcb.com/partdetail/C4275554
+* 标称电阻，忽略温升与容差
+.subckt DS_C4275554 P N
+R1 P N 360
+.ends DS_C4275554

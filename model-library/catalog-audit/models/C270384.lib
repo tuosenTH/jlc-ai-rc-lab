@@ -1,0 +1,6 @@
+* C270384 CS02W8F100LTCE
+* https://jlcpcb.com/partdetail/C270384
+* 标称电阻，忽略温升与容差
+.subckt DS_C270384 P N
+R1 P N 0.1
+.ends DS_C270384

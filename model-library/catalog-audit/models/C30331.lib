@@ -1,0 +1,6 @@
+* C30331 CL05C020CB5NNNC
+* https://jlcpcb.com/partdetail/C30331
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C30331 P N
+C1 P N 2e-12
+.ends DS_C30331

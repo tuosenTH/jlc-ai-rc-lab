@@ -1,0 +1,6 @@
+* C25376 1206W4J0361T5E
+* https://jlcpcb.com/partdetail/C25376
+* 标称电阻，忽略温升与容差
+.subckt DS_C25376 P N
+R1 P N 360
+.ends DS_C25376

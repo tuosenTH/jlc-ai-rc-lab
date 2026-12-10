@@ -1,0 +1,6 @@
+* C3476143 RSF1JT220K
+* https://jlcpcb.com/partdetail/C3476143
+* 标称电阻，忽略温升与容差
+.subckt DS_C3476143 P N
+R1 P N 220000
+.ends DS_C3476143

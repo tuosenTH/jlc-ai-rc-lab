@@ -1,0 +1,6 @@
+* C4244434 RP73PF1E9R76BTDF
+* https://jlcpcb.com/partdetail/C4244434
+* 标称电阻，忽略温升与容差
+.subckt DS_C4244434 P N
+R1 P N 9.76
+.ends DS_C4244434

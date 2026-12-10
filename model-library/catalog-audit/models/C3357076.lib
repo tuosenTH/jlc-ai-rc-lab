@@ -1,0 +1,6 @@
+* C3357076 RNC55H6492BSRE865
+* https://jlcpcb.com/partdetail/C3357076
+* 标称电阻，忽略温升与容差
+.subckt DS_C3357076 P N
+R1 P N 64900
+.ends DS_C3357076

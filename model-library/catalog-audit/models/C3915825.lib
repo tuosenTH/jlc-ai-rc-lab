@@ -1,0 +1,6 @@
+* C3915825 RNCF2512DTC442R
+* https://jlcpcb.com/partdetail/C3915825
+* 标称电阻，忽略温升与容差
+.subckt DS_C3915825 P N
+R1 P N 442
+.ends DS_C3915825

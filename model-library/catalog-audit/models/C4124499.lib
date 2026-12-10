@@ -1,0 +1,6 @@
+* C4124499 SM6227FT210R
+* https://jlcpcb.com/partdetail/C4124499
+* 标称电阻，忽略温升与容差
+.subckt DS_C4124499 P N
+R1 P N 210
+.ends DS_C4124499

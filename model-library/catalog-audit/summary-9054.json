@@ -1,0 +1,69 @@
+{
+  "as_of_utc": "2026-12-08T23:11:54.170364+00:00",
+  "partial": true,
+  "target": 10000,
+  "tested_unique": 9054,
+  "distinct_product_categories": 344,
+  "by_status": {
+    "model_ready": 2792,
+    "conflict": 2,
+    "unsupported": 5578,
+    "insufficient": 681,
+    "test_failed": 1
+  },
+  "successful_models": 2792,
+  "successful_by_assurance": {
+    "nominal": 1593,
+    "approximate": 1188,
+    "bundled_approximation": 11
+  },
+  "successful_by_model_family": {
+    "R": 934,
+    "C": 521,
+    "L": 138,
+    "D": 127,
+    "Q": 131,
+    "M": 180,
+    "OP": 10,
+    "COMP": 38,
+    "SW": 21,
+    "LDO": 116,
+    "OSC": 10,
+    "LOGIC": 10,
+    "NTC": 29,
+    "ADC": 135,
+    "PTC": 56,
+    "BAT": 37,
+    "CONN": 196,
+    "STOCK": 11,
+    "JFET": 23,
+    "REF": 22,
+    "RELAY": 28,
+    "DCDC": 19
+  },
+  "independent_RLC": {
+    "by_status": {
+      "passed": 1593
+    },
+    "by_family": {
+      "R": 934,
+      "C": 521,
+      "L": 138
+    },
+    "points": 5713,
+    "absolute_tolerance": 0.001,
+    "max_complex_error": 4.440892098500626e-16
+  },
+  "baseline_by_status": {
+    "model_ready": 638,
+    "conflict": 2,
+    "unsupported": 1254,
+    "insufficient": 106
+  },
+  "extension_by_status": {
+    "model_ready": 2154,
+    "unsupported": 4324,
+    "insufficient": 575,
+    "test_failed": 1
+  }
+}

@@ -1,6 +1,8 @@
-"""Exercise the modelling page in a public-only checkout with no local snapshots."""
+"""Exercise the modelling page with the public library, or the minimal fallback."""
 
 import argparse
+import csv
+import io
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -11,7 +13,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("port", type=int)
 args = parser.parse_args()
 base = f"http://127.0.0.1:{args.port}"
-assert not (ROOT / "datasheet_lab").exists(), "Run this check in a clean public clone."
+has_library = (ROOT / "datasheet_lab" / "sources.json").is_file()
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel="msedge", headless=True)
@@ -20,10 +22,15 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base + "/model-lab")
     expect(page.locator("#q")).to_have_value("C7428000")
-    assert page.locator("#sample option").count() == 2
-    expect(page.locator("#resultsDownload")).to_be_hidden()
+    expect(page.locator("#sample option[value]:not([value=''])")).to_have_count(170 if has_library else 1)
     report = page.request.get(base + "/model-lab/results.csv")
-    assert report.status == 404 and report.json()["error"]
+    if has_library:
+        expect(page.locator("#resultsDownload")).to_be_visible()
+        assert report.ok and len(list(csv.DictReader(io.StringIO(
+            report.body().decode("utf-8-sig"))))) == 170
+    else:
+        expect(page.locator("#resultsDownload")).to_be_hidden()
+        assert report.status == 404 and report.json()["error"]
 
     with page.expect_response("**/model-lab/source") as source:
         page.locator("#findSource").click()
@@ -35,5 +42,5 @@ with sync_playwright() as playwright:
     assert abs(result["check"]["actual"] - 0.385) < 0.001
     expect(page.locator("#save")).to_be_enabled()
     assert not errors, errors
-    print(f"C7428000: {result['check']['actual']:.6f} V; missing report returned HTTP 404.")
+    print(f"C7428000: {result['check']['actual']:.6f} V; report HTTP {report.status}; full library: {has_library}.")
     browser.close()

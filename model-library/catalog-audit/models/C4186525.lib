@@ -1,0 +1,6 @@
+* C4186525 WK73R3ATTE6650F
+* https://jlcpcb.com/partdetail/C4186525
+* 标称电阻，忽略温升与容差
+.subckt DS_C4186525 P N
+R1 P N 665
+.ends DS_C4186525

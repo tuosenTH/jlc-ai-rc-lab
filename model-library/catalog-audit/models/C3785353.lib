@@ -1,0 +1,6 @@
+* C3785353 PHE426DJ5270JR05
+* https://jlcpcb.com/partdetail/C3785353
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3785353 P N
+C1 P N 2.7e-08
+.ends DS_C3785353

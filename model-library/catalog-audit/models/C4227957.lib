@@ -1,0 +1,6 @@
+* C4227957 RCP1206B750RGET
+* https://jlcpcb.com/partdetail/C4227957
+* 标称电阻，忽略温升与容差
+.subckt DS_C4227957 P N
+R1 P N 750
+.ends DS_C4227957

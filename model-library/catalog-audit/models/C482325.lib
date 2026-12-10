@@ -1,0 +1,6 @@
+* C482325 FS20MS0820-H4.3
+* https://jlcpcb.com/partdetail/C482325
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C482325 P N
+R1 P N 8
+.ends DS_C482325

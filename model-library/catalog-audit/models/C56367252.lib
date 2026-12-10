@@ -1,0 +1,6 @@
+* C56367252 TCC0201COG470J250ZT
+* https://jlcpcb.com/partdetail/C56367252
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56367252 P N
+C1 P N 4.7e-11
+.ends DS_C56367252

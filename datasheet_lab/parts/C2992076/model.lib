@@ -1,0 +1,4 @@
+.subckt DS_C2992076 C B E
+Q1 C B E localQ
+.model localQ NPN (BF=400 IS=1e-15 TNOM=25)
+.ends DS_C2992076

@@ -1,0 +1,6 @@
+* C5589308 C325C390F3G5TA7301
+* https://jlcpcb.com/partdetail/C5589308
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5589308 P N
+C1 P N 3.9e-11
+.ends DS_C5589308

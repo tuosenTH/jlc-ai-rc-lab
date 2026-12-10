@@ -1,0 +1,6 @@
+* C4221026 RLC20K1R33FTP
+* https://jlcpcb.com/partdetail/C4221026
+* 标称电阻，忽略温升与容差
+.subckt DS_C4221026 P N
+R1 P N 1.33
+.ends DS_C4221026

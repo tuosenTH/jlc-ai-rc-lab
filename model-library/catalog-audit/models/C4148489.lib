@@ -1,0 +1,6 @@
+* C4148489 D55342E07B7E32RBS
+* https://jlcpcb.com/partdetail/C4148489
+* 标称电阻，忽略温升与容差
+.subckt DS_C4148489 P N
+R1 P N 7320
+.ends DS_C4148489

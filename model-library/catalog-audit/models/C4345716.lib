@@ -1,0 +1,6 @@
+* C4345716 M55342E11B1B00STP
+* https://jlcpcb.com/partdetail/C4345716
+* 标称电阻，忽略温升与容差
+.subckt DS_C4345716 P N
+R1 P N 1000
+.ends DS_C4345716

@@ -1,0 +1,6 @@
+* C148038 MIC5233-1.8YM5-TR
+* https://jlcpcb.com/partdetail/C148038
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C148038 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),1.8))
+.ends DS_C148038

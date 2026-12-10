@@ -1,0 +1,6 @@
+* C56412496 CKNR4018B-1R5YC
+* https://jlcpcb.com/partdetail/C56412496
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56412496 P N
+L1 P N 1.5e-06
+.ends DS_C56412496

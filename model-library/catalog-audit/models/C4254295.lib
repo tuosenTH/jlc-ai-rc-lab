@@ -1,0 +1,6 @@
+* C4254295 RC0R5DB15R0JE
+* https://jlcpcb.com/partdetail/C4254295
+* 标称电阻，忽略温升与容差
+.subckt DS_C4254295 P N
+R1 P N 15
+.ends DS_C4254295

@@ -1,0 +1,6 @@
+* C22686 TQ2SA-5V-Z
+* https://jlcpcb.com/partdetail/C22686
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C22686 COILP COILN
+RCOIL COILP COILN 178
+.ends LCSC_C22686

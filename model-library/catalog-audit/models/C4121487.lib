@@ -1,0 +1,6 @@
+* C4121487 M55342E06B23E2STI
+* https://jlcpcb.com/partdetail/C4121487
+* 标称电阻，忽略温升与容差
+.subckt DS_C4121487 P N
+R1 P N 23200
+.ends DS_C4121487

@@ -1,0 +1,6 @@
+* C5622041 D55342E07B768ERTI
+* https://jlcpcb.com/partdetail/C5622041
+* 标称电阻，忽略温升与容差
+.subckt DS_C5622041 P N
+R1 P N 768000
+.ends DS_C5622041

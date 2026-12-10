@@ -1,0 +1,6 @@
+* C50387236 20MM-4Ω3W
+* https://item.szlcsc.com/53008619.html
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C50387236 P N
+R1 P N 4
+.ends DS_C50387236

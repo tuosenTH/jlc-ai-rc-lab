@@ -1,0 +1,6 @@
+* C7085874 BDCL00201612R47MS1
+* https://jlcpcb.com/partdetail/C7085874
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7085874 P N
+L1 P N 4.7e-07
+.ends DS_C7085874

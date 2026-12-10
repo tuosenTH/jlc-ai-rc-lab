@@ -1,0 +1,6 @@
+* C43004 1206W4F9090T5E
+* https://jlcpcb.com/partdetail/C43004
+* 标称电阻，忽略温升与容差
+.subckt DS_C43004 P N
+R1 P N 909
+.ends DS_C43004

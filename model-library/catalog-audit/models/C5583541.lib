@@ -1,0 +1,6 @@
+* C5583541 CWR09MC685KCA\TR13
+* https://jlcpcb.com/partdetail/C5583541
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5583541 P N
+C1 P N 6.8e-06
+.ends DS_C5583541

@@ -1,0 +1,6 @@
+* C56175676 WSK400M3R3F12S35
+* https://jlcpcb.com/partdetail/C56175676
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56175676 P N
+C1 P N 3.3e-06
+.ends DS_C56175676

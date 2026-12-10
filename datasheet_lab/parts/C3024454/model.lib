@@ -1,0 +1,4 @@
+.subckt DS_C3024454 C B E
+Q1 C B E localQ
+.model localQ PNP (BF=300 IS=1e-15 TNOM=25)
+.ends DS_C3024454

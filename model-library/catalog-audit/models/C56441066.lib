@@ -1,0 +1,6 @@
+* C56441066 CD288H1CM681E140T
+* https://jlcpcb.com/partdetail/C56441066
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56441066 P N
+C1 P N 0.00068
+.ends DS_C56441066

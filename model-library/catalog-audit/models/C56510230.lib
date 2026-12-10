@@ -1,0 +1,8 @@
+* C56510230 BPZ-2.54-11-03P61
+* https://jlcpcb.com/partdetail/C56510230
+* 仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输
+.subckt DS_C56510230 A1 B1 A2 B2 A3 B3
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+.ends DS_C56510230

@@ -1,0 +1,6 @@
+* C4092510 RN73H2ETTD6983F50
+* https://jlcpcb.com/partdetail/C4092510
+* 标称电阻，忽略温升与容差
+.subckt DS_C4092510 P N
+R1 P N 698000
+.ends DS_C4092510

@@ -1,0 +1,6 @@
+* C247010 0805W8J082KT5E
+* https://jlcpcb.com/partdetail/C247010
+* 标称电阻，忽略温升与容差
+.subckt DS_C247010 P N
+R1 P N 0.82
+.ends DS_C247010

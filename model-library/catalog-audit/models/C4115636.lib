@@ -1,0 +1,6 @@
+* C4115636 CRCW12065M11FKTA
+* https://jlcpcb.com/partdetail/C4115636
+* 标称电阻，忽略温升与容差
+.subckt DS_C4115636 P N
+R1 P N 5110000
+.ends DS_C4115636

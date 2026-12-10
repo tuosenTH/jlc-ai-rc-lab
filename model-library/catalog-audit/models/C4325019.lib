@@ -1,0 +1,6 @@
+* C4325019 RN732ATTD7060B10
+* https://jlcpcb.com/partdetail/C4325019
+* 标称电阻，忽略温升与容差
+.subckt DS_C4325019 P N
+R1 P N 706
+.ends DS_C4325019

@@ -1,0 +1,6 @@
+* C4107541 RN73H1ETTP1432B25
+* https://jlcpcb.com/partdetail/C4107541
+* 标称电阻，忽略温升与容差
+.subckt DS_C4107541 P N
+R1 P N 14300
+.ends DS_C4107541

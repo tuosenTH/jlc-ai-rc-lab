@@ -1,0 +1,6 @@
+* C3924529 SG73S2ATTD2370D
+* https://jlcpcb.com/partdetail/C3924529
+* 标称电阻，忽略温升与容差
+.subckt DS_C3924529 P N
+R1 P N 237
+.ends DS_C3924529

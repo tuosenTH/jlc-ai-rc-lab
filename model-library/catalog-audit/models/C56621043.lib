@@ -1,0 +1,6 @@
+* C56621043 2920L500/36GRW
+* https://jlcpcb.com/partdetail/C56621043
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56621043 P N
+R1 P N 0.005
+.ends DS_C56621043

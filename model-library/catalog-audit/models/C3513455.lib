@@ -1,0 +1,6 @@
+* C3513455 40F39RE
+* https://jlcpcb.com/partdetail/C3513455
+* 标称电阻，忽略温升与容差
+.subckt DS_C3513455 P N
+R1 P N 39
+.ends DS_C3513455

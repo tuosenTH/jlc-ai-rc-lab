@@ -1,0 +1,6 @@
+* C5457639 0201ZJ0R6PBSTR\500
+* https://jlcpcb.com/partdetail/C5457639
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5457639 P N
+C1 P N 6e-13
+.ends DS_C5457639

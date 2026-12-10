@@ -1,0 +1,6 @@
+* C3518471 ERL0778R700FKEA500
+* https://jlcpcb.com/partdetail/C3518471
+* 标称电阻，忽略温升与容差
+.subckt DS_C3518471 P N
+R1 P N 78.7
+.ends DS_C3518471

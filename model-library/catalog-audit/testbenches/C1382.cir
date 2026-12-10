@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C1382
+.subckt DS_C1382 P N
+R1 P N 24000
+.ends DS_C1382
+.temp 25
+.op
+.end

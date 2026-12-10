@@ -1,0 +1,6 @@
+* C7233804 CT1008PSF-392M
+* https://jlcpcb.com/partdetail/C7233804
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7233804 P N
+L1 P N 3.9e-06
+.ends DS_C7233804

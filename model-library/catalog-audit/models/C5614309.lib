@@ -1,0 +1,6 @@
+* C5614309 CWR29MK335KCFB
+* https://jlcpcb.com/partdetail/C5614309
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5614309 P N
+C1 P N 3.3e-06
+.ends DS_C5614309

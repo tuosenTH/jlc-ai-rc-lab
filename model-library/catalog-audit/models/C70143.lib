@@ -1,0 +1,6 @@
+* C70143 SMD260L
+* https://jlcpcb.com/partdetail/C70143
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C70143 P N
+R1 P N 0.014
+.ends DS_C70143

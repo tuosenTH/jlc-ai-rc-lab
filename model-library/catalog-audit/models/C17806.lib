@@ -1,0 +1,6 @@
+* C17806 0805W8F7151T5E
+* https://jlcpcb.com/partdetail/C17806
+* 标称电阻，忽略温升与容差
+.subckt DS_C17806 P N
+R1 P N 7150
+.ends DS_C17806

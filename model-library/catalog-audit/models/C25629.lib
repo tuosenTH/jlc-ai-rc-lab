@@ -1,0 +1,6 @@
+* C25629 0805W8J0334T5E
+* https://jlcpcb.com/partdetail/C25629
+* 标称电阻，忽略温升与容差
+.subckt DS_C25629 P N
+R1 P N 330000
+.ends DS_C25629

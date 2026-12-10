@@ -1,0 +1,6 @@
+* C7233784 CT1008CSF-820J
+* https://jlcpcb.com/partdetail/C7233784
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7233784 P N
+L1 P N 8.2e-08
+.ends DS_C7233784

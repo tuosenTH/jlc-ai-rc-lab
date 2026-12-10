@@ -1,0 +1,6 @@
+* C3340 RVT1V221M0810
+* https://jlcpcb.com/partdetail/C3340
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3340 P N
+C1 P N 0.00022
+.ends DS_C3340

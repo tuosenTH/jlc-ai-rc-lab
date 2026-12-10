@@ -1,0 +1,6 @@
+* C3917444 AT0805DRE07649KL
+* https://jlcpcb.com/partdetail/C3917444
+* 标称电阻，忽略温升与容差
+.subckt DS_C3917444 P N
+R1 P N 649000
+.ends DS_C3917444

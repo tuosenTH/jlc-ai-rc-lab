@@ -1,0 +1,6 @@
+* C7209354 AC2010FK-7W59KL
+* https://jlcpcb.com/partdetail/C7209354
+* 标称电阻，忽略温升与容差
+.subckt DS_C7209354 P N
+R1 P N 59000
+.ends DS_C7209354

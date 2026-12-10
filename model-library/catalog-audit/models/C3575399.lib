@@ -1,0 +1,6 @@
+* C3575399 CMF55680R00FHEB
+* https://jlcpcb.com/partdetail/C3575399
+* 标称电阻，忽略温升与容差
+.subckt DS_C3575399 P N
+R1 P N 680
+.ends DS_C3575399

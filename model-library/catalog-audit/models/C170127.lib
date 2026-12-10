@@ -1,0 +1,6 @@
+* C170127 CL10C7R5DB8NNNC
+* https://jlcpcb.com/partdetail/C170127
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C170127 P N
+C1 P N 7.5e-12
+.ends DS_C170127

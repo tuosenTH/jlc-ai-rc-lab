@@ -1,0 +1,6 @@
+* C56323151 RI1206L39R0FT
+* https://jlcpcb.com/partdetail/C56323151
+* 标称电阻，忽略温升与容差
+.subckt DS_C56323151 P N
+R1 P N 39
+.ends DS_C56323151

@@ -1,0 +1,6 @@
+* C1019696 ALS30A223DE040
+* https://jlcpcb.com/partdetail/C1019696
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1019696 P N
+C1 P N 0.022
+.ends DS_C1019696

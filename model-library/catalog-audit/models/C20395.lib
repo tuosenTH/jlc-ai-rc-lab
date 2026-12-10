@@ -1,0 +1,6 @@
+* C20395 2010W2J0270T4S
+* https://jlcpcb.com/partdetail/C20395
+* 标称电阻，忽略温升与容差
+.subckt DS_C20395 P N
+R1 P N 27
+.ends DS_C20395

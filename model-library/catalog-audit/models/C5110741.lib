@@ -1,0 +1,6 @@
+* C5110741 UBX1A471MPL
+* https://jlcpcb.com/partdetail/C5110741
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5110741 P N
+C1 P N 0.00047
+.ends DS_C5110741

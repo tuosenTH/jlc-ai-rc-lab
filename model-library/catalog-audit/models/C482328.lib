@@ -1,0 +1,6 @@
+* C482328 FS57DS25025-H11.4
+* https://jlcpcb.com/partdetail/C482328
+* 标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压
+.subckt DS_C482328 P N
+R1 P N 25
+.ends DS_C482328

@@ -1,0 +1,6 @@
+* C3356089 RLR05C1073FPRE7
+* https://jlcpcb.com/partdetail/C3356089
+* 标称电阻，忽略温升与容差
+.subckt DS_C3356089 P N
+R1 P N 107000
+.ends DS_C3356089

@@ -1,0 +1,10 @@
+Datasheet qualification
+Itest 0 out AC 1u
+X1 out 0 DS_C5609351
+Rdc out 0 1e15
+.subckt DS_C5609351 P N
+C1 P N 6.8e-06
+.ends DS_C5609351
+.temp 25
+.ac lin 1 1000 1000
+.end

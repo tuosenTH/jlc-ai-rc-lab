@@ -1,0 +1,6 @@
+* C7224772 C316C512J2G5TA7301
+* https://jlcpcb.com/partdetail/C7224772
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7224772 P N
+C1 P N 5.1e-09
+.ends DS_C7224772

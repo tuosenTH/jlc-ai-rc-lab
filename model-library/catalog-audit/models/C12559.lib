@@ -1,0 +1,6 @@
+* C12559 SMD1812P050TF/30
+* https://jlcpcb.com/partdetail/C12559
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C12559 P N
+R1 P N 0.15
+.ends DS_C12559

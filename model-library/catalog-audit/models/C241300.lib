@@ -1,0 +1,6 @@
+* C241300 MCWF06R1001BTL
+* https://jlcpcb.com/partdetail/C241300
+* 标称电阻，忽略温升与容差
+.subckt DS_C241300 P N
+R1 P N 1000
+.ends DS_C241300

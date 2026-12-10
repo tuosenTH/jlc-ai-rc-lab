@@ -1,0 +1,6 @@
+* C12068 mSMD010-60V
+* https://jlcpcb.com/partdetail/C12068
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C12068 P N
+R1 P N 0.75
+.ends DS_C12068

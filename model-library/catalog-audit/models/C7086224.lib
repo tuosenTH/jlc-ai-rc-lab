@@ -1,0 +1,6 @@
+* C7086224 BFC236859563
+* https://jlcpcb.com/partdetail/C7086224
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7086224 P N
+C1 P N 5.6e-08
+.ends DS_C7086224

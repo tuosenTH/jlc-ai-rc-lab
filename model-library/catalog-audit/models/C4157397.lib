@@ -1,0 +1,6 @@
+* C4157397 RN732ATTD3602D100
+* https://jlcpcb.com/partdetail/C4157397
+* 标称电阻，忽略温升与容差
+.subckt DS_C4157397 P N
+R1 P N 36000
+.ends DS_C4157397

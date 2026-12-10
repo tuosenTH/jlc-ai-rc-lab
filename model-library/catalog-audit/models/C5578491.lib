@@ -1,0 +1,6 @@
+* C5578491 CR1206-8W-10R0FT
+* https://jlcpcb.com/partdetail/C5578491
+* 标称电阻，忽略温升与容差
+.subckt DS_C5578491 P N
+R1 P N 10
+.ends DS_C5578491

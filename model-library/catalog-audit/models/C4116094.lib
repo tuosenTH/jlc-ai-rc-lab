@@ -1,0 +1,6 @@
+* C4116094 RS73G2ATTD2613D
+* https://jlcpcb.com/partdetail/C4116094
+* 标称电阻，忽略温升与容差
+.subckt DS_C4116094 P N
+R1 P N 261000
+.ends DS_C4116094

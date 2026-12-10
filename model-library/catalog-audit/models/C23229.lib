@@ -1,0 +1,6 @@
+* C23229 0603WAF6813T5E
+* https://jlcpcb.com/partdetail/C23229
+* 标称电阻，忽略温升与容差
+.subckt DS_C23229 P N
+R1 P N 681000
+.ends DS_C23229

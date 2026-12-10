@@ -1,0 +1,6 @@
+* C7233307 CR0201-FW-3301GLF
+* https://jlcpcb.com/partdetail/C7233307
+* 标称电阻，忽略温升与容差
+.subckt DS_C7233307 P N
+R1 P N 3300
+.ends DS_C7233307

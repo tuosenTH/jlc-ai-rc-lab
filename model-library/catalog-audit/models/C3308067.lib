@@ -1,0 +1,6 @@
+* C3308067 MAL211945152E3
+* https://jlcpcb.com/partdetail/C3308067
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3308067 P N
+C1 P N 0.0015
+.ends DS_C3308067

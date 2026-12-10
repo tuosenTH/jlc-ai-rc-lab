@@ -1,0 +1,6 @@
+* C4220466 SG73S2ETTD1182D
+* https://jlcpcb.com/partdetail/C4220466
+* 标称电阻，忽略温升与容差
+.subckt DS_C4220466 P N
+R1 P N 11800
+.ends DS_C4220466

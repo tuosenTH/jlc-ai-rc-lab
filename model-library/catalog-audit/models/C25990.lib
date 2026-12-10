@@ -1,0 +1,6 @@
+* C25990 0603WAJ0162T5E
+* https://jlcpcb.com/partdetail/C25990
+* 标称电阻，忽略温升与容差
+.subckt DS_C25990 P N
+R1 P N 1600
+.ends DS_C25990

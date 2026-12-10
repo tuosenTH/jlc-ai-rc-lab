@@ -1,0 +1,6 @@
+* C7211922 J115F11A24VDCS6.9
+* https://jlcpcb.com/partdetail/C7211922
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C7211922 COILP COILN
+RCOIL COILP COILN 960
+.ends LCSC_C7211922

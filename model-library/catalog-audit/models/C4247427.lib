@@ -1,0 +1,6 @@
+* C4247427 Y16060R30000D9R
+* https://jlcpcb.com/partdetail/C4247427
+* 标称电阻，忽略温升与容差
+.subckt DS_C4247427 P N
+R1 P N 0.3
+.ends DS_C4247427

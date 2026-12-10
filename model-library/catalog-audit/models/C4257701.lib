@@ -1,0 +1,6 @@
+* C4257701 SG733ATTE105M
+* https://jlcpcb.com/partdetail/C4257701
+* 标称电阻，忽略温升与容差
+.subckt DS_C4257701 P N
+R1 P N 1000000
+.ends DS_C4257701

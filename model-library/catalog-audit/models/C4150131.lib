@@ -1,0 +1,6 @@
+* C4150131 RN73H2ETTD51R0F25
+* https://jlcpcb.com/partdetail/C4150131
+* 标称电阻，忽略温升与容差
+.subckt DS_C4150131 P N
+R1 P N 51
+.ends DS_C4150131

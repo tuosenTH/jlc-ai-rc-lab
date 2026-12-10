@@ -1,0 +1,6 @@
+* C15848 RVT1E220M0505
+* https://jlcpcb.com/partdetail/C15848
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C15848 P N
+C1 P N 2.2e-05
+.ends DS_C15848

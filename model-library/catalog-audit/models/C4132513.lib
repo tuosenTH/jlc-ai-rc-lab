@@ -1,0 +1,6 @@
+* C4132513 P2010Y7962LBT
+* https://jlcpcb.com/partdetail/C4132513
+* 标称电阻，忽略温升与容差
+.subckt DS_C4132513 P N
+R1 P N 79600
+.ends DS_C4132513

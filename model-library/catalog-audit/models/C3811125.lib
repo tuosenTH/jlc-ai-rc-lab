@@ -1,0 +1,6 @@
+* C3811125 MKP383333025JD02G0
+* https://jlcpcb.com/partdetail/C3811125
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3811125 P N
+C1 P N 3.3e-08
+.ends DS_C3811125

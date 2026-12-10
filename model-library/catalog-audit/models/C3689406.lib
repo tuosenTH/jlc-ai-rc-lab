@@ -1,0 +1,6 @@
+* C3689406 C350C334F1G5TA7301
+* https://jlcpcb.com/partdetail/C3689406
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3689406 P N
+C1 P N 3.3e-07
+.ends DS_C3689406

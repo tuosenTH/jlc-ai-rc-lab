@@ -1,0 +1,6 @@
+* C7273589 RC0402FR-7W1K2L
+* https://jlcpcb.com/partdetail/C7273589
+* 标称电阻，忽略温升与容差
+.subckt DS_C7273589 P N
+R1 P N 1200
+.ends DS_C7273589

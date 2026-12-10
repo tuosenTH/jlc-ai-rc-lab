@@ -1,0 +1,6 @@
+* C4236867 RN73H2ETTD4811F100
+* https://jlcpcb.com/partdetail/C4236867
+* 标称电阻，忽略温升与容差
+.subckt DS_C4236867 P N
+R1 P N 4810
+.ends DS_C4236867

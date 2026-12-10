@@ -1,0 +1,6 @@
+* C7209412 AC2512FK-7W39KL
+* https://jlcpcb.com/partdetail/C7209412
+* 标称电阻，忽略温升与容差
+.subckt DS_C7209412 P N
+R1 P N 39000
+.ends DS_C7209412

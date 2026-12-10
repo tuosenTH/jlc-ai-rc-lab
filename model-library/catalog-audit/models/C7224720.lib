@@ -1,0 +1,6 @@
+* C7224720 MBARQ105SCG4R7BFRA01
+* https://jlcpcb.com/partdetail/C7224720
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7224720 P N
+C1 P N 4.7e-12
+.ends DS_C7224720

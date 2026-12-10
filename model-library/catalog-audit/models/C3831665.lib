@@ -1,0 +1,6 @@
+* C3831665 C1210C225J3RAC7800
+* https://jlcpcb.com/partdetail/C3831665
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3831665 P N
+C1 P N 2.2e-06
+.ends DS_C3831665

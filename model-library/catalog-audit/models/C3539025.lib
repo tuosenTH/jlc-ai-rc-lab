@@ -1,0 +1,6 @@
+* C3539025 RLR05C1003GMRE7
+* https://jlcpcb.com/partdetail/C3539025
+* 标称电阻，忽略温升与容差
+.subckt DS_C3539025 P N
+R1 P N 100000
+.ends DS_C3539025

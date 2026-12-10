@@ -1,0 +1,6 @@
+* C4252255 RS73G2ATTD1073D
+* https://jlcpcb.com/partdetail/C4252255
+* 标称电阻，忽略温升与容差
+.subckt DS_C4252255 P N
+R1 P N 107000
+.ends DS_C4252255

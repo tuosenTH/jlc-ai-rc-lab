@@ -1,0 +1,6 @@
+* C481372 MIC39100-5.0WS-TR
+* https://item.szlcsc.com/488913.html
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C481372 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),5))
+.ends DS_C481372

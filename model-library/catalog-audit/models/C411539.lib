@@ -1,0 +1,6 @@
+* C411539 TC0650F3001T5E
+* https://jlcpcb.com/partdetail/C411539
+* 标称电阻，忽略温升与容差
+.subckt DS_C411539 P N
+R1 P N 3000
+.ends DS_C411539

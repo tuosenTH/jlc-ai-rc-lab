@@ -1,0 +1,6 @@
+* C4271579 SG73S1JTTD1500D
+* https://jlcpcb.com/partdetail/C4271579
+* 标称电阻，忽略温升与容差
+.subckt DS_C4271579 P N
+R1 P N 150
+.ends DS_C4271579

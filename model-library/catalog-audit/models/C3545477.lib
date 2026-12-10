@@ -1,0 +1,6 @@
+* C3545477 RN55D1582FR36
+* https://jlcpcb.com/partdetail/C3545477
+* 标称电阻，忽略温升与容差
+.subckt DS_C3545477 P N
+R1 P N 15800
+.ends DS_C3545477

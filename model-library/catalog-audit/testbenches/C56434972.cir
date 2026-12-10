@@ -1,0 +1,67 @@
+Datasheet qualification
+V1 a1 0 0.05
+Rload1 b1 0 1k
+V2 a2 0 0.1
+Rload2 b2 0 1k
+V3 a3 0 0.15
+Rload3 b3 0 1k
+V4 a4 0 0.2
+Rload4 b4 0 1k
+V5 a5 0 0.25
+Rload5 b5 0 1k
+V6 a6 0 0.3
+Rload6 b6 0 1k
+V7 a7 0 0.35
+Rload7 b7 0 1k
+V8 a8 0 0.4
+Rload8 b8 0 1k
+V9 a9 0 0.45
+Rload9 b9 0 1k
+V10 a10 0 0.5
+Rload10 b10 0 1k
+V11 a11 0 0.55
+Rload11 b11 0 1k
+V12 a12 0 0.6
+Rload12 b12 0 1k
+V13 a13 0 0.65
+Rload13 b13 0 1k
+V14 a14 0 0.7
+Rload14 b14 0 1k
+V15 a15 0 0.75
+Rload15 b15 0 1k
+V16 a16 0 0.8
+Rload16 b16 0 1k
+V17 a17 0 0.85
+Rload17 b17 0 1k
+V18 a18 0 0.9
+Rload18 b18 0 1k
+V19 a19 0 0.95
+Rload19 b19 0 1k
+V20 a20 0 1
+Rload20 b20 0 1k
+X1 a1 b1 a2 b2 a3 b3 a4 b4 a5 b5 a6 b6 a7 b7 a8 b8 a9 b9 a10 b10 a11 b11 a12 b12 a13 b13 a14 b14 a15 b15 a16 b16 a17 b17 a18 b18 a19 b19 a20 b20 DS_C56434972
+.subckt DS_C56434972 A1 B1 A2 B2 A3 B3 A4 B4 A5 B5 A6 B6 A7 B7 A8 B8 A9 B9 A10 B10 A11 B11 A12 B12 A13 B13 A14 B14 A15 B15 A16 B16 A17 B17 A18 B18 A19 B19 A20 B20
+R1 A1 B1 1m
+R2 A2 B2 1m
+R3 A3 B3 1m
+R4 A4 B4 1m
+R5 A5 B5 1m
+R6 A6 B6 1m
+R7 A7 B7 1m
+R8 A8 B8 1m
+R9 A9 B9 1m
+R10 A10 B10 1m
+R11 A11 B11 1m
+R12 A12 B12 1m
+R13 A13 B13 1m
+R14 A14 B14 1m
+R15 A15 B15 1m
+R16 A16 B16 1m
+R17 A17 B17 1m
+R18 A18 B18 1m
+R19 A19 B19 1m
+R20 A20 B20 1m
+.ends DS_C56434972
+.temp 25
+.op
+.end

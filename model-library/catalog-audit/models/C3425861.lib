@@ -1,0 +1,6 @@
+* C3425861 RNC55H1762BSRE8
+* https://jlcpcb.com/partdetail/C3425861
+* 标称电阻，忽略温升与容差
+.subckt DS_C3425861 P N
+R1 P N 17600
+.ends DS_C3425861

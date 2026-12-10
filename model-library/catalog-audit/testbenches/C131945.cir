@@ -1,0 +1,10 @@
+Typed qualification
+Vin in 0 1.44
+X1 in out 0 LCSC_C131945
+Rload out 0 100k
+.subckt LCSC_C131945 IN OUT GND
+BREG OUT GND V=min(max(0,V(IN,GND)),1.2)
+.ends LCSC_C131945
+.temp 25
+.op
+.end

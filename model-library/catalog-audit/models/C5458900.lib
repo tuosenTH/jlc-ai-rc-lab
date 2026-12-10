@@ -1,0 +1,6 @@
+* C5458900 016008C-5N1XJRW
+* https://jlcpcb.com/partdetail/C5458900
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5458900 P N
+L1 P N 5.1e-09
+.ends DS_C5458900

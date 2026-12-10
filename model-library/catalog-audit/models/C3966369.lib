@@ -1,0 +1,6 @@
+* C3966369 PHP00603E11R5BST1
+* https://jlcpcb.com/partdetail/C3966369
+* 标称电阻，忽略温升与容差
+.subckt DS_C3966369 P N
+R1 P N 11.5
+.ends DS_C3966369

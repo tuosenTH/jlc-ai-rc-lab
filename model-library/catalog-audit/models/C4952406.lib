@@ -1,0 +1,6 @@
+* C4952406 M39003/09-3050H
+* https://jlcpcb.com/partdetail/C4952406
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4952406 P N
+C1 P N 0.0001
+.ends DS_C4952406

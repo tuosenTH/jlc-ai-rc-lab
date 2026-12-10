@@ -1,0 +1,6 @@
+* C66183 0603WAF160KT5E
+* https://jlcpcb.com/partdetail/C66183
+* 标称电阻，忽略温升与容差
+.subckt DS_C66183 P N
+R1 P N 1.6
+.ends DS_C66183

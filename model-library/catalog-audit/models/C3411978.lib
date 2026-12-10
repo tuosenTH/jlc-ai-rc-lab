@@ -1,0 +1,6 @@
+* C3411978 RNC60J5900BSB14
+* https://jlcpcb.com/partdetail/C3411978
+* 标称电阻，忽略温升与容差
+.subckt DS_C3411978 P N
+R1 P N 590
+.ends DS_C3411978

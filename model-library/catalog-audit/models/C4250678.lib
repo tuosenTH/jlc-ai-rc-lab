@@ -1,0 +1,6 @@
+* C4250678 M55342K02B1B23RTP
+* https://jlcpcb.com/partdetail/C4250678
+* 标称电阻，忽略温升与容差
+.subckt DS_C4250678 P N
+R1 P N 1230
+.ends DS_C4250678

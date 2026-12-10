@@ -1,0 +1,6 @@
+* C32381 HFD23-024-1ZS
+* https://jlcpcb.com/partdetail/C32381
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C32381 COILP COILN
+RCOIL COILP COILN 3840
+.ends LCSC_C32381

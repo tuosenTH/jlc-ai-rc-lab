@@ -1,0 +1,6 @@
+* C23510 HFD4/5
+* https://jlcpcb.com/partdetail/C23510
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C23510 COILP COILN
+RCOIL COILP COILN 178
+.ends LCSC_C23510

@@ -1,0 +1,6 @@
+* C7256692 PCT22/4CM
+* https://jlcpcb.com/partdetail/C7256692
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C7256692 P N
+C1 P N 2.2e-05
+.ends DS_C7256692

@@ -1,0 +1,6 @@
+* C40675 TX2-12V
+* https://jlcpcb.com/partdetail/C40675
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C40675 COILP COILN
+RCOIL COILP COILN 1028
+.ends LCSC_C40675

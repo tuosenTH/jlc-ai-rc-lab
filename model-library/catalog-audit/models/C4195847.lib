@@ -1,0 +1,6 @@
+* C4195847 P1206Y7502PBW
+* https://jlcpcb.com/partdetail/C4195847
+* 标称电阻，忽略温升与容差
+.subckt DS_C4195847 P N
+R1 P N 75000
+.ends DS_C4195847

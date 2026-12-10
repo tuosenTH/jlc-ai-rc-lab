@@ -1,0 +1,6 @@
+* C408337 MWSA0402S-4R7MT
+* https://jlcpcb.com/partdetail/C408337
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C408337 P N
+L1 P N 4.7e-06
+.ends DS_C408337

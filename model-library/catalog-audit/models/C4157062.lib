@@ -1,0 +1,6 @@
+* C4157062 RT1210DRD07619RL
+* https://jlcpcb.com/partdetail/C4157062
+* 标称电阻，忽略温升与容差
+.subckt DS_C4157062 P N
+R1 P N 619
+.ends DS_C4157062

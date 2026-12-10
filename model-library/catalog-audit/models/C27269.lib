@@ -1,0 +1,6 @@
+* C27269 G5V-2-DC5
+* https://jlcpcb.com/partdetail/C27269
+* 仅直流线圈负载，不模拟触点、线圈电感、吸合、释放或反电动势。
+.subckt LCSC_C27269 COILP COILN
+RCOIL COILP COILN 50
+.ends LCSC_C27269

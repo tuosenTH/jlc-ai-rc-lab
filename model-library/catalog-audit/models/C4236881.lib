@@ -1,0 +1,6 @@
+* C4236881 CHP1206K33R2FNT
+* https://jlcpcb.com/partdetail/C4236881
+* 标称电阻，忽略温升与容差
+.subckt DS_C4236881 P N
+R1 P N 33.2
+.ends DS_C4236881

@@ -1,0 +1,6 @@
+* C3846076 C0805C120G8HACAUTO
+* https://jlcpcb.com/partdetail/C3846076
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3846076 P N
+C1 P N 1.2e-11
+.ends DS_C3846076

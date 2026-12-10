@@ -1,0 +1,6 @@
+* C5579299 CSRF0603FT2L50-HP
+* https://jlcpcb.com/partdetail/C5579299
+* 标称电阻，忽略温升与容差
+.subckt DS_C5579299 P N
+R1 P N 0.0025
+.ends DS_C5579299

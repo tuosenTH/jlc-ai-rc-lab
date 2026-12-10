@@ -1,0 +1,9 @@
+Typed qualification
+Vdrive out 0 12
+X1 out 0 LCSC_C13466
+.subckt LCSC_C13466 COILP COILN
+RCOIL COILP COILN 720
+.ends LCSC_C13466
+.temp 25
+.op
+.end

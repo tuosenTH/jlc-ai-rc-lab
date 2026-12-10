@@ -1,0 +1,6 @@
+* C3361654 RNC55J1212DRBSL
+* https://jlcpcb.com/partdetail/C3361654
+* 标称电阻，忽略温升与容差
+.subckt DS_C3361654 P N
+R1 P N 12100
+.ends DS_C3361654

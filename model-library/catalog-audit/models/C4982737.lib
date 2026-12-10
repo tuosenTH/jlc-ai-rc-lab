@@ -1,0 +1,6 @@
+* C4982737 M39003/01-2292
+* https://jlcpcb.com/partdetail/C4982737
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4982737 P N
+C1 P N 3.3e-05
+.ends DS_C4982737

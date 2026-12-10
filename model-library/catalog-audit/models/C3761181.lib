@@ -1,0 +1,6 @@
+* C3761181 MF-RHT050-0-17
+* https://jlcpcb.com/partdetail/C3761181
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C3761181 P N
+R1 P N 0.48
+.ends DS_C3761181

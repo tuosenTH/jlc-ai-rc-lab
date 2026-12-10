@@ -1,0 +1,6 @@
+* C4245544 M55342E02B1K01RWS
+* https://jlcpcb.com/partdetail/C4245544
+* 标称电阻，忽略温升与容差
+.subckt DS_C4245544 P N
+R1 P N 1010
+.ends DS_C4245544

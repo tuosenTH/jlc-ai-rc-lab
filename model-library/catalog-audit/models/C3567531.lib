@@ -1,0 +1,6 @@
+* C3567531 RLR05C3742FRRE5
+* https://jlcpcb.com/partdetail/C3567531
+* 标称电阻，忽略温升与容差
+.subckt DS_C3567531 P N
+R1 P N 37400
+.ends DS_C3567531

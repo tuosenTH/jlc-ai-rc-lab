@@ -1,0 +1,6 @@
+* C56323289 RI1210L182JT
+* https://jlcpcb.com/partdetail/C56323289
+* 标称电阻，忽略温升与容差
+.subckt DS_C56323289 P N
+R1 P N 1800
+.ends DS_C56323289

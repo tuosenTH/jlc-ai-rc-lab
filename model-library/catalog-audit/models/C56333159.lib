@@ -1,0 +1,6 @@
+* C56333159 APH303020C1R5MX03
+* https://jlcpcb.com/partdetail/C56333159
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56333159 P N
+L1 P N 1.5e-06
+.ends DS_C56333159

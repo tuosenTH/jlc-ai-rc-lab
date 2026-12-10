@@ -1,0 +1,9 @@
+Typed qualification
+Vdrive out 0 24
+X1 out 0 LCSC_C28715
+.subckt LCSC_C28715 COILP COILN
+RCOIL COILP COILN 4114
+.ends LCSC_C28715
+.temp 25
+.op
+.end

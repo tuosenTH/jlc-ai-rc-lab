@@ -1,0 +1,6 @@
+* C4030912 MMF1WSFRE180K
+* https://jlcpcb.com/partdetail/C4030912
+* 标称电阻，忽略温升与容差
+.subckt DS_C4030912 P N
+R1 P N 180000
+.ends DS_C4030912

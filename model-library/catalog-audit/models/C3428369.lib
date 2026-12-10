@@ -1,0 +1,6 @@
+* C3428369 ERC5514K300BHEB500
+* https://jlcpcb.com/partdetail/C3428369
+* 标称电阻，忽略温升与容差
+.subckt DS_C3428369 P N
+R1 P N 14300
+.ends DS_C3428369

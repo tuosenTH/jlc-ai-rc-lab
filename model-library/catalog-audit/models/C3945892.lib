@@ -1,0 +1,6 @@
+* C3945892 CHP2512K1541FNTB
+* https://jlcpcb.com/partdetail/C3945892
+* 标称电阻，忽略温升与容差
+.subckt DS_C3945892 P N
+R1 P N 1540
+.ends DS_C3945892

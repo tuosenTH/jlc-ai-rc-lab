@@ -1,0 +1,6 @@
+* C56390091 1206L025/16J
+* https://jlcpcb.com/partdetail/C56390091
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C56390091 P N
+R1 P N 0.35
+.ends DS_C56390091

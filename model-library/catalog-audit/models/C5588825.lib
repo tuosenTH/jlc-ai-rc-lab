@@ -1,0 +1,6 @@
+* C5588825 APSD000303217R0M00
+* https://jlcpcb.com/partdetail/C5588825
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5588825 P N
+L1 P N 7e-06
+.ends DS_C5588825

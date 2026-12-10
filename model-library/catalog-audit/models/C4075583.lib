@@ -1,0 +1,6 @@
+* C4075583 RN731ETTP3362D50
+* https://jlcpcb.com/partdetail/C4075583
+* 标称电阻，忽略温升与容差
+.subckt DS_C4075583 P N
+R1 P N 33600
+.ends DS_C4075583

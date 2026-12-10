@@ -1,0 +1,8 @@
+Datasheet qualification
+X1 out 0 DS_C2451880
+.subckt DS_C2451880 OUT REF
+Vosc OUT REF PULSE(0 1 0 2e-11 2e-11 9.98e-09 2e-08)
+.ends DS_C2451880
+.temp 25
+.tran 1.3333333333333e-10 6.4e-08
+.end

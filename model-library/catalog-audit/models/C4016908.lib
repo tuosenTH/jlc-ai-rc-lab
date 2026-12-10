@@ -1,0 +1,6 @@
+* C4016908 CRCW0805422RFKEAC
+* https://jlcpcb.com/partdetail/C4016908
+* 标称电阻，忽略温升与容差
+.subckt DS_C4016908 P N
+R1 P N 422
+.ends DS_C4016908

@@ -1,0 +1,6 @@
+* C247030 0805W8F6490T5E
+* https://jlcpcb.com/partdetail/C247030
+* 标称电阻，忽略温升与容差
+.subckt DS_C247030 P N
+R1 P N 649
+.ends DS_C247030

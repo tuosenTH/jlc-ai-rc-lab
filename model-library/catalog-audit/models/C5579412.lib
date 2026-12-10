@@ -1,0 +1,6 @@
+* C5579412 CR014222F
+* https://jlcpcb.com/partdetail/C5579412
+* 标称电阻，忽略温升与容差
+.subckt DS_C5579412 P N
+R1 P N 42200
+.ends DS_C5579412

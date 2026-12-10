@@ -1,0 +1,6 @@
+* C3911787 XGL5030-183MEC
+* https://jlcpcb.com/partdetail/C3911787
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3911787 P N
+L1 P N 1.8e-05
+.ends DS_C3911787

@@ -1,0 +1,6 @@
+* C3391422 CMF602K0000FKR6
+* https://jlcpcb.com/partdetail/C3391422
+* 标称电阻，忽略温升与容差
+.subckt DS_C3391422 P N
+R1 P N 2000
+.ends DS_C3391422

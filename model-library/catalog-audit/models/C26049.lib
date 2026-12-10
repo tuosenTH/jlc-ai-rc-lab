@@ -1,0 +1,6 @@
+* C26049 1210W3J0112T5E
+* https://jlcpcb.com/partdetail/C26049
+* 标称电阻，忽略温升与容差
+.subckt DS_C26049 P N
+R1 P N 1100
+.ends DS_C26049

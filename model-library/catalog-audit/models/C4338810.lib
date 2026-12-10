@@ -1,0 +1,6 @@
+* C4338810 M55342E02B20B0ST0
+* https://jlcpcb.com/partdetail/C4338810
+* 标称电阻，忽略温升与容差
+.subckt DS_C4338810 P N
+R1 P N 20000
+.ends DS_C4338810

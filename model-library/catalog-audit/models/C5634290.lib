@@ -1,0 +1,6 @@
+* C5634290 ERC554K4200FEEA500
+* https://jlcpcb.com/partdetail/C5634290
+* 标称电阻，忽略温升与容差
+.subckt DS_C5634290 P N
+R1 P N 4420
+.ends DS_C5634290

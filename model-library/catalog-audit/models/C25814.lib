@@ -1,0 +1,6 @@
+* C25814 0603WAF3163T5E
+* https://jlcpcb.com/partdetail/C25814
+* 标称电阻，忽略温升与容差
+.subckt DS_C25814 P N
+R1 P N 316000
+.ends DS_C25814

@@ -1,0 +1,6 @@
+* C5609986 CWR11HC225KCA
+* https://jlcpcb.com/partdetail/C5609986
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5609986 P N
+C1 P N 2.2e-06
+.ends DS_C5609986

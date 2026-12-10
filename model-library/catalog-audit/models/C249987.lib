@@ -1,0 +1,6 @@
+* C249987 VZT681M0JTR-0607
+* https://jlcpcb.com/partdetail/C249987
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C249987 P N
+C1 P N 0.00068
+.ends DS_C249987

@@ -1,0 +1,6 @@
+* C4207237 RN73H1JTTD1173D25
+* https://jlcpcb.com/partdetail/C4207237
+* 标称电阻，忽略温升与容差
+.subckt DS_C4207237 P N
+R1 P N 117000
+.ends DS_C4207237

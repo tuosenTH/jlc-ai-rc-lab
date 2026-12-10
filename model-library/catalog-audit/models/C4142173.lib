@@ -1,0 +1,6 @@
+* C4142173 RG2012P-3322-D-T5
+* https://jlcpcb.com/partdetail/C4142173
+* 标称电阻，忽略温升与容差
+.subckt DS_C4142173 P N
+R1 P N 33200
+.ends DS_C4142173

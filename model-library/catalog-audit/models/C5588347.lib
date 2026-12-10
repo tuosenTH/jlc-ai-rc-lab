@@ -1,0 +1,6 @@
+* C5588347 APAL00060645150T80
+* https://jlcpcb.com/partdetail/C5588347
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C5588347 P N
+L1 P N 1.5e-05
+.ends DS_C5588347

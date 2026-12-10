@@ -1,0 +1,6 @@
+* C3866753 C1005X7S1A474M050BC
+* https://jlcpcb.com/partdetail/C3866753
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3866753 P N
+C1 P N 4.7e-07
+.ends DS_C3866753

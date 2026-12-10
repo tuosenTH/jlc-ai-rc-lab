@@ -1,0 +1,6 @@
+* C56367130 TCC0805X7R103M251FT
+* https://jlcpcb.com/partdetail/C56367130
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C56367130 P N
+C1 P N 1e-08
+.ends DS_C56367130

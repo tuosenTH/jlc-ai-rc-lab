@@ -1,0 +1,6 @@
+* C9174 NTC10D-5
+* https://jlcpcb.com/partdetail/C9174
+* 列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间
+.subckt DS_C9174 P N TEMP_C REF
+Bntc P N I=V(P,N)/(10*exp(2700*(1/(273.15+V(TEMP_C,REF))-1/298.15)))
+.ends DS_C9174

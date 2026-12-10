@@ -1,0 +1,6 @@
+* C270886 1210W2J030JT5E
+* https://jlcpcb.com/partdetail/C270886
+* 标称电阻，忽略温升与容差
+.subckt DS_C270886 P N
+R1 P N 3
+.ends DS_C270886

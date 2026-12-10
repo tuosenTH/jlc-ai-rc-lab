@@ -1,0 +1,6 @@
+* C116838 0603B104K101CT
+* https://item.szlcsc.com/118093.html
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C116838 P N
+C1 P N 1e-07
+.ends DS_C116838

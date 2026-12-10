@@ -1,0 +1,6 @@
+* C4159660 WK73R1ETTP33R2F
+* https://jlcpcb.com/partdetail/C4159660
+* 标称电阻，忽略温升与容差
+.subckt DS_C4159660 P N
+R1 P N 33.2
+.ends DS_C4159660

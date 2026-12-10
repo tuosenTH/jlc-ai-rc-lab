@@ -1,0 +1,6 @@
+* C27862 0603WAF680LT5E
+* https://jlcpcb.com/partdetail/C27862
+* 标称电阻，忽略温升与容差
+.subckt DS_C27862 P N
+R1 P N 0.68
+.ends DS_C27862

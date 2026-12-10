@@ -1,0 +1,6 @@
+* C3441453 CMF50127K00FHBF
+* https://jlcpcb.com/partdetail/C3441453
+* 标称电阻，忽略温升与容差
+.subckt DS_C3441453 P N
+R1 P N 127000
+.ends DS_C3441453

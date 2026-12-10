@@ -1,0 +1,6 @@
+* C3541370 RNC60H6190FPRE5
+* https://jlcpcb.com/partdetail/C3541370
+* 标称电阻，忽略温升与容差
+.subckt DS_C3541370 P N
+R1 P N 619
+.ends DS_C3541370

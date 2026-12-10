@@ -1,0 +1,6 @@
+* C3571776 ERC55453R00BEEA500
+* https://jlcpcb.com/partdetail/C3571776
+* 标称电阻，忽略温升与容差
+.subckt DS_C3571776 P N
+R1 P N 453
+.ends DS_C3571776

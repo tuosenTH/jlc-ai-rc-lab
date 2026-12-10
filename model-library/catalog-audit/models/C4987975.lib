@@ -1,0 +1,6 @@
+* C4987975 M39003/03-3061
+* https://jlcpcb.com/partdetail/C4987975
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C4987975 P N
+C1 P N 0.00015
+.ends DS_C4987975

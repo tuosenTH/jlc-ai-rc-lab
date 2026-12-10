@@ -1,0 +1,6 @@
+* C4123023 TNPW121023K2BEEA
+* https://jlcpcb.com/partdetail/C4123023
+* 标称电阻，忽略温升与容差
+.subckt DS_C4123023 P N
+R1 P N 23200
+.ends DS_C4123023

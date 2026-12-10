@@ -1,0 +1,6 @@
+* C4250446 RN73R2ATTD1981B05
+* https://jlcpcb.com/partdetail/C4250446
+* 标称电阻，忽略温升与容差
+.subckt DS_C4250446 P N
+R1 P N 1980
+.ends DS_C4250446

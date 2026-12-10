@@ -1,0 +1,6 @@
+* C9389 SMNR5040-100MT
+* https://jlcpcb.com/partdetail/C9389
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C9389 P N
+L1 P N 1e-05
+.ends DS_C9389

@@ -1,0 +1,6 @@
+* C4141288 CPF0201B1K24E
+* https://jlcpcb.com/partdetail/C4141288
+* 标称电阻，忽略温升与容差
+.subckt DS_C4141288 P N
+R1 P N 1240
+.ends DS_C4141288

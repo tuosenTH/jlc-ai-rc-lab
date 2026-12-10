@@ -1,0 +1,6 @@
+* C5579051 CPF1206B51RE1
+* https://jlcpcb.com/partdetail/C5579051
+* 标称电阻，忽略温升与容差
+.subckt DS_C5579051 P N
+R1 P N 51
+.ends DS_C5579051

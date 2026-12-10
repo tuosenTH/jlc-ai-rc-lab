@@ -1,0 +1,6 @@
+* C3350 RVT1V471M1010
+* https://jlcpcb.com/partdetail/C3350
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3350 P N
+C1 P N 0.00047
+.ends DS_C3350

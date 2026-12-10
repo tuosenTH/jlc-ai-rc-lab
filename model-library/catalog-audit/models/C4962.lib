@@ -1,0 +1,6 @@
+* C4962 0402WGF620JTCE
+* https://jlcpcb.com/partdetail/C4962
+* 标称电阻，忽略温升与容差
+.subckt DS_C4962 P N
+R1 P N 62
+.ends DS_C4962

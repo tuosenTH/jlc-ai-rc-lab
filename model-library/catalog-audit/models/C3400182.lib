@@ -1,0 +1,6 @@
+* C3400182 ERC502K1500FHEK500
+* https://jlcpcb.com/partdetail/C3400182
+* 标称电阻，忽略温升与容差
+.subckt DS_C3400182 P N
+R1 P N 2150
+.ends DS_C3400182

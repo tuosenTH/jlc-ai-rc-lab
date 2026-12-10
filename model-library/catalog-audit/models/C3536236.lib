@@ -1,0 +1,6 @@
+* C3536236 RNC55H9881BSRE7
+* https://jlcpcb.com/partdetail/C3536236
+* 标称电阻，忽略温升与容差
+.subckt DS_C3536236 P N
+R1 P N 9880
+.ends DS_C3536236

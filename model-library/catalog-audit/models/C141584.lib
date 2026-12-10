@@ -1,0 +1,6 @@
+* C141584 SUD50P06-15-GE3
+* https://jlcpcb.com/partdetail/C141584
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C141584 D G S
+Bch D S I=V(D,S)*((-1*V(G,S)>9.9) ? 35.714285714286 : 1e-12)
+.ends DS_C141584

@@ -1,0 +1,6 @@
+* C100243 CR0402FF1402G
+* https://jlcpcb.com/partdetail/C100243
+* 标称电阻，忽略温升与容差
+.subckt DS_C100243 P N
+R1 P N 14000
+.ends DS_C100243

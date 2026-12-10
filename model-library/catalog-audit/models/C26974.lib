@@ -1,0 +1,6 @@
+* C26974 0402WGF3242TCE
+* https://jlcpcb.com/partdetail/C26974
+* 标称电阻，忽略温升与容差
+.subckt DS_C26974 P N
+R1 P N 32400
+.ends DS_C26974

@@ -1,0 +1,9 @@
+Datasheet qualification
+Itest 0 out 1u
+X1 out 0 DS_C3760955
+.subckt DS_C3760955 P N
+R1 P N 0.18
+.ends DS_C3760955
+.temp 25
+.op
+.end

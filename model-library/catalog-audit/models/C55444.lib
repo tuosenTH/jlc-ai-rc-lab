@@ -1,0 +1,6 @@
+* C55444 TC0625F499KT5E
+* https://jlcpcb.com/partdetail/C55444
+* 标称电阻，忽略温升与容差
+.subckt DS_C55444 P N
+R1 P N 4.99
+.ends DS_C55444

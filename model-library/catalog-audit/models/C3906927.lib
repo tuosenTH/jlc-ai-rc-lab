@@ -1,0 +1,6 @@
+* C3906927 CKC18X183FWGACAUTO
+* https://jlcpcb.com/partdetail/C3906927
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C3906927 P N
+C1 P N 1.8e-08
+.ends DS_C3906927

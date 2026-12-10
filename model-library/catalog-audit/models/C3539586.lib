@@ -1,0 +1,6 @@
+* C3539586 ERC55100R00FHEB500
+* https://jlcpcb.com/partdetail/C3539586
+* 标称电阻，忽略温升与容差
+.subckt DS_C3539586 P N
+R1 P N 100
+.ends DS_C3539586

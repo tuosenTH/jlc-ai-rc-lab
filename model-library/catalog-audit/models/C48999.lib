@@ -1,0 +1,7 @@
+* C48999 1.27-2PBend
+* https://jlcpcb.com/partdetail/C48999
+* 仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输
+.subckt DS_C48999 A1 B1 A2 B2
+R1 A1 B1 1m
+R2 A2 B2 1m
+.ends DS_C48999

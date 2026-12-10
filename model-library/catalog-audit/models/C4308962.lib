@@ -1,0 +1,6 @@
+* C4308962 RK73H1ERTTP5103F
+* https://jlcpcb.com/partdetail/C4308962
+* 标称电阻，忽略温升与容差
+.subckt DS_C4308962 P N
+R1 P N 510000
+.ends DS_C4308962

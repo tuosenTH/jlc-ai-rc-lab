@@ -1,0 +1,6 @@
+* C36686 25121WF910JT4E
+* https://jlcpcb.com/partdetail/C36686
+* 标称电阻，忽略温升与容差
+.subckt DS_C36686 P N
+R1 P N 91
+.ends DS_C36686

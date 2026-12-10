@@ -1,0 +1,6 @@
+* C1019710 ALS30A682DB063
+* https://jlcpcb.com/partdetail/C1019710
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C1019710 P N
+C1 P N 0.0068
+.ends DS_C1019710

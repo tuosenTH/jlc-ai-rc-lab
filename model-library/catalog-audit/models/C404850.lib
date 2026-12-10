@@ -1,0 +1,6 @@
+* C404850 JST3400
+* https://jlcpcb.com/partdetail/C404850
+* 仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗
+.subckt DS_C404850 D G S
+Bch D S I=V(D,S)*((1*V(G,S)>2.475) ? 16.666666666667 : 1e-12)
+.ends DS_C404850

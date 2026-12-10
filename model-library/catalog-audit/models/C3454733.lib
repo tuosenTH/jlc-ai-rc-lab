@@ -1,0 +1,6 @@
+* C3454733 RNC55J8662BSM22
+* https://jlcpcb.com/partdetail/C3454733
+* 标称电阻，忽略温升与容差
+.subckt DS_C3454733 P N
+R1 P N 86600
+.ends DS_C3454733

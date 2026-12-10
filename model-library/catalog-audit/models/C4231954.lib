@@ -1,0 +1,6 @@
+* C4231954 SG73P1JTTD1652D
+* https://jlcpcb.com/partdetail/C4231954
+* 标称电阻，忽略温升与容差
+.subckt DS_C4231954 P N
+R1 P N 16500
+.ends DS_C4231954

@@ -1,0 +1,6 @@
+* C3965822 D55342E07B665DRWI
+* https://jlcpcb.com/partdetail/C3965822
+* 标称电阻，忽略温升与容差
+.subckt DS_C3965822 P N
+R1 P N 665
+.ends DS_C3965822

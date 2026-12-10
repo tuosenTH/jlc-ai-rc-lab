@@ -1,0 +1,3 @@
+.subckt DS_C50387236 P N
+R1 P N 4
+.ends DS_C50387236

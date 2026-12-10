@@ -1,0 +1,6 @@
+* C5395 RUEF110
+* https://jlcpcb.com/partdetail/C5395
+* 冷态最小电阻边界；热跳闸过程待测
+.subckt DS_C5395 P N
+R1 P N 0.07
+.ends DS_C5395

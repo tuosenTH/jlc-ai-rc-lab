@@ -1,0 +1,6 @@
+* C4128059 KRL3216T4-M-R002-G-T1
+* https://jlcpcb.com/partdetail/C4128059
+* 标称电阻，忽略温升与容差
+.subckt DS_C4128059 P N
+R1 P N 0.002
+.ends DS_C4128059

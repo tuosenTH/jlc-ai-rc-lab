@@ -1,0 +1,6 @@
+* C3950429 M55342E02B3B01RWI
+* https://jlcpcb.com/partdetail/C3950429
+* 标称电阻，忽略温升与容差
+.subckt DS_C3950429 P N
+R1 P N 3010
+.ends DS_C3950429

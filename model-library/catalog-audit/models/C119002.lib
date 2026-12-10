@@ -1,0 +1,6 @@
+* C119002 AIC1642-33GXTR
+* https://jlcpcb.com/partdetail/C119002
+* 固定输出的轻载稳态功能近似，不表征输入电流、效率、反馈环路、开关波形、启动、UVLO 或真实引脚。测试电源为理想化台架，不等于原厂工作条件。
+.subckt LCSC_C119002 IN OUT GND
+BREG OUT GND V=((max(0,V(IN,GND))>0) ? 3.3 : 0)
+.ends LCSC_C119002

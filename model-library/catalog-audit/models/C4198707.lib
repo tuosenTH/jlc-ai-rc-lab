@@ -1,0 +1,6 @@
+* C4198707 RNCF2010DTE97R6
+* https://jlcpcb.com/partdetail/C4198707
+* 标称电阻，忽略温升与容差
+.subckt DS_C4198707 P N
+R1 P N 97.6
+.ends DS_C4198707

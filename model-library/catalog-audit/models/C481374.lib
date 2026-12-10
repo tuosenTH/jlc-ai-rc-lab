@@ -1,0 +1,6 @@
+* C481374 MIC5219-2.5YM5-TR
+* https://item.szlcsc.com/488915.html
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C481374 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),2.5))
+.ends DS_C481374

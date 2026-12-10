@@ -1,0 +1,6 @@
+* C3387492 RLR05C6981FRBSL19
+* https://jlcpcb.com/partdetail/C3387492
+* 标称电阻，忽略温升与容差
+.subckt DS_C3387492 P N
+R1 P N 6980
+.ends DS_C3387492

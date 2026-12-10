@@ -1,0 +1,6 @@
+* C39148 CL10C560JB8NNNC
+* https://jlcpcb.com/partdetail/C39148
+* 理想小信号标称值；ESR、偏压降容与磁芯饱和未表征
+.subckt DS_C39148 P N
+C1 P N 5.6e-11
+.ends DS_C39148

@@ -1,0 +1,6 @@
+* C247276 1206W4F3922T5E
+* https://jlcpcb.com/partdetail/C247276
+* 标称电阻，忽略温升与容差
+.subckt DS_C247276 P N
+R1 P N 39200
+.ends DS_C247276

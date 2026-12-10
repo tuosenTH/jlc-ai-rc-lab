@@ -1,0 +1,6 @@
+* C4045852 CRCW1210604KFKTA
+* https://jlcpcb.com/partdetail/C4045852
+* 标称电阻，忽略温升与容差
+.subckt DS_C4045852 P N
+R1 P N 604000
+.ends DS_C4045852

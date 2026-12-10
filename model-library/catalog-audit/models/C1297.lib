@@ -1,0 +1,6 @@
+* C1297 RS-05L1R8JT
+* https://jlcpcb.com/partdetail/C1297
+* 标称电阻，忽略温升与容差
+.subckt DS_C1297 P N
+R1 P N 1.8
+.ends DS_C1297

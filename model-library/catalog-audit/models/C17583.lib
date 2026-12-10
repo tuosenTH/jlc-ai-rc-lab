@@ -1,0 +1,6 @@
+* C17583 0805W8F2613T5E
+* https://jlcpcb.com/partdetail/C17583
+* 标称电阻，忽略温升与容差
+.subckt DS_C17583 P N
+R1 P N 261000
+.ends DS_C17583

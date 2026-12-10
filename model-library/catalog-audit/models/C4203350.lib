@@ -1,0 +1,6 @@
+* C4203350 RK73B2HTTE822J
+* https://jlcpcb.com/partdetail/C4203350
+* 标称电阻，忽略温升与容差
+.subckt DS_C4203350 P N
+R1 P N 8200
+.ends DS_C4203350

@@ -1,0 +1,6 @@
+* C3953193 RG1608N-2430-P-T1
+* https://jlcpcb.com/partdetail/C3953193
+* 标称电阻，忽略温升与容差
+.subckt DS_C3953193 P N
+R1 P N 243
+.ends DS_C3953193

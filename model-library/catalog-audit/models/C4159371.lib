@@ -1,0 +1,6 @@
+* C4159371 HV733ATTE5903D
+* https://jlcpcb.com/partdetail/C4159371
+* 标称电阻，忽略温升与容差
+.subckt DS_C4159371 P N
+R1 P N 590000
+.ends DS_C4159371

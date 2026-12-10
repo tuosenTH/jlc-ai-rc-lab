@@ -1,0 +1,6 @@
+* C347373 XC6206P182MR
+* https://jlcpcb.com/partdetail/C347373
+* 标称稳压点；未预测压差、动态稳压、使能和环路稳定性
+.subckt DS_C347373 IN OUT GND
+Breg OUT GND V=max(0,min(V(IN,GND),1.8))
+.ends DS_C347373
