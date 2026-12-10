@@ -2,22 +2,26 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
-import json, re, subprocess, sys, secrets, threading
+import base64, json, re, subprocess, sys, secrets, threading
 
 ROOT=Path(__file__).resolve().parent
 RUNS=ROOT/'runs'/'pcb-whole'
 LOCK=threading.BoundedSemaphore(2)
-_LIMIT=12*1024*1024
+_LIMIT=32*1024*1024
 
 SAMPLES={
  'audio-v1':('audio-attenuator-v1','b98b7c19afe3d52994c2b781ee790064664f6cdb','ef0033b7243d7d543dad3e572cc52c0c7dd77898bbe24a2f912cbd98b41b5310'),
  'audio-v2':('audio-attenuator','fe866f152113cd4eaf76277c6a99694e29b7a66a',None),
 }
+def sample_path(name):
+    folder=SAMPLES[name][0]
+    return ROOT/"verification"/"pcb-whole-github"/folder/"attenuator circuit"/"attenuator circuit.kicad_pcb"
+
 def sample(name):
     from pcb_import import parse_pcb
     if not isinstance(name,str) or name not in SAMPLES:raise ValueError('未知的板卡案例。')
     folder,commit,expected=SAMPLES[name]
-    path=ROOT/'verification'/'pcb-whole-github'/folder/'attenuator circuit'/'attenuator circuit.kicad_pcb'
+    path=sample_path(name)
     if not path.is_file():raise ValueError('未找到本地已核对的 GitHub 板文件。')
     raw=path.read_bytes(); src=sha256(raw).hexdigest()
     manifest=json.loads((ROOT/'verification'/'pcb-whole-github'/'UPSTREAM.json').read_text('utf-8-sig'))
@@ -38,16 +42,16 @@ def project_info(graph):
                 pads=[{k:p.get(k) for k in ('ref','number','net','at','layers','technology')} for p in board.get('pads',[])],
                 notes=['整板静态直流和全波电磁仿真不是同一分析。','未能建模的几何或器件不能被静默视为理想短路。'])
 
-def perform(project, task, options=None, *, audit_only=False, experimental_v2=False):
+def perform(project, task, options=None, *, audit_only=False, experimental_v2=False, board_raw=None):
     if not isinstance(task,dict) or not isinstance(options or {},dict):
         raise ValueError('工况和制造参数必须是 JSON 对象。')
     info=project_info(project)
-    raw=json.dumps(dict(project=project,task=task,options=options or {},audit_only=audit_only,experimental_v2=experimental_v2),ensure_ascii=False,allow_nan=False).encode()
+    raw=json.dumps(dict(project=project,task=task,options=options or {},audit_only=audit_only,experimental_v2=experimental_v2,board_b64=base64.b64encode(board_raw).decode("ascii") if board_raw else None),ensure_ascii=False,allow_nan=False).encode()
     if len(raw)>_LIMIT: raise ValueError('板卡拓扑过大，本次未求解。')
     if not LOCK.acquire(blocking=False):
         raise ValueError('当前正在处理两份分析，请等完成后重试。')
     try:
-        r=subprocess.run([sys.executable,'-B',str(Path(__file__))],input=raw,capture_output=True,timeout=90,cwd=ROOT)
+        r=subprocess.run([sys.executable,'-B',str(Path(__file__))],input=raw,capture_output=True,timeout=118,cwd=ROOT)
         if r.returncode or not r.stdout:
             value={'status':'solver_failed','issues':[{'detail':'计算进程未正常结束，没有发布电压或电流。'}]}
         else:
@@ -80,6 +84,12 @@ def _worker(data):
         return module.demo(data['project'])
     from pcb_whole_geometry import extract
     p=data['project']; task=data['task']; g=extract(p,data['options'])
+    if g.get('status')!='ready' and p['pcb'].get('format')=='kicad_pcb' and data.get('board_b64'):
+        from pcb_whole_native import extract_native
+        old=g
+        g=extract_native(base64.b64decode(data['board_b64'],validate=True),p,data['options'])
+        if g.get('status')!='ready':
+            g['legacy_geometry_issue_counts']=old.get('coverage',{}).get('issue_counts',{})
     if g.get('status')!='ready' or data['audit_only']:return g
     from pcb_whole_solver import solve_whole_board
     probe_specs=task.get('measurements',[])
@@ -100,6 +110,8 @@ def _worker(data):
         ideal=a['ideal_volts']-b['ideal_volts'] if local and a.get('ideal_volts') is not None and b.get('ideal_volts') is not None else None
         measurements.append({**v,'voltage_V':actual,'ideal_voltage_V':ideal,'difference_vs_ideal_V':actual-ideal if ideal is not None else None,
                              'status':'measured' if local else 'unexcited_or_different_references'})
+    for key in ('native_filled_preview','mesh_regions'):
+        if key in g:value[key]=g[key]
     value['measurements']=measurements
     value.setdefault('geometry_coverage',g.get('coverage',{}))
     return value
