@@ -39,6 +39,21 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/whole/status':
+            ready=all((ROOT/name).is_file() for name in ('pcb_whole_geometry.py','pcb_whole_solver.py'))
+            return self.reply(200,json.dumps({'ready':ready}).encode(),'application/json')
+        if path=='/pcb-whole':
+            return self.reply(200,(ROOT/'pcb_whole.html').read_bytes(),'text/html; charset=utf-8')
+        if path.startswith('/whole/evidence/'):
+            from pcb_whole_web import record
+            raw=record(path.removeprefix('/whole/evidence/'))
+            return self.reply(200,raw,'application/json; charset=utf-8') if raw else self.send_error(404)
+        if path=='/contest':
+            return self.reply(200,(ROOT/'contest_assistant.html').read_bytes(),'text/html; charset=utf-8')
+        if path.startswith('/contest/evidence/'):
+            from contest_assistant import evidence
+            raw=evidence(path.removeprefix('/contest/evidence/'))
+            return self.reply(200,raw,'application/json; charset=utf-8') if raw else self.send_error(404)
         if path=='/editor':
             return self.reply(200,(ROOT/'editor.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/editor/examples':
@@ -104,6 +119,35 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
             if self.path=='/import-pcb' and size>8*1024*1024:raise ValueError('PCB 输入最大 8 MiB')
             raw=self.rfile.read(size)
+            if self.path=='/whole/sample':
+                if size>1000:raise ValueError('样例选择无效')
+                from pcb_whole_web import sample, project_info
+                graph,source=sample(json.loads(raw).get('id'))
+                with post_lock:
+                    key=secrets.token_urlsafe(16);projects[key]=graph
+                    if len(projects)>16:projects.popitem(last=False)
+                body={'project':key,'info':project_info(graph),'source':source}
+                return self.reply(200,json.dumps(body,ensure_ascii=False).encode(),'application/json; charset=utf-8')
+            if self.path in ('/whole/context','/whole/audit','/whole/run'):
+                if size>200_000:raise ValueError('整板工况文件超过限制')
+                from pcb_whole_web import project_info, perform
+                request=json.loads(raw)
+                if not isinstance(request,dict) or not isinstance(request.get('project'),str):
+                    raise ValueError('请先导入 PCB 板文件')
+                with post_lock:
+                    project=projects.get(request['project'])
+                if project is None:raise ValueError('工程会话已失效，请重新导入')
+                if self.path=='/whole/context':body=project_info(project)
+                else:body=perform(project,request.get('task',{}),request.get('options',{}),audit_only=self.path=='/whole/audit')
+                return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
+            if self.path in ('/contest/parse','/contest/run','/contest/context'):
+                if size>200_000: raise ValueError('Test task exceeds the size limit.')
+                from contest_assistant import handle
+                request=json.loads(raw)
+                with post_lock:
+                    active_projects=dict(projects)
+                result=handle(self.path,request,active_projects)
+                return self.reply(200,json.dumps(result,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             with post_lock:
                 if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
                     from native_eda import import_native
