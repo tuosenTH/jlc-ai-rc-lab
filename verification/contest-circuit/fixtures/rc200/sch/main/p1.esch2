@@ -1,0 +1,36 @@
+{"type": "DOCHEAD"}||{"docType": "SYMBOL", "uuid": "sr"}|
+{"type": "META", "id": "META", "ticket": 1}||{"docType": 2, "title": "Resistor"}|
+{"type": "PART", "id": "A", "ticket": 1}||{}|
+{"type": "PIN", "id": "p1", "ticket": 1}||{"partId": "A", "x": -20, "y": 0}|
+{"type": "ATTR", "id": "n1", "ticket": 1}||{"parentId": "p1", "key": "Pin Number", "value": "1"}|
+{"type": "PIN", "id": "p2", "ticket": 1}||{"partId": "A", "x": 20, "y": 0}|
+{"type": "ATTR", "id": "n2", "ticket": 1}||{"parentId": "p2", "key": "Pin Number", "value": "2"}|
+{"type": "DOCHEAD"}||{"docType": "SYMBOL", "uuid": "sc"}|
+{"type": "META", "id": "META", "ticket": 1}||{"docType": 2, "title": "Capacitor"}|
+{"type": "PART", "id": "A", "ticket": 1}||{}|
+{"type": "PIN", "id": "p1", "ticket": 1}||{"partId": "A", "x": -20, "y": 0}|
+{"type": "ATTR", "id": "n1", "ticket": 1}||{"parentId": "p1", "key": "Pin Number", "value": "1"}|
+{"type": "PIN", "id": "p2", "ticket": 1}||{"partId": "A", "x": 20, "y": 0}|
+{"type": "ATTR", "id": "n2", "ticket": 1}||{"parentId": "p2", "key": "Pin Number", "value": "2"}|
+{"type": "DOCHEAD"}||{"docType": "SCH_PAGE", "uuid": "p1"}|
+{"type": "META", "id": "META", "ticket": 1}||{"title": "rc200"}|
+{"type": "COMPONENT", "id": "R1", "ticket": 1}||{"x": 100, "y": 80, "partId": "A", "rotation": 0, "isMirror": false}|
+{"type": "ATTR", "id": "R1s", "ticket": 1}||{"parentId": "R1", "key": "Symbol", "value": "sr"}|
+{"type": "ATTR", "id": "R1d", "ticket": 1}||{"parentId": "R1", "key": "Designator", "value": "R1"}|
+{"type": "ATTR", "id": "R1v", "ticket": 1}||{"parentId": "R1", "key": "Value", "value": "1k"}|
+{"type": "COMPONENT", "id": "C1", "ticket": 1}||{"x": 160, "y": 40, "partId": "A", "rotation": 90, "isMirror": false}|
+{"type": "ATTR", "id": "C1s", "ticket": 1}||{"parentId": "C1", "key": "Symbol", "value": "sc"}|
+{"type": "ATTR", "id": "C1d", "ticket": 1}||{"parentId": "C1", "key": "Designator", "value": "C1"}|
+{"type": "ATTR", "id": "C1v", "ticket": 1}||{"parentId": "C1", "key": "Value", "value": "200nF"}|
+{"type": "WIRE", "id": "in", "ticket": 1}||{}|
+{"type": "LINE", "id": "ins", "ticket": 1}||{"lineGroup": "in", "startX": 60, "startY": 80, "endX": 80, "endY": 80}|
+{"type": "ATTR", "id": "inn", "ticket": 1}||{"parentId": "in", "key": "NET", "value": "IN"}|
+{"type": "WIRE", "id": "out", "ticket": 1}||{}|
+{"type": "LINE", "id": "outs", "ticket": 1}||{"lineGroup": "out", "startX": 120, "startY": 80, "endX": 160, "endY": 80}|
+{"type": "ATTR", "id": "outn", "ticket": 1}||{"parentId": "out", "key": "NET", "value": "OUT"}|
+{"type": "WIRE", "id": "tap", "ticket": 1}||{}|
+{"type": "LINE", "id": "taps", "ticket": 1}||{"lineGroup": "tap", "startX": 160, "startY": 80, "endX": 160, "endY": 60}|
+{"type": "ATTR", "id": "tapn", "ticket": 1}||{"parentId": "tap", "key": "NET", "value": "OUT"}|
+{"type": "WIRE", "id": "gnd", "ticket": 1}||{}|
+{"type": "LINE", "id": "gnds", "ticket": 1}||{"lineGroup": "gnd", "startX": 160, "startY": 20, "endX": 160, "endY": 0}|
+{"type": "ATTR", "id": "gndn", "ticket": 1}||{"parentId": "gnd", "key": "NET", "value": "GND"}|

@@ -1,0 +1,6243 @@
+{
+ "items": [
+  {
+   "slug": "040a",
+   "title": "四路带宽分档的有源音频分配器",
+   "category": "音频与有源滤波",
+   "count": 40,
+   "description": "同一交流输入经共模偏置后分为四路。每路截止频率和非反相增益不同，适合用多轨波特图比较。",
+   "analyses": [
+    "交流扫频（小信号）",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 输入",
+    "REF 2.5 V 共模",
+    "OUT 低频通道",
+    "MON2 / MON3 / MON4 其余通道"
+   ],
+   "checks": [
+    "低频增益：4.5249 dB（19.953 Hz）",
+    "阻带增益：-32.098 dB（10000 Hz）",
+    "CH1 的运放级标称增益为 2；从 IN 测到 OUT 时还包含输入与并联通道的加载，整机增益略低。"
+   ],
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 100000
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 40,
+    "sheets": 1,
+    "wires": 179,
+    "types": {
+     "R": 24,
+     "C": 10,
+     "D": 2,
+     "U": 4
+    },
+    "points": [
+     {
+      "x": 19.952623149688787,
+      "y": 4.524922770389822,
+      "low": 4,
+      "high": 7
+     },
+     {
+      "x": 9999.999999999915,
+      "y": -32.09765021250574,
+      "low": -50,
+      "high": -20
+     }
+    ],
+    "physicalJoins": 12,
+    "joinedNets": [
+     "AFE",
+     "BUF1",
+     "BUF2",
+     "BUF3",
+     "BUF4",
+     "F1",
+     "F2",
+     "F3",
+     "F4"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 40,
+    "sheet_count": 1,
+    "nets": 22,
+    "wires": 174,
+    "part_kinds": {
+     "C": 10,
+     "D": 2,
+     "R": 24,
+     "U": 4
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 99999.99999999882,
+     "gain_dB_first": 3.5942100068253273,
+     "gain_dB_last": -53.68217086647619,
+     "cutoff_Hz": null
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "040b",
+   "title": "共射双通道的发射极旁路对照台",
+   "category": "分立晶体管与偏置",
+   "count": 40,
+   "description": "两路工作点相同，仅发射极旁路电容不同。并排比较交流增益、频响，以及探针测得的直流支路电流。",
+   "analyses": [
+    "交流扫频（小信号）",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 输入",
+    "OUT 22 µF 旁路输出",
+    "CTRL 100 pF 对照输出",
+    "EA1 / EB1 发射极"
+   ],
+   "checks": [
+    "低频电压增益：17.285 dB（30.2 Hz）",
+    "中频电压增益：24.073 dB（1000 Hz）",
+    "把输出换为 CTRL：100 pF 在音频中近似开路，发射极负反馈应更强。"
+   ],
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 100000
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 40,
+    "sheets": 1,
+    "wires": 156,
+    "types": {
+     "R": 21,
+     "C": 13,
+     "D": 4,
+     "Q": 2
+    },
+    "points": [
+     {
+      "x": 30.199517204020136,
+      "y": 17.284667672827702,
+      "low": -10,
+      "high": 35
+     },
+     {
+      "x": 999.9999999999944,
+      "y": 24.073026763498532,
+      "low": 5,
+      "high": 40
+     }
+    ],
+    "physicalJoins": 10,
+    "joinedNets": [
+     "BASEA",
+     "BASEB",
+     "COLA",
+     "COLB",
+     "EA1",
+     "EB1",
+     "SIGNAL"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 40,
+    "sheet_count": 1,
+    "nets": 19,
+    "wires": 152,
+    "part_kinds": {
+     "C": 13,
+     "D": 4,
+     "Q": 2,
+     "R": 21
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 99999.99999999882,
+     "gain_dB_first": 7.20007028350706,
+     "gain_dB_last": 23.093921754796675,
+     "cutoff_Hz": null
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "050a",
+   "title": "双 T 型 50 / 100 Hz 陷波监测前端",
+   "category": "精密模拟与干扰抑制",
+   "count": 50,
+   "description": "两级缓冲的双 T 网络分别抑制工频和二次谐波；RAW 与 MID 保留旁路和级间观测点，直观看到级联效果。",
+   "analyses": [
+    "交流扫频（小信号）",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 输入",
+    "REF 中点",
+    "RAW 宽带参考",
+    "MID 第一级陷波监测",
+    "OUT 两级串联输出"
+   ],
+   "checks": [
+    "第一陷波点附近：-26.91 dB（50.119 Hz）",
+    "第二陷波点附近：-31.191 dB（100 Hz）",
+    "恢复通带：5.1313 dB（1000 Hz）",
+    "理论陷波频率为 1/(2πRC)。扫频采用对数频点，50 Hz 邻近点不一定落在谷底；不据此推断实物抑制度。"
+   ],
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 10000
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 50,
+    "sheets": 1,
+    "wires": 230,
+    "types": {
+     "R": 26,
+     "C": 16,
+     "D": 2,
+     "U": 6
+    },
+    "points": [
+     {
+      "x": 50.118723362727145,
+      "y": -26.909692814470063,
+      "low": -160,
+      "high": -20
+     },
+     {
+      "x": 99.99999999999969,
+      "y": -31.191276502795816,
+      "low": -180,
+      "high": -26
+     },
+     {
+      "x": 999.9999999999944,
+      "y": 5.131324043416258,
+      "low": 1,
+      "high": 8
+     }
+    ],
+    "physicalJoins": 12,
+    "joinedNets": [
+     "AFE",
+     "BUF0",
+     "BUF1",
+     "FINAL",
+     "MIDBUF",
+     "MIDIN",
+     "RAWIN",
+     "RAWO",
+     "TAP100",
+     "TAP50"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 50,
+    "sheet_count": 1,
+    "nets": 28,
+    "wires": 222,
+    "part_kinds": {
+     "C": 16,
+     "D": 2,
+     "R": 26,
+     "U": 6
+    },
+    "erc_warnings": 0,
+    "sample_count": 301,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 9999.999999999915,
+     "gain_dB_first": 3.732235462437428,
+     "gain_dB_last": 4.626144481232651,
+     "cutoff_Hz": null
+    },
+    "max_baseline_difference": 4.6016301880058563e-11
+   }
+  },
+  {
+   "slug": "050b",
+   "title": "三位闪速量化器与温度计码重构",
+   "category": "数据转换与比较器",
+   "count": 50,
+   "description": "七路同时比较相同的模拟输入；八段电阻串给定等间隔阈值。七根温度计码输出经等权电阻汇流形成可测的阶梯，不含二进制编码器。",
+   "analyses": [
+    "直流传输扫描",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 模拟输入",
+    "TH1 至 TH7 阈值",
+    "Q1O 至 Q7O 温度计码",
+    "OUT 电阻平均后的量化阶梯"
+   ],
+   "checks": [
+    "零码输出：0.099202 V（输入 0 V）",
+    "四个比较器导通：2.8202 V（输入 2.7 V）",
+    "满码输出：4.8609 V（输入 5 V）",
+    "相邻比较阈值应相差 0.625 V；在 2.7 V 只有 Q1O～Q4O 为高。输出级限幅与负载使满量程略小于 5 V。"
+   ],
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 50,
+    "sheets": 1,
+    "wires": 223,
+    "types": {
+     "R": 32,
+     "C": 11,
+     "U": 7
+    },
+    "points": [
+     {
+      "x": 0.0,
+      "y": 0.09920225655089535,
+      "low": 0.05,
+      "high": 0.2
+     },
+     {
+      "x": 2.7000000000000046,
+      "y": 2.820178436232595,
+      "low": 2.5,
+      "high": 3.1
+     },
+     {
+      "x": 5.000000000000037,
+      "y": 4.860910570993871,
+      "low": 4.6,
+      "high": 5
+     }
+    ],
+    "physicalJoins": 17,
+    "joinedNets": [
+     "COUT1",
+     "COUT2",
+     "COUT3",
+     "COUT4",
+     "COUT5",
+     "COUT6",
+     "COUT7",
+     "OUT",
+     "SAMPLE"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 50,
+    "sheet_count": 1,
+    "nets": 27,
+    "wires": 208,
+    "part_kinds": {
+     "C": 11,
+     "R": 32,
+     "U": 7
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 0.0,
+     "axis_last": 5.000000000000037,
+     "voltage_min_last_half": 2.480055903589445,
+     "voltage_max_last_half": 4.860956890405159
+    },
+    "max_baseline_difference": 4.263256414560601e-14
+   }
+  },
+  {
+   "slug": "060a",
+   "title": "桥式传感测量、差动放大与窗口监测",
+   "category": "测量仪表与模拟前端",
+   "count": 60,
+   "description": "完整信号链含有源桥路注入、带保护的双通道采样、三运放差分放大、抗混叠、共模监视及过量程判别。",
+   "analyses": [
+    "直流传输扫描",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 注入约 2.5 V",
+    "BRP / BRN 电桥中点",
+    "OUT 仪表输出",
+    "CMON 共模",
+    "HIGH / LOW 窗口越界"
+   ],
+   "checks": [
+    "低端注入：1.9657 V（输入 2.35 V）",
+    "近似桥平衡：2.4553 V（输入 2.5 V）",
+    "高端注入：2.9449 V（输入 2.65 V）",
+    "IN 向上扫描时 OUT 单调上升；共模监测的变化应远小于差分输出变化。"
+   ],
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 2.35,
+    "dc_stop": 2.65
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 60,
+    "sheets": 1,
+    "wires": 268,
+    "types": {
+     "R": 35,
+     "C": 13,
+     "D": 6,
+     "U": 6
+    },
+    "points": [
+     {
+      "x": 2.35,
+      "y": 1.9657132665123942,
+      "low": 1,
+      "high": 2.4
+     },
+     {
+      "x": 2.5000000000000058,
+      "y": 2.4553198736320914,
+      "low": 2.3,
+      "high": 2.7
+     },
+     {
+      "x": 2.6500000000000115,
+      "y": 2.944926480723356,
+      "low": 2.6,
+      "high": 4
+     }
+    ],
+    "physicalJoins": 16,
+    "joinedNets": [
+     "BRN",
+     "BRP",
+     "CMBUF",
+     "DIFF",
+     "GC",
+     "LP2",
+     "NA",
+     "OUT",
+     "OVER",
+     "PA",
+     "PLUS",
+     "P_SENSE",
+     "UNDER"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 60,
+    "sheet_count": 1,
+    "nets": 30,
+    "wires": 259,
+    "part_kinds": {
+     "C": 13,
+     "D": 6,
+     "R": 35,
+     "U": 6
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 2.35,
+     "axis_last": 2.6500000000000115,
+     "voltage_min_last_half": 2.4553198736605184,
+     "voltage_max_last_half": 2.9449264808370645
+    },
+    "max_baseline_difference": 1.1370904218210853e-10
+   }
+  },
+  {
+   "slug": "060b",
+   "title": "四阈值分级负载与 MOS 低侧驱动",
+   "category": "工业控制与开关接口",
+   "count": 60,
+   "description": "四个带弱正反馈的通道按阈值顺序接通阻性等效负载，包含栅极时间常数、续流钳位和漏极采样。并非真实电机模型。",
+   "analyses": [
+    "直流传输扫描",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 控制电压",
+    "TH1～TH4 四级阈值",
+    "GATE4 栅极",
+    "DRAIN4 漏极",
+    "OUT 第四通道漏压分压"
+   ],
+   "checks": [
+    "关断时回读：2.4859 V（输入 0 V）",
+    "仅前三挡导通：2.4859 V（输入 3.5 V）",
+    "第四挡导通后的残压：0.26348 V（输入 5 V）",
+    "OUT 是漏极电压的一半，负载接通后读数下降；不是栅极命令的同相读数。"
+   ],
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 60,
+    "sheets": 1,
+    "wires": 274,
+    "types": {
+     "R": 35,
+     "C": 13,
+     "U": 4,
+     "M": 4,
+     "D": 4
+    },
+    "points": [
+     {
+      "x": 0.0,
+      "y": 2.4858771057901268,
+      "low": 2.3,
+      "high": 2.51
+     },
+     {
+      "x": 3.500000000000016,
+      "y": 2.4858771057899705,
+      "low": 2.3,
+      "high": 2.51
+     },
+     {
+      "x": 5.000000000000037,
+      "y": 0.26348116428581964,
+      "low": 0,
+      "high": 0.9
+     }
+    ],
+    "physicalJoins": 28,
+    "joinedNets": [
+     "CTRL",
+     "DRAIN1",
+     "DRAIN2",
+     "DRAIN3",
+     "DRAIN4",
+     "GATE1",
+     "GATE2",
+     "GATE3",
+     "GATE4",
+     "SNS1",
+     "SNS2",
+     "SNS3",
+     "SNS4",
+     "SW1",
+     "SW2",
+     "SW3",
+     "SW4"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 60,
+    "sheet_count": 1,
+    "nets": 28,
+    "wires": 270,
+    "part_kinds": {
+     "C": 13,
+     "D": 4,
+     "M": 4,
+     "R": 35,
+     "U": 4
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 0.0,
+     "axis_last": 5.000000000000037,
+     "voltage_min_last_half": 0.26345504995694474,
+     "voltage_max_last_half": 2.4858771057900473
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "070a",
+   "title": "五频带音频电平与包络监测器",
+   "category": "模拟信号处理与检波",
+   "count": 70,
+   "description": "五个带通支路分别放大、半波检波和保持峰值。用示波器同时观察交流通带与慢变包络，并比较保持时间。",
+   "analyses": [
+    "正弦激励与瞬态检波",
+    "电气规则检查",
+    "多点电压与支路电流测量"
+   ],
+   "probes": [
+    "IN 输入",
+    "REF 静态共模",
+    "BP2 检波前信号",
+    "OUT 第二频带包络",
+    "ENV1 / ENV3 / ENV4 / ENV5 其他频带"
+   ],
+   "checks": [
+    "第 11 周期后的包络：3.2993 V（t = 55.001 ms）",
+    "12 周期末的包络：3.3083 V（t = 60.000 ms）",
+    "输入为 200 Hz、0.45 V 峰值、2.5 V 偏置；观察检波输出时应减去 REF，不能当成真有效值或 dBm。"
+   ],
+   "setup": {
+    "analysis": "tran",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "hz": 200,
+    "amplitude": 0.45,
+    "cycles": 12,
+    "wave": "sin"
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "erc": 0,
+    "parts": 70,
+    "sheets": 1,
+    "wires": 294,
+    "types": {
+     "R": 35,
+     "C": 23,
+     "D": 7,
+     "U": 5
+    },
+    "points": [
+     {
+      "x": 0.055001376113804776,
+      "y": 3.2992921446131374,
+      "low": 2.53,
+      "high": 4.4
+     },
+     {
+      "x": 0.06,
+      "y": 3.3082749206083752,
+      "low": 2.53,
+      "high": 4.4
+     }
+    ],
+    "physicalJoins": 16,
+    "joinedNets": [
+     "AFE",
+     "BP1",
+     "BP2",
+     "BP3",
+     "BP4",
+     "BP5",
+     "FIL1",
+     "FIL2",
+     "FIL3",
+     "FIL4",
+     "FIL5",
+     "RF"
+    ]
+   },
+   "layout": "单页标准原理图：功能区按信号链排列，主通路实线连接，电源与部分跨区信号用同名标号。",
+   "edition": "single-sheet",
+   "verification": {
+    "part_count": 70,
+    "sheet_count": 1,
+    "nets": 37,
+    "wires": 278,
+    "part_kinds": {
+     "C": 23,
+     "D": 7,
+     "R": 35,
+     "U": 5
+    },
+    "erc_warnings": 0,
+    "sample_count": 2412,
+    "analysis": "tran",
+    "result": {
+     "axis_first": 0.0,
+     "axis_last": 0.06,
+     "voltage_min_last_half": 3.2325118746087305,
+     "voltage_max_last_half": 3.430195418397303
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "070b",
+   "title": "三位闪速量化器：八电平温度计码与开漏读出",
+   "category": "数据转换",
+   "count": 70,
+   "description": "5 V 电阻串产生七个相差 0.625 V 的门限；同一模拟输入并行比较，各位经独立 MOS 反相读出。",
+   "analyses": [
+    "直流扫描"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND",
+    "电压表：T4 对 GND"
+   ],
+   "checks": [
+    "IN = 2 V：中间位未选通，OUT 应接近 5 V。",
+    "IN = 3 V：中间位选通，OUT 应低于 0.3 V。",
+    "七级基准的第 4 抽头应为 2.500 V。"
+   ],
+   "partKinds": {
+    "R": 38,
+    "D": 2,
+    "C": 15,
+    "U": 8,
+    "M": 7
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "dc",
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "testCases": [
+    {
+     "label": "IN = 2 V：中间位未选通，OUT 应接近 5 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "x": 2,
+     "lo": 4.8,
+     "hi": 5.05
+    },
+    {
+     "label": "IN = 3 V：中间位选通，OUT 应低于 0.3 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "x": 3,
+     "lo": 0,
+     "hi": 0.3
+    },
+    {
+     "label": "七级基准的第 4 抽头应为 2.500 V。",
+     "task": {
+      "input": "IN",
+      "output": "T4",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "x": 2.5,
+     "lo": 2.499,
+     "hi": 2.501
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 1.999999999999995,
+     "value": 4.9999999764529965,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 3.000000000000009,
+     "value": 0.13643995317445473,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "T4",
+     "x": 2.5000000000000018,
+     "value": 2.4999998000000136,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 输入与基准",
+     "x": 48,
+     "y": 122,
+     "width": 1762,
+     "height": 788
+    },
+    {
+     "id": "zone2",
+     "title": "02 比较与读出 · 位 1/2",
+     "x": 48,
+     "y": 1010,
+     "width": 2434,
+     "height": 512
+    },
+    {
+     "id": "zone3",
+     "title": "03 比较与读出 · 位 3/4",
+     "x": 2590,
+     "y": 1010,
+     "width": 2431,
+     "height": 512
+    },
+    {
+     "id": "zone4",
+     "title": "04 比较与读出 · 位 5/6",
+     "x": 48,
+     "y": 1622,
+     "width": 2434,
+     "height": 512
+    },
+    {
+     "id": "zone5",
+     "title": "05 比较与读出 · 位 7",
+     "x": 2590,
+     "y": 1622,
+     "width": 1209,
+     "height": 512
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "CMP1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-207",
+      "routed-208"
+     ]
+    },
+    {
+     "name": "CMP2",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-209",
+      "routed-210"
+     ]
+    },
+    {
+     "name": "CMP3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-211",
+      "routed-212"
+     ]
+    },
+    {
+     "name": "CMP4",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-213",
+      "routed-214"
+     ]
+    },
+    {
+     "name": "CMP5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-215",
+      "routed-216"
+     ]
+    },
+    {
+     "name": "CMP6",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-217",
+      "routed-218"
+     ]
+    },
+    {
+     "name": "CMP7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-219",
+      "routed-220"
+     ]
+    },
+    {
+     "name": "DRAIN1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-221",
+      "routed-222"
+     ]
+    },
+    {
+     "name": "DRAIN2",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-223",
+      "routed-224"
+     ]
+    },
+    {
+     "name": "DRAIN3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-225",
+      "routed-226"
+     ]
+    },
+    {
+     "name": "DRAIN4",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-227",
+      "routed-228"
+     ]
+    },
+    {
+     "name": "DRAIN5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-229",
+      "routed-230"
+     ]
+    },
+    {
+     "name": "DRAIN6",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-231",
+      "routed-232"
+     ]
+    },
+    {
+     "name": "DRAIN7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-233",
+      "routed-234"
+     ]
+    },
+    {
+     "name": "CLAMP",
+     "fromRegion": 1,
+     "toRegion": 1,
+     "wireIds": [
+      "routed-235",
+      "routed-236",
+      "routed-237",
+      "routed-238"
+     ]
+    },
+    {
+     "name": "SENSE",
+     "fromRegion": 2,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-239",
+      "routed-240",
+      "routed-241"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "verification": {
+    "part_count": 70,
+    "sheet_count": 1,
+    "nets": 40,
+    "wires": 241,
+    "part_kinds": {
+     "C": 15,
+     "D": 2,
+     "M": 7,
+     "R": 38,
+     "U": 8
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 0.0,
+     "axis_last": 5.000000000000037,
+     "voltage_min_last_half": 0.1364262533548383,
+     "voltage_max_last_half": 0.4581520672480901
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "080a",
+   "title": "四路有源音频分频与包络监测台",
+   "category": "音频信号处理",
+   "count": 80,
+   "description": "四路缓冲高低通级联，中心频带按倍频分布；每路具交流耦合、二倍增益及独立肖特基峰值保持。输出测第二通带的线性交流电压。",
+   "analyses": [
+    "交流小信号扫频"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND"
+   ],
+   "checks": [
+    "第二通道：10 Hz 交流增益应在 -100 到 -48 dB。",
+    "第二通道：708 Hz 交流增益应在 -2 到 3 dB。",
+    "第二通道：100000 Hz 交流增益应在 -100 到 -52 dB。"
+   ],
+   "partKinds": {
+    "R": 32,
+    "C": 22,
+    "U": 22,
+    "D": 4
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "ac",
+    "start": 10,
+    "stop": 100000.0,
+    "bias": 2.5
+   },
+   "testCases": [
+    {
+     "label": "第二通道：10 Hz 交流增益应在 -100 到 -48 dB。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000.0,
+      "bias": 2.5
+     },
+     "x": 10,
+     "lo": -100,
+     "hi": -48
+    },
+    {
+     "label": "第二通道：708 Hz 交流增益应在 -2 到 3 dB。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000.0,
+      "bias": 2.5
+     },
+     "x": 708,
+     "lo": -2,
+     "hi": 3
+    },
+    {
+     "label": "第二通道：100000 Hz 交流增益应在 -100 到 -52 dB。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000.0,
+      "bias": 2.5
+     },
+     "x": 100000.0,
+     "lo": -100,
+     "hi": -52
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 10.0,
+     "value": -58.524684810636664,
+     "unit": "dB"
+    },
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 707.9457843841341,
+     "value": 1.0034257959644652,
+     "unit": "dB"
+    },
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 99999.99999999882,
+     "value": -70.60080216298911,
+     "unit": "dB"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 偏置及输入",
+     "x": 48,
+     "y": 122,
+     "width": 1876,
+     "height": 367
+    },
+    {
+     "id": "zone2",
+     "title": "02 分频通道 1",
+     "x": 48,
+     "y": 589,
+     "width": 2366,
+     "height": 734
+    },
+    {
+     "id": "zone3",
+     "title": "03 分频通道 2",
+     "x": 2522,
+     "y": 589,
+     "width": 2366,
+     "height": 734
+    },
+    {
+     "id": "zone4",
+     "title": "04 分频通道 3",
+     "x": 48,
+     "y": 1423,
+     "width": 2366,
+     "height": 734
+    },
+    {
+     "id": "zone5",
+     "title": "05 分频通道 4",
+     "x": 2522,
+     "y": 1423,
+     "width": 2366,
+     "height": 734
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "FAN",
+     "fromRegion": 1,
+     "toRegion": 1,
+     "wireIds": [
+      "routed-315",
+      "routed-316"
+     ]
+    },
+    {
+     "name": "OUT",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-317",
+      "routed-318"
+     ]
+    },
+    {
+     "name": "LBUF1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-319",
+      "routed-320"
+     ]
+    },
+    {
+     "name": "LBUF2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-321",
+      "routed-322"
+     ]
+    },
+    {
+     "name": "LBUF3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-323",
+      "routed-324"
+     ]
+    },
+    {
+     "name": "LBUF4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-325",
+      "routed-326"
+     ]
+    },
+    {
+     "name": "BAND1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-327",
+      "routed-328"
+     ]
+    },
+    {
+     "name": "BAND3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-329",
+      "routed-330"
+     ]
+    },
+    {
+     "name": "BAND4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-331",
+      "routed-332"
+     ]
+    },
+    {
+     "name": "GAIN1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-333",
+      "routed-334"
+     ]
+    },
+    {
+     "name": "GAIN2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-335",
+      "routed-336"
+     ]
+    },
+    {
+     "name": "GAIN3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-337",
+      "routed-338"
+     ]
+    },
+    {
+     "name": "GAIN4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-339",
+      "routed-340"
+     ]
+    },
+    {
+     "name": "HB2_1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-341",
+      "routed-342"
+     ]
+    },
+    {
+     "name": "HB2_2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-343",
+      "routed-344"
+     ]
+    },
+    {
+     "name": "HB2_3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-345",
+      "routed-346"
+     ]
+    },
+    {
+     "name": "HB2_4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-347",
+      "routed-348"
+     ]
+    },
+    {
+     "name": "HBUF1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-349",
+      "routed-350"
+     ]
+    },
+    {
+     "name": "HBUF2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-351",
+      "routed-352"
+     ]
+    },
+    {
+     "name": "HBUF3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-353",
+      "routed-354"
+     ]
+    },
+    {
+     "name": "HBUF4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-355",
+      "routed-356"
+     ]
+    },
+    {
+     "name": "LP1_1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-357",
+      "routed-358",
+      "routed-359"
+     ]
+    },
+    {
+     "name": "LP1_2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-360",
+      "routed-361",
+      "routed-362"
+     ]
+    },
+    {
+     "name": "LP1_3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-363",
+      "routed-364",
+      "routed-365"
+     ]
+    },
+    {
+     "name": "LP1_4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-366",
+      "routed-367",
+      "routed-368"
+     ]
+    },
+    {
+     "name": "LP2_1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-369",
+      "routed-370",
+      "routed-371"
+     ]
+    },
+    {
+     "name": "LP2_2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-372",
+      "routed-373",
+      "routed-374"
+     ]
+    },
+    {
+     "name": "LP2_3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-375",
+      "routed-376",
+      "routed-377"
+     ]
+    },
+    {
+     "name": "LP2_4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-378",
+      "routed-379",
+      "routed-380"
+     ]
+    },
+    {
+     "name": "HP1_1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-381",
+      "routed-382",
+      "routed-383"
+     ]
+    },
+    {
+     "name": "HP1_2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-384",
+      "routed-385",
+      "routed-386"
+     ]
+    },
+    {
+     "name": "HP1_3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-387",
+      "routed-388",
+      "routed-389"
+     ]
+    },
+    {
+     "name": "HP1_4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-390",
+      "routed-391",
+      "routed-392"
+     ]
+    },
+    {
+     "name": "INPUT_AC",
+     "fromRegion": 1,
+     "toRegion": 1,
+     "wireIds": [
+      "routed-393",
+      "routed-394",
+      "routed-395"
+     ]
+    },
+    {
+     "name": "BUS",
+     "fromRegion": 2,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-396",
+      "routed-397",
+      "routed-398"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 100000.0
+   },
+   "verification": {
+    "part_count": 80,
+    "sheet_count": 1,
+    "nets": 52,
+    "wires": 398,
+    "part_kinds": {
+     "C": 22,
+     "D": 4,
+     "R": 32,
+     "U": 22
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 99999.99999999882,
+     "gain_dB_first": -58.524684810636664,
+     "gain_dB_last": -70.60080216298911,
+     "cutoff_Hz": null
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "080b",
+   "title": "八位 R–2R 加权 DAC 与去毛刺缓冲",
+   "category": "数模转换",
+   "count": 80,
+   "description": "八位互补驱动的 R–2R 电压梯：固定低七位 0101010，IN 切换最高位，在 0xAA 与 0x2A 两个码字间验证转换。",
+   "analyses": [
+    "直流扫描"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND"
+   ],
+   "checks": [
+    "IN = 0 V 时，加载 DAC 输出应为 3.24–3.34 V。",
+    "IN = 5 V 时，加载 DAC 输出应为 0.83–0.95 V。"
+   ],
+   "partKinds": {
+    "R": 52,
+    "C": 10,
+    "M": 8,
+    "U": 10
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "dc",
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "testCases": [
+    {
+     "label": "IN = 0 V 时，加载 DAC 输出应为 3.24–3.34 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "x": 0,
+     "lo": 3.24,
+     "hi": 3.34
+    },
+    {
+     "label": "IN = 5 V 时，加载 DAC 输出应为 0.83–0.95 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "x": 5,
+     "lo": 0.83,
+     "hi": 0.95
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 0.0,
+     "value": 3.2864590527917366,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 5.000000000000037,
+     "value": 0.8877060967165578,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 逻辑基准与位控制",
+     "x": 48,
+     "y": 122,
+     "width": 472,
+     "height": 347
+    },
+    {
+     "id": "zone2",
+     "title": "02 位驱动 0/1",
+     "x": 48,
+     "y": 569,
+     "width": 2296,
+     "height": 512
+    },
+    {
+     "id": "zone3",
+     "title": "03 位驱动 2/3",
+     "x": 2452,
+     "y": 569,
+     "width": 2296,
+     "height": 512
+    },
+    {
+     "id": "zone4",
+     "title": "04 位驱动 4/5",
+     "x": 48,
+     "y": 1181,
+     "width": 2296,
+     "height": 512
+    },
+    {
+     "id": "zone5",
+     "title": "05 位驱动 6/7",
+     "x": 2452,
+     "y": 1181,
+     "width": 2314,
+     "height": 512
+    },
+    {
+     "id": "zone6",
+     "title": "06 电阻梯与模拟输出",
+     "x": 48,
+     "y": 1793,
+     "width": 2237,
+     "height": 808
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "N0",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-240",
+      "routed-241"
+     ]
+    },
+    {
+     "name": "N1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-242",
+      "routed-243"
+     ]
+    },
+    {
+     "name": "N2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-244",
+      "routed-245"
+     ]
+    },
+    {
+     "name": "N3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-246",
+      "routed-247"
+     ]
+    },
+    {
+     "name": "N4",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-248",
+      "routed-249"
+     ]
+    },
+    {
+     "name": "N5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-250",
+      "routed-251"
+     ]
+    },
+    {
+     "name": "N6",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-252",
+      "routed-253"
+     ]
+    },
+    {
+     "name": "N7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-254",
+      "routed-255"
+     ]
+    },
+    {
+     "name": "OUT",
+     "fromRegion": 6,
+     "toRegion": 6,
+     "wireIds": [
+      "routed-256",
+      "routed-257"
+     ]
+    },
+    {
+     "name": "DGF",
+     "fromRegion": 6,
+     "toRegion": 6,
+     "wireIds": [
+      "routed-258",
+      "routed-259",
+      "routed-260"
+     ]
+    },
+    {
+     "name": "G0",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-261",
+      "routed-262",
+      "routed-263"
+     ]
+    },
+    {
+     "name": "G1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-264",
+      "routed-265",
+      "routed-266"
+     ]
+    },
+    {
+     "name": "G2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-267",
+      "routed-268",
+      "routed-269"
+     ]
+    },
+    {
+     "name": "G3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-270",
+      "routed-271",
+      "routed-272"
+     ]
+    },
+    {
+     "name": "G4",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-273",
+      "routed-274",
+      "routed-275"
+     ]
+    },
+    {
+     "name": "G5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-276",
+      "routed-277",
+      "routed-278"
+     ]
+    },
+    {
+     "name": "G6",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-279",
+      "routed-280",
+      "routed-281"
+     ]
+    },
+    {
+     "name": "G7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-282",
+      "routed-283",
+      "routed-284"
+     ]
+    },
+    {
+     "name": "BIT4",
+     "fromRegion": 4,
+     "toRegion": 6,
+     "wireIds": [
+      "routed-285",
+      "routed-286"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 0,
+    "dc_stop": 5
+   },
+   "verification": {
+    "part_count": 80,
+    "sheet_count": 1,
+    "nets": 47,
+    "wires": 286,
+    "part_kinds": {
+     "C": 10,
+     "M": 8,
+     "R": 52,
+     "U": 10
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 0.0,
+     "axis_last": 5.000000000000037,
+     "voltage_min_last_half": 0.8877060967165578,
+     "voltage_max_last_half": 0.8877060967165578
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "090a",
+   "title": "三桥应变采集、差分放大与平均读出",
+   "category": "桥式传感器仪表",
+   "count": 90,
+   "description": "三套 350 Ω 系列电桥以同一 IN 激励，分别配置正偏、负偏和零偏；各路经差分放大和独立越限比较，OUT 给出三路经缓冲的均值。",
+   "analyses": [
+    "直流扫描"
+   ],
+   "probes": [
+    "电压表：CH1 对 GND",
+    "电压表：CH2 对 GND",
+    "电压表：CH3 对 GND",
+    "电压表：OUT 对 GND"
+   ],
+   "checks": [
+    "IN = 4 V：CH1 应在 2.66–2.72 V。",
+    "IN = 4 V：CH2 应在 2.28–2.33 V。",
+    "IN = 4 V：CH3 应在 2.49–2.51 V。",
+    "IN = 4 V：OUT 应在 2.48–2.51 V。"
+   ],
+   "partKinds": {
+    "R": 52,
+    "C": 16,
+    "U": 19,
+    "M": 3
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "CH1",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "dc",
+    "dc_start": 1,
+    "dc_stop": 4
+   },
+   "testCases": [
+    {
+     "label": "IN = 4 V：CH1 应在 2.66–2.72 V。",
+     "task": {
+      "input": "IN",
+      "output": "CH1",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 1,
+      "dc_stop": 4
+     },
+     "x": 4,
+     "lo": 2.66,
+     "hi": 2.72
+    },
+    {
+     "label": "IN = 4 V：CH2 应在 2.28–2.33 V。",
+     "task": {
+      "input": "IN",
+      "output": "CH2",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 1,
+      "dc_stop": 4
+     },
+     "x": 4,
+     "lo": 2.28,
+     "hi": 2.33
+    },
+    {
+     "label": "IN = 4 V：CH3 应在 2.49–2.51 V。",
+     "task": {
+      "input": "IN",
+      "output": "CH3",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 1,
+      "dc_stop": 4
+     },
+     "x": 4,
+     "lo": 2.49,
+     "hi": 2.51
+    },
+    {
+     "label": "IN = 4 V：OUT 应在 2.48–2.51 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 1,
+      "dc_stop": 4
+     },
+     "x": 4,
+     "lo": 2.48,
+     "hi": 2.51
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "dc",
+     "node": "CH1",
+     "x": 3.999999999999966,
+     "value": 2.694004424695912,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "CH2",
+     "x": 3.999999999999966,
+     "value": 2.3014197184826224,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "CH3",
+     "x": 3.999999999999966,
+     "value": 2.499674995121823,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 3.999999999999966,
+     "value": 2.494138741154106,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 电桥激励与参考",
+     "x": 48,
+     "y": 122,
+     "width": 1159,
+     "height": 367
+    },
+    {
+     "id": "zone2",
+     "title": "02 桥 1 · 357 Ω",
+     "x": 48,
+     "y": 589,
+     "width": 2220,
+     "height": 1206
+    },
+    {
+     "id": "zone3",
+     "title": "03 桥 2 · 343 Ω",
+     "x": 2376,
+     "y": 589,
+     "width": 2220,
+     "height": 1206
+    },
+    {
+     "id": "zone4",
+     "title": "04 桥 3 · 350 Ω",
+     "x": 48,
+     "y": 1895,
+     "width": 2220,
+     "height": 1206
+    },
+    {
+     "id": "zone5",
+     "title": "05 三路平均与终端",
+     "x": 48,
+     "y": 3201,
+     "width": 2521,
+     "height": 407
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "CH1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-308",
+      "routed-309"
+     ]
+    },
+    {
+     "name": "CH2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-310",
+      "routed-311"
+     ]
+    },
+    {
+     "name": "CH3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-312",
+      "routed-313"
+     ]
+    },
+    {
+     "name": "AVG",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-314",
+      "routed-315"
+     ]
+    },
+    {
+     "name": "MIX",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-316",
+      "routed-317"
+     ]
+    },
+    {
+     "name": "AMP1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-318",
+      "routed-319"
+     ]
+    },
+    {
+     "name": "AMP2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-320",
+      "routed-321"
+     ]
+    },
+    {
+     "name": "AMP3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-322",
+      "routed-323"
+     ]
+    },
+    {
+     "name": "AVG2",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-324",
+      "routed-325"
+     ]
+    },
+    {
+     "name": "FILTER1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-326",
+      "routed-327",
+      "routed-328"
+     ]
+    },
+    {
+     "name": "FILTER2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-329",
+      "routed-330",
+      "routed-331"
+     ]
+    },
+    {
+     "name": "FILTER3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-332",
+      "routed-333",
+      "routed-334"
+     ]
+    },
+    {
+     "name": "PRE",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-335",
+      "routed-336",
+      "routed-337"
+     ]
+    },
+    {
+     "name": "POS1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-338",
+      "routed-339"
+     ]
+    },
+    {
+     "name": "POS2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-340",
+      "routed-341"
+     ]
+    },
+    {
+     "name": "POS3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-342",
+      "routed-343"
+     ]
+    },
+    {
+     "name": "EXC",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-344",
+      "routed-345",
+      "routed-346",
+      "routed-347",
+      "routed-348"
+     ]
+    },
+    {
+     "name": "LF3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-349",
+      "routed-350",
+      "routed-351",
+      "routed-352"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "CH1",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 1,
+    "dc_stop": 4
+   },
+   "verification": {
+    "part_count": 90,
+    "sheet_count": 1,
+    "nets": 54,
+    "wires": 352,
+    "part_kinds": {
+     "C": 16,
+     "M": 3,
+     "R": 52,
+     "U": 19
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 1.0,
+     "axis_last": 3.999999999999966,
+     "voltage_min_last_half": 2.6211308651795977,
+     "voltage_max_last_half": 2.694004424695912
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "090b",
+   "title": "分布式 RC 互连：三种离散化与阈值接收",
+   "category": "互连完整性",
+   "count": 90,
+   "description": "用 5、10、15 段 RC 近似同一条 1.5 kΩ / 15 nF 分布参数互连；并排比较传播衰减、边沿展宽和末端阈值检测。只建模 RC 扩散，不含电感反射。",
+   "analyses": [
+    "交流小信号扫频",
+    "瞬态分析"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND"
+   ],
+   "checks": [
+    "15 段线末端：10 Hz 增益在 -0.17 至 -0.1 dB。",
+    "15 段线末端：100000 Hz 增益在 -40 至 -11 dB。",
+    "静态高平台（1 kHz 脉冲的 0.4 ms）：OUT 应收敛至约 3.45 V。"
+   ],
+   "partKinds": {
+    "R": 48,
+    "C": 34,
+    "U": 5,
+    "M": 3
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "ac",
+    "bias": 2.5,
+    "start": 10,
+    "stop": 100000.0
+   },
+   "testCases": [
+    {
+     "label": "15 段线末端：10 Hz 增益在 -0.17 至 -0.1 dB。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "bias": 2.5,
+      "start": 10,
+      "stop": 100000.0
+     },
+     "x": 10,
+     "lo": -0.17,
+     "hi": -0.1
+    },
+    {
+     "label": "15 段线末端：100000 Hz 增益在 -40 至 -11 dB。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "bias": 2.5,
+      "start": 10,
+      "stop": 100000.0
+     },
+     "x": 100000.0,
+     "lo": -40,
+     "hi": -11
+    },
+    {
+     "label": "静态高平台（1 kHz 脉冲的 0.4 ms）：OUT 应收敛至约 3.45 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "tran",
+      "bias": 2.5,
+      "amplitude": 1,
+      "hz": 1000,
+      "wave": "pulse",
+      "cycles": 2
+     },
+     "x": 0.0004,
+     "lo": 3.38,
+     "hi": 3.5
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 10.0,
+     "value": -0.12940938803060525,
+     "unit": "dB"
+    },
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 99999.99999999882,
+     "value": -17.923280020977984,
+     "unit": "dB"
+    },
+    {
+     "analysis": "tran",
+     "node": "OUT",
+     "x": 0.00039937965557098877,
+     "value": 3.448241335698276,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 驱动与门限基准",
+     "x": 48,
+     "y": 122,
+     "width": 1490,
+     "height": 367
+    },
+    {
+     "id": "zone2",
+     "title": "02 ｜ 5 段 RC 互连",
+     "x": 48,
+     "y": 589,
+     "width": 2333,
+     "height": 819
+    },
+    {
+     "id": "zone3",
+     "title": "03 ｜ 10 段 RC 互连",
+     "x": 2489,
+     "y": 589,
+     "width": 2478,
+     "height": 819
+    },
+    {
+     "id": "zone4",
+     "title": "04 ｜ 15 段 RC 互连",
+     "x": 48,
+     "y": 1508,
+     "width": 2478,
+     "height": 1126
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "OUT",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-245",
+      "routed-246",
+      "routed-247"
+     ]
+    },
+    {
+     "name": "END1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-248",
+      "routed-249",
+      "routed-250"
+     ]
+    },
+    {
+     "name": "P2_5",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-251",
+      "routed-252",
+      "routed-253"
+     ]
+    },
+    {
+     "name": "P3_5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-254",
+      "routed-255",
+      "routed-256"
+     ]
+    },
+    {
+     "name": "FILTIN",
+     "fromRegion": 1,
+     "toRegion": 1,
+     "wireIds": [
+      "routed-257",
+      "routed-258"
+     ]
+    },
+    {
+     "name": "RX1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-259",
+      "routed-260"
+     ]
+    },
+    {
+     "name": "RX2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-261",
+      "routed-262"
+     ]
+    },
+    {
+     "name": "RX3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-263",
+      "routed-264"
+     ]
+    },
+    {
+     "name": "OC2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-265",
+      "routed-266"
+     ]
+    },
+    {
+     "name": "END2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-267",
+      "routed-268"
+     ]
+    },
+    {
+     "name": "BUS",
+     "fromRegion": 2,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-269",
+      "routed-270",
+      "routed-271"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 100000.0
+   },
+   "verification": {
+    "part_count": 90,
+    "sheet_count": 1,
+    "nets": 49,
+    "wires": 271,
+    "part_kinds": {
+     "C": 34,
+     "M": 3,
+     "R": 48,
+     "U": 5
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 99999.99999999882,
+     "gain_dB_first": -0.12940938803060525,
+     "gain_dB_last": -17.923280020977984,
+     "cutoff_Hz": 16317.420216837572
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "100a",
+   "title": "八折点模拟压缩器与分支导通监测",
+   "category": "非线性模拟计算",
+   "count": 100,
+   "description": "八个缓冲基准和肖特基分流臂依电压依次启用，形成连续的分段压缩曲线；每路设匹配电阻差分监测器，能交叉核对支路电流与输出斜率。",
+   "analyses": [
+    "直流扫描"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND",
+    "电压表：MON1 对 GND"
+   ],
+   "checks": [
+    "IN = 0.2 V：压缩输出应在 0.18–0.24 V。",
+    "IN = 1 V：压缩输出应在 0.9–1.04 V。",
+    "IN = 4.8 V：压缩输出应在 3.1–3.9 V。",
+    "IN = 4.8 V：最低折点 MON1 应高于 3.1 V。"
+   ],
+   "partKinds": {
+    "R": 62,
+    "C": 10,
+    "U": 18,
+    "D": 10
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "dc",
+    "dc_start": 0.2,
+    "dc_stop": 4.8
+   },
+   "testCases": [
+    {
+     "label": "IN = 0.2 V：压缩输出应在 0.18–0.24 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0.2,
+      "dc_stop": 4.8
+     },
+     "x": 0.2,
+     "lo": 0.18,
+     "hi": 0.24
+    },
+    {
+     "label": "IN = 1 V：压缩输出应在 0.9–1.04 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0.2,
+      "dc_stop": 4.8
+     },
+     "x": 1,
+     "lo": 0.9,
+     "hi": 1.04
+    },
+    {
+     "label": "IN = 4.8 V：压缩输出应在 3.1–3.9 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0.2,
+      "dc_stop": 4.8
+     },
+     "x": 4.8,
+     "lo": 3.1,
+     "hi": 3.9
+    },
+    {
+     "label": "IN = 4.8 V：最低折点 MON1 应高于 3.1 V。",
+     "task": {
+      "input": "IN",
+      "output": "MON1",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0.2,
+      "dc_stop": 4.8
+     },
+     "x": 4.8,
+     "lo": 3.1,
+     "hi": 4.1
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 0.2,
+     "value": 0.21473459595318856,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 1.0049999999999983,
+     "value": 0.9455177223048031,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 4.799999999999966,
+     "value": 3.272203359931001,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "MON1",
+     "x": 4.799999999999966,
+     "value": 3.4162272407765326,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 分段参考与受保护输入",
+     "x": 48,
+     "y": 122,
+     "width": 2416,
+     "height": 808
+    },
+    {
+     "id": "zone2",
+     "title": "02 ｜ 折线臂 1/2",
+     "x": 48,
+     "y": 1030,
+     "width": 2534,
+     "height": 774
+    },
+    {
+     "id": "zone3",
+     "title": "03 ｜ 折线臂 3/4",
+     "x": 48,
+     "y": 1904,
+     "width": 2534,
+     "height": 774
+    },
+    {
+     "id": "zone4",
+     "title": "04 ｜ 折线臂 5/6",
+     "x": 48,
+     "y": 2778,
+     "width": 2534,
+     "height": 774
+    },
+    {
+     "id": "zone5",
+     "title": "05 ｜ 折线臂 7/8",
+     "x": 48,
+     "y": 3652,
+     "width": 2534,
+     "height": 774
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "OUT",
+     "fromRegion": 1,
+     "toRegion": 1,
+     "wireIds": [
+      "routed-314",
+      "routed-315"
+     ]
+    },
+    {
+     "name": "DETECT1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-316",
+      "routed-317"
+     ]
+    },
+    {
+     "name": "DETECT2",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-318",
+      "routed-319"
+     ]
+    },
+    {
+     "name": "DETECT3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-320",
+      "routed-321"
+     ]
+    },
+    {
+     "name": "DETECT4",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-322",
+      "routed-323"
+     ]
+    },
+    {
+     "name": "DETECT5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-324",
+      "routed-325"
+     ]
+    },
+    {
+     "name": "DETECT6",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-326",
+      "routed-327"
+     ]
+    },
+    {
+     "name": "DETECT7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-328",
+      "routed-329"
+     ]
+    },
+    {
+     "name": "DETECT8",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-330",
+      "routed-331"
+     ]
+    },
+    {
+     "name": "POS1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-332",
+      "routed-333"
+     ]
+    },
+    {
+     "name": "POS2",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-334",
+      "routed-335"
+     ]
+    },
+    {
+     "name": "POS3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-336",
+      "routed-337"
+     ]
+    },
+    {
+     "name": "POS4",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-338",
+      "routed-339"
+     ]
+    },
+    {
+     "name": "POS5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-340",
+      "routed-341"
+     ]
+    },
+    {
+     "name": "POS6",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-342",
+      "routed-343"
+     ]
+    },
+    {
+     "name": "POS7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-344",
+      "routed-345"
+     ]
+    },
+    {
+     "name": "POS8",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-346",
+      "routed-347"
+     ]
+    },
+    {
+     "name": "TBUF1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-348",
+      "routed-349"
+     ]
+    },
+    {
+     "name": "TBUF3",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-350",
+      "routed-351"
+     ]
+    },
+    {
+     "name": "TBUF5",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-352",
+      "routed-353"
+     ]
+    },
+    {
+     "name": "TBUF7",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-354",
+      "routed-355"
+     ]
+    },
+    {
+     "name": "SUM",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-356",
+      "routed-357",
+      "routed-358",
+      "routed-359",
+      "routed-360"
+     ]
+    },
+    {
+     "name": "TBUF2",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-361",
+      "routed-362"
+     ]
+    },
+    {
+     "name": "TBUF4",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-363",
+      "routed-364"
+     ]
+    },
+    {
+     "name": "TBUF6",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-365",
+      "routed-366"
+     ]
+    },
+    {
+     "name": "TBUF8",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-367",
+      "routed-368"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "dc",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 0,
+    "supply_V": 5,
+    "dc_start": 0.2,
+    "dc_stop": 4.8
+   },
+   "verification": {
+    "part_count": 100,
+    "sheet_count": 1,
+    "nets": 63,
+    "wires": 368,
+    "part_kinds": {
+     "C": 10,
+     "D": 10,
+     "R": 62,
+     "U": 18
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "dc",
+    "result": {
+     "axis_first": 0.2,
+     "axis_last": 4.799999999999966,
+     "voltage_min_last_half": 1.9904121894208804,
+     "voltage_max_last_half": 3.272203359931001
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "100b",
+   "title": "互补 BJT 甲乙类线路驱动与四组负载",
+   "category": "晶体管输出级",
+   "count": 100,
+   "description": "四个具有基极限流、双二极管偏置及射极均流的互补输出级，并接同一参考输入。比较负载、输出耦合频响、射极支路电流和高电平越限。",
+   "analyses": [
+    "交流小信号扫频",
+    "直流扫描"
+   ],
+   "probes": [
+    "电压表：OUT 对 GND",
+    "电压表：PP2 对 GND",
+    "电压表：CLIP2 对 GND"
+   ],
+   "checks": [
+    "1 kHz 单端加载：1 kΩ 端电压增益略小于 1。",
+    "静态工作点：PP2 应在 2.35–2.65 V。",
+    "静态工作点：OUT 应在 -0.01–0.01 V。",
+    "静态工作点：CLIP2 应在 0.09–0.11 V。"
+   ],
+   "partKinds": {
+    "R": 51,
+    "C": 22,
+    "U": 9,
+    "D": 10,
+    "Q": 8
+   },
+   "pages": 1,
+   "task": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "analysis": "ac",
+    "start": 10,
+    "stop": 100000,
+    "bias": 2.5
+   },
+   "testCases": [
+    {
+     "label": "1 kHz 单端加载：1 kΩ 端电压增益略小于 1。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000,
+      "bias": 2.5
+     },
+     "x": 1000.0,
+     "lo": -2,
+     "hi": -0.05
+    },
+    {
+     "label": "静态工作点：PP2 应在 2.35–2.65 V。",
+     "task": {
+      "input": "IN",
+      "output": "PP2",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 2,
+      "dc_stop": 3
+     },
+     "x": 2.5,
+     "lo": 2.35,
+     "hi": 2.65
+    },
+    {
+     "label": "静态工作点：OUT 应在 -0.01–0.01 V。",
+     "task": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 2,
+      "dc_stop": 3
+     },
+     "x": 2.5,
+     "lo": -0.01,
+     "hi": 0.01
+    },
+    {
+     "label": "静态工作点：CLIP2 应在 0.09–0.11 V。",
+     "task": {
+      "input": "IN",
+      "output": "CLIP2",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 2,
+      "dc_stop": 3
+     },
+     "x": 2.5,
+     "lo": 0.09,
+     "hi": 0.11
+    }
+   ],
+   "measurements": [
+    {
+     "analysis": "ac",
+     "node": "OUT",
+     "x": 999.9999999999944,
+     "value": -1.209693223882246,
+     "unit": "dB"
+    },
+    {
+     "analysis": "dc",
+     "node": "PP2",
+     "x": 2.4999999999999893,
+     "value": 2.5111169803060833,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "OUT",
+     "x": 2.4999999999999893,
+     "value": 0.0,
+     "unit": "V"
+    },
+    {
+     "analysis": "dc",
+     "node": "CLIP2",
+     "x": 2.4999999999999893,
+     "value": 0.09999999999999999,
+     "unit": "V"
+    }
+   ],
+   "regions": [
+    {
+     "id": "zone1",
+     "title": "01 输入与共用中点",
+     "x": 48,
+     "y": 122,
+     "width": 1308,
+     "height": 481
+    },
+    {
+     "id": "zone2",
+     "title": "02 ｜ 100 Ω 线路负载",
+     "x": 48,
+     "y": 703,
+     "width": 2186,
+     "height": 819
+    },
+    {
+     "id": "zone3",
+     "title": "03 ｜ 1k Ω 线路负载",
+     "x": 2342,
+     "y": 703,
+     "width": 2186,
+     "height": 819
+    },
+    {
+     "id": "zone4",
+     "title": "04 ｜ 10k Ω 线路负载",
+     "x": 48,
+     "y": 1622,
+     "width": 2186,
+     "height": 819
+    },
+    {
+     "id": "zone5",
+     "title": "05 ｜ 47k Ω 线路负载",
+     "x": 2342,
+     "y": 1622,
+     "width": 2186,
+     "height": 819
+    }
+   ],
+   "directRoutes": [
+    {
+     "name": "LV1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-263",
+      "routed-264",
+      "routed-265"
+     ]
+    },
+    {
+     "name": "LV2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-266",
+      "routed-267",
+      "routed-268"
+     ]
+    },
+    {
+     "name": "LV3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-269",
+      "routed-270",
+      "routed-271"
+     ]
+    },
+    {
+     "name": "LV4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-272",
+      "routed-273",
+      "routed-274"
+     ]
+    },
+    {
+     "name": "PP1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-275",
+      "routed-276",
+      "routed-277",
+      "routed-278",
+      "routed-279"
+     ]
+    },
+    {
+     "name": "PP2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-280",
+      "routed-281",
+      "routed-282",
+      "routed-283",
+      "routed-284",
+      "routed-285"
+     ]
+    },
+    {
+     "name": "PP3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-286",
+      "routed-287",
+      "routed-288",
+      "routed-289",
+      "routed-290"
+     ]
+    },
+    {
+     "name": "TH1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-291",
+      "routed-292",
+      "routed-293",
+      "routed-294"
+     ]
+    },
+    {
+     "name": "BN1",
+     "fromRegion": 2,
+     "toRegion": 2,
+     "wireIds": [
+      "routed-295",
+      "routed-296"
+     ]
+    },
+    {
+     "name": "BN2",
+     "fromRegion": 3,
+     "toRegion": 3,
+     "wireIds": [
+      "routed-297",
+      "routed-298"
+     ]
+    },
+    {
+     "name": "BN3",
+     "fromRegion": 4,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-299",
+      "routed-300"
+     ]
+    },
+    {
+     "name": "BN4",
+     "fromRegion": 5,
+     "toRegion": 5,
+     "wireIds": [
+      "routed-301",
+      "routed-302"
+     ]
+    },
+    {
+     "name": "ACIN",
+     "fromRegion": 2,
+     "toRegion": 4,
+     "wireIds": [
+      "routed-303",
+      "routed-304",
+      "routed-305"
+     ]
+    }
+   ],
+   "edition": "single-sheet",
+   "setup": {
+    "analysis": "ac",
+    "input": "IN",
+    "output": "OUT",
+    "ground": "GND",
+    "supply": "VCC",
+    "bias": 2.5,
+    "supply_V": 5,
+    "start": 10,
+    "stop": 100000
+   },
+   "verification": {
+    "part_count": 100,
+    "sheet_count": 1,
+    "nets": 62,
+    "wires": 305,
+    "part_kinds": {
+     "C": 22,
+     "D": 10,
+     "Q": 8,
+     "R": 51,
+     "U": 9
+    },
+    "erc_warnings": 0,
+    "sample_count": 401,
+    "analysis": "ac",
+    "result": {
+     "frequency_Hz_first": 10.0,
+     "frequency_Hz_last": 99999.99999999882,
+     "gain_dB_first": -2.8356763696397325,
+     "gain_dB_last": -8.648396810057502,
+     "cutoff_Hz": null
+    },
+    "max_baseline_difference": 0.0
+   }
+  },
+  {
+   "slug": "afe100",
+   "title": "台架扫频接收前端",
+   "category": "复杂多支路模拟前端",
+   "count": 100,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 120.0,
+    "stop": 12000.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 100,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-100",
+    "title": "台架扫频接收前端",
+    "parts": 100,
+    "pages": 1,
+    "blocks": 32,
+    "lanes": 7,
+    "kinds": "C/D/M/R/U",
+    "nets": 47,
+    "pads": 229,
+    "tracks": 463,
+    "vias": 281,
+    "KiCad_IPC_matching_pads": 229,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 13,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 3.7238012298709097e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.1507908523194475,
+    "MON_DC_min_V": 1.9891877007502263,
+    "MON_DC_max_V": 2.222967912870588,
+    "seconds": 1.04,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe110",
+   "title": "便携温度记录仪调理板",
+   "category": "复杂多支路模拟前端",
+   "count": 110,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 0.6,
+    "stop": 60.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 110,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-110",
+    "title": "便携温度记录仪调理板",
+    "parts": 110,
+    "pages": 1,
+    "blocks": 40,
+    "lanes": 9,
+    "kinds": "C/D/Q/R/U",
+    "nets": 54,
+    "pads": 258,
+    "tracks": 520,
+    "vias": 316,
+    "KiCad_IPC_matching_pads": 258,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 15,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.710277376051325e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.19914084484239553,
+    "MON_DC_min_V": 2.4119752307939297,
+    "MON_DC_max_V": 2.9240956075559885,
+    "seconds": 1.07,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe120",
+   "title": "声学频带均衡与分流",
+   "category": "复杂多支路模拟前端",
+   "count": 120,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 85.0,
+    "stop": 8500.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 120,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-120",
+    "title": "声学频带均衡与分流",
+    "parts": 120,
+    "pages": 1,
+    "blocks": 37,
+    "lanes": 8,
+    "kinds": "C/D/Q/R/U",
+    "nets": 57,
+    "pads": 274,
+    "tracks": 556,
+    "vias": 339,
+    "KiCad_IPC_matching_pads": 274,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 14,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.965068306494546e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 2.220446049250313e-16,
+    "MIX_AC_peak_V": 0.1741620809506854,
+    "MON_DC_min_V": 1.5886842218543797,
+    "MON_DC_max_V": 1.5886842259308918,
+    "seconds": 1.11,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe130",
+   "title": "照度记录与越限提示",
+   "category": "复杂多支路模拟前端",
+   "count": 130,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 9.0,
+    "stop": 900.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 130,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-130",
+    "title": "照度记录与越限提示",
+    "parts": 130,
+    "pages": 1,
+    "blocks": 44,
+    "lanes": 10,
+    "kinds": "C/D/Q/R/U",
+    "nets": 63,
+    "pads": 301,
+    "tracks": 598,
+    "vias": 360,
+    "KiCad_IPC_matching_pads": 301,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 16,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.355534721610419e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.02319869554568151,
+    "MON_DC_min_V": 1.9566011801826457,
+    "MON_DC_max_V": 1.9566011821871379,
+    "seconds": 0.92,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe140",
+   "title": "风道压力纹波监测",
+   "category": "复杂多支路模拟前端",
+   "count": 140,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 32.0,
+    "stop": 3200.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 140,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-140",
+    "title": "风道压力纹波监测",
+    "parts": 140,
+    "pages": 1,
+    "blocks": 43,
+    "lanes": 10,
+    "kinds": "C/D/M/R/U",
+    "nets": 63,
+    "pads": 317,
+    "tracks": 631,
+    "vias": 377,
+    "KiCad_IPC_matching_pads": 317,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 16,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 5.558049685633556e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.08138937669500938,
+    "MON_DC_min_V": 1.4389379192814835,
+    "MON_DC_max_V": 2.9300373618347266,
+    "seconds": 0.96,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe150",
+   "title": "水位变化与阈值监视",
+   "category": "复杂多支路模拟前端",
+   "count": 150,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 1.2,
+    "stop": 120.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 150,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-150",
+    "title": "水位变化与阈值监视",
+    "parts": 150,
+    "pages": 1,
+    "blocks": 52,
+    "lanes": 12,
+    "kinds": "C/D/Q/R/U",
+    "nets": 72,
+    "pads": 350,
+    "tracks": 696,
+    "vias": 418,
+    "KiCad_IPC_matching_pads": 350,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 17,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 9.305364597889227e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.03809130353803989,
+    "MON_DC_min_V": 1.716797684328614,
+    "MON_DC_max_V": 3.144173915160184,
+    "seconds": 0.94,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe160",
+   "title": "台架脉冲包络读出",
+   "category": "复杂多支路模拟前端",
+   "count": 160,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 190.0,
+    "stop": 19000.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 160,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-160",
+    "title": "台架脉冲包络读出",
+    "parts": 160,
+    "pages": 1,
+    "blocks": 49,
+    "lanes": 12,
+    "kinds": "C/D/M/R/U",
+    "nets": 72,
+    "pads": 362,
+    "tracks": 711,
+    "vias": 421,
+    "KiCad_IPC_matching_pads": 362,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 18,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 2.237726045655905e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.23693191878138684,
+    "MON_DC_min_V": 1.798590318165663,
+    "MON_DC_max_V": 1.7985907451256835,
+    "seconds": 1.05,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe170",
+   "title": "多量程电压调理板",
+   "category": "复杂多支路模拟前端",
+   "count": 170,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 45.0,
+    "stop": 4500.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 170,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-170",
+    "title": "多量程电压调理板",
+    "parts": 170,
+    "pages": 1,
+    "blocks": 56,
+    "lanes": 13,
+    "kinds": "C/D/M/R/U",
+    "nets": 77,
+    "pads": 395,
+    "tracks": 780,
+    "vias": 462,
+    "KiCad_IPC_matching_pads": 395,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 19,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.582937747229195e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.007230636238292934,
+    "MON_DC_min_V": 1.4615345302468836,
+    "MON_DC_max_V": 1.4615345306115606,
+    "seconds": 1.1,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe180",
+   "title": "接触式振动分析前端",
+   "category": "复杂多支路模拟前端",
+   "count": 180,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 157.2,
+    "stop": 15720.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 180,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-180",
+    "title": "接触式振动分析前端",
+    "parts": 180,
+    "pages": 1,
+    "blocks": 57,
+    "lanes": 13,
+    "kinds": "C/D/M/R/U",
+    "nets": 81,
+    "pads": 411,
+    "tracks": 807,
+    "vias": 477,
+    "KiCad_IPC_matching_pads": 411,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 19,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.847302891456678e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.09992160715709202,
+    "MON_DC_min_V": 1.7080257217233246,
+    "MON_DC_max_V": 2.3482988827262994,
+    "seconds": 1.12,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe190",
+   "title": "热流采集与漂移监视",
+   "category": "复杂多支路模拟前端",
+   "count": 190,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 0.786,
+    "stop": 78.60000000000001
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 190,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-190",
+    "title": "热流采集与漂移监视",
+    "parts": 190,
+    "pages": 1,
+    "blocks": 69,
+    "lanes": 17,
+    "kinds": "C/D/Q/R/U",
+    "nets": 88,
+    "pads": 441,
+    "tracks": 868,
+    "vias": 515,
+    "KiCad_IPC_matching_pads": 441,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 23,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.742874840267547e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.3056605868498131,
+    "MON_DC_min_V": 2.2724174493276728,
+    "MON_DC_max_V": 2.972702112033598,
+    "seconds": 1.13,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe200",
+   "title": "立体声信号分频试验台",
+   "category": "复杂多支路模拟前端",
+   "count": 200,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 111.35,
+    "stop": 11135.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 200,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-200",
+    "title": "立体声信号分频试验台",
+    "parts": 200,
+    "pages": 1,
+    "blocks": 64,
+    "lanes": 15,
+    "kinds": "C/D/Q/R/U",
+    "nets": 96,
+    "pads": 457,
+    "tracks": 890,
+    "vias": 529,
+    "KiCad_IPC_matching_pads": 457,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 21,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.577566798522237e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 2.220446049250313e-16,
+    "MIX_AC_peak_V": 0.2856498150714808,
+    "MON_DC_min_V": 1.6400343175397794,
+    "MON_DC_max_V": 1.6400343175402454,
+    "seconds": 1.15,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe210",
+   "title": "光栅读出与抗扰调理",
+   "category": "复杂多支路模拟前端",
+   "count": 210,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 11.790000000000001,
+    "stop": 1179.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 210,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-210",
+    "title": "光栅读出与抗扰调理",
+    "parts": 210,
+    "pages": 1,
+    "blocks": 70,
+    "lanes": 17,
+    "kinds": "C/D/Q/R/U",
+    "nets": 98,
+    "pads": 480,
+    "tracks": 932,
+    "vias": 550,
+    "KiCad_IPC_matching_pads": 480,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 22,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.391472671209643e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.017657221137255624,
+    "MON_DC_min_V": 1.8063946361680032,
+    "MON_DC_max_V": 1.806394636701247,
+    "seconds": 1.16,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe220",
+   "title": "气体传感模拟量前端",
+   "category": "复杂多支路模拟前端",
+   "count": 220,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 41.92,
+    "stop": 4192.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 220,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-220",
+    "title": "气体传感模拟量前端",
+    "parts": 220,
+    "pages": 1,
+    "blocks": 67,
+    "lanes": 17,
+    "kinds": "C/D/M/R/U",
+    "nets": 94,
+    "pads": 494,
+    "tracks": 977,
+    "vias": 577,
+    "KiCad_IPC_matching_pads": 494,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 22,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.577566798522237e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.09286742449682636,
+    "MON_DC_min_V": 1.279101094706206,
+    "MON_DC_max_V": 2.912523970613549,
+    "seconds": 1.19,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe230",
+   "title": "称重信号去噪与报警",
+   "category": "复杂多支路模拟前端",
+   "count": 230,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 1.572,
+    "stop": 157.20000000000002
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 230,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-230",
+    "title": "称重信号去噪与报警",
+    "parts": 230,
+    "pages": 1,
+    "blocks": 80,
+    "lanes": 19,
+    "kinds": "C/D/Q/R/U",
+    "nets": 108,
+    "pads": 527,
+    "tracks": 1024,
+    "vias": 605,
+    "KiCad_IPC_matching_pads": 527,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 24,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 7.711855592701269e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 2.2346800657776846,
+    "MON_DC_min_V": 1.964653285211112,
+    "MON_DC_max_V": 2.941917115488118,
+    "seconds": 1.22,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe240",
+   "title": "超低频摆动观测前端",
+   "category": "复杂多支路模拟前端",
+   "count": 240,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 248.9,
+    "stop": 24890.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 240,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-240",
+    "title": "超低频摆动观测前端",
+    "parts": 240,
+    "pages": 1,
+    "blocks": 73,
+    "lanes": 19,
+    "kinds": "C/D/M/R/U",
+    "nets": 106,
+    "pads": 545,
+    "tracks": 1066,
+    "vias": 627,
+    "KiCad_IPC_matching_pads": 545,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 25,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 2.2301825219878386e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.06388159797449841,
+    "MON_DC_min_V": 1.6238535691166502,
+    "MON_DC_max_V": 1.6238537174866703,
+    "seconds": 1.22,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe250",
+   "title": "电桥差分模拟量后级",
+   "category": "复杂多支路模拟前端",
+   "count": 250,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 58.95,
+    "stop": 5895.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 250,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-250",
+    "title": "电桥差分模拟量后级",
+    "parts": 250,
+    "pages": 1,
+    "blocks": 81,
+    "lanes": 20,
+    "kinds": "C/D/M/R/U",
+    "nets": 111,
+    "pads": 577,
+    "tracks": 1125,
+    "vias": 659,
+    "KiCad_IPC_matching_pads": 577,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 26,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.355534721610419e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.33631957650324495,
+    "MON_DC_min_V": 2.038195374477344,
+    "MON_DC_max_V": 2.038196057515992,
+    "seconds": 1.46,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe260",
+   "title": "声音事件包络与监听",
+   "category": "复杂多支路模拟前端",
+   "count": 260,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 194.4,
+    "stop": 19440.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 260,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-260",
+    "title": "声音事件包络与监听",
+    "parts": 260,
+    "pages": 1,
+    "blocks": 83,
+    "lanes": 20,
+    "kinds": "C/D/M/R/U",
+    "nets": 115,
+    "pads": 594,
+    "tracks": 1154,
+    "vias": 675,
+    "KiCad_IPC_matching_pads": 594,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 26,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.494775313252277e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.07114527766124422,
+    "MON_DC_min_V": 2.077024489598371,
+    "MON_DC_max_V": 2.2261051037285577,
+    "seconds": 1.45,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe270",
+   "title": "慢变压力分段记录",
+   "category": "复杂多支路模拟前端",
+   "count": 270,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 0.9720000000000001,
+    "stop": 97.2
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 270,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-270",
+    "title": "慢变压力分段记录",
+    "parts": 270,
+    "pages": 1,
+    "blocks": 97,
+    "lanes": 25,
+    "kinds": "C/D/Q/R/U",
+    "nets": 121,
+    "pads": 625,
+    "tracks": 1220,
+    "vias": 716,
+    "KiCad_IPC_matching_pads": 625,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 31,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.47545209131181e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.30696877917825593,
+    "MON_DC_min_V": 2.1528197759013357,
+    "MON_DC_max_V": 3.041023051179922,
+    "seconds": 1.52,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe280",
+   "title": "麦克风低频噪声整形",
+   "category": "复杂多支路模拟前端",
+   "count": 280,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 137.7,
+    "stop": 13770.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 280,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-280",
+    "title": "麦克风低频噪声整形",
+    "parts": 280,
+    "pages": 1,
+    "blocks": 88,
+    "lanes": 21,
+    "kinds": "C/D/Q/R/U",
+    "nets": 132,
+    "pads": 636,
+    "tracks": 1229,
+    "vias": 725,
+    "KiCad_IPC_matching_pads": 636,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 26,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.710277376051325e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 2.220446049250313e-16,
+    "MIX_AC_peak_V": 0.163603180675044,
+    "MON_DC_min_V": 2.2704130585354947,
+    "MON_DC_max_V": 2.2704130825294357,
+    "seconds": 1.5,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe290",
+   "title": "照明闪烁频谱提取",
+   "category": "复杂多支路模拟前端",
+   "count": 290,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 14.580000000000002,
+    "stop": 1458.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 290,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-290",
+    "title": "照明闪烁频谱提取",
+    "parts": 290,
+    "pages": 1,
+    "blocks": 96,
+    "lanes": 23,
+    "kinds": "C/D/Q/R/U",
+    "nets": 133,
+    "pads": 657,
+    "tracks": 1273,
+    "vias": 749,
+    "KiCad_IPC_matching_pads": 657,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 29,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.777083671441753e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.16009808403688294,
+    "MON_DC_min_V": 1.9570609231471332,
+    "MON_DC_max_V": 1.9570609231959313,
+    "seconds": 1.43,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe300",
+   "title": "泵机纹波台架调理",
+   "category": "复杂多支路模拟前端",
+   "count": 300,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 51.839999999999996,
+    "stop": 5184.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 300,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-300",
+    "title": "泵机纹波台架调理",
+    "parts": 300,
+    "pages": 1,
+    "blocks": 91,
+    "lanes": 23,
+    "kinds": "C/D/M/R/U",
+    "nets": 130,
+    "pads": 673,
+    "tracks": 1312,
+    "vias": 769,
+    "KiCad_IPC_matching_pads": 673,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 29,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.652682298944613e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.1367522712142911,
+    "MON_DC_min_V": 1.2745339726189249,
+    "MON_DC_max_V": 2.8124512645975392,
+    "seconds": 1.47,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe310",
+   "title": "水质电极缓变读出后级",
+   "category": "复杂多支路模拟前端",
+   "count": 310,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 1.9440000000000002,
+    "stop": 194.4
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 310,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-310",
+    "title": "水质电极缓变读出后级",
+    "parts": 310,
+    "pages": 1,
+    "blocks": 108,
+    "lanes": 26,
+    "kinds": "C/D/Q/R/U",
+    "nets": 144,
+    "pads": 709,
+    "tracks": 1379,
+    "vias": 814,
+    "KiCad_IPC_matching_pads": 709,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 32,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 1.0235750533041806e-15,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 2.680921760700084,
+    "MON_DC_min_V": 2.0632943962217714,
+    "MON_DC_max_V": 2.96226492538158,
+    "seconds": 1.39,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe320",
+   "title": "阶跃与超调观测矩阵",
+   "category": "复杂多支路模拟前端",
+   "count": 320,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 307.8,
+    "stop": 30780.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 320,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-320",
+    "title": "阶跃与超调观测矩阵",
+    "parts": 320,
+    "pages": 1,
+    "blocks": 98,
+    "lanes": 26,
+    "kinds": "C/D/M/R/U",
+    "nets": 140,
+    "pads": 722,
+    "tracks": 1392,
+    "vias": 810,
+    "KiCad_IPC_matching_pads": 722,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 31,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 3.973993651728112e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.1200330391899741,
+    "MON_DC_min_V": 1.9126698159438045,
+    "MON_DC_max_V": 1.9126741435749248,
+    "seconds": 1.48,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe330",
+   "title": "数据采集输入动态整形",
+   "category": "复杂多支路模拟前端",
+   "count": 330,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 72.9,
+    "stop": 7290.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 330,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-330",
+    "title": "数据采集输入动态整形",
+    "parts": 330,
+    "pages": 1,
+    "blocks": 107,
+    "lanes": 27,
+    "kinds": "C/D/M/R/U",
+    "nets": 144,
+    "pads": 756,
+    "tracks": 1464,
+    "vias": 852,
+    "KiCad_IPC_matching_pads": 756,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 33,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.777083671441753e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.009691526928174713,
+    "MON_DC_min_V": 2.1979410701882833,
+    "MON_DC_max_V": 2.1979419903268855,
+    "seconds": 1.48,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe340",
+   "title": "加速度计模拟读出",
+   "category": "复杂多支路模拟前端",
+   "count": 340,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 231.6,
+    "stop": 23160.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 340,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-340",
+    "title": "加速度计模拟读出",
+    "parts": 340,
+    "pages": 1,
+    "blocks": 108,
+    "lanes": 26,
+    "kinds": "C/D/M/R/U",
+    "nets": 149,
+    "pads": 774,
+    "tracks": 1500,
+    "vias": 875,
+    "KiCad_IPC_matching_pads": 774,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 32,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.652682298944613e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.10085721624182142,
+    "MON_DC_min_V": 2.188092441058487,
+    "MON_DC_max_V": 2.5269510923023835,
+    "seconds": 1.39,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe350",
+   "title": "热电偶放大器后级测试",
+   "category": "复杂多支路模拟前端",
+   "count": 350,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 1.158,
+    "stop": 115.8
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 350,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-350",
+    "title": "热电偶放大器后级测试",
+    "parts": 350,
+    "pages": 1,
+    "blocks": 125,
+    "lanes": 32,
+    "kinds": "C/D/Q/R/U",
+    "nets": 155,
+    "pads": 808,
+    "tracks": 1566,
+    "vias": 913,
+    "KiCad_IPC_matching_pads": 808,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 38,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.742874840267547e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.21111506511394165,
+    "MON_DC_min_V": 2.3566632133496035,
+    "MON_DC_max_V": 2.8723225403156785,
+    "seconds": 1.48,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe360",
+   "title": "音频峰值与动态监视",
+   "category": "复杂多支路模拟前端",
+   "count": 360,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 164.05,
+    "stop": 16405.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 360,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-360",
+    "title": "音频峰值与动态监视",
+    "parts": 360,
+    "pages": 1,
+    "blocks": 115,
+    "lanes": 28,
+    "kinds": "C/D/Q/R/U",
+    "nets": 170,
+    "pads": 816,
+    "tracks": 1571,
+    "vias": 925,
+    "KiCad_IPC_matching_pads": 816,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 34,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 5.79553433516819e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 2.220446049250313e-16,
+    "MIX_AC_peak_V": 0.25220525840036206,
+    "MON_DC_min_V": 1.5216659996919846,
+    "MON_DC_max_V": 1.5216659996953645,
+    "seconds": 1.48,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe370",
+   "title": "光电前端多时间常数读出",
+   "category": "复杂多支路模拟前端",
+   "count": 370,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 17.369999999999997,
+    "stop": 1737.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 370,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-370",
+    "title": "光电前端多时间常数读出",
+    "parts": 370,
+    "pages": 1,
+    "blocks": 123,
+    "lanes": 30,
+    "kinds": "C/D/Q/R/U",
+    "nets": 170,
+    "pads": 844,
+    "tracks": 1626,
+    "vias": 952,
+    "KiCad_IPC_matching_pads": 844,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 36,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.626652697155371e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.025388336007962947,
+    "MON_DC_min_V": 2.2911485625854624,
+    "MON_DC_max_V": 2.291148563095155,
+    "seconds": 1.65,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe380",
+   "title": "风量变送器台架评估",
+   "category": "复杂多支路模拟前端",
+   "count": 380,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 61.760000000000005,
+    "stop": 6176.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 380,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-380",
+    "title": "风量变送器台架评估",
+    "parts": 380,
+    "pages": 1,
+    "blocks": 115,
+    "lanes": 29,
+    "kinds": "C/D/M/R/U",
+    "nets": 161,
+    "pads": 850,
+    "tracks": 1640,
+    "vias": 951,
+    "KiCad_IPC_matching_pads": 850,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 35,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.494775313252277e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.11905148640138033,
+    "MON_DC_min_V": 1.2334533097287796,
+    "MON_DC_max_V": 3.0166233435574505,
+    "seconds": 1.66,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe390",
+   "title": "材料形变低频测量",
+   "category": "复杂多支路模拟前端",
+   "count": 390,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 2.316,
+    "stop": 231.6
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 390,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-390",
+    "title": "材料形变低频测量",
+    "parts": 390,
+    "pages": 1,
+    "blocks": 135,
+    "lanes": 33,
+    "kinds": "C/D/Q/R/U",
+    "nets": 178,
+    "pads": 891,
+    "tracks": 1711,
+    "vias": 998,
+    "KiCad_IPC_matching_pads": 891,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 39,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.455206652451151e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 3.4057327434668987,
+    "MON_DC_min_V": 1.9239067777178802,
+    "MON_DC_max_V": 3.064929547246086,
+    "seconds": 1.61,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe400",
+   "title": "声学通道群延时试验",
+   "category": "复杂多支路模拟前端",
+   "count": 400,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 366.7,
+    "stop": 36670.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 400,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-400",
+    "title": "声学通道群延时试验",
+    "parts": 400,
+    "pages": 1,
+    "blocks": 123,
+    "lanes": 33,
+    "kinds": "C/D/M/R/U",
+    "nets": 175,
+    "pads": 899,
+    "tracks": 1734,
+    "vias": 1010,
+    "KiCad_IPC_matching_pads": 899,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 39,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 2.482534153247273e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.13762747607370832,
+    "MON_DC_min_V": 1.9521139086627022,
+    "MON_DC_max_V": 1.9521158905585032,
+    "seconds": 1.73,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe410",
+   "title": "实验传感器模拟量扇出",
+   "category": "复杂多支路模拟前端",
+   "count": 410,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 86.85,
+    "stop": 8685.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 410,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-410",
+    "title": "实验传感器模拟量扇出",
+    "parts": 410,
+    "pages": 1,
+    "blocks": 133,
+    "lanes": 34,
+    "kinds": "C/D/M/R/U",
+    "nets": 179,
+    "pads": 943,
+    "tracks": 1819,
+    "vias": 1055,
+    "KiCad_IPC_matching_pads": 943,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 39,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.673617379884035e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.10392282903013317,
+    "MON_DC_min_V": 2.0902167427505844,
+    "MON_DC_max_V": 2.0902176171213775,
+    "seconds": 1.9,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe420",
+   "title": "环境噪声峰均测量",
+   "category": "复杂多支路模拟前端",
+   "count": 420,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 268.8,
+    "stop": 26880.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 420,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-420",
+    "title": "环境噪声峰均测量",
+    "parts": 420,
+    "pages": 1,
+    "blocks": 134,
+    "lanes": 33,
+    "kinds": "C/D/M/R/U",
+    "nets": 185,
+    "pads": 960,
+    "tracks": 1839,
+    "vias": 1064,
+    "KiCad_IPC_matching_pads": 960,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 38,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.613190423717512e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.07023962734871148,
+    "MON_DC_min_V": 1.9032567930697275,
+    "MON_DC_max_V": 2.0839842418726775,
+    "seconds": 1.87,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe430",
+   "title": "多速率湿度采样前端",
+   "category": "复杂多支路模拟前端",
+   "count": 430,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 1.3439999999999999,
+    "stop": 134.4
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 430,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-430",
+    "title": "多速率湿度采样前端",
+    "parts": 430,
+    "pages": 1,
+    "blocks": 154,
+    "lanes": 39,
+    "kinds": "C/D/Q/R/U",
+    "nets": 192,
+    "pads": 997,
+    "tracks": 1912,
+    "vias": 1107,
+    "KiCad_IPC_matching_pads": 997,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 45,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.710277376051325e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 0.3218967094944209,
+    "MON_DC_min_V": 2.252622072750662,
+    "MON_DC_max_V": 2.9987495668131747,
+    "seconds": 2.12,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe440",
+   "title": "滤波器组幅相观测",
+   "category": "复杂多支路模拟前端",
+   "count": 440,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 190.4,
+    "stop": 19040.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 440,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-440",
+    "title": "滤波器组幅相观测",
+    "parts": 440,
+    "pages": 1,
+    "blocks": 140,
+    "lanes": 34,
+    "kinds": "C/D/Q/R/U",
+    "nets": 206,
+    "pads": 995,
+    "tracks": 1894,
+    "vias": 1105,
+    "KiCad_IPC_matching_pads": 995,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 39,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.710277376051325e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 2.220446049250313e-16,
+    "MIX_AC_peak_V": 0.21643536638796657,
+    "MON_DC_min_V": 1.5441533347835952,
+    "MON_DC_max_V": 1.544153334802463,
+    "seconds": 2.18,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe450",
+   "title": "光源调制深度解调前端",
+   "category": "复杂多支路模拟前端",
+   "count": 450,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 20.16,
+    "stop": 2016.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 450,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-450",
+    "title": "光源调制深度解调前端",
+    "parts": 450,
+    "pages": 1,
+    "blocks": 150,
+    "lanes": 37,
+    "kinds": "C/D/Q/R/U",
+    "nets": 207,
+    "pads": 1024,
+    "tracks": 1971,
+    "vias": 1154,
+    "KiCad_IPC_matching_pads": 1024,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 42,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 8.505453752507596e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.02962466322822811,
+    "MON_DC_min_V": 2.0771217767421284,
+    "MON_DC_max_V": 2.077121776769092,
+    "seconds": 2.2,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe460",
+   "title": "流体脉动多频段采集",
+   "category": "复杂多支路模拟前端",
+   "count": 460,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 71.67999999999999,
+    "stop": 7168.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 460,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-460",
+    "title": "流体脉动多频段采集",
+    "parts": 460,
+    "pages": 1,
+    "blocks": 139,
+    "lanes": 35,
+    "kinds": "C/D/M/R/U",
+    "nets": 193,
+    "pads": 1027,
+    "tracks": 1979,
+    "vias": 1145,
+    "KiCad_IPC_matching_pads": 1027,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 41,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 4.002966042486721e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.12112594547683575,
+    "MON_DC_min_V": 1.204828220336499,
+    "MON_DC_max_V": 2.929031514774694,
+    "seconds": 2.07,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe470",
+   "title": "建筑慢变振动观测",
+   "category": "复杂多支路模拟前端",
+   "count": 470,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 2.6879999999999997,
+    "stop": 268.8
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 470,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-470",
+    "title": "建筑慢变振动观测",
+    "parts": 470,
+    "pages": 1,
+    "blocks": 163,
+    "lanes": 39,
+    "kinds": "C/D/Q/R/U",
+    "nets": 216,
+    "pads": 1074,
+    "tracks": 2056,
+    "vias": 1198,
+    "KiCad_IPC_matching_pads": 1074,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 45,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 9.485749680535094e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 8.881784197001252e-16,
+    "MIX_AC_peak_V": 1.5878363636141826,
+    "MON_DC_min_V": 1.8794371580896216,
+    "MON_DC_max_V": 3.0722777115980167,
+    "seconds": 2.21,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe480",
+   "title": "台架波形捕获与告警",
+   "category": "复杂多支路模拟前端",
+   "count": 480,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 425.6,
+    "stop": 42560.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 480,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-480",
+    "title": "台架波形捕获与告警",
+    "parts": 480,
+    "pages": 1,
+    "blocks": 146,
+    "lanes": 39,
+    "kinds": "C/D/M/R/U",
+    "nets": 206,
+    "pads": 1078,
+    "tracks": 2068,
+    "vias": 1196,
+    "KiCad_IPC_matching_pads": 1078,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 45,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 2.482534153247273e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.11057541600114919,
+    "MON_DC_min_V": 1.8405156139471315,
+    "MON_DC_max_V": 1.840518468222652,
+    "seconds": 2.2,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe490",
+   "title": "多阈值模拟记录仪",
+   "category": "复杂多支路模拟前端",
+   "count": 490,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 100.8,
+    "stop": 10080.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 490,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-490",
+    "title": "多阈值模拟记录仪",
+    "parts": 490,
+    "pages": 1,
+    "blocks": 158,
+    "lanes": 40,
+    "kinds": "C/D/M/R/U",
+    "nets": 212,
+    "pads": 1125,
+    "tracks": 2151,
+    "vias": 1238,
+    "KiCad_IPC_matching_pads": 1125,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 46,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 7.757919228897728e-17,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 0.0,
+    "MIX_AC_peak_V": 0.2143433723027749,
+    "MON_DC_min_V": 1.992671230135933,
+    "MON_DC_max_V": 1.9926719059518776,
+    "seconds": 1.97,
+    "status": "PASS"
+   }
+  },
+  {
+   "slug": "afe500",
+   "title": "宽带传感器频响综合测量",
+   "category": "复杂多支路模拟前端",
+   "count": 500,
+   "description": "多支路模拟前端训练板，包含输入滤波、带偏置缓冲、不同支路处理和混合读出。",
+   "analyses": [
+    "小信号 AC",
+    "直流偏置验证",
+    "板图与原理图对照"
+   ],
+   "probes": [
+    "IN 输入",
+    "CAL 校准输出",
+    "REF 共模",
+    "MIX 汇合",
+    "各路 CH 测点"
+   ],
+   "checks": [
+    "板图与原理图器件与引脚网表已比对",
+    "CAL 校准通道有独立幅相参考，其他支路见测试记录。"
+   ],
+   "setup": {
+    "input": "IN",
+    "output": "CAL",
+    "ground": "GND",
+    "supply": "VCC",
+    "supply_V": 5,
+    "bias": 2.5,
+    "analysis": "ac",
+    "start": 306.0,
+    "stop": 30600.0
+   },
+   "evidence": {
+    "engine": "ngspice",
+    "parts": 500,
+    "sheets": 1
+   },
+   "layout": "功能分区的单页原理图；PCB 为模拟训练载体，不可直接投产。",
+   "edition": "single-sheet",
+   "verification": {
+    "id": "AFE-500",
+    "title": "宽带传感器频响综合测量",
+    "parts": 500,
+    "pages": 1,
+    "blocks": 159,
+    "lanes": 39,
+    "kinds": "C/D/M/R/U",
+    "nets": 218,
+    "pads": 1137,
+    "tracks": 2168,
+    "vias": 1249,
+    "KiCad_IPC_matching_pads": 1137,
+    "ERC": 0,
+    "AC_points": 201,
+    "DC_points": 9,
+    "validated_nodes": 44,
+    "CAL_complex_max_abs_V": 0.0,
+    "CAL_analytic_max_abs_V": 3.469446951953614e-16,
+    "all_out_AC_max_abs_V": 0.0,
+    "all_out_DC_max_abs_V": 0.0,
+    "CAL_DC_analytic_max_abs_V": 4.440892098500626e-16,
+    "MIX_AC_peak_V": 0.09290837073713036,
+    "MON_DC_min_V": 1.9022615245519696,
+    "MON_DC_max_V": 2.1126277743707713,
+    "seconds": 1.99,
+    "status": "PASS"
+   }
+  }
+ ]
+}

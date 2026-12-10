@@ -1,0 +1,122 @@
+"""Source lookup, evidence preview, explicit candidate binding and local test fixtures."""
+import base64
+import copy
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import uuid
+
+from sheet_models import design,evaluate,family
+from shop_evidence import fetch_product
+from pdf_fit import refine
+
+ROOT=Path(__file__).resolve().parent
+LAB=ROOT/'datasheet_lab'
+def saved_dir():return Path(os.environ.get('RC_LAB_GENERATED_DIR',str(ROOT/'generated_models')))
+def snapshots():
+    return json.loads((LAB/'sources.json').read_text('utf8'))
+
+def save_local(result):
+    if not result['check']['passed'] or result['spec'].get('conflict'):raise ValueError('存在证据冲突或测试未通过')
+    code=result['product']['code']
+    if not re.fullmatch(r'C\d+',code):raise ValueError('无效料号')
+    folder=saved_dir();folder.mkdir(exist_ok=True,parents=True)
+    tmp=folder/(code+'-'+uuid.uuid4().hex+'.tmp');target=folder/(code+'.json')
+    tmp.write_text(json.dumps(result,ensure_ascii=False,indent=1),'utf8');tmp.replace(target)
+
+def restore_local(graph):
+    for p in list(graph['parts']):
+        sku=p.get('sku')
+        if not p.get('unresolved') or not sku or not re.fullmatch(r'C\d+',sku):continue
+        path=saved_dir()/(sku+'.json')
+        if path.is_file():
+            try:graph=apply_candidate(graph,p['id'],json.loads(path.read_text('utf8')))
+            except (ValueError,KeyError,TypeError):pass
+    return graph
+def lookup(query):
+    query=str(query).strip()
+    if re.fullmatch(r'https://item\.szlcsc\.com/\d+\.html',query):return fetch_product(query)
+    found=[p for p in snapshots() if query.upper() in (p['code'],p['mpn'].upper())]
+    if len(found)==1:return found[0]
+    if len(found)>1:raise ValueError('多个品牌或封装匹配，请选择立创料号')
+    if re.fullmatch(r'C\d+',query,re.I):
+        from shop_evidence import fetch_by_code
+        return fetch_by_code(query.upper())
+    raise ValueError('当前索引未定位该型号，请粘贴对应立创商城商品页，或输入立创 C 料号')
+
+def execute(p,ai=True,pdf=None):
+    if ai:
+        from model_reader import evidence_build
+        spec,review=evidence_build(p)
+    else:
+        spec=design(p);review={'model':'未调用','decision':'直接按来源参数构建'}
+    if pdf is not None:
+        spec,test=refine(p,spec,pdf)
+        if ai:
+            from model_reader import choose
+            citations=[f"p{q['page']} {q['quote']}" for q in spec['pdf_evidence']]
+            review['pdf_reading']=choose('找出 '+p['mpn']+' 的'+('10 mA 正向压降' if spec['kind']=='D' else '有明确偏置条件的电流增益范围'),citations)
+    else:test=evaluate(spec)
+    if p['code']=='C2836082' and pdf is None:spec['conflict']='商城 hFE 与同料号手册给出的 50 mA 条件范围不同，请用 PDF 重新拟合'
+    if p['code']=='C111205' and pdf is None:spec['conflict']='商城单点模型在 PDF 10 mA 留出点超限，请用 PDF 重新拟合'
+    return {'product':p,'spec':spec,'check':test,'reader':review}
+
+def binding_preview(graph, part_id, result):
+    """Use the actual bind checks on a copy. Never persist, change the board or run a solver."""
+    if graph is None:
+        return {'status':'expired','reason':'原工程已关闭或会话已过期。回到工作台重新导入，再从该元件进入。'}
+    try:
+        trial=apply_candidate(graph,part_id,result)
+    except ValueError as exc:
+        return {'status':'blocked','reason':str(exc)}
+    part=next(p for p in trial['parts'] if p['id']==part_id)
+    return {'status':'needs_pins' if part.get('pending_roles') else 'ready',
+            'ref':part['ref'],'roles':part.get('pending_roles',[])}
+
+def apply_candidate(graph,part_id,result):
+    s=result['spec'];prod=result['product']
+    if not result['check']['passed'] or s.get('conflict'):raise ValueError('候选模型未通过核对或存在资料冲突')
+    g=copy.deepcopy(graph);part=next((p for p in g['parts'] if p['id']==part_id),None)
+    if not part:raise ValueError('工程元件不存在')
+    if part['kind'] in ('R','C') or (part.get('value') and not part.get('unresolved') and not part.get('generated')):
+        raise ValueError('该元件已有绑定')
+    keys=part.get('identities',[])
+    if part.get('sku') and prod['code']!=part['sku']:raise ValueError('立创料号与实例不符')
+    expected=(part.get('sourceMetadata') or {}).get('mpn')
+    normalize=lambda v:re.sub(r'[\s]+',' ',re.sub(r'\(RANGE:[^)]*\)$','',str(v or '').strip(),flags=re.I)).upper()
+    if expected and normalize(prod.get('mpn'))!=normalize(expected):
+        raise ValueError('图纸厂商型号与商品页不一致，不能绑定模型')
+    if not part.get('sku') and prod['mpn'].upper() not in (str(x).upper() for x in keys):
+        raise ValueError('元件型号与商品不符')
+    if s['kind'] in ('ADC','NTC','SW','OP','OSC','CONN','LOGIC') or (s['kind']=='COMP' and prod['attrs'].get('比较器数') not in ('1','单路')):
+        raise ValueError('此模型有归一化端口、虚拟端口或通道简化，请在专用测试台使用。尚未核对封装映射')
+    if s.get('lab_only'):raise ValueError('此模型是独立台架近似，尚不能自动绑定到物理封装。')
+    required=s['ports'];kind=s['kind']
+    if len(required)!=len(part['nets']):raise ValueError('元件引脚数与候选模型不符')
+    if s.get('switch_control'):
+        pins=s['pin_roles']
+        actual=dict(zip(part['pin_numbers'],part['pin_roles']))
+        if actual!=pins:raise ValueError('开关焊盘编号或功能脚位与已核对的型号不同，不能绑定')
+    part['kind']='X' if kind not in ('D','Q') else kind
+    part['value']=prod['code'];part['model_type']=s['native'][0].split()[2] if s['native'] else 'SUBCKT'
+    part['generated']={'subckt':s['lib'],'native':s['native'],'name':s['name'],'scope':s['scope'],
+                       'sku':prod['code'],'mpn':prod['mpn'],'url':prod['url'],'pdf':prod['pdf'],'evidence':s['evidence'],
+                       'pdf_evidence':s.get('pdf_evidence',[]),'pdf_sha256':s.get('pdf_sha256'),'evidence_sha256':prod['sha256']}
+    if s.get('switch_control'):
+        part['generated']['switch_control']=True
+        part.update(model_label=prod['mpn'],model_setting='0',model_scope=s['scope'])
+    if sorted(part['pin_roles'])==sorted(required):
+        order=[part['pin_roles'].index(r) for r in required]
+        for key in ('pin_roles','pins','pin_numbers','nets'):part[key]=[part[key][i] for i in order]
+        meta=part.get('sourceMetadata')
+        if meta and len(meta.get('pins',[]))==len(order):meta['pins']=[meta['pins'][i] for i in order]
+        part['pending_roles']=[]
+    else:part['pending_roles']=required
+    g['issues']=[m for m in g['issues'] if m not in part['unresolved']]
+    removed=set(part['unresolved'])
+    g['erc']=[e for e in g.get('erc',[]) if not (e.get('objectId')==part.get('editorId') and e.get('message') in removed)]
+    part['unresolved']=[]
+    return g

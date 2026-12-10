@@ -1,0 +1,829 @@
+{
+  "kicad": "10.0.8",
+  "cases": [
+    {
+      "case": "audio-attenuator-v1",
+      "schematicOracle": "archived KiCad 5 schematic and symbol cache: pin transformation, wire adjacency, net labels (not PCB parser)",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "invalid_outline": 4,
+        "lib_footprint_issues": 2,
+        "lib_footprint_mismatch": 4
+      },
+      "sheetConnectedGroups": 5,
+      "pcbConnectedGroups": 5,
+      "terminalPartitionsMatch": true,
+      "schematicOnly": [],
+      "boardOnly": [],
+      "schematicValues": {
+        "R1": "42",
+        "R2": "42",
+        "R4": "420",
+        "R3": "420",
+        "J1": "SJ1-3525N",
+        "J2": "SJ1-3525N"
+      },
+      "schematicGroups": [
+        [
+          "J1.1",
+          "J2.1",
+          "R3.1",
+          "R4.1"
+        ],
+        [
+          "J1.10"
+        ],
+        [
+          "J1.11"
+        ],
+        [
+          "J1.2",
+          "R2.2"
+        ],
+        [
+          "J1.3",
+          "R1.2"
+        ],
+        [
+          "J2.10"
+        ],
+        [
+          "J2.11"
+        ],
+        [
+          "J2.2",
+          "R2.1",
+          "R3.2"
+        ],
+        [
+          "J2.3",
+          "R1.1",
+          "R4.2"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "J1.1",
+          "J2.1",
+          "R3.1",
+          "R4.1"
+        ],
+        [
+          "J1.10"
+        ],
+        [
+          "J1.11"
+        ],
+        [
+          "J1.2",
+          "R2.2"
+        ],
+        [
+          "J1.3",
+          "R1.2"
+        ],
+        [
+          "J2.10"
+        ],
+        [
+          "J2.11"
+        ],
+        [
+          "J2.2",
+          "R2.1",
+          "R3.2"
+        ],
+        [
+          "J2.3",
+          "R1.1",
+          "R4.2"
+        ]
+      ]
+    },
+    {
+      "case": "audio-attenuator",
+      "schematicOracle": "archived KiCad 5 schematic and symbol cache: pin transformation, wire adjacency, net labels (not PCB parser)",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "lib_footprint_issues": 2,
+        "lib_footprint_mismatch": 4,
+        "text_height": 1,
+        "silk_overlap": 2
+      },
+      "sheetConnectedGroups": 5,
+      "pcbConnectedGroups": 5,
+      "terminalPartitionsMatch": true,
+      "schematicOnly": [],
+      "boardOnly": [],
+      "schematicValues": {
+        "R1": "1k",
+        "R2": "1k",
+        "J1": "INPUT",
+        "J2": "OUTPUT",
+        "R4": "100",
+        "R3": "100"
+      },
+      "schematicGroups": [
+        [
+          "J1.1",
+          "J2.1",
+          "R3.1",
+          "R4.2"
+        ],
+        [
+          "J1.10"
+        ],
+        [
+          "J1.11"
+        ],
+        [
+          "J1.2",
+          "R2.2"
+        ],
+        [
+          "J1.3",
+          "R1.2"
+        ],
+        [
+          "J2.10"
+        ],
+        [
+          "J2.11"
+        ],
+        [
+          "J2.2",
+          "R2.1",
+          "R4.1"
+        ],
+        [
+          "J2.3",
+          "R1.1",
+          "R3.2"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "J1.1",
+          "J2.1",
+          "R3.1",
+          "R4.2"
+        ],
+        [
+          "J1.10"
+        ],
+        [
+          "J1.11"
+        ],
+        [
+          "J1.2",
+          "R2.2"
+        ],
+        [
+          "J1.3",
+          "R1.2"
+        ],
+        [
+          "J2.10"
+        ],
+        [
+          "J2.11"
+        ],
+        [
+          "J2.2",
+          "R2.1",
+          "R4.1"
+        ],
+        [
+          "J2.3",
+          "R1.1",
+          "R3.2"
+        ]
+      ]
+    },
+    {
+      "case": "07-qwiic-hub",
+      "schematicOracle": "KiCad schematic XML netlist export",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "clearance": 1,
+        "solder_mask_bridge": 1,
+        "lib_footprint_issues": 18
+      },
+      "sheetConnectedGroups": 4,
+      "pcbConnectedGroups": 4,
+      "terminalPartitionsMatch": true,
+      "schematicOnly": [],
+      "boardOnly": [],
+      "schematicValues": {
+        "FD1": "FIDUCIAL",
+        "H1": "HOLE_3.2mm",
+        "K1": "easyC-SMD",
+        "K2": "easyC-SMD",
+        "K3": "easyC-SMD",
+        "K4": "easyC-SMD",
+        "K5": "easyC-SMD",
+        "K6": "easyC-SMD"
+      },
+      "schematicGroups": [
+        [
+          "K1.1",
+          "K2.1",
+          "K3.1",
+          "K4.1",
+          "K5.1",
+          "K6.1"
+        ],
+        [
+          "K1.2",
+          "K2.2",
+          "K3.2",
+          "K4.2",
+          "K5.2",
+          "K6.2"
+        ],
+        [
+          "K1.3",
+          "K2.3",
+          "K3.3",
+          "K4.3",
+          "K5.3",
+          "K6.3"
+        ],
+        [
+          "K1.4",
+          "K1.5",
+          "K2.4",
+          "K2.5",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "K5.4",
+          "K5.5",
+          "K6.4",
+          "K6.5"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "FD1.1"
+        ],
+        [
+          "K1.1",
+          "K2.1",
+          "K3.1",
+          "K4.1",
+          "K5.1",
+          "K6.1"
+        ],
+        [
+          "K1.2",
+          "K2.2",
+          "K3.2",
+          "K4.2",
+          "K5.2",
+          "K6.2"
+        ],
+        [
+          "K1.3",
+          "K2.3",
+          "K3.3",
+          "K4.3",
+          "K5.3",
+          "K6.3"
+        ],
+        [
+          "K1.4",
+          "K1.5",
+          "K2.4",
+          "K2.5",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "K5.4",
+          "K5.5",
+          "K6.4",
+          "K6.5"
+        ]
+      ]
+    },
+    {
+      "case": "14-adc",
+      "schematicOracle": "KiCad schematic XML netlist export",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "clearance": 8,
+        "hole_clearance": 4,
+        "starved_thermal": 1,
+        "solder_mask_bridge": 5,
+        "silk_overlap": 4,
+        "silk_edge_clearance": 10,
+        "lib_footprint_issues": 26
+      },
+      "sheetConnectedGroups": 10,
+      "pcbConnectedGroups": 12,
+      "terminalPartitionsMatch": false,
+      "schematicOnly": [
+        [
+          "C1.1",
+          "JP3.2",
+          "K2.2",
+          "K3.3",
+          "K4.3",
+          "R1.2",
+          "U1.8"
+        ],
+        [
+          "C1.2",
+          "K1.1",
+          "K2.1",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "U1.3"
+        ],
+        [
+          "JP3.1",
+          "JP4.1",
+          "JP5.1",
+          "U1.1"
+        ]
+      ],
+      "boardOnly": [
+        [
+          "C1.1",
+          "JP1.2",
+          "JP3.2",
+          "K2.2",
+          "K3.3",
+          "K4.3",
+          "R1.2",
+          "U1.8"
+        ],
+        [
+          "C1.2",
+          "JP2.2",
+          "K1.1",
+          "K2.1",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "U1.3"
+        ],
+        [
+          "JP1.1",
+          "R3.2"
+        ],
+        [
+          "JP1.3",
+          "R2.1"
+        ],
+        [
+          "JP2.1",
+          "JP3.1",
+          "JP4.1",
+          "JP5.1",
+          "U1.1"
+        ]
+      ],
+      "schematicValues": {
+        "C1": "100n",
+        "FD1": "FIDUCIAL",
+        "H1": "HOLE_3.2mm",
+        "H2": "HOLE_3.2mm",
+        "JP1": "SMD_JUMPER_3_PAD_TRACE",
+        "JP2": "0x48",
+        "JP3": "0x49",
+        "JP4": "0x4A",
+        "JP5": "0x4B",
+        "K1": "HEADER_MALE_5X1",
+        "K2": "HEADER_MALE_4X1",
+        "K3": "easyC-SMD",
+        "K4": "easyC-SMD",
+        "K5": "HEADER_MALE_1X1",
+        "R1": "10k",
+        "R2": "10k",
+        "R3": "10k",
+        "U1": "ADS1115"
+      },
+      "schematicGroups": [
+        [
+          "C1.1",
+          "JP3.2",
+          "K2.2",
+          "K3.3",
+          "K4.3",
+          "R1.2",
+          "U1.8"
+        ],
+        [
+          "C1.2",
+          "K1.1",
+          "K2.1",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "U1.3"
+        ],
+        [
+          "JP1.1"
+        ],
+        [
+          "JP1.2"
+        ],
+        [
+          "JP1.3"
+        ],
+        [
+          "JP2.1"
+        ],
+        [
+          "JP2.2"
+        ],
+        [
+          "JP3.1",
+          "JP4.1",
+          "JP5.1",
+          "U1.1"
+        ],
+        [
+          "JP4.2",
+          "K2.3",
+          "K3.2",
+          "K4.2",
+          "R3.1",
+          "U1.9"
+        ],
+        [
+          "JP5.2",
+          "K2.4",
+          "K3.1",
+          "K4.1",
+          "R2.2",
+          "U1.10"
+        ],
+        [
+          "K1.2",
+          "U1.7"
+        ],
+        [
+          "K1.3",
+          "U1.6"
+        ],
+        [
+          "K1.4",
+          "U1.5"
+        ],
+        [
+          "K1.5",
+          "U1.4"
+        ],
+        [
+          "K5.1",
+          "R1.1",
+          "U1.2"
+        ],
+        [
+          "R2.1"
+        ],
+        [
+          "R3.2"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "C1.1",
+          "JP1.2",
+          "JP3.2",
+          "K2.2",
+          "K3.3",
+          "K4.3",
+          "R1.2",
+          "U1.8"
+        ],
+        [
+          "C1.2",
+          "JP2.2",
+          "K1.1",
+          "K2.1",
+          "K3.4",
+          "K3.5",
+          "K4.4",
+          "K4.5",
+          "U1.3"
+        ],
+        [
+          "FD1.1"
+        ],
+        [
+          "JP1.1",
+          "R3.2"
+        ],
+        [
+          "JP1.3",
+          "R2.1"
+        ],
+        [
+          "JP2.1",
+          "JP3.1",
+          "JP4.1",
+          "JP5.1",
+          "U1.1"
+        ],
+        [
+          "JP4.2",
+          "K2.3",
+          "K3.2",
+          "K4.2",
+          "R3.1",
+          "U1.9"
+        ],
+        [
+          "JP5.2",
+          "K2.4",
+          "K3.1",
+          "K4.1",
+          "R2.2",
+          "U1.10"
+        ],
+        [
+          "K1.2",
+          "U1.7"
+        ],
+        [
+          "K1.3",
+          "U1.6"
+        ],
+        [
+          "K1.4",
+          "U1.5"
+        ],
+        [
+          "K1.5",
+          "U1.4"
+        ],
+        [
+          "K5.1",
+          "R1.1",
+          "U1.2"
+        ]
+      ]
+    },
+    {
+      "case": "21-boost",
+      "schematicOracle": "KiCad schematic XML netlist export",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "shorting_items": 1,
+        "clearance": 6,
+        "solder_mask_bridge": 3,
+        "lib_footprint_issues": 21,
+        "silk_over_copper": 13
+      },
+      "sheetConnectedGroups": 6,
+      "pcbConnectedGroups": 6,
+      "terminalPartitionsMatch": true,
+      "schematicOnly": [],
+      "boardOnly": [],
+      "schematicValues": {
+        "C1": "CL10A226MP8NUNE",
+        "C2": "CL10A226MP8NUNE",
+        "C3": "C1608X7S1A475K080AC",
+        "D1": "purple",
+        "FD1": "FIDUCIAL",
+        "H1": "HOLE_3.2mm",
+        "H2": "HOLE_3.2mm",
+        "JP1": "SMD-JUMPER-CONNECTED_TRACE_SLODERMASK",
+        "K1": "HEADER_MALE_1X1",
+        "K2": "TERMINAL_KF235-5.0-2P",
+        "K3": "HEADER_MALE_1X1",
+        "K4": "HEADER_MALE_1X1",
+        "K5": "TERMINAL_KF235-5.0-2P",
+        "K6": "HEADER_MALE_1X1",
+        "L1": "DFE2016E-2R2M=P9",
+        "R1": "1k",
+        "U1": "TPS613222A"
+      },
+      "schematicGroups": [
+        [
+          "C1.1",
+          "C2.1",
+          "C3.1",
+          "D1.2",
+          "K2.2",
+          "K3.1",
+          "K5.1",
+          "K6.1",
+          "U1.2"
+        ],
+        [
+          "C1.2",
+          "C2.2",
+          "K1.1",
+          "K2.1",
+          "U1.4"
+        ],
+        [
+          "C3.2",
+          "K4.1",
+          "K5.2",
+          "L1.2"
+        ],
+        [
+          "D1.1",
+          "R1.2"
+        ],
+        [
+          "JP1.1"
+        ],
+        [
+          "JP1.2",
+          "R1.1"
+        ],
+        [
+          "L1.1",
+          "U1.1"
+        ],
+        [
+          "U1.3"
+        ],
+        [
+          "U1.5"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "C1.1",
+          "C2.1",
+          "C3.1",
+          "D1.2",
+          "K2.2",
+          "K3.1",
+          "K5.1",
+          "K6.1",
+          "U1.2"
+        ],
+        [
+          "C1.2",
+          "C2.2",
+          "K1.1",
+          "K2.1",
+          "U1.4"
+        ],
+        [
+          "C3.2",
+          "K4.1",
+          "K5.2",
+          "L1.2"
+        ],
+        [
+          "D1.1",
+          "R1.2"
+        ],
+        [
+          "FD1.1"
+        ],
+        [
+          "JP1.1"
+        ],
+        [
+          "JP1.2",
+          "R1.1"
+        ],
+        [
+          "L1.1",
+          "U1.1"
+        ],
+        [
+          "U1.3"
+        ],
+        [
+          "U1.5"
+        ]
+      ]
+    },
+    {
+      "case": "04-usb-c",
+      "schematicOracle": "KiCad schematic XML netlist export",
+      "pcbOracle": "KiCad native IPC-D-356A + DRC (as authored; not manufacturing approval)",
+      "nativeDRCUnconnected": 0,
+      "nativeDRCViolations": {
+        "annular_width": 56,
+        "copper_edge_clearance": 16,
+        "lib_footprint_issues": 13
+      },
+      "sheetConnectedGroups": 10,
+      "pcbConnectedGroups": 10,
+      "terminalPartitionsMatch": true,
+      "schematicOnly": [],
+      "boardOnly": [],
+      "schematicValues": {
+        "FD1": "FIDUCIAL",
+        "H1": "HOLE_3.2mm",
+        "H2": "HOLE_3.2mm",
+        "K1": "GT-USB-8016B",
+        "K2": "HEADER_MALE_5X1",
+        "K3": "HEADER_MALE_5X1"
+      },
+      "schematicGroups": [
+        [
+          "K1.A1",
+          "K1.A12",
+          "K1.SH",
+          "K3.1"
+        ],
+        [
+          "K1.A2",
+          "K3.3"
+        ],
+        [
+          "K1.A3",
+          "K3.4"
+        ],
+        [
+          "K1.A4",
+          "K1.A9",
+          "K3.2"
+        ],
+        [
+          "K1.A5",
+          "K3.5"
+        ],
+        [
+          "K1.A6",
+          "K2.5"
+        ],
+        [
+          "K1.A7",
+          "K2.4"
+        ],
+        [
+          "K1.A8",
+          "K2.3"
+        ],
+        [
+          "K1.B10",
+          "K2.1"
+        ],
+        [
+          "K1.B11",
+          "K2.2"
+        ]
+      ],
+      "boardGroups": [
+        [
+          "K1.A1",
+          "K1.A12",
+          "K1.SH",
+          "K3.1"
+        ],
+        [
+          "K1.A2",
+          "K3.3"
+        ],
+        [
+          "K1.A3",
+          "K3.4"
+        ],
+        [
+          "K1.A4",
+          "K1.A9",
+          "K3.2"
+        ],
+        [
+          "K1.A5",
+          "K3.5"
+        ],
+        [
+          "K1.A6",
+          "K2.5"
+        ],
+        [
+          "K1.A7",
+          "K2.4"
+        ],
+        [
+          "K1.A8",
+          "K2.3"
+        ],
+        [
+          "K1.B10",
+          "K2.1"
+        ],
+        [
+          "K1.B11",
+          "K2.2"
+        ]
+      ]
+    }
+  ]
+}

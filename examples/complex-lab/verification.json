@@ -1,0 +1,135 @@
+{
+  "pipeline": "actual local RC Lab HTTP /import and /sweep, ngspice DLL",
+  "files": [
+    {
+      "file": "10A-twin-T-notch.eprj",
+      "title": "双 T 陷波器",
+      "expected_count": 10,
+      "sqlite_count": 10,
+      "parts": {
+        "R": 6,
+        "C": 4
+      },
+      "nets": 7,
+      "exact_pin_mapping": true,
+      "samples": 201,
+      "mode": "ac",
+      "measured": {
+        "notch_Hz": 1584.893192461108,
+        "notch_dB": -53.68033260322791,
+        "gain_100Hz_dB": -0.5963895169611778,
+        "gain_10kHz_dB": -1.6234514725734017
+      },
+      "passed": true
+    },
+    {
+      "file": "10B-envelope-detector.eprj",
+      "title": "二极管包络检波",
+      "expected_count": 10,
+      "sqlite_count": 10,
+      "parts": {
+        "C": 3,
+        "R": 6,
+        "D": 1
+      },
+      "nets": 7,
+      "exact_pin_mapping": true,
+      "samples": 4008,
+      "mode": "tran",
+      "measured": {
+        "mean_V": 1.4477561657480835,
+        "ripple_Vpp": 0.006116146233877684,
+        "input_peak_V": 1.9999226228004676
+      },
+      "passed": true
+    },
+    {
+      "file": "20A-bjt-audio-amplifier.eprj",
+      "title": "两级共射音频放大器",
+      "expected_count": 20,
+      "sqlite_count": 20,
+      "parts": {
+        "R": 13,
+        "C": 5,
+        "Q": 2
+      },
+      "nets": 14,
+      "exact_pin_mapping": true,
+      "samples": 401,
+      "mode": "ac",
+      "measured": {
+        "gain_1kHz_dB": 40.214854853696934,
+        "phase_deg": 1.940252721067558,
+        "gain_10Hz_dB": 27.97894509968113
+      },
+      "passed": true
+    },
+    {
+      "file": "20B-diode-compressor.eprj",
+      "title": "对称三段二极管软压缩",
+      "expected_count": 20,
+      "sqlite_count": 20,
+      "parts": {
+        "R": 8,
+        "D": 12
+      },
+      "nets": 15,
+      "exact_pin_mapping": true,
+      "samples": 401,
+      "mode": "dc",
+      "measured": {
+        "small_signal_V_per_V": 0.9455190863627684,
+        "large_signal_V_per_V": 0.25156216936774123,
+        "output_pos5_V": 2.0525643753243505,
+        "output_neg5_V": -2.0525609693759606
+      },
+      "passed": true
+    },
+    {
+      "file": "30A-bjt-schmitt.eprj",
+      "title": "三管施密特整形器",
+      "expected_count": 30,
+      "sqlite_count": 30,
+      "parts": {
+        "R": 19,
+        "C": 6,
+        "D": 2,
+        "Q": 3
+      },
+      "nets": 17,
+      "exact_pin_mapping": true,
+      "samples": 917,
+      "mode": "tran",
+      "measured": {
+        "output_low_V": 0.11731736941008651,
+        "output_high_V": 4.132900010059351,
+        "rising_output_cross_input_V": 2.4144598637173864,
+        "falling_output_cross_input_V": 1.293797923605204,
+        "hysteresis_V": 1.1206619401121825
+      },
+      "passed": true
+    },
+    {
+      "file": "30B-six-stage-multiplier.eprj",
+      "title": "六级二极管电容倍压链",
+      "expected_count": 30,
+      "sqlite_count": 30,
+      "parts": {
+        "R": 4,
+        "C": 14,
+        "D": 12
+      },
+      "nets": 17,
+      "exact_pin_mapping": true,
+      "samples": 4015,
+      "mode": "tran",
+      "measured": {
+        "input_peak_V": 2.9999989415246766,
+        "mean_cycle5_V": 4.574979662181419,
+        "mean_cycle20_V": 9.970787686692361,
+        "ripple_cycle20_Vpp": 2.627381003228125
+      },
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Contest")(type "KiCad")(uri "${KIPRJMOD}/Contest.pretty")(options "")(descr "Self-authored two-terminal DC test coupon"))
+)

@@ -1,0 +1,33 @@
+# Local runs, user inputs, downloaded models and development backups
+/runs/
+/work/
+/generated_models/
+/models/
+/datasheet_lab/
+/advanced-samples-staging/
+/wired-staging/
+/verification/*
+**/__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.zip
+*.7z
+*.pdf
+*.sqlite-wal
+*.sqlite-shm
+*.kicad_prl
+.DS_Store
+Thumbs.db
+
+# Keep only the explicitly staged sample fixtures, not new user imports.
+/examples/*
+/editor_examples/*
+/pcb_samples/*

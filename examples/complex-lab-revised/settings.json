@@ -1,0 +1,99 @@
+[
+  {
+    "key": "10A-twin-T-notch",
+    "title": "双 T 陷波器",
+    "count": 10,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 100,
+      "stop": 10000
+    },
+    "measure": "三频点比较：1.59 kHz 附近抑制，100 Hz 和 10 kHz 通过。"
+  },
+  {
+    "key": "10B-envelope-detector",
+    "title": "二极管包络检波",
+    "count": 10,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 10000,
+      "amplitude": 2,
+      "bias": 0,
+      "cycles": 20
+    },
+    "measure": "10 kHz 正弦生成近直流包络，观察末周期平均电平及纹波。"
+  },
+  {
+    "key": "20A-bjt-audio-amplifier",
+    "title": "两级共射音频放大器",
+    "count": 20,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000,
+      "supply": "VCC",
+      "supply_V": 9
+    },
+    "measure": "9 V 供电下测 1 kHz 小信号增益和相位；不等于大信号不削顶。"
+  },
+  {
+    "key": "20B-diode-compressor",
+    "title": "对称三段二极管软压缩",
+    "count": 20,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "dc",
+      "dc_start": -5,
+      "dc_stop": 5
+    },
+    "measure": "直流扫描比较零点附近增益、大信号增益和正负对称性。"
+  },
+  {
+    "key": "30A-bjt-schmitt",
+    "title": "三管施密特整形器",
+    "count": 30,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 80,
+      "amplitude": 2.9,
+      "bias": 3,
+      "cycles": 4,
+      "supply": "VCC",
+      "supply_V": 5
+    },
+    "measure": "正弦升/降沿分别取输出中点的输入电压，验证滞回和输出电平摆幅。"
+  },
+  {
+    "key": "30B-six-stage-multiplier",
+    "title": "六级二极管电容倍压链",
+    "count": 30,
+    "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 1000,
+      "amplitude": 2,
+      "bias": 0,
+      "cycles": 20
+    },
+    "measure": "在 2 V 峰值输入下比较第 5 周期与末周期的输出电平，确认充电上升和倍压；不将 20 周期称为稳态。"
+  }
+]

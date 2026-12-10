@@ -1,0 +1,3707 @@
+{
+  "format": "rc-lab-editor",
+  "version": 1,
+  "name": "040B · 共射双通道的发射极旁路对照台",
+  "pages": [
+    {
+      "parts": [
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "10",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o5",
+          "ref": "R1",
+          "x": 190,
+          "y": 303,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "100u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o9",
+          "ref": "C1",
+          "x": 295,
+          "y": 375,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "100n",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o16",
+          "ref": "C2",
+          "x": 380,
+          "y": 375,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "47",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o25",
+          "ref": "R2",
+          "x": 798,
+          "y": 303,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "1n",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o29",
+          "ref": "C3",
+          "x": 903,
+          "y": 375,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "1000k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o36",
+          "ref": "R3",
+          "x": 988,
+          "y": 375,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "470",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o46",
+          "ref": "R4",
+          "x": 190,
+          "y": 753,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "470p",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o50",
+          "ref": "C4",
+          "x": 295,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "1u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o57",
+          "ref": "C5",
+          "x": 460,
+          "y": 753,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "47k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o61",
+          "ref": "R5",
+          "x": 565,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "12k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o68",
+          "ref": "R6",
+          "x": 650,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "BAT54",
+          "kind": "D",
+          "prefix": "D",
+          "model": "BAT54",
+          "value": "BAT54",
+          "title": "BAT54",
+          "family": "二极管 / D",
+          "status": "型号模型 · 封装未绑定",
+          "source": "BAT54.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "A",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "K",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "二极管 / D"
+          },
+          "id": "o75",
+          "ref": "D1",
+          "x": 735,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "BAT54",
+          "kind": "D",
+          "prefix": "D",
+          "model": "BAT54",
+          "value": "BAT54",
+          "title": "BAT54",
+          "family": "二极管 / D",
+          "status": "型号模型 · 封装未绑定",
+          "source": "BAT54.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "A",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "K",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "二极管 / D"
+          },
+          "id": "o82",
+          "ref": "D2",
+          "x": 820,
+          "y": 825,
+          "rotation": 270,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "MMBT3904",
+          "kind": "Q",
+          "prefix": "Q",
+          "model": "MMBT3904",
+          "value": "MMBT3904",
+          "title": "MMBT3904",
+          "family": "双极晶体管 / NPN",
+          "status": "型号模型 · 封装未绑定",
+          "source": "Transistor-(BJT)-Master-Table.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "C",
+              "dx": 20,
+              "dy": -40
+            },
+            {
+              "id": "2",
+              "role": "B",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "3",
+              "role": "E",
+              "dx": 20,
+              "dy": 40
+            }
+          ],
+          "props": {
+            "family": "双极晶体管 / NPN"
+          },
+          "id": "o89",
+          "ref": "Q1",
+          "x": 1338,
+          "y": 766,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "3.3k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o120",
+          "ref": "R9",
+          "x": 1846,
+          "y": 753,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "4.7u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o126",
+          "ref": "C7",
+          "x": 2284,
+          "y": 753,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "220k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o130",
+          "ref": "R10",
+          "x": 2389,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "100",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o137",
+          "ref": "R11",
+          "x": 2554,
+          "y": 753,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "47k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o141",
+          "ref": "R12",
+          "x": 2659,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "220p",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o148",
+          "ref": "C8",
+          "x": 2744,
+          "y": 825,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "120",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o100",
+          "ref": "R7",
+          "x": 1238,
+          "y": 1203,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "680",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o104",
+          "ref": "R8",
+          "x": 1343,
+          "y": 1275,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "22u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o111",
+          "ref": "C6",
+          "x": 1428,
+          "y": 1275,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "470",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o158",
+          "ref": "R13",
+          "x": 190,
+          "y": 1653,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "470p",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o162",
+          "ref": "C9",
+          "x": 295,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "1u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o169",
+          "ref": "C10",
+          "x": 460,
+          "y": 1653,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "47k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o173",
+          "ref": "R14",
+          "x": 565,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "12k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o180",
+          "ref": "R15",
+          "x": 650,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "BAT54",
+          "kind": "D",
+          "prefix": "D",
+          "model": "BAT54",
+          "value": "BAT54",
+          "title": "BAT54",
+          "family": "二极管 / D",
+          "status": "型号模型 · 封装未绑定",
+          "source": "BAT54.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "A",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "K",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "二极管 / D"
+          },
+          "id": "o187",
+          "ref": "D3",
+          "x": 735,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "BAT54",
+          "kind": "D",
+          "prefix": "D",
+          "model": "BAT54",
+          "value": "BAT54",
+          "title": "BAT54",
+          "family": "二极管 / D",
+          "status": "型号模型 · 封装未绑定",
+          "source": "BAT54.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "A",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "K",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "二极管 / D"
+          },
+          "id": "o194",
+          "ref": "D4",
+          "x": 820,
+          "y": 1725,
+          "rotation": 270,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "MMBT3904",
+          "kind": "Q",
+          "prefix": "Q",
+          "model": "MMBT3904",
+          "value": "MMBT3904",
+          "title": "MMBT3904",
+          "family": "双极晶体管 / NPN",
+          "status": "型号模型 · 封装未绑定",
+          "source": "Transistor-(BJT)-Master-Table.spice.txt",
+          "pins": [
+            {
+              "id": "1",
+              "role": "C",
+              "dx": 20,
+              "dy": -40
+            },
+            {
+              "id": "2",
+              "role": "B",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "3",
+              "role": "E",
+              "dx": 20,
+              "dy": 40
+            }
+          ],
+          "props": {
+            "family": "双极晶体管 / NPN"
+          },
+          "id": "o201",
+          "ref": "Q2",
+          "x": 1338,
+          "y": 1666,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "3.3k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o232",
+          "ref": "R18",
+          "x": 1846,
+          "y": 1653,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "4.7u",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o238",
+          "ref": "C12",
+          "x": 2284,
+          "y": 1653,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "220k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o242",
+          "ref": "R19",
+          "x": 2389,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "100",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o249",
+          "ref": "R20",
+          "x": 2554,
+          "y": 1653,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "47k",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o253",
+          "ref": "R21",
+          "x": 2659,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "220p",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o260",
+          "ref": "C13",
+          "x": 2744,
+          "y": 1725,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "120",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o212",
+          "ref": "R16",
+          "x": 1238,
+          "y": 2103,
+          "rotation": 0,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电阻",
+          "kind": "R",
+          "prefix": "R",
+          "model": "",
+          "value": "680",
+          "title": "电阻",
+          "family": "电阻",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电阻"
+          },
+          "id": "o216",
+          "ref": "R17",
+          "x": 1343,
+          "y": 2175,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        },
+        {
+          "name": "电容",
+          "kind": "C",
+          "prefix": "C",
+          "model": "",
+          "value": "100p",
+          "title": "电容",
+          "family": "电容",
+          "status": "理想元件 / 未指定封装",
+          "source": "基础 SPICE",
+          "pins": [
+            {
+              "id": "1",
+              "role": "1",
+              "dx": -40,
+              "dy": 0
+            },
+            {
+              "id": "2",
+              "role": "2",
+              "dx": 40,
+              "dy": 0
+            }
+          ],
+          "props": {
+            "family": "电容"
+          },
+          "id": "o223",
+          "ref": "C11",
+          "x": 1428,
+          "y": 2175,
+          "rotation": 90,
+          "mirror": false,
+          "nc": []
+        }
+      ],
+      "wires": [
+        {
+          "id": "o4",
+          "a": [
+            100,
+            303
+          ],
+          "b": [
+            150,
+            303
+          ]
+        },
+        {
+          "id": "o6",
+          "a": [
+            230,
+            303
+          ],
+          "b": [
+            295,
+            303
+          ]
+        },
+        {
+          "id": "o8",
+          "a": [
+            295,
+            303
+          ],
+          "b": [
+            295,
+            335
+          ]
+        },
+        {
+          "id": "o10",
+          "a": [
+            295,
+            415
+          ],
+          "b": [
+            295,
+            450
+          ]
+        },
+        {
+          "id": "o12",
+          "a": [
+            295,
+            303
+          ],
+          "b": [
+            315,
+            303
+          ]
+        },
+        {
+          "id": "o13",
+          "a": [
+            315,
+            303
+          ],
+          "b": [
+            380,
+            303
+          ]
+        },
+        {
+          "id": "o15",
+          "a": [
+            380,
+            303
+          ],
+          "b": [
+            380,
+            335
+          ]
+        },
+        {
+          "id": "o17",
+          "a": [
+            380,
+            415
+          ],
+          "b": [
+            380,
+            450
+          ]
+        },
+        {
+          "id": "o19",
+          "a": [
+            380,
+            303
+          ],
+          "b": [
+            400,
+            303
+          ]
+        },
+        {
+          "id": "o20",
+          "a": [
+            400,
+            303
+          ],
+          "b": [
+            510,
+            303
+          ]
+        },
+        {
+          "id": "o24",
+          "a": [
+            708,
+            303
+          ],
+          "b": [
+            758,
+            303
+          ]
+        },
+        {
+          "id": "o26",
+          "a": [
+            838,
+            303
+          ],
+          "b": [
+            903,
+            303
+          ]
+        },
+        {
+          "id": "o28",
+          "a": [
+            903,
+            303
+          ],
+          "b": [
+            903,
+            335
+          ]
+        },
+        {
+          "id": "o30",
+          "a": [
+            903,
+            415
+          ],
+          "b": [
+            903,
+            450
+          ]
+        },
+        {
+          "id": "o32",
+          "a": [
+            903,
+            303
+          ],
+          "b": [
+            923,
+            303
+          ]
+        },
+        {
+          "id": "o33",
+          "a": [
+            923,
+            303
+          ],
+          "b": [
+            988,
+            303
+          ]
+        },
+        {
+          "id": "o35",
+          "a": [
+            988,
+            303
+          ],
+          "b": [
+            988,
+            335
+          ]
+        },
+        {
+          "id": "o37",
+          "a": [
+            988,
+            415
+          ],
+          "b": [
+            988,
+            450
+          ]
+        },
+        {
+          "id": "o39",
+          "a": [
+            988,
+            303
+          ],
+          "b": [
+            1008,
+            303
+          ]
+        },
+        {
+          "id": "o40",
+          "a": [
+            1008,
+            303
+          ],
+          "b": [
+            1118,
+            303
+          ]
+        },
+        {
+          "id": "o45",
+          "a": [
+            100,
+            753
+          ],
+          "b": [
+            150,
+            753
+          ]
+        },
+        {
+          "id": "o47",
+          "a": [
+            230,
+            753
+          ],
+          "b": [
+            295,
+            753
+          ]
+        },
+        {
+          "id": "o49",
+          "a": [
+            295,
+            753
+          ],
+          "b": [
+            295,
+            785
+          ]
+        },
+        {
+          "id": "o51",
+          "a": [
+            295,
+            865
+          ],
+          "b": [
+            295,
+            900
+          ]
+        },
+        {
+          "id": "o53",
+          "a": [
+            295,
+            753
+          ],
+          "b": [
+            315,
+            753
+          ]
+        },
+        {
+          "id": "o55",
+          "a": [
+            315,
+            753
+          ],
+          "b": [
+            370,
+            753
+          ]
+        },
+        {
+          "id": "o56",
+          "a": [
+            370,
+            753
+          ],
+          "b": [
+            420,
+            753
+          ]
+        },
+        {
+          "id": "o58",
+          "a": [
+            500,
+            753
+          ],
+          "b": [
+            565,
+            753
+          ]
+        },
+        {
+          "id": "o60",
+          "a": [
+            565,
+            753
+          ],
+          "b": [
+            565,
+            785
+          ]
+        },
+        {
+          "id": "o62",
+          "a": [
+            565,
+            865
+          ],
+          "b": [
+            565,
+            900
+          ]
+        },
+        {
+          "id": "o64",
+          "a": [
+            565,
+            753
+          ],
+          "b": [
+            585,
+            753
+          ]
+        },
+        {
+          "id": "o65",
+          "a": [
+            585,
+            753
+          ],
+          "b": [
+            650,
+            753
+          ]
+        },
+        {
+          "id": "o67",
+          "a": [
+            650,
+            753
+          ],
+          "b": [
+            650,
+            785
+          ]
+        },
+        {
+          "id": "o69",
+          "a": [
+            650,
+            865
+          ],
+          "b": [
+            650,
+            900
+          ]
+        },
+        {
+          "id": "o71",
+          "a": [
+            650,
+            753
+          ],
+          "b": [
+            670,
+            753
+          ]
+        },
+        {
+          "id": "o72",
+          "a": [
+            670,
+            753
+          ],
+          "b": [
+            735,
+            753
+          ]
+        },
+        {
+          "id": "o74",
+          "a": [
+            735,
+            753
+          ],
+          "b": [
+            735,
+            785
+          ]
+        },
+        {
+          "id": "o76",
+          "a": [
+            735,
+            865
+          ],
+          "b": [
+            735,
+            900
+          ]
+        },
+        {
+          "id": "o78",
+          "a": [
+            735,
+            753
+          ],
+          "b": [
+            755,
+            753
+          ]
+        },
+        {
+          "id": "o79",
+          "a": [
+            755,
+            753
+          ],
+          "b": [
+            820,
+            753
+          ]
+        },
+        {
+          "id": "o81",
+          "a": [
+            820,
+            753
+          ],
+          "b": [
+            820,
+            785
+          ]
+        },
+        {
+          "id": "o83",
+          "a": [
+            820,
+            865
+          ],
+          "b": [
+            820,
+            900
+          ]
+        },
+        {
+          "id": "o85",
+          "a": [
+            820,
+            753
+          ],
+          "b": [
+            840,
+            753
+          ]
+        },
+        {
+          "id": "o86",
+          "a": [
+            840,
+            753
+          ],
+          "b": [
+            950,
+            753
+          ]
+        },
+        {
+          "id": "o90",
+          "a": [
+            1358,
+            726
+          ],
+          "b": [
+            1358,
+            688
+          ]
+        },
+        {
+          "id": "o92",
+          "a": [
+            1298,
+            766
+          ],
+          "b": [
+            1168,
+            766
+          ]
+        },
+        {
+          "id": "o94",
+          "a": [
+            1358,
+            806
+          ],
+          "b": [
+            1358,
+            861
+          ]
+        },
+        {
+          "id": "o119",
+          "a": [
+            1756,
+            753
+          ],
+          "b": [
+            1806,
+            753
+          ]
+        },
+        {
+          "id": "o121",
+          "a": [
+            1886,
+            753
+          ],
+          "b": [
+            1996,
+            753
+          ]
+        },
+        {
+          "id": "o125",
+          "a": [
+            2194,
+            753
+          ],
+          "b": [
+            2244,
+            753
+          ]
+        },
+        {
+          "id": "o127",
+          "a": [
+            2324,
+            753
+          ],
+          "b": [
+            2389,
+            753
+          ]
+        },
+        {
+          "id": "o129",
+          "a": [
+            2389,
+            753
+          ],
+          "b": [
+            2389,
+            785
+          ]
+        },
+        {
+          "id": "o131",
+          "a": [
+            2389,
+            865
+          ],
+          "b": [
+            2389,
+            900
+          ]
+        },
+        {
+          "id": "o133",
+          "a": [
+            2389,
+            753
+          ],
+          "b": [
+            2409,
+            753
+          ]
+        },
+        {
+          "id": "o135",
+          "a": [
+            2409,
+            753
+          ],
+          "b": [
+            2464,
+            753
+          ]
+        },
+        {
+          "id": "o136",
+          "a": [
+            2464,
+            753
+          ],
+          "b": [
+            2514,
+            753
+          ]
+        },
+        {
+          "id": "o138",
+          "a": [
+            2594,
+            753
+          ],
+          "b": [
+            2659,
+            753
+          ]
+        },
+        {
+          "id": "o140",
+          "a": [
+            2659,
+            753
+          ],
+          "b": [
+            2659,
+            785
+          ]
+        },
+        {
+          "id": "o142",
+          "a": [
+            2659,
+            865
+          ],
+          "b": [
+            2659,
+            900
+          ]
+        },
+        {
+          "id": "o144",
+          "a": [
+            2659,
+            753
+          ],
+          "b": [
+            2679,
+            753
+          ]
+        },
+        {
+          "id": "o145",
+          "a": [
+            2679,
+            753
+          ],
+          "b": [
+            2744,
+            753
+          ]
+        },
+        {
+          "id": "o147",
+          "a": [
+            2744,
+            753
+          ],
+          "b": [
+            2744,
+            785
+          ]
+        },
+        {
+          "id": "o149",
+          "a": [
+            2744,
+            865
+          ],
+          "b": [
+            2744,
+            900
+          ]
+        },
+        {
+          "id": "o151",
+          "a": [
+            2744,
+            753
+          ],
+          "b": [
+            2764,
+            753
+          ]
+        },
+        {
+          "id": "o152",
+          "a": [
+            2764,
+            753
+          ],
+          "b": [
+            2874,
+            753
+          ]
+        },
+        {
+          "id": "o99",
+          "a": [
+            1148,
+            1203
+          ],
+          "b": [
+            1198,
+            1203
+          ]
+        },
+        {
+          "id": "o101",
+          "a": [
+            1278,
+            1203
+          ],
+          "b": [
+            1343,
+            1203
+          ]
+        },
+        {
+          "id": "o103",
+          "a": [
+            1343,
+            1203
+          ],
+          "b": [
+            1343,
+            1235
+          ]
+        },
+        {
+          "id": "o105",
+          "a": [
+            1343,
+            1315
+          ],
+          "b": [
+            1343,
+            1350
+          ]
+        },
+        {
+          "id": "o107",
+          "a": [
+            1343,
+            1203
+          ],
+          "b": [
+            1363,
+            1203
+          ]
+        },
+        {
+          "id": "o108",
+          "a": [
+            1363,
+            1203
+          ],
+          "b": [
+            1428,
+            1203
+          ]
+        },
+        {
+          "id": "o110",
+          "a": [
+            1428,
+            1203
+          ],
+          "b": [
+            1428,
+            1235
+          ]
+        },
+        {
+          "id": "o112",
+          "a": [
+            1428,
+            1315
+          ],
+          "b": [
+            1428,
+            1350
+          ]
+        },
+        {
+          "id": "o114",
+          "a": [
+            1428,
+            1203
+          ],
+          "b": [
+            1448,
+            1203
+          ]
+        },
+        {
+          "id": "o115",
+          "a": [
+            1448,
+            1203
+          ],
+          "b": [
+            1558,
+            1203
+          ]
+        },
+        {
+          "id": "o157",
+          "a": [
+            100,
+            1653
+          ],
+          "b": [
+            150,
+            1653
+          ]
+        },
+        {
+          "id": "o159",
+          "a": [
+            230,
+            1653
+          ],
+          "b": [
+            295,
+            1653
+          ]
+        },
+        {
+          "id": "o161",
+          "a": [
+            295,
+            1653
+          ],
+          "b": [
+            295,
+            1685
+          ]
+        },
+        {
+          "id": "o163",
+          "a": [
+            295,
+            1765
+          ],
+          "b": [
+            295,
+            1800
+          ]
+        },
+        {
+          "id": "o165",
+          "a": [
+            295,
+            1653
+          ],
+          "b": [
+            315,
+            1653
+          ]
+        },
+        {
+          "id": "o167",
+          "a": [
+            315,
+            1653
+          ],
+          "b": [
+            370,
+            1653
+          ]
+        },
+        {
+          "id": "o168",
+          "a": [
+            370,
+            1653
+          ],
+          "b": [
+            420,
+            1653
+          ]
+        },
+        {
+          "id": "o170",
+          "a": [
+            500,
+            1653
+          ],
+          "b": [
+            565,
+            1653
+          ]
+        },
+        {
+          "id": "o172",
+          "a": [
+            565,
+            1653
+          ],
+          "b": [
+            565,
+            1685
+          ]
+        },
+        {
+          "id": "o174",
+          "a": [
+            565,
+            1765
+          ],
+          "b": [
+            565,
+            1800
+          ]
+        },
+        {
+          "id": "o176",
+          "a": [
+            565,
+            1653
+          ],
+          "b": [
+            585,
+            1653
+          ]
+        },
+        {
+          "id": "o177",
+          "a": [
+            585,
+            1653
+          ],
+          "b": [
+            650,
+            1653
+          ]
+        },
+        {
+          "id": "o179",
+          "a": [
+            650,
+            1653
+          ],
+          "b": [
+            650,
+            1685
+          ]
+        },
+        {
+          "id": "o181",
+          "a": [
+            650,
+            1765
+          ],
+          "b": [
+            650,
+            1800
+          ]
+        },
+        {
+          "id": "o183",
+          "a": [
+            650,
+            1653
+          ],
+          "b": [
+            670,
+            1653
+          ]
+        },
+        {
+          "id": "o184",
+          "a": [
+            670,
+            1653
+          ],
+          "b": [
+            735,
+            1653
+          ]
+        },
+        {
+          "id": "o186",
+          "a": [
+            735,
+            1653
+          ],
+          "b": [
+            735,
+            1685
+          ]
+        },
+        {
+          "id": "o188",
+          "a": [
+            735,
+            1765
+          ],
+          "b": [
+            735,
+            1800
+          ]
+        },
+        {
+          "id": "o190",
+          "a": [
+            735,
+            1653
+          ],
+          "b": [
+            755,
+            1653
+          ]
+        },
+        {
+          "id": "o191",
+          "a": [
+            755,
+            1653
+          ],
+          "b": [
+            820,
+            1653
+          ]
+        },
+        {
+          "id": "o193",
+          "a": [
+            820,
+            1653
+          ],
+          "b": [
+            820,
+            1685
+          ]
+        },
+        {
+          "id": "o195",
+          "a": [
+            820,
+            1765
+          ],
+          "b": [
+            820,
+            1800
+          ]
+        },
+        {
+          "id": "o197",
+          "a": [
+            820,
+            1653
+          ],
+          "b": [
+            840,
+            1653
+          ]
+        },
+        {
+          "id": "o198",
+          "a": [
+            840,
+            1653
+          ],
+          "b": [
+            950,
+            1653
+          ]
+        },
+        {
+          "id": "o202",
+          "a": [
+            1358,
+            1626
+          ],
+          "b": [
+            1358,
+            1588
+          ]
+        },
+        {
+          "id": "o204",
+          "a": [
+            1298,
+            1666
+          ],
+          "b": [
+            1168,
+            1666
+          ]
+        },
+        {
+          "id": "o206",
+          "a": [
+            1358,
+            1706
+          ],
+          "b": [
+            1358,
+            1761
+          ]
+        },
+        {
+          "id": "o231",
+          "a": [
+            1756,
+            1653
+          ],
+          "b": [
+            1806,
+            1653
+          ]
+        },
+        {
+          "id": "o233",
+          "a": [
+            1886,
+            1653
+          ],
+          "b": [
+            1996,
+            1653
+          ]
+        },
+        {
+          "id": "o237",
+          "a": [
+            2194,
+            1653
+          ],
+          "b": [
+            2244,
+            1653
+          ]
+        },
+        {
+          "id": "o239",
+          "a": [
+            2324,
+            1653
+          ],
+          "b": [
+            2389,
+            1653
+          ]
+        },
+        {
+          "id": "o241",
+          "a": [
+            2389,
+            1653
+          ],
+          "b": [
+            2389,
+            1685
+          ]
+        },
+        {
+          "id": "o243",
+          "a": [
+            2389,
+            1765
+          ],
+          "b": [
+            2389,
+            1800
+          ]
+        },
+        {
+          "id": "o245",
+          "a": [
+            2389,
+            1653
+          ],
+          "b": [
+            2409,
+            1653
+          ]
+        },
+        {
+          "id": "o247",
+          "a": [
+            2409,
+            1653
+          ],
+          "b": [
+            2464,
+            1653
+          ]
+        },
+        {
+          "id": "o248",
+          "a": [
+            2464,
+            1653
+          ],
+          "b": [
+            2514,
+            1653
+          ]
+        },
+        {
+          "id": "o250",
+          "a": [
+            2594,
+            1653
+          ],
+          "b": [
+            2659,
+            1653
+          ]
+        },
+        {
+          "id": "o252",
+          "a": [
+            2659,
+            1653
+          ],
+          "b": [
+            2659,
+            1685
+          ]
+        },
+        {
+          "id": "o254",
+          "a": [
+            2659,
+            1765
+          ],
+          "b": [
+            2659,
+            1800
+          ]
+        },
+        {
+          "id": "o256",
+          "a": [
+            2659,
+            1653
+          ],
+          "b": [
+            2679,
+            1653
+          ]
+        },
+        {
+          "id": "o257",
+          "a": [
+            2679,
+            1653
+          ],
+          "b": [
+            2744,
+            1653
+          ]
+        },
+        {
+          "id": "o259",
+          "a": [
+            2744,
+            1653
+          ],
+          "b": [
+            2744,
+            1685
+          ]
+        },
+        {
+          "id": "o261",
+          "a": [
+            2744,
+            1765
+          ],
+          "b": [
+            2744,
+            1800
+          ]
+        },
+        {
+          "id": "o263",
+          "a": [
+            2744,
+            1653
+          ],
+          "b": [
+            2764,
+            1653
+          ]
+        },
+        {
+          "id": "o264",
+          "a": [
+            2764,
+            1653
+          ],
+          "b": [
+            2874,
+            1653
+          ]
+        },
+        {
+          "id": "o211",
+          "a": [
+            1148,
+            2103
+          ],
+          "b": [
+            1198,
+            2103
+          ]
+        },
+        {
+          "id": "o213",
+          "a": [
+            1278,
+            2103
+          ],
+          "b": [
+            1343,
+            2103
+          ]
+        },
+        {
+          "id": "o215",
+          "a": [
+            1343,
+            2103
+          ],
+          "b": [
+            1343,
+            2135
+          ]
+        },
+        {
+          "id": "o217",
+          "a": [
+            1343,
+            2215
+          ],
+          "b": [
+            1343,
+            2250
+          ]
+        },
+        {
+          "id": "o219",
+          "a": [
+            1343,
+            2103
+          ],
+          "b": [
+            1363,
+            2103
+          ]
+        },
+        {
+          "id": "o220",
+          "a": [
+            1363,
+            2103
+          ],
+          "b": [
+            1428,
+            2103
+          ]
+        },
+        {
+          "id": "o222",
+          "a": [
+            1428,
+            2103
+          ],
+          "b": [
+            1428,
+            2135
+          ]
+        },
+        {
+          "id": "o224",
+          "a": [
+            1428,
+            2215
+          ],
+          "b": [
+            1428,
+            2250
+          ]
+        },
+        {
+          "id": "o226",
+          "a": [
+            1428,
+            2103
+          ],
+          "b": [
+            1448,
+            2103
+          ]
+        },
+        {
+          "id": "o227",
+          "a": [
+            1448,
+            2103
+          ],
+          "b": [
+            1558,
+            2103
+          ]
+        },
+        {
+          "id": "physical-1",
+          "a": [
+            950,
+            753
+          ],
+          "b": [
+            1168,
+            753
+          ]
+        },
+        {
+          "id": "physical-2",
+          "a": [
+            1168,
+            753
+          ],
+          "b": [
+            1168,
+            766
+          ]
+        },
+        {
+          "id": "physical-3",
+          "a": [
+            950,
+            1653
+          ],
+          "b": [
+            1168,
+            1653
+          ]
+        },
+        {
+          "id": "physical-4",
+          "a": [
+            1168,
+            1653
+          ],
+          "b": [
+            1168,
+            1666
+          ]
+        },
+        {
+          "id": "physical-5",
+          "a": [
+            1358,
+            688
+          ],
+          "b": [
+            1996,
+            688
+          ]
+        },
+        {
+          "id": "physical-6",
+          "a": [
+            1996,
+            688
+          ],
+          "b": [
+            1996,
+            753
+          ]
+        },
+        {
+          "id": "physical-7",
+          "a": [
+            1996,
+            753
+          ],
+          "b": [
+            2194,
+            753
+          ]
+        },
+        {
+          "id": "physical-8",
+          "a": [
+            1358,
+            1588
+          ],
+          "b": [
+            1996,
+            1588
+          ]
+        },
+        {
+          "id": "physical-9",
+          "a": [
+            1996,
+            1588
+          ],
+          "b": [
+            1996,
+            1653
+          ]
+        },
+        {
+          "id": "physical-10",
+          "a": [
+            1996,
+            1653
+          ],
+          "b": [
+            2194,
+            1653
+          ]
+        },
+        {
+          "id": "physical-11",
+          "a": [
+            1358,
+            861
+          ],
+          "b": [
+            1120,
+            861
+          ]
+        },
+        {
+          "id": "physical-12",
+          "a": [
+            1120,
+            861
+          ],
+          "b": [
+            1120,
+            1203
+          ]
+        },
+        {
+          "id": "physical-13",
+          "a": [
+            1120,
+            1203
+          ],
+          "b": [
+            1148,
+            1203
+          ]
+        },
+        {
+          "id": "physical-14",
+          "a": [
+            1358,
+            1761
+          ],
+          "b": [
+            1120,
+            1761
+          ]
+        },
+        {
+          "id": "physical-15",
+          "a": [
+            1120,
+            1761
+          ],
+          "b": [
+            1120,
+            2103
+          ]
+        },
+        {
+          "id": "physical-16",
+          "a": [
+            1120,
+            2103
+          ],
+          "b": [
+            1148,
+            2103
+          ]
+        },
+        {
+          "id": "physical-17",
+          "a": [
+            1118,
+            303
+          ],
+          "b": [
+            1118,
+            704
+          ]
+        },
+        {
+          "id": "physical-18",
+          "a": [
+            1118,
+            704
+          ],
+          "b": [
+            100,
+            704
+          ]
+        },
+        {
+          "id": "physical-19",
+          "a": [
+            100,
+            704
+          ],
+          "b": [
+            100,
+            753
+          ]
+        },
+        {
+          "id": "physical-20",
+          "a": [
+            100,
+            753
+          ],
+          "b": [
+            32,
+            753
+          ]
+        },
+        {
+          "id": "physical-21",
+          "a": [
+            32,
+            753
+          ],
+          "b": [
+            32,
+            1653
+          ]
+        },
+        {
+          "id": "physical-22",
+          "a": [
+            32,
+            1653
+          ],
+          "b": [
+            100,
+            1653
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "id": "o3",
+          "x": 100,
+          "y": 303,
+          "kind": "power",
+          "name": "VCC"
+        },
+        {
+          "id": "o11",
+          "x": 295,
+          "y": 450,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o18",
+          "x": 380,
+          "y": 450,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o21",
+          "x": 510,
+          "y": 303,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o23",
+          "x": 708,
+          "y": 303,
+          "kind": "net",
+          "name": "IN"
+        },
+        {
+          "id": "o31",
+          "x": 903,
+          "y": 450,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o38",
+          "x": 988,
+          "y": 450,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o41",
+          "x": 1118,
+          "y": 303,
+          "kind": "net",
+          "name": "SIGNAL"
+        },
+        {
+          "id": "o52",
+          "x": 295,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o54",
+          "x": 345,
+          "y": 753,
+          "kind": "net",
+          "name": "SA"
+        },
+        {
+          "id": "o63",
+          "x": 565,
+          "y": 900,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o70",
+          "x": 650,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o77",
+          "x": 735,
+          "y": 900,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o84",
+          "x": 820,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o87",
+          "x": 950,
+          "y": 753,
+          "kind": "net",
+          "name": "BASEA"
+        },
+        {
+          "id": "o91",
+          "x": 1358,
+          "y": 688,
+          "kind": "net",
+          "name": "COLA"
+        },
+        {
+          "id": "o95",
+          "x": 1358,
+          "y": 861,
+          "kind": "net",
+          "name": "EA1"
+        },
+        {
+          "id": "o118",
+          "x": 1756,
+          "y": 753,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o132",
+          "x": 2389,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o134",
+          "x": 2439,
+          "y": 753,
+          "kind": "net",
+          "name": "AA"
+        },
+        {
+          "id": "o143",
+          "x": 2659,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o150",
+          "x": 2744,
+          "y": 900,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o153",
+          "x": 2874,
+          "y": 753,
+          "kind": "net",
+          "name": "OUT"
+        },
+        {
+          "id": "o106",
+          "x": 1343,
+          "y": 1350,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o113",
+          "x": 1428,
+          "y": 1350,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o116",
+          "x": 1558,
+          "y": 1203,
+          "kind": "net",
+          "name": "EA2"
+        },
+        {
+          "id": "o164",
+          "x": 295,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o166",
+          "x": 345,
+          "y": 1653,
+          "kind": "net",
+          "name": "SB"
+        },
+        {
+          "id": "o175",
+          "x": 565,
+          "y": 1800,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o182",
+          "x": 650,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o189",
+          "x": 735,
+          "y": 1800,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o196",
+          "x": 820,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o199",
+          "x": 950,
+          "y": 1653,
+          "kind": "net",
+          "name": "BASEB"
+        },
+        {
+          "id": "o203",
+          "x": 1358,
+          "y": 1588,
+          "kind": "net",
+          "name": "COLB"
+        },
+        {
+          "id": "o207",
+          "x": 1358,
+          "y": 1761,
+          "kind": "net",
+          "name": "EB1"
+        },
+        {
+          "id": "o230",
+          "x": 1756,
+          "y": 1653,
+          "kind": "net",
+          "name": "VANA"
+        },
+        {
+          "id": "o244",
+          "x": 2389,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o246",
+          "x": 2439,
+          "y": 1653,
+          "kind": "net",
+          "name": "AB"
+        },
+        {
+          "id": "o255",
+          "x": 2659,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o262",
+          "x": 2744,
+          "y": 1800,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o265",
+          "x": 2874,
+          "y": 1653,
+          "kind": "net",
+          "name": "CTRL"
+        },
+        {
+          "id": "o218",
+          "x": 1343,
+          "y": 2250,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o225",
+          "x": 1428,
+          "y": 2250,
+          "kind": "ground",
+          "name": "GND"
+        },
+        {
+          "id": "o228",
+          "x": 1558,
+          "y": 2103,
+          "kind": "net",
+          "name": "EB2"
+        }
+      ],
+      "notes": [
+        {
+          "id": "title",
+          "x": 68,
+          "y": 54,
+          "text": "040B · 共射双通道的发射极旁路对照台  |  单页总原理图"
+        },
+        {
+          "id": "legend",
+          "x": 68,
+          "y": 84,
+          "text": "信号按功能区自左向右；同名网络标号为电气相连，GND / VCC 采用标准图符。"
+        },
+        {
+          "id": "row-header-0",
+          "x": 68,
+          "y": 156,
+          "text": "01 · 模拟电源与输入"
+        },
+        {
+          "id": "o2",
+          "x": 85,
+          "y": 206,
+          "text": "集电极与偏置电源的去耦"
+        },
+        {
+          "id": "o22",
+          "x": 693,
+          "y": 206,
+          "text": "信号口：射频抑制与输入泄放"
+        },
+        {
+          "id": "row-header-1",
+          "x": 68,
+          "y": 606,
+          "text": "02 · A 路信号链"
+        },
+        {
+          "id": "o43",
+          "x": 85,
+          "y": 656,
+          "text": "射频限流、隔直、双电阻置偏与反向保护"
+        },
+        {
+          "id": "o88",
+          "x": 1133,
+          "y": 656,
+          "text": "低噪声小信号 NPN； C / B / E 三端可直接落笔"
+        },
+        {
+          "id": "o117",
+          "x": 1741,
+          "y": 656,
+          "text": "集电负载"
+        },
+        {
+          "id": "o123",
+          "x": 2179,
+          "y": 656,
+          "text": "交流输出耦合与非理想探头负载"
+        },
+        {
+          "id": "row-header-2",
+          "x": 68,
+          "y": 1056,
+          "text": "03 · A 路发射极旁路"
+        },
+        {
+          "id": "o97",
+          "x": 1133,
+          "y": 1106,
+          "text": "分段发射极退化：下段并联旁路电容"
+        },
+        {
+          "id": "row-header-3",
+          "x": 68,
+          "y": 1506,
+          "text": "04 · B 路信号链"
+        },
+        {
+          "id": "o155",
+          "x": 85,
+          "y": 1556,
+          "text": "射频限流、隔直、双电阻置偏与反向保护"
+        },
+        {
+          "id": "o200",
+          "x": 1133,
+          "y": 1556,
+          "text": "低噪声小信号 NPN； C / B / E 三端可直接落笔"
+        },
+        {
+          "id": "o229",
+          "x": 1741,
+          "y": 1556,
+          "text": "集电负载"
+        },
+        {
+          "id": "o235",
+          "x": 2179,
+          "y": 1556,
+          "text": "交流输出耦合与非理想探头负载"
+        },
+        {
+          "id": "row-header-4",
+          "x": 68,
+          "y": 1956,
+          "text": "05 · B 路发射极旁路"
+        },
+        {
+          "id": "o209",
+          "x": 1133,
+          "y": 2006,
+          "text": "分段发射极退化：下段并联旁路电容"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "o7",
+          "x": 295,
+          "y": 303
+        },
+        {
+          "id": "o14",
+          "x": 380,
+          "y": 303
+        },
+        {
+          "id": "o27",
+          "x": 903,
+          "y": 303
+        },
+        {
+          "id": "o34",
+          "x": 988,
+          "y": 303
+        },
+        {
+          "id": "o48",
+          "x": 295,
+          "y": 753
+        },
+        {
+          "id": "o59",
+          "x": 565,
+          "y": 753
+        },
+        {
+          "id": "o66",
+          "x": 650,
+          "y": 753
+        },
+        {
+          "id": "o73",
+          "x": 735,
+          "y": 753
+        },
+        {
+          "id": "o80",
+          "x": 820,
+          "y": 753
+        },
+        {
+          "id": "o128",
+          "x": 2389,
+          "y": 753
+        },
+        {
+          "id": "o139",
+          "x": 2659,
+          "y": 753
+        },
+        {
+          "id": "o146",
+          "x": 2744,
+          "y": 753
+        },
+        {
+          "id": "o102",
+          "x": 1343,
+          "y": 1203
+        },
+        {
+          "id": "o109",
+          "x": 1428,
+          "y": 1203
+        },
+        {
+          "id": "o160",
+          "x": 295,
+          "y": 1653
+        },
+        {
+          "id": "o171",
+          "x": 565,
+          "y": 1653
+        },
+        {
+          "id": "o178",
+          "x": 650,
+          "y": 1653
+        },
+        {
+          "id": "o185",
+          "x": 735,
+          "y": 1653
+        },
+        {
+          "id": "o192",
+          "x": 820,
+          "y": 1653
+        },
+        {
+          "id": "o240",
+          "x": 2389,
+          "y": 1653
+        },
+        {
+          "id": "o251",
+          "x": 2659,
+          "y": 1653
+        },
+        {
+          "id": "o258",
+          "x": 2744,
+          "y": 1653
+        },
+        {
+          "id": "o214",
+          "x": 1343,
+          "y": 2103
+        },
+        {
+          "id": "o221",
+          "x": 1428,
+          "y": 2103
+        },
+        {
+          "id": "physical-junction-28",
+          "x": 100,
+          "y": 753
+        },
+        {
+          "id": "physical-junction-69",
+          "x": 1996,
+          "y": 753
+        },
+        {
+          "id": "physical-junction-147",
+          "x": 1996,
+          "y": 1653
+        }
+      ],
+      "buses": [],
+      "id": "main",
+      "name": "总原理图 · 单页",
+      "regions": [
+        {
+          "id": "function-1",
+          "title": "01 · 模拟电源与输入",
+          "x": 45,
+          "y": 133,
+          "w": 1178,
+          "h": 373
+        },
+        {
+          "id": "function-2",
+          "title": "02 · A 路信号链",
+          "x": 45,
+          "y": 583,
+          "w": 2934,
+          "h": 373
+        },
+        {
+          "id": "function-3",
+          "title": "03 · A 路发射极旁路",
+          "x": 45,
+          "y": 1033,
+          "w": 1618,
+          "h": 373
+        },
+        {
+          "id": "function-4",
+          "title": "04 · B 路信号链",
+          "x": 45,
+          "y": 1483,
+          "w": 2934,
+          "h": 373
+        },
+        {
+          "id": "function-5",
+          "title": "05 · B 路发射极旁路",
+          "x": 45,
+          "y": 1933,
+          "w": 1618,
+          "h": 373
+        }
+      ]
+    }
+  ],
+  "library": [],
+  "variants": []
+}

@@ -1,0 +1,2017 @@
+{
+ "scope": "logical circuit simulation, routed training carrier layouts; not production footprints, no parasitics or manufacturing sign-off",
+ "items": [
+  {
+   "id": "10A-twin-T-notch",
+   "title": "双 T 陷波器",
+   "difficulty": "simple",
+   "components": 10,
+   "nets": 7,
+   "pads": 20,
+   "setups": [
+    {
+     "label": "双 T 陷波器",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 100,
+      "stop": 10000
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/10A-twin-T-notch.kicad_pcb"
+  },
+  {
+   "id": "10B-envelope-detector",
+   "title": "二极管包络检波",
+   "difficulty": "simple",
+   "components": 10,
+   "nets": 7,
+   "pads": 20,
+   "setups": [
+    {
+     "label": "二极管包络检波",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 10000,
+      "amplitude": 2,
+      "bias": 0,
+      "cycles": 20
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/10B-envelope-detector.kicad_pcb"
+  },
+  {
+   "id": "20A-bjt-audio-amplifier",
+   "title": "两级共射音频放大器",
+   "difficulty": "intermediate",
+   "components": 20,
+   "nets": 14,
+   "pads": 42,
+   "setups": [
+    {
+     "label": "两级共射音频放大器",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000,
+      "supply": "VCC",
+      "supply_V": 9
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/20A-bjt-audio-amplifier.kicad_pcb"
+  },
+  {
+   "id": "20B-diode-compressor",
+   "title": "对称三段二极管软压缩",
+   "difficulty": "intermediate",
+   "components": 20,
+   "nets": 15,
+   "pads": 40,
+   "setups": [
+    {
+     "label": "对称三段二极管软压缩",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "dc",
+      "dc_start": -5,
+      "dc_stop": 5
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/20B-diode-compressor.kicad_pcb"
+  },
+  {
+   "id": "30A-bjt-schmitt",
+   "title": "三管施密特整形器",
+   "difficulty": "intermediate",
+   "components": 30,
+   "nets": 17,
+   "pads": 63,
+   "setups": [
+    {
+     "label": "三管施密特整形器",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 80,
+      "amplitude": 2.9,
+      "bias": 3,
+      "cycles": 4,
+      "supply": "VCC",
+      "supply_V": 5
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/30A-bjt-schmitt.kicad_pcb"
+  },
+  {
+   "id": "30B-six-stage-multiplier",
+   "title": "六级二极管电容倍压链",
+   "difficulty": "intermediate",
+   "components": 30,
+   "nets": 17,
+   "pads": 60,
+   "setups": [
+    {
+     "label": "六级二极管电容倍压链",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 1000,
+      "amplitude": 3,
+      "bias": 0,
+      "cycles": 20
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/30B-six-stage-multiplier.kicad_pcb"
+  },
+  {
+   "id": "30B-six-stage-multiplier-variant",
+   "title": "六级二极管电容倍压链 · 旧档不同用料",
+   "difficulty": "intermediate",
+   "components": 30,
+   "nets": 17,
+   "pads": 60,
+   "setups": [
+    {
+     "label": "六级二极管电容倍压链",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "wave": "sin",
+      "hz": 1000,
+      "amplitude": 2,
+      "bias": 0,
+      "cycles": 20
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/30B-six-stage-multiplier-variant.kicad_pcb"
+  },
+  {
+   "id": "30C-active-audio-bandpass",
+   "title": "有源音频带通",
+   "difficulty": "intermediate",
+   "components": 30,
+   "nets": 19,
+   "pads": 75,
+   "setups": [
+    {
+     "label": "有源音频带通",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "ac",
+      "start": 20,
+      "stop": 30000
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/30C-active-audio-bandpass.kicad_pcb"
+  },
+  {
+   "id": "32A-window-comparator",
+   "title": "双比较器窗口报警",
+   "difficulty": "intermediate",
+   "components": 33,
+   "nets": 15,
+   "pads": 76,
+   "setups": [
+    {
+     "label": "双比较器窗口报警",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "dc",
+      "dc_start": 0,
+      "dc_stop": 5
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/32A-window-comparator.kicad_pcb"
+  },
+  {
+   "id": "34A-cmos-dual-edge",
+   "title": "CMOS 双沿脉冲",
+   "difficulty": "intermediate",
+   "components": 34,
+   "nets": 18,
+   "pads": 116,
+   "setups": [
+    {
+     "label": "CMOS 双沿脉冲",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "analysis": "tran",
+      "wave": "pulse",
+      "hz": 1000,
+      "amplitude": 2.5,
+      "bias": 2.5,
+      "cycles": 4
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/34A-cmos-dual-edge.kicad_pcb"
+  },
+  {
+   "id": "BJT-common-emitter",
+   "title": "NPN 共射放大与开关",
+   "difficulty": "simple",
+   "components": 3,
+   "nets": 5,
+   "pads": 7,
+   "setups": [
+    {
+     "label": "NPN 共射放大与开关",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "supply": "VCC",
+      "supply_V": 5,
+      "hz": 1000,
+      "bias": 1,
+      "amplitude": 0.03,
+      "cycles": 3,
+      "wave": "sin"
+     }
+    },
+    {
+     "label": "NPN · 0–5 V 方波开关",
+     "key": "BJT-switch",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "supply": "VCC",
+      "supply_V": 5,
+      "hz": 1000,
+      "bias": 2.5,
+      "amplitude": 2.5,
+      "cycles": 3,
+      "wave": "pulse"
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/BJT-common-emitter.kicad_pcb"
+  },
+  {
+   "id": "BJT-PNP",
+   "title": "PNP 共射放大与开关",
+   "difficulty": "simple",
+   "components": 3,
+   "nets": 5,
+   "pads": 7,
+   "setups": [
+    {
+     "label": "PNP 共射放大与开关",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "supply": "VCC",
+      "supply_V": 5,
+      "hz": 1000,
+      "bias": 4,
+      "amplitude": 0.03,
+      "cycles": 3,
+      "wave": "sin"
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/BJT-PNP.kicad_pcb"
+  },
+  {
+   "id": "Datasheet-rectifier",
+   "title": "B0520W 缺模型诊断",
+   "difficulty": "simple",
+   "components": 2,
+   "nets": 3,
+   "pads": 4,
+   "setups": [
+    {
+     "label": "B0520W 缺模型诊断",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "hz": 1000,
+      "bias": 0,
+      "amplitude": 2,
+      "cycles": 3,
+      "wave": "sin"
+     }
+    }
+   ],
+   "expectedIssues": [
+    "D1 缺少该器件类型的受支持模型"
+   ],
+   "path": "/pcb-samples/Datasheet-rectifier.kicad_pcb"
+  },
+  {
+   "id": "Diode-rectifier",
+   "title": "二极管半波整流",
+   "difficulty": "simple",
+   "components": 2,
+   "nets": 3,
+   "pads": 4,
+   "setups": [
+    {
+     "label": "二极管半波整流",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "tran",
+      "hz": 1000,
+      "bias": 0,
+      "amplitude": 2,
+      "cycles": 3,
+      "wave": "sin"
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/Diode-rectifier.kicad_pcb"
+  },
+  {
+   "id": "RC-highpass",
+   "title": "RC 高通",
+   "difficulty": "simple",
+   "components": 2,
+   "nets": 3,
+   "pads": 4,
+   "setups": [
+    {
+     "label": "RC 高通",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/RC-highpass.kicad_pcb"
+  },
+  {
+   "id": "RC-lowpass-200n",
+   "title": "RC 低通 · 200 nF",
+   "difficulty": "simple",
+   "components": 2,
+   "nets": 3,
+   "pads": 4,
+   "setups": [
+    {
+     "label": "RC 低通 · 200 nF",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/RC-lowpass-200n.kicad_pcb"
+  },
+  {
+   "id": "RC-lowpass",
+   "title": "RC 低通 · 100 nF",
+   "difficulty": "simple",
+   "components": 2,
+   "nets": 3,
+   "pads": 4,
+   "setups": [
+    {
+     "label": "RC 低通 · 100 nF",
+     "settings": {
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "analysis": "ac",
+      "start": 10,
+      "stop": 100000
+     }
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/RC-lowpass.kicad_pcb"
+  },
+  {
+   "id": "040a",
+   "title": "四路带宽分档的有源音频分配器",
+   "difficulty": "advanced",
+   "components": 40,
+   "nets": 22,
+   "pads": 92,
+   "setups": [
+    {
+     "label": "四路带宽分档的有源音频分配器",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 100000
+     },
+     "reference": [
+      {
+       "x": 19.952623149688787,
+       "y": 4.524922770389822,
+       "low": 4,
+       "high": 7
+      },
+      {
+       "x": 9999.999999999915,
+       "y": -32.09765021250574,
+       "low": -50,
+       "high": -20
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/040a.kicad_pcb"
+  },
+  {
+   "id": "040b",
+   "title": "共射双通道的发射极旁路对照台",
+   "difficulty": "advanced",
+   "components": 40,
+   "nets": 19,
+   "pads": 82,
+   "setups": [
+    {
+     "label": "共射双通道的发射极旁路对照台",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 100000
+     },
+     "reference": [
+      {
+       "x": 30.199517204020136,
+       "y": 17.284667672827702,
+       "low": -10,
+       "high": 35
+      },
+      {
+       "x": 999.9999999999944,
+       "y": 24.073026763498532,
+       "low": 5,
+       "high": 40
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/040b.kicad_pcb"
+  },
+  {
+   "id": "050a",
+   "title": "双 T 型 50 / 100 Hz 陷波监测前端",
+   "difficulty": "advanced",
+   "components": 50,
+   "nets": 28,
+   "pads": 118,
+   "setups": [
+    {
+     "label": "双 T 型 50 / 100 Hz 陷波监测前端",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 10000
+     },
+     "reference": [
+      {
+       "x": 50.118723362727145,
+       "y": -26.909692814470063,
+       "low": -160,
+       "high": -20
+      },
+      {
+       "x": 99.99999999999969,
+       "y": -31.191276502795816,
+       "low": -180,
+       "high": -26
+      },
+      {
+       "x": 999.9999999999944,
+       "y": 5.131324043416258,
+       "low": 1,
+       "high": 8
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/050a.kicad_pcb"
+  },
+  {
+   "id": "050b",
+   "title": "三位闪速量化器与温度计码重构",
+   "difficulty": "advanced",
+   "components": 50,
+   "nets": 27,
+   "pads": 121,
+   "setups": [
+    {
+     "label": "三位闪速量化器与温度计码重构",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "reference": [
+      {
+       "x": 0.0,
+       "y": 0.09920225655089535,
+       "low": 0.05,
+       "high": 0.2
+      },
+      {
+       "x": 2.7000000000000046,
+       "y": 2.820178436232595,
+       "low": 2.5,
+       "high": 3.1
+      },
+      {
+       "x": 5.000000000000037,
+       "y": 4.860910570993871,
+       "low": 4.6,
+       "high": 5
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/050b.kicad_pcb"
+  },
+  {
+   "id": "060a",
+   "title": "桥式传感测量、差动放大与窗口监测",
+   "difficulty": "advanced",
+   "components": 60,
+   "nets": 30,
+   "pads": 138,
+   "setups": [
+    {
+     "label": "桥式传感测量、差动放大与窗口监测",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 2.35,
+      "dc_stop": 2.65
+     },
+     "reference": [
+      {
+       "x": 2.35,
+       "y": 1.9657132665123942,
+       "low": 1,
+       "high": 2.4
+      },
+      {
+       "x": 2.5000000000000058,
+       "y": 2.4553198736320914,
+       "low": 2.3,
+       "high": 2.7
+      },
+      {
+       "x": 2.6500000000000115,
+       "y": 2.944926480723356,
+       "low": 2.6,
+       "high": 4
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/060a.kicad_pcb"
+  },
+  {
+   "id": "060b",
+   "title": "四阈值分级负载与 MOS 低侧驱动",
+   "difficulty": "advanced",
+   "components": 60,
+   "nets": 28,
+   "pads": 140,
+   "setups": [
+    {
+     "label": "四阈值分级负载与 MOS 低侧驱动",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "reference": [
+      {
+       "x": 0.0,
+       "y": 2.4858771057901268,
+       "low": 2.3,
+       "high": 2.51
+      },
+      {
+       "x": 3.500000000000016,
+       "y": 2.4858771057899705,
+       "low": 2.3,
+       "high": 2.51
+      },
+      {
+       "x": 5.000000000000037,
+       "y": 0.26348116428581964,
+       "low": 0,
+       "high": 0.9
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/060b.kicad_pcb"
+  },
+  {
+   "id": "070a",
+   "title": "五频带音频电平与包络监测器",
+   "difficulty": "advanced",
+   "components": 70,
+   "nets": 37,
+   "pads": 155,
+   "setups": [
+    {
+     "label": "五频带音频电平与包络监测器",
+     "settings": {
+      "analysis": "tran",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "hz": 200,
+      "amplitude": 0.45,
+      "cycles": 12,
+      "wave": "sin"
+     },
+     "reference": [
+      {
+       "x": 0.055001376113804776,
+       "y": 3.2992921446131374,
+       "low": 2.53,
+       "high": 4.4
+      },
+      {
+       "x": 0.06,
+       "y": 3.3082749206083752,
+       "low": 2.53,
+       "high": 4.4
+      }
+     ]
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/070a.kicad_pcb"
+  },
+  {
+   "id": "070b",
+   "title": "三位闪速量化器：八电平温度计码与开漏读出",
+   "difficulty": "advanced",
+   "components": 70,
+   "nets": 40,
+   "pads": 178,
+   "setups": [
+    {
+     "label": "三位闪速量化器：八电平温度计码与开漏读出",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/070b.kicad_pcb"
+  },
+  {
+   "id": "080a",
+   "title": "四路有源音频分频与包络监测台",
+   "difficulty": "advanced",
+   "components": 80,
+   "nets": 52,
+   "pads": 226,
+   "setups": [
+    {
+     "label": "四路有源音频分频与包络监测台",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 100000.0
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/080a.kicad_pcb"
+  },
+  {
+   "id": "080b",
+   "title": "八位 R–2R 加权 DAC 与去毛刺缓冲",
+   "difficulty": "advanced",
+   "components": 80,
+   "nets": 47,
+   "pads": 206,
+   "setups": [
+    {
+     "label": "八位 R–2R 加权 DAC 与去毛刺缓冲",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 0,
+      "dc_stop": 5
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/080b.kicad_pcb"
+  },
+  {
+   "id": "090a",
+   "title": "三桥应变采集、差分放大与平均读出",
+   "difficulty": "advanced",
+   "components": 90,
+   "nets": 54,
+   "pads": 243,
+   "setups": [
+    {
+     "label": "三桥应变采集、差分放大与平均读出",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "CH1",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 1,
+      "dc_stop": 4
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/090a.kicad_pcb"
+  },
+  {
+   "id": "090b",
+   "title": "分布式 RC 互连：三种离散化与阈值接收",
+   "difficulty": "advanced",
+   "components": 90,
+   "nets": 49,
+   "pads": 201,
+   "setups": [
+    {
+     "label": "分布式 RC 互连：三种离散化与阈值接收",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 100000.0
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/090b.kicad_pcb"
+  },
+  {
+   "id": "100a",
+   "title": "八折点模拟压缩器与分支导通监测",
+   "difficulty": "advanced",
+   "components": 100,
+   "nets": 63,
+   "pads": 254,
+   "setups": [
+    {
+     "label": "八折点模拟压缩器与分支导通监测",
+     "settings": {
+      "analysis": "dc",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 0,
+      "supply_V": 5,
+      "dc_start": 0.2,
+      "dc_stop": 4.8
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/100a.kicad_pcb"
+  },
+  {
+   "id": "100b",
+   "title": "互补 BJT 甲乙类线路驱动与四组负载",
+   "difficulty": "advanced",
+   "components": 100,
+   "nets": 62,
+   "pads": 235,
+   "setups": [
+    {
+     "label": "互补 BJT 甲乙类线路驱动与四组负载",
+     "settings": {
+      "analysis": "ac",
+      "input": "IN",
+      "output": "OUT",
+      "ground": "GND",
+      "supply": "VCC",
+      "bias": 2.5,
+      "supply_V": 5,
+      "start": 10,
+      "stop": 100000
+     },
+     "reference": []
+    }
+   ],
+   "expectedIssues": [],
+   "path": "/pcb-samples/100b.kicad_pcb"
+  },
+  {
+   "id": "AFE-100",
+   "title": "台架扫频接收前端",
+   "components": 100,
+   "nets": 47,
+   "pads": 229,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-100.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 120.0,
+      "stop": 12000.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-110",
+   "title": "便携温度记录仪调理板",
+   "components": 110,
+   "nets": 54,
+   "pads": 258,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-110.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 0.6,
+      "stop": 60.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-120",
+   "title": "声学频带均衡与分流",
+   "components": 120,
+   "nets": 57,
+   "pads": 274,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-120.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 85.0,
+      "stop": 8500.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-130",
+   "title": "照度记录与越限提示",
+   "components": 130,
+   "nets": 63,
+   "pads": 301,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-130.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 9.0,
+      "stop": 900.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-140",
+   "title": "风道压力纹波监测",
+   "components": 140,
+   "nets": 63,
+   "pads": 317,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-140.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 32.0,
+      "stop": 3200.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-150",
+   "title": "水位变化与阈值监视",
+   "components": 150,
+   "nets": 72,
+   "pads": 350,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-150.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 1.2,
+      "stop": 120.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-160",
+   "title": "台架脉冲包络读出",
+   "components": 160,
+   "nets": 72,
+   "pads": 362,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-160.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 190.0,
+      "stop": 19000.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-170",
+   "title": "多量程电压调理板",
+   "components": 170,
+   "nets": 77,
+   "pads": 395,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-170.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 45.0,
+      "stop": 4500.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-180",
+   "title": "接触式振动分析前端",
+   "components": 180,
+   "nets": 81,
+   "pads": 411,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-180.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 157.2,
+      "stop": 15720.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-190",
+   "title": "热流采集与漂移监视",
+   "components": 190,
+   "nets": 88,
+   "pads": 441,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-190.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 0.786,
+      "stop": 78.60000000000001
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-200",
+   "title": "立体声信号分频试验台",
+   "components": 200,
+   "nets": 96,
+   "pads": 457,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-200.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 111.35,
+      "stop": 11135.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-210",
+   "title": "光栅读出与抗扰调理",
+   "components": 210,
+   "nets": 98,
+   "pads": 480,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-210.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 11.790000000000001,
+      "stop": 1179.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-220",
+   "title": "气体传感模拟量前端",
+   "components": 220,
+   "nets": 94,
+   "pads": 494,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-220.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 41.92,
+      "stop": 4192.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-230",
+   "title": "称重信号去噪与报警",
+   "components": 230,
+   "nets": 108,
+   "pads": 527,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-230.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 1.572,
+      "stop": 157.20000000000002
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-240",
+   "title": "超低频摆动观测前端",
+   "components": 240,
+   "nets": 106,
+   "pads": 545,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-240.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 248.9,
+      "stop": 24890.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-250",
+   "title": "电桥差分模拟量后级",
+   "components": 250,
+   "nets": 111,
+   "pads": 577,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-250.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 58.95,
+      "stop": 5895.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-260",
+   "title": "声音事件包络与监听",
+   "components": 260,
+   "nets": 115,
+   "pads": 594,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-260.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 194.4,
+      "stop": 19440.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-270",
+   "title": "慢变压力分段记录",
+   "components": 270,
+   "nets": 121,
+   "pads": 625,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-270.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 0.9720000000000001,
+      "stop": 97.2
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-280",
+   "title": "麦克风低频噪声整形",
+   "components": 280,
+   "nets": 132,
+   "pads": 636,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-280.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 137.7,
+      "stop": 13770.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-290",
+   "title": "照明闪烁频谱提取",
+   "components": 290,
+   "nets": 133,
+   "pads": 657,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-290.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 14.580000000000002,
+      "stop": 1458.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-300",
+   "title": "泵机纹波台架调理",
+   "components": 300,
+   "nets": 130,
+   "pads": 673,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-300.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 51.839999999999996,
+      "stop": 5184.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-310",
+   "title": "水质电极缓变读出后级",
+   "components": 310,
+   "nets": 144,
+   "pads": 709,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-310.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 1.9440000000000002,
+      "stop": 194.4
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-320",
+   "title": "阶跃与超调观测矩阵",
+   "components": 320,
+   "nets": 140,
+   "pads": 722,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-320.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 307.8,
+      "stop": 30780.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-330",
+   "title": "数据采集输入动态整形",
+   "components": 330,
+   "nets": 144,
+   "pads": 756,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-330.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 72.9,
+      "stop": 7290.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-340",
+   "title": "加速度计模拟读出",
+   "components": 340,
+   "nets": 149,
+   "pads": 774,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-340.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 231.6,
+      "stop": 23160.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-350",
+   "title": "热电偶放大器后级测试",
+   "components": 350,
+   "nets": 155,
+   "pads": 808,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-350.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 1.158,
+      "stop": 115.8
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-360",
+   "title": "音频峰值与动态监视",
+   "components": 360,
+   "nets": 170,
+   "pads": 816,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-360.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 164.05,
+      "stop": 16405.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-370",
+   "title": "光电前端多时间常数读出",
+   "components": 370,
+   "nets": 170,
+   "pads": 844,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-370.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 17.369999999999997,
+      "stop": 1737.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-380",
+   "title": "风量变送器台架评估",
+   "components": 380,
+   "nets": 161,
+   "pads": 850,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-380.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 61.760000000000005,
+      "stop": 6176.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-390",
+   "title": "材料形变低频测量",
+   "components": 390,
+   "nets": 178,
+   "pads": 891,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-390.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 2.316,
+      "stop": 231.6
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-400",
+   "title": "声学通道群延时试验",
+   "components": 400,
+   "nets": 175,
+   "pads": 899,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-400.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 366.7,
+      "stop": 36670.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-410",
+   "title": "实验传感器模拟量扇出",
+   "components": 410,
+   "nets": 179,
+   "pads": 943,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-410.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 86.85,
+      "stop": 8685.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-420",
+   "title": "环境噪声峰均测量",
+   "components": 420,
+   "nets": 185,
+   "pads": 960,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-420.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 268.8,
+      "stop": 26880.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-430",
+   "title": "多速率湿度采样前端",
+   "components": 430,
+   "nets": 192,
+   "pads": 997,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-430.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 1.3439999999999999,
+      "stop": 134.4
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-440",
+   "title": "滤波器组幅相观测",
+   "components": 440,
+   "nets": 206,
+   "pads": 995,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-440.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 190.4,
+      "stop": 19040.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-450",
+   "title": "光源调制深度解调前端",
+   "components": 450,
+   "nets": 207,
+   "pads": 1024,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-450.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 20.16,
+      "stop": 2016.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-460",
+   "title": "流体脉动多频段采集",
+   "components": 460,
+   "nets": 193,
+   "pads": 1027,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-460.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 71.67999999999999,
+      "stop": 7168.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-470",
+   "title": "建筑慢变振动观测",
+   "components": 470,
+   "nets": 216,
+   "pads": 1074,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-470.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 2.6879999999999997,
+      "stop": 268.8
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-480",
+   "title": "台架波形捕获与告警",
+   "components": 480,
+   "nets": 206,
+   "pads": 1078,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-480.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 425.6,
+      "stop": 42560.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-490",
+   "title": "多阈值模拟记录仪",
+   "components": 490,
+   "nets": 212,
+   "pads": 1125,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-490.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 100.8,
+      "stop": 10080.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  },
+  {
+   "id": "AFE-500",
+   "title": "宽带传感器频响综合测量",
+   "components": 500,
+   "nets": 218,
+   "pads": 1137,
+   "difficulty": "advanced",
+   "path": "/pcb-samples/AFE-500.kicad_pcb",
+   "setups": [
+    {
+     "label": "CAL 输入链幅频测试",
+     "settings": {
+      "input": "IN",
+      "output": "CAL",
+      "ground": "GND",
+      "supply": "VCC",
+      "supply_V": 5,
+      "bias": 2.5,
+      "analysis": "ac",
+      "start": 306.0,
+      "stop": 30600.0
+     }
+    }
+   ],
+   "expectedIssues": []
+  }
+ ]
+}

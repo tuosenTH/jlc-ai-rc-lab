@@ -1,0 +1,55 @@
+{
+  "kind": "X",
+  "name": "TS3315A_STATIC",
+  "sku": "C412367",
+  "mpn": "TS3315A",
+  "manufacturer": "SHOU HAN (首韩)",
+  "source": "https://www.lcsc.com/product-detail/Tactile-Switches_SHOU-HAN-TS3315A_C412367.html",
+  "datasheet": "https://datasheet.lcsc.com/datasheet/pdf/1d12b9f1a61faf6fb79419a1750d1c14.pdf?productCode=C412367",
+  "datasheet_sha256": "5e7c1860679b74b593c8a1f57bbe298a36f45d62908e6cf51ad3e7cf92968311",
+  "pinout": "https://image.easyeda.com/component_svgs/prod/71665bdf398f4fa0b7d13dd5ea5cd5ed.svg?t=1755925270",
+  "pin_roles": {
+    "1": "A",
+    "2": "B",
+    "3": "C",
+    "4": "D",
+    "5": "GND"
+  },
+  "ports": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "GND"
+  ],
+  "subckt": [
+    ".subckt TS3315A_STATIC A B C D GND params: PRESSED=0",
+    "RAB A B 0.001",
+    "RCD C D 0.001",
+    "RCONTACT A C {ternary_fcn(PRESSED>0.5,0.1,100meg)}",
+    ".ends TS3315A_STATIC"
+  ],
+  "parameters": {
+    "PRESSED": {
+      "type": "enum",
+      "values": [
+        0,
+        1
+      ],
+      "default": 0,
+      "labels": {
+        "0": "释放（常开）",
+        "1": "按下（常闭合）"
+      }
+    }
+  },
+  "boundary": {
+    "contact_on_ohm": 0.1,
+    "contact_off_ohm": 100000000,
+    "duplicated_lead_numerical_resistance_ohm": 0.001,
+    "rated_dc_voltage_V": 12,
+    "rated_current_A": 0.05,
+    "listed_bounce_limit_ms": 10
+  },
+  "scope": "据首韩精确料号手册及 EasyEDA 精确料号四脚符号构建的静态常开模型，非厂商 SPICE。引脚 1/2 同接点、3/4 同接点，按压连接两组。导入工程第 5 脚是独立壳端占位，不驱动、亦不和 1–4 相连。按下阻值取接触电阻上限、断开取绝缘电阻下限；同组 1 mΩ 是求解用近似。只支持已释放/已按下两种稳态，不模拟抖动、机械时序、寿命或超额定行为。"
+}

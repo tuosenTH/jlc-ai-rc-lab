@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>整板直流 · RC Lab</title><style>
+:root{font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#1e2f47;background:#eef3f8;--line:#d0dae6;--accent:#225cba}*{box-sizing:border-box}body{margin:0}header{padding:.6rem max(1rem,calc((100% - 1260px)/2));background:var(--accent);color:#fff;display:flex;gap:1.5rem}header a{color:#fff}h1,h2,h3,p{margin:.3rem 0 .7rem}h2{font-size:1.1rem}h3{font-size:1rem}main{max-width:1260px;margin:auto;padding:1rem}.layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:12px}section{min-width:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:13px}.stack{display:grid;gap:10px;align-content:start}input,button,select,textarea{font:inherit;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:inherit}input[type=file]{max-width:100%}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:white}.muted,small{color:#536783}.status{padding:7px 10px;background:#eaf2fb;border-left:3px solid #7392b4;white-space:pre-wrap}.status.bad{background:#fff4e5;border-color:#ad6410}.status.good{background:#eefbf2;border-color:#20834e}.line{display:grid;grid-template-columns:repeat(2,minmax(60px,1fr)) minmax(60px,.8fr) minmax(70px,1fr) auto;gap:5px;margin-bottom:6px}.line label{font-size:11px;color:#506883}.line input{display:block;width:100%}.params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.params input{display:block;width:100%}details{margin:6px 0}summary{cursor:pointer}textarea{width:100%;min-height:90px;font-family:Consolas,monospace}pre{font:12px/1.5 Consolas,monospace;max-height:450px;overflow:auto;padding:8px;background:#f1f5fa;white-space:pre-wrap;overflow-wrap:anywhere}.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:3px 8px}dt,dd{margin:0;overflow-wrap:anywhere}ul{padding-left:1.3rem}li{overflow-wrap:anywhere}#terminals{max-height:16rem;overflow:auto}.device{display:grid;grid-template-columns:1fr 1.2fr 1.9fr;gap:6px;padding:5px;border-bottom:1px solid var(--line);font-size:12px}.checks{color:#2d7d52}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--line);text-align:left;padding:5px}.boardmap{max-height:250px;width:100%;background:#f2f7fc}.boardmap text{font:10px Consolas,monospace;pointer-events:none}@media(max-width:730px){.layout{display:block}section{margin-bottom:8px}.params{grid-template-columns:1fr}.line{grid-template-columns:1fr 1fr}.device{grid-template-columns:1fr 1fr 1fr}}
+</style></head><body><header><strong>RC LAB</strong><a href="/">仿真工作台</a><a href="/contest">目标仿真</a></header><main>
+<h1>整板直流仿真</h1><p class="muted">从整份板卡的焊盘、铜线、真实铺铜和过孔构造网络。先核对覆盖范围，再给全部参与的电源、负载和器件定工况。此页不做全波、EMI 或热分析。</p>
+<div class="layout"><div class="stack">
+<section><h2>1　导入板卡</h2><div class="toolbar"><input type="file" id="file" accept=".kicad_pcb,.epcb2,.eprj2" aria-label="选择PCB板文件"><button id="audit" disabled>检查导体与连接</button></div>
+<div class="toolbar" style="margin-top:6px"><button data-sample="audio-v1">GitHub 双声道衰减板 V1</button><button data-sample="audio-v2">GitHub 覆铜版 V2</button><button class="primary" id="v2-exp" title="固定板文件与工况，动态复算三套网格">V2 实际铺铜 · 实验复算</button></div><p><small>KiCad 板会优先检查已有走线模型，必要时读取 KiCad 保存的实铜。若提示缺少铜填充，请在 KiCad 中重铺、保存后再导入。嘉立创格式暂沿用已有解析能力；有不支持的铜几何时不会生成近似整板结果。</small></p><p id="source"></p><p id="board" class="status" role="status">等待导入</p><details><summary>焊盘与电网目录</summary><input id="find" placeholder="筛选位号 / 网络"><div id="terminals"></div></details></section>
+<section><h2>2　制造参数</h2><div class="params"><label>铜厚 (μm)<input id="copper" type="number" min=".1" step="any" placeholder="留空读取板叠层"></label><label>孔壁铜厚 (μm)<input id="plating" type="number" min=".1" step="any" placeholder="有镀孔时核对"></label><label>板厚 (mm)<input id="thickness" type="number" min=".1" step="any" placeholder="仅两层可补填"></label></div><p><small>厚度不能从外观推断。多层缺少铜层深度时请从叠层补齐；不要把板厚当每层间距。</small></p><details><summary>多层板与逐层铜厚</summary><p><small>以导入文件中的铜层名为键，层深从上到下递增。不要填未核对的示例参数。</small></p><textarea id="layers-json" aria-label="逐层制造参数 JSON" placeholder='{"layer_z_mm":{"F.Cu":0,"In1.Cu":0.2,"In2.Cu":1.4,"B.Cu":1.6},"copper_um":{"F.Cu":35,"In1.Cu":18,"In2.Cu":18,"B.Cu":35}}'></textarea></details></section>
+<section><h2>3　明确电源、负载和器件</h2><div class="toolbar"><button data-add="sources">＋电源</button><button data-add="loads">＋恒流负载</button><button data-add="resistors">＋已知电阻</button><button data-add="measurements">＋差分测点</button></div><div id="rows"></div>
+<label>外部接口位号（逗号分隔）<input id="interfaces" style="width:100%" placeholder="例如 J1, J2"></label><p><small>外部接口不是 IC 模型。已装配而无模型的器件，不能默认短接或跳过后算作整板通过。</small></p>
+<details><summary>高级：填写完整任务 JSON</summary><textarea id="json" aria-label="完整任务 JSON" placeholder="可填模型列表、明确排除项、端口界定。填写后优先使用这里的工况。"></textarea></details>
+<button id="run" class="primary" disabled>运行整板直流</button></section></div>
+<section><h2>4　整板分析报告</h2><p id="status" class="status" role="status">待检查</p><div id="result"></div><p><a id="download" hidden>下载完整运行证据</a></p></section></div><datalist id="padList"></datalist></main>
+<script>
+const $=s=>document.getElementById(s), node=(tag,s)=>{const n=document.createElement(tag);if(s!==undefined)n.textContent=s;return n};
+const type={sources:['电源','电压 (V)','volts'],loads:['恒流负载','电流 (A)','amps'],resistors:['已知电阻','电阻 (Ω)','ohms'],measurements:['差分测点','名称','label']};
+let project=null, info=null, busy=false, rows=[];
+function state(id,msg,t){const el=$(id);el.textContent=msg;el.className='status'+(t?' '+t:'')}
+function configure(){for(const id of ['audit','run'])$(id).disabled=!project||busy;$('v2-exp').disabled=busy}
+function row(k){const [title,value,key]=type[k], e=node('div');e.className='line';
+ const entries=[['正端焊盘','positive','text'],['负端焊盘','negative','text'],[value,key,k==='measurements'?'text':'number'],...(k==='measurements'?[]:[['对应器件位号（可选）','ref','text']])];
+ const inp={};for(const [name,field,kind] of entries){const l=node('label',name);const i=node('input');i.type=kind;i.autocomplete='off';if(kind==='number')i.step='any';if(field==='positive'||field==='negative')i.setAttribute('list','padList');l.append(i);e.append(l);inp[field]=i};
+ const x=node('button','移除');x.onclick=()=>{rows=rows.filter(it=>it.e!==e);e.remove()};e.append(x);
+ const box=$('rows');let h=box.querySelector('[data-for="'+k+'"]');if(!h){h=node('div');h.dataset.for=k;h.append(node('h3',title));box.append(h)}h.append(e);rows.push({k,e,inp})}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>row(b.dataset.add));
+row('sources');row('loads');
+async function post(url,d,raw){const r=await fetch(url,{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?d:JSON.stringify(d)});const j=await r.json();if(!r.ok)throw Error(j.error||'请求失败');return j}
+function listPads(){
+ const target=$('terminals');target.replaceChildren();if(!info)return;
+ const term=$('find').value.trim().toLowerCase();
+ for(const p of info.pads.filter(p=>p.number&&[p.ref,p.number,p.net].join(' ').toLowerCase().includes(term)).slice(0,350)){
+  const line=node('div');line.className='device';for(const s of [p.ref+'.'+p.number,p.net||'无电网',p.technology])line.append(node('span',s));target.append(line)
+ }
+}
+$('find').oninput=listPads;
+function attach(g,k){
+ project=k;info=g;const labels={footprints:'封装',pads:'焊盘',nets:'网络',segments:'走线',vias:'过孔'};
+ state('board',Object.entries(g.counts).map(([k,v])=>v+' '+labels[k]).join(' · ')+' · '+g.zones+' 覆铜记录','good');
+ const l=$('padList');l.replaceChildren();for(const x of info.pads.slice(0,10000))if(x.number)l.append(new Option(x.net||'',x.ref+'.'+x.number));listPads()
+}
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f||busy)return;busy=true;project=null;configure();$('result').replaceChildren();$('source').replaceChildren();$('json').value='';$('layers-json').value='';for(const k of ['copper','plating','thickness','interfaces'])$(k).value='';for(const r of rows)r.e.remove();rows=[];row('sources');row('loads');$('download').hidden=true;state('board','正在导入…');try{const d=await post('/import-pcb',f,true);const j=await post('/whole/context',{project:d.project});attach(j,d.project);state('status','建议先检查整板导体与连接。')}catch(e){state('board',e.message,'bad')}finally{busy=false;configure()}};
+for(const b of document.querySelectorAll('[data-sample]'))b.onclick=async()=>{
+ if(busy)return;busy=true;project=null;configure();$('result').replaceChildren();$('download').hidden=true;state('board','正在核对来源并导入…');
+ try{
+    const j=await post('/whole/sample',{id:b.dataset.sample});attach(j.info,j.project);
+    const a=node('a','GitHub '+j.source.name+' · '+j.source.commit.slice(0,8));
+    a.href='https://github.com/'+j.source.repo+'/tree/'+j.source.commit;a.target='_blank';a.rel='noreferrer';$('source').replaceChildren(a);
+    $('layers-json').value='';$('copper').value=35;$('plating').value=25;$('thickness').value=1.6;
+    const caseTask={
+      interfaces:['J1','J2'],
+      sources:[{positive:'J1.2',negative:'J1.1',volts:1,label:'左输入'},{positive:'J1.3',negative:'J1.1',volts:.5,label:'右输入'}],
+      resistors:[{positive:'J2.2',negative:'J2.1',ohms:10000,label:'左接收负载'},{positive:'J2.3',negative:'J2.1',ohms:10000,label:'右接收负载'}],
+      open_pins:['J1.10','J1.11','J2.10','J2.11'].map(pad=>({pad,reason:'本次插头均插入；原理图 / IPC-D-356 确认该开关触点没有路由到其他焊盘'})),
+      measurements:[{positive:'J2.2',negative:'J2.1',label:'左输出（对输出端地）'},{positive:'J2.3',negative:'J2.1',label:'右输出（对输出端地）'}]
+    };
+    $('json').value=JSON.stringify(caseTask,null,2);
+    state('status','样例工况已填写：两个插头均插入、双路源、两路 10 kΩ 接收负载。铜厚、孔壁铜厚和板厚是测试假设，并非实测。');
+ }catch(e){state('board',e.message,'bad')}finally{busy=false;configure()}
+};
+$('v2-exp').onclick=async()=>{
+ if(busy)return;busy=true;configure();$('download').hidden=true;$('result').replaceChildren();
+ state('status','正在复算固定 GitHub V2 真板：两档网格加密，再平移网格复核接触。');
+ try{const report=await post('/whole/v2-experiment',{});display(report,false)}
+ catch(e){state('status',e.message,'bad')}finally{busy=false;configure()}
+};
+function options(){const o={};for(const [id,k] of [['copper','copper_um'],['plating','plating_um'],['thickness','board_thickness_mm']])if($(id).value){const n=Number($(id).value);if(!Number.isFinite(n)||n<=0)throw Error('制造参数必须是正数');o[k]=n}
+ const advanced=$('layers-json').value.trim();if(!advanced)return o;
+ const v=JSON.parse(advanced);if(!v||Array.isArray(v)||typeof v!=='object'||Object.keys(v).some(k=>!['layer_z_mm','copper_um','pad_terminal_layers'].includes(k)))throw Error('逐层参数只能填写铜厚、层深和端点所在铜层。');
+ return {...o,...v};
+}
+function task(){const advanced=$('json').value.trim();if(advanced)return JSON.parse(advanced);const t={sources:[],loads:[],resistors:[],measurements:[],interfaces:$('interfaces').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)};for(const {k,inp} of rows){if(!Object.values(inp).some(x=>x.value.trim()))continue;const item={};for(const [name,el] of Object.entries(inp)){const v=el.value.trim();if(!v){if(name!=='ref'&&name!=='label')throw Error('请补齐一行'+type[k][0]+'的正端、负端和数值');continue}item[name]=el.type==='number'?Number(v):v}t[k].push(item)}return t}
+const fmt=x=>typeof x==='number'?String(Number(x.toPrecision(7))):typeof x==='object'?JSON.stringify(x):String(x??'');
+function detail(name,value){const el=node('details');el.append(node('summary',name),node('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));return el}
+function drawCopper(out,r){
+ if(!Array.isArray(r.nodes)||!Array.isArray(r.edges)||!r.edges.length)return;
+ const nodes=new Map(r.nodes.filter(x=>typeof x.x_mm==='number'&&typeof x.y_mm==='number').map(x=>[x.id,x]));
+ const candidates=r.edges.filter(e=>nodes.has(e.a)&&nodes.has(e.b));
+ if(!candidates.length)return;
+ const edges=candidates.slice(0,2800), pts=edges.flatMap(e=>[nodes.get(e.a),nodes.get(e.b)]);
+ const xs=pts.map(x=>x.x_mm),ys=pts.map(x=>x.y_mm), x0=Math.min(...xs),y0=Math.min(...ys);
+ const sc=Math.min(570/Math.max(1,Math.max(...xs)-x0),205/Math.max(1,Math.max(...ys)-y0));
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('boardmap');svg.setAttribute('viewBox','0 0 604 238');svg.setAttribute('aria-label','PCB 铜网与压降空间分布');
+ const meta=node('p','点线段查原始网络、压降、电流与对象来源。暖色表示本次运行中相对更高的线段压降。');meta.className='muted';
+ const drops=edges.map(e=>Math.abs(e.voltage_drop_V||0)),max=Math.max(...drops,1e-15);
+ edges.forEach((e,i)=>{
+  const a=nodes.get(e.a),b=nodes.get(e.b);const dot=(a.x_mm===b.x_mm&&a.y_mm===b.y_mm);const element=document.createElementNS(ns,dot?'circle':'line');
+  const x=15+(a.x_mm-x0)*sc,y=15+(a.y_mm-y0)*sc;
+  const attrs=dot?{cx:x,cy:y,r:3}:{x1:x,y1:y,x2:15+(b.x_mm-x0)*sc,y2:15+(b.y_mm-y0)*sc};
+  const color=typeof e.voltage_drop_V==='number'?'hsl('+(157-Math.round(drops[i]/max*140))+' 72% 38%)':'#8c9bad';
+  for(const [k,v] of Object.entries({...attrs,stroke:color,fill:color,'stroke-width':3,'stroke-linecap':'round'}))element.setAttribute(k,v);
+  if(i<350)element.setAttribute('tabindex','0');
+  const title=document.createElementNS(ns,'title');title.textContent=[e.net,e.kind,e.id,e.voltage_drop_V==null?'无电压结论':fmt(1000*e.voltage_drop_V)+' mV',e.current_A==null?'无电流结论':fmt(1000*e.current_A)+' mA'].filter(Boolean).join(' · ');
+  element.style.cursor='pointer';element.append(title);
+  const selected=()=>{meta.textContent=title.textContent+(e.source?' · '+fmt(e.source):'')};element.onclick=selected;
+  element.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selected()}};
+  svg.append(element);
+ });
+ out.append(node('h3','导体分布与逐段压降'),svg,meta);
+ if(candidates.length>edges.length)out.append(node('small','此预览只绘制前 '+edges.length+' 个线段，完整对象请查看 JSON。'));
+}
+function drawActualFill(out,shape){
+ const polys=shape.polygons||[], ps=polys.flatMap(x=>x.outer||[]);
+ if(!ps.length)return;
+ const xs=ps.map(x=>x[0]), ys=ps.map(x=>x[1]), x0=Math.min(...xs),y0=Math.min(...ys);
+ const sc=Math.min(555/Math.max(1,Math.max(...xs)-x0),204/Math.max(1,Math.max(...ys)-y0));
+ const X=x=>15+(x-x0)*sc,Y=y=>14+(y-y0)*sc;
+ const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+ svg.classList.add('boardmap');svg.setAttribute('viewBox','0 0 590 236');svg.setAttribute('aria-label','KiCad 抽取的底层实铜及接触位置');
+ for(const poly of polys){
+  const q=document.createElementNS(ns,'path');
+  const path=[poly.outer,...poly.holes].map(r=>r.map(([x,y],i)=>(i===0?'M':'L')+X(x)+','+Y(y)).join(' ')+' Z').join(' ');
+  q.setAttribute('d',path);q.setAttribute('fill','#186e53');q.setAttribute('fill-rule','evenodd');svg.append(q);
+ }
+ for(const c of shape.contacts||[]){
+  const [x,y]=c.at,q=document.createElementNS(ns,'circle'),t=document.createElementNS(ns,'text');
+  q.setAttribute('cx',X(x));q.setAttribute('cy',Y(y));q.setAttribute('r','4');q.setAttribute('fill','#f28652');
+  t.setAttribute('x',X(x)+6);t.setAttribute('y',Y(y)+3);t.setAttribute('fill','#092535');t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width','2');t.textContent=c.ref||c.label||'过孔';svg.append(q,t);
+ }
+ out.append(node('h3','实际铺铜 · '+(shape.layer||'')+' '+(shape.net||'')),svg,node('small','展示其中一片网络的实际铜几何和接触位置（含孔与缺口），不是压降云图。'));
+}
+function display(report,audit){
+ const r=report.result||report;const ok=['ready','solved'].includes(r.status);const names={ready:'连接抽取完成，尚未求解',solved:'整板直流已求解（以报告覆盖范围为准）',partial:'只得到部分结果，不能当作整板通过',blocked:'存在缺项，未发布整板结果',solver_failed:'求解失败'};
+ state('status',(names[r.status]||r.status)+(report.run_id?' · '+report.run_id:''),ok?'good':'bad');
+ const out=$('result');out.replaceChildren();if(r.experimental){state('status','固定 V2 真板的铺铜实验通过 · '+report.run_id,'good');out.append(node('p','仅此固定原板和工况。普通 PCB 上传仍走原有覆盖检查，尚未开放任意板的铺铜。'))}const issues=Array.isArray(r.issues)?r.issues:[];
+ if(issues.length){const list=node('ul');for(const x of issues.slice(0,22)){list.append(node('li',typeof x==='string'?x:[x.net,x.ref,x.code,x.detail||x.message].filter(Boolean).join(' · ')))}out.append(node('h3','缺项与警告'),list)}
+ if(r.coverage||r.geometry_coverage){const values=r.geometry_coverage||r.coverage;const d=node('dl');for(const [k,v] of Object.entries(values))if(v!==null&&typeof v!=='object')d.append(node('dt',k),node('dd',fmt(v)));out.append(node('h3','覆盖情况'),d)}
+ if(!audit&&(ok||r.status==='partial')){const raw=r.load_results||r.loads||r.devices;const list=Array.isArray(raw)?raw:[];const table=node('table');const h=node('tr');for(const key of ['对象','两端电压 / 电源电压','电流','范围'])h.append(node('th',key));table.append(h);for(const item of list.slice(0,30)){const tr=node('tr');const v=item.voltage_drop_V??item.voltage_v??item.actual_volts??item.volts??item.voltage_V;const i=item.current_a??item.amps??item.current_A;for(const x of [item.label||item.ref||item.kind,v==null?'':fmt(v)+' V',i==null?'':fmt(i)+' A',item.kind||item.status])tr.append(node('td',fmt(x)));table.append(tr)}if(list.length)out.append(node('h3','参与求解的对象'),table)}
+ if(r.measurements?.length){const d=node('dl');for(const m of r.measurements)d.append(node('dt',m.label||m.positive+' − '+m.negative),node('dd',m.voltage_V==null?'未建立共同的电位参考':fmt(m.voltage_V)+' V'+(m.ideal_voltage_V==null?'':'（理想连线 '+fmt(m.ideal_voltage_V)+' V，差 '+fmt(m.difference_vs_ideal_V*1000)+' mV）')));out.append(node('h3','差分测点'),d)}
+ if(!r.experimental&&r.geometry_coverage?.mode!=='kicad_saved_copper_multigrid'&&r.coverage?.mode!=='kicad_saved_copper_multigrid')drawCopper(out,r);
+ if(r.native_filled_preview)drawActualFill(out,r.native_filled_preview);
+ if(r.verified_jumpers?.length)out.append(detail('已按厂商资料核对的默认闭合焊桥',r.verified_jumpers));
+ if(r.mesh_regions?.length)out.append(detail('实铜网格收敛检查',r.mesh_regions));
+ if(r.legacy_geometry_issue_counts)out.append(detail('旧走线模型同时发现的问题',r.legacy_geometry_issue_counts));
+ if(r.mesh_convergence)out.append(detail('网格收敛与固定工况',{mesh:r.mesh_convergence,task:r.fixed_task}));
+ if(r.checks)out.append(detail('电气与求解校验',r.checks));if(r.assumptions)out.append(detail('假设与模型边界',r.assumptions));
+ out.append(detail('完整 JSON 结果与来源',report));if(report.run_id){const l=$('download');l.hidden=false;l.href='/whole/evidence/'+encodeURIComponent(report.run_id);l.download=report.run_id+'.json'}
+}
+async function go(audit){if(!project||busy)return;busy=true;configure();$('download').hidden=true;state('status',audit?'正在检查板上导体…':'正在构造整板静态模型并求解…');try{display(await post(audit?'/whole/audit':'/whole/run',{project,task:audit?{}:task(),options:options()}),audit)}catch(e){state('status',e.message,'bad')}finally{busy=false;configure()}}
+$('audit').onclick=()=>go(true);$('run').onclick=()=>go(false);
+(async()=>{try{const k=sessionStorage.getItem('rc-lab-whole-project');sessionStorage.removeItem('rc-lab-whole-project');if(k){const g=await post('/whole/context',{project:k});if(!project)attach(g,k);configure()}}catch(e){state('board',e.message,'bad')}})()
+</script></body></html>

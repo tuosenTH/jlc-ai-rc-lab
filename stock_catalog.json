@@ -1,0 +1,5695 @@
+[
+  {
+    "category": 1,
+    "sku": "C2492185",
+    "mpn": "RNCF0603BTC1K00",
+    "title": "1 kΩ 精密薄膜电阻",
+    "source": "https://jlcpcb.com/partdetail/C2492185",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8589889467789451264-C2492185.pdf",
+    "kind": "R",
+    "model": "",
+    "value": "1k",
+    "package": "0603",
+    "scope": "理想线性电阻；不模拟温漂、自热或过载。",
+    "behavior": [
+      "分压与功耗",
+      "直流偏置"
+    ],
+    "evidence": "datasheet",
+    "implementation": "r",
+    "params": {},
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "SEI(Stackpole Elec)",
+      "sku": "C2492185",
+      "source": "https://jlcpcb.com/partdetail/C2492185",
+      "package": "0603"
+    }
+  },
+  {
+    "category": 1,
+    "sku": "C34846",
+    "mpn": "3296W-1-103LF",
+    "title": "10 kΩ 多圈电位器",
+    "source": "https://jlcpcb.com/partdetail/C34846",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588919191068295168-C34846.pdf",
+    "kind": "Z",
+    "model": "C34846",
+    "value": "50",
+    "package": "SIP-3P,9.5x4.8mm",
+    "scope": "值为从 1 端到滑臂的行程 0–100%；线性分压，不模拟接触噪声与机械回差。",
+    "behavior": [
+      "滑臂分压",
+      "连成变阻器"
+    ],
+    "evidence": "behavioral",
+    "implementation": "pot",
+    "params": {
+      "r": 10000
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "END1",
+        "dx": -50,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "W",
+        "dx": 0,
+        "dy": -40
+      },
+      {
+        "id": "3",
+        "role": "END3",
+        "dx": 50,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "BOURNS",
+      "sku": "C34846",
+      "source": "https://jlcpcb.com/partdetail/C34846",
+      "package": "SIP-3P,9.5x4.8mm",
+      "valueLabel": "滑臂位置（%）"
+    }
+  },
+  {
+    "category": 1,
+    "sku": "C60620",
+    "mpn": "3296W-1-502LF",
+    "title": "5 kΩ 微调变阻器",
+    "source": "https://jlcpcb.com/partdetail/C60620",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588894589772042240-C60620.pdf",
+    "kind": "Z",
+    "model": "C60620",
+    "value": "50",
+    "package": "SIP-3P,9.5x4.8mm",
+    "scope": "值为从 1 端到滑臂的行程 0–100%；可将滑臂与一端短接作为两端变阻器。",
+    "behavior": [
+      "可调限流",
+      "偏置微调"
+    ],
+    "evidence": "behavioral",
+    "implementation": "pot",
+    "params": {
+      "r": 5000
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "END1",
+        "dx": -50,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "W",
+        "dx": 0,
+        "dy": -40
+      },
+      {
+        "id": "3",
+        "role": "END3",
+        "dx": 50,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "BOURNS",
+      "sku": "C60620",
+      "source": "https://jlcpcb.com/partdetail/C60620",
+      "package": "SIP-3P,9.5x4.8mm",
+      "valueLabel": "滑臂位置（%）"
+    }
+  },
+  {
+    "category": 1,
+    "sku": "C844901",
+    "mpn": "WSL2512R0100FEA",
+    "title": "10 mΩ 电流采样电阻",
+    "source": "https://jlcpcb.com/partdetail/C844901",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588918756508229632-C844901.pdf",
+    "kind": "R",
+    "model": "",
+    "value": "0.01",
+    "package": "2512",
+    "scope": "两端采样电阻；不包含走线及热模型。",
+    "behavior": [
+      "电流采样压降",
+      "I²R 功耗"
+    ],
+    "evidence": "datasheet",
+    "implementation": "r",
+    "params": {},
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "Vishay Intertech",
+      "sku": "C844901",
+      "source": "https://jlcpcb.com/partdetail/C844901",
+      "package": "2512"
+    }
+  },
+  {
+    "category": 1,
+    "sku": "C784821",
+    "mpn": "CAY16-103J4LF",
+    "title": "4 × 10 kΩ 独立排阻",
+    "source": "https://jlcpcb.com/partdetail/C784821",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8589839330240851968-C784821.pdf",
+    "kind": "Z",
+    "model": "C784821",
+    "value": "10k",
+    "package": "0603x4",
+    "scope": "四个互不相连的独立电阻；未加入通道失配与串扰。",
+    "behavior": [
+      "四路独立上下拉",
+      "匹配分压"
+    ],
+    "evidence": "behavioral",
+    "implementation": "array",
+    "params": {
+      "r": 10000
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "A1",
+        "dx": -60,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "A2",
+        "dx": -60,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "A3",
+        "dx": -60,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "A4",
+        "dx": -60,
+        "dy": 30
+      },
+      {
+        "id": "8",
+        "role": "B1",
+        "dx": 60,
+        "dy": -30
+      },
+      {
+        "id": "7",
+        "role": "B2",
+        "dx": 60,
+        "dy": -10
+      },
+      {
+        "id": "6",
+        "role": "B3",
+        "dx": 60,
+        "dy": 10
+      },
+      {
+        "id": "5",
+        "role": "B4",
+        "dx": 60,
+        "dy": 30
+      }
+    ],
+    "props": {
+      "brand": "BOURNS",
+      "sku": "C784821",
+      "source": "https://jlcpcb.com/partdetail/C784821",
+      "package": "0603x4"
+    }
+  },
+  {
+    "category": 2,
+    "sku": "C490602",
+    "mpn": "C0603C104J5RAC7867",
+    "title": "100 nF 陶瓷电容",
+    "source": "https://jlcpcb.com/partdetail/C490602",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588935930320703488-C490602.pdf",
+    "kind": "C",
+    "model": "",
+    "value": "100n",
+    "package": "0603",
+    "scope": "理想容值；未加入直流偏压降容、介质吸收或寄生。",
+    "behavior": [
+      "耦合和去耦",
+      "充放电"
+    ],
+    "evidence": "datasheet",
+    "implementation": "c",
+    "params": {},
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "KEMET",
+      "sku": "C490602",
+      "source": "https://jlcpcb.com/partdetail/C490602",
+      "package": "0603"
+    }
+  },
+  {
+    "category": 2,
+    "sku": "C128462",
+    "mpn": "EEEFK1V101P",
+    "title": "100 µF 铝电解电容",
+    "source": "https://jlcpcb.com/partdetail/C128462",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588899334427447296-C128462.pdf",
+    "kind": "Z",
+    "model": "C128462",
+    "value": "100u",
+    "package": "SMD,D8xL10.2mm",
+    "scope": "标称 100 µF；本模型未给 ESR、漏电或反向击穿。",
+    "behavior": [
+      "整流滤波",
+      "启动和充电"
+    ],
+    "evidence": "behavioral",
+    "implementation": "cap",
+    "params": {
+      "c": 0.0001
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "POS",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "NEG",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "PANASONIC",
+      "sku": "C128462",
+      "source": "https://jlcpcb.com/partdetail/C128462",
+      "package": "SMD,D8xL10.2mm"
+    }
+  },
+  {
+    "category": 2,
+    "sku": "C7171",
+    "mpn": "TAJA106K016RNJ",
+    "title": "10 µF 钽电容，含 ESR",
+    "source": "https://jlcpcb.com/partdetail/C7171",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C7171",
+    "value": "10u",
+    "package": "CASE-A-3216-18(mm)",
+    "scope": "额定 16 V；按目录 ESR 3 Ω@100 kHz 建定值串联电阻，不代表全频阻抗曲线。",
+    "behavior": [
+      "纹波压降",
+      "充放电时间常数"
+    ],
+    "evidence": "behavioral",
+    "implementation": "cap",
+    "params": {
+      "c": 1e-05,
+      "r": 3
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "POS",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "NEG",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "--",
+      "sku": "C7171",
+      "source": "https://jlcpcb.com/partdetail/C7171",
+      "package": "CASE-A-3216-18(mm)"
+    }
+  },
+  {
+    "category": 2,
+    "sku": "C107707",
+    "mpn": "TZC3P300A110R00",
+    "title": "6.5–30 pF 陶瓷微调电容",
+    "source": "https://jlcpcb.com/partdetail/C107707",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588942623956742144-C107707.pdf",
+    "kind": "Z",
+    "model": "C107707",
+    "value": "18",
+    "package": "SMD,4.5x3.2mm",
+    "scope": "值以 pF 输入，限定 6.5–30；两个等效电极，不模拟温漂、Q 与机械回差。",
+    "behavior": [
+      "调谐频率",
+      "阻抗变化"
+    ],
+    "evidence": "behavioral",
+    "implementation": "varcap",
+    "params": {
+      "lo": 6.5,
+      "hi": 30
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "ROTOR",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "STATOR",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "Murata Electronics",
+      "sku": "C107707",
+      "source": "https://jlcpcb.com/partdetail/C107707",
+      "package": "SMD,4.5x3.2mm",
+      "valueLabel": "当前电容（pF）",
+      "electricalPinNote": "端子标签表示转子/定子两电极，不是 PCB 焊盘编号。"
+    }
+  },
+  {
+    "category": 2,
+    "sku": "C47917082",
+    "mpn": "224CL0019",
+    "title": "100 nF 聚酯薄膜电容",
+    "source": "https://jlcpcb.com/partdetail/C47917082",
+    "datasheet": "",
+    "kind": "C",
+    "model": "",
+    "value": "100n",
+    "package": "Plugin,P=5mm",
+    "scope": "标称值，不模拟损耗角、介质吸收与耐压击穿。",
+    "behavior": [
+      "交流耦合",
+      "滤波"
+    ],
+    "evidence": "datasheet",
+    "implementation": "c",
+    "params": {},
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "KNSCHA",
+      "sku": "C47917082",
+      "source": "https://jlcpcb.com/partdetail/C47917082",
+      "package": "Plugin,P=5mm"
+    }
+  },
+  {
+    "category": 3,
+    "sku": "C5441602",
+    "mpn": "LPS3015-223MRC",
+    "title": "22 µH 屏蔽功率电感",
+    "source": "https://jlcpcb.com/partdetail/C5441602",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C5441602",
+    "value": "22u",
+    "package": "SMD,3.9x3.9mm",
+    "scope": "串联 0.825 Ω，增量电感按原厂 0.48/0.49/0.50 A 时下降 10/20/30% 的三点分段近似。超过校准区保持 70%，不预测深饱和或磁滞。",
+    "behavior": [
+      "电流斜率 di/dt",
+      "储能与释放",
+      "标定区内饱和"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ind",
+    "params": {
+      "l": 2.2e-05,
+      "r": 0.825,
+      "satStart": 0.47,
+      "satEnd": 0.5
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "Coilcraft",
+      "sku": "C5441602",
+      "source": "https://jlcpcb.com/partdetail/C5441602",
+      "package": "SMD,3.9x3.9mm",
+      "datasheetAlternative": "https://www.coilcraft.com/getmedia/5d262731-85ef-4348-8ab4-1044b4fc3cb8/lps3015.pdf"
+    }
+  },
+  {
+    "category": 3,
+    "sku": "C3273528",
+    "mpn": "B82472D6222M000",
+    "title": "2 × 2.2 µH 双绕组耦合电感",
+    "source": "https://jlcpcb.com/partdetail/C3273528",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590304651665825792-C3273528.pdf",
+    "kind": "Z",
+    "model": "C3273528",
+    "value": "2.2u",
+    "package": "SMD 7.3 × 7.3 mm",
+    "scope": "TDK 数据表每绕组 2.2 µH、典型 K=0.97、各绕组 DCR 30 mΩ。线性磁芯，未拟合高频损耗/饱和。",
+    "behavior": [
+      "同名端与互感",
+      "串并联等效电感"
+    ],
+    "evidence": "behavioral",
+    "implementation": "coupled",
+    "params": {
+      "l": 2.2e-06,
+      "k": 0.97,
+      "r": 0.03
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "P1",
+        "dx": -60,
+        "dy": -30
+      },
+      {
+        "id": "3",
+        "role": "P2",
+        "dx": -60,
+        "dy": 30
+      },
+      {
+        "id": "2",
+        "role": "S1",
+        "dx": 60,
+        "dy": -30
+      },
+      {
+        "id": "4",
+        "role": "S2",
+        "dx": 60,
+        "dy": 30
+      }
+    ],
+    "props": {
+      "brand": "TDK",
+      "sku": "C3273528",
+      "source": "https://jlcpcb.com/partdetail/C3273528",
+      "package": "-",
+      "datasheetAlternative": "https://www.tdk-electronics.tdk.com/inf/30/ds/b82472D6.pdf"
+    }
+  },
+  {
+    "category": 3,
+    "sku": "C6829045",
+    "mpn": "DA101JC-R",
+    "title": "1:1 数字音频脉冲变压器",
+    "source": "https://jlcpcb.com/partdetail/C6829045",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8602953376812580864-C6829045.pdf",
+    "kind": "Z",
+    "model": "C6829045",
+    "value": "2.06m",
+    "package": "SMD-6P,9.5x9mm",
+    "scope": "目录变比 1:1、开路电感 2.06 mH；耦合系数用近理想 0.999，未验证漏感、隔离耐压、磁芯饱和。",
+    "behavior": [
+      "交流变比",
+      "直流隔离"
+    ],
+    "evidence": "behavioral",
+    "implementation": "coupled",
+    "params": {
+      "l": 0.00206,
+      "k": 0.999,
+      "r": 0.001
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "P1",
+        "dx": -60,
+        "dy": -30
+      },
+      {
+        "id": "3",
+        "role": "P2",
+        "dx": -60,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "S1",
+        "dx": 60,
+        "dy": -30
+      },
+      {
+        "id": "4",
+        "role": "S2",
+        "dx": 60,
+        "dy": 30
+      }
+    ],
+    "props": {
+      "brand": "Murata Electronics",
+      "sku": "C6829045",
+      "source": "https://jlcpcb.com/partdetail/C6829045",
+      "package": "SMD-6P,9.5x9mm"
+    }
+  },
+  {
+    "category": 3,
+    "sku": "C97856",
+    "mpn": "DLW21SN900SQ2L",
+    "title": "双线共模扼流圈",
+    "source": "https://jlcpcb.com/partdetail/C97856",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588894464459227136-C97856.pdf",
+    "kind": "Z",
+    "model": "C97856",
+    "value": "90Ω@100MHz",
+    "package": "SMD-4P,2x1.2mm",
+    "scope": "在 100 MHz 以共模 90 Ω 构造单点线性电感近似，K=0.985 为假设；不是宽带 S 参数。",
+    "behavior": [
+      "共模抑制",
+      "比较差模与共模"
+    ],
+    "evidence": "behavioral",
+    "implementation": "coupled",
+    "params": {
+      "l": 7.216093145913389e-08,
+      "k": 0.985,
+      "r": 0.35
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "P1",
+        "dx": -60,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "P2",
+        "dx": -60,
+        "dy": 30
+      },
+      {
+        "id": "4",
+        "role": "S1",
+        "dx": 60,
+        "dy": -30
+      },
+      {
+        "id": "3",
+        "role": "S2",
+        "dx": 60,
+        "dy": 30
+      }
+    ],
+    "props": {
+      "brand": "Murata Electronics",
+      "sku": "C97856",
+      "source": "https://jlcpcb.com/partdetail/C97856",
+      "package": "SMD-4P,2x1.2mm"
+    }
+  },
+  {
+    "category": 3,
+    "sku": "C19330",
+    "mpn": "BLM18AG601SN1D",
+    "title": "600 Ω@100 MHz 铁氧体磁珠",
+    "source": "https://jlcpcb.com/partdetail/C19330",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586171851613200384-C19330.pdf",
+    "kind": "Z",
+    "model": "C19330",
+    "value": "600Ω@100MHz",
+    "package": "0603",
+    "scope": "DCR 0.38 Ω，按 100 MHz 单点拟合有损 R∥L；不表示完整宽带曲线、直流偏置或饱和。",
+    "behavior": [
+      "损耗性滤波",
+      "低频压降"
+    ],
+    "evidence": "behavioral",
+    "implementation": "bead",
+    "params": {
+      "r": 0.38,
+      "z": 600,
+      "f": 100000000.0
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "Murata Electronics",
+      "sku": "C19330",
+      "source": "https://jlcpcb.com/partdetail/C19330",
+      "package": "0603"
+    }
+  },
+  {
+    "category": 4,
+    "sku": "C84602",
+    "mpn": "ES1D",
+    "title": "ES1D 快恢复整流管",
+    "source": "https://jlcpcb.com/partdetail/C84602",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588884831598227456-C84602.pdf",
+    "kind": "Z",
+    "model": "C84602",
+    "value": "ES1D",
+    "package": "SMA(DO-214AC)",
+    "scope": "以目录 0.92 V@1 A 单点拟合；加入定性电荷存储，TT 不等于数据表 trr，不能据此验收 15 ns。",
+    "behavior": [
+      "整流与反偏截止",
+      "反向恢复趋势"
+    ],
+    "evidence": "behavioral",
+    "implementation": "diode",
+    "params": {
+      "vf": 0.92,
+      "i": 1,
+      "n": 1.6,
+      "rs": 0.035,
+      "bv": 200,
+      "tt": 7e-09
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "onsemi",
+      "sku": "C84602",
+      "source": "https://jlcpcb.com/partdetail/C84602",
+      "package": "SMA(DO-214AC)"
+    }
+  },
+  {
+    "category": 4,
+    "sku": "C266551",
+    "mpn": "SS14",
+    "title": "SS14 肖特基管",
+    "source": "https://jlcpcb.com/partdetail/C266551",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8801509793049387008-C266551.pdf",
+    "kind": "Z",
+    "model": "C266551",
+    "value": "SS14",
+    "package": "SMA(DO-214AC)",
+    "scope": "以 0.55 V@1 A 拟合；温漂、反向漏电的变化和完整结电容未标定。",
+    "behavior": [
+      "续流",
+      "正向压降"
+    ],
+    "evidence": "behavioral",
+    "implementation": "diode",
+    "params": {
+      "vf": 0.55,
+      "i": 1,
+      "n": 1.2,
+      "rs": 0.04,
+      "bv": 40
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "BORN",
+      "sku": "C266551",
+      "source": "https://jlcpcb.com/partdetail/C266551",
+      "package": "SMA(DO-214AC)"
+    }
+  },
+  {
+    "category": 4,
+    "sku": "C54930252",
+    "mpn": "BZT52C5V1",
+    "title": "5.1 V 稳压二极管",
+    "source": "https://jlcpcb.com/partdetail/C54930252",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C54930252",
+    "value": "5.1V",
+    "package": "SOD-123",
+    "scope": "使用 5.1 V 膝点近似及 5 mA 教学参考；未拟合不同温度下的动态阻抗。",
+    "behavior": [
+      "反向稳压",
+      "钳位拐点"
+    ],
+    "evidence": "behavioral",
+    "implementation": "zener",
+    "params": {
+      "bv": 5.1,
+      "ibv": 0.005
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "HANGYU MICROELECTRONICS",
+      "sku": "C54930252",
+      "source": "https://jlcpcb.com/partdetail/C54930252",
+      "package": "SOD-123"
+    }
+  },
+  {
+    "category": 4,
+    "sku": "C499731",
+    "mpn": "SMAJ5.0A",
+    "title": "5 V 单向 TVS",
+    "source": "https://jlcpcb.com/partdetail/C499731",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588912912757243904-C499731.pdf",
+    "kind": "Z",
+    "model": "C499731",
+    "value": "SMAJ5.0A",
+    "package": "SMA",
+    "scope": "分段近似 6.4 V 击穿、9.2 V@43.5 A 钳位；不模拟热失效、脉冲寿命或布线寄生。",
+    "behavior": [
+      "单向浪涌钳位",
+      "反接导通"
+    ],
+    "evidence": "behavioral",
+    "implementation": "tvs",
+    "params": {
+      "bv": 6.4,
+      "vc": 9.2,
+      "ipp": 43.5
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "SMC(Sangdest Microelectronicstronic (Nanjing))",
+      "sku": "C499731",
+      "source": "https://jlcpcb.com/partdetail/C499731",
+      "package": "SMA"
+    }
+  },
+  {
+    "category": 4,
+    "sku": "C125095",
+    "mpn": "LTST-C190KSKT",
+    "title": "0603 黄色 LED",
+    "source": "https://jlcpcb.com/partdetail/C125095",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588899224872226816-C125095.pdf",
+    "kind": "Z",
+    "model": "C125095",
+    "value": "LTST-C190KSKT",
+    "package": "0603",
+    "scope": "以 2.1 V@20 mA 拟合电气特性；不由电流推断实际光强、结温或光谱。",
+    "behavior": [
+      "正向电流与压降",
+      "限流电阻选值"
+    ],
+    "evidence": "behavioral",
+    "implementation": "diode",
+    "params": {
+      "vf": 2.1,
+      "i": 0.02,
+      "n": 2.6,
+      "rs": 4
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "brand": "Lite-On",
+      "sku": "C125095",
+      "source": "https://jlcpcb.com/partdetail/C125095",
+      "package": "0603"
+    }
+  },
+  {
+    "category": 5,
+    "sku": "C81464",
+    "mpn": "MMBT3904LT1G",
+    "title": "小信号 NPN",
+    "source": "https://jlcpcb.com/partdetail/C81464",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586181324634144768-C81464.pdf",
+    "kind": "Z",
+    "model": "C81464",
+    "value": "MMBT3904LT1G",
+    "package": "SOT-23",
+    "scope": "简化 Gummel–Poon；可观察工作区。增益、储存时间为示例假设而非原厂全角落保证。",
+    "behavior": [
+      "截止放大饱和",
+      "基极驱动与削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "npn",
+    "params": {
+      "bf": 150,
+      "tf": 3.5e-10,
+      "tr": 1e-07
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "onsemi",
+      "sku": "C81464",
+      "source": "https://jlcpcb.com/partdetail/C81464",
+      "package": "SOT-23"
+    }
+  },
+  {
+    "category": 5,
+    "sku": "C53444",
+    "mpn": "MMBT3906LT1G",
+    "title": "小信号 PNP",
+    "source": "https://jlcpcb.com/partdetail/C53444",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586176242919329792-C53444.pdf",
+    "kind": "Z",
+    "model": "C53444",
+    "value": "MMBT3906LT1G",
+    "package": "SOT-23",
+    "scope": "简化 Gummel–Poon；可观察极性与工作区，不用于精确开关延迟验收。",
+    "behavior": [
+      "高边开关",
+      "反相放大"
+    ],
+    "evidence": "behavioral",
+    "implementation": "pnp",
+    "params": {
+      "bf": 120,
+      "tf": 5e-10,
+      "tr": 1.2e-07
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "onsemi",
+      "sku": "C53444",
+      "source": "https://jlcpcb.com/partdetail/C53444",
+      "package": "SOT-23"
+    }
+  },
+  {
+    "category": 5,
+    "sku": "C16283",
+    "mpn": "TIP122",
+    "title": "NPN 达林顿功率晶体管",
+    "source": "https://jlcpcb.com/partdetail/C16283",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588886954120896512-C16283.pdf",
+    "kind": "Z",
+    "model": "C16283",
+    "value": "TIP122",
+    "package": "TO-220",
+    "scope": "两个 NPN 与内部泄放电阻，体现双结、复合增益和较高导通压降；未拟合 SOA、热与高电流性能。",
+    "behavior": [
+      "双结开启",
+      "复合电流放大"
+    ],
+    "evidence": "behavioral",
+    "implementation": "darlington",
+    "params": {
+      "bf": 45
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "STMicroelectronics",
+      "sku": "C16283",
+      "source": "https://jlcpcb.com/partdetail/C16283",
+      "package": "TO-220"
+    }
+  },
+  {
+    "category": 5,
+    "sku": "C79971",
+    "mpn": "DTC114EKAT146",
+    "title": "双 10 kΩ 内置偏置数字 NPN",
+    "source": "https://jlcpcb.com/partdetail/C79971",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586202589784784896-C79971.pdf",
+    "kind": "Z",
+    "model": "C79971",
+    "value": "DTC114EKAT146",
+    "package": "TO-236-3(SOT-23-3)",
+    "scope": "按 ROHM 数据表配置 10 kΩ 输入电阻和 10 kΩ B-E 电阻；BJT 本体为简化近似。",
+    "behavior": [
+      "逻辑输入开关",
+      "内部偏置与关断"
+    ],
+    "evidence": "behavioral",
+    "implementation": "digital",
+    "params": {
+      "bf": 140,
+      "r1": 10000,
+      "r2": 10000
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "IN",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "ROHM Semicon",
+      "sku": "C79971",
+      "source": "https://jlcpcb.com/partdetail/C79971",
+      "package": "TO-236-3(SOT-23-3)"
+    }
+  },
+  {
+    "category": 5,
+    "sku": "C1509139",
+    "mpn": "BD139-16",
+    "title": "中功率 NPN 驱动管",
+    "source": "https://jlcpcb.com/partdetail/C1509139",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588894730827026432-C1509139.pdf",
+    "kind": "Z",
+    "model": "C1509139",
+    "value": "BD139-16",
+    "package": "SOT-32-3",
+    "scope": "基于简化 NPN 曲线，可观察电流增益与饱和趋势；不要用于额定功率、热或 SOA 验收。",
+    "behavior": [
+      "中功率驱动",
+      "饱和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "npn",
+    "params": {
+      "bf": 130,
+      "tf": 1e-09,
+      "tr": 2e-07
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "3",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "1",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "STMicroelectronics",
+      "sku": "C1509139",
+      "source": "https://jlcpcb.com/partdetail/C1509139",
+      "package": "SOT-32-3"
+    }
+  },
+  {
+    "category": 6,
+    "sku": "C375010",
+    "mpn": "2N7002",
+    "title": "60 V 小信号 N-MOS",
+    "source": "https://jlcpcb.com/partdetail/C375010",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8603037669630746624-C375010.pdf",
+    "kind": "Z",
+    "model": "C375010",
+    "value": "2N7002",
+    "package": "SOT-23",
+    "scope": "以目录阈值、RDS(on) 及 Ciss/Coss/Crss 下的固定电容近似；可看体二极管和栅极瞬态，不作为精确米勒电荷及开关损耗模型。",
+    "behavior": [
+      "栅驱动与导通压降",
+      "体二极管",
+      "栅漏反馈"
+    ],
+    "evidence": "behavioral",
+    "implementation": "mosn",
+    "params": {
+      "vt": 2,
+      "r": 13.5,
+      "vr": 10,
+      "ci": 50,
+      "co": 25,
+      "cr": 5
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "D",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "G",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "S",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "Galaxy Microelectronics",
+      "sku": "C375010",
+      "source": "https://jlcpcb.com/partdetail/C375010",
+      "package": "SOT-23"
+    }
+  },
+  {
+    "category": 6,
+    "sku": "C49396278",
+    "mpn": "AO3401A",
+    "title": "30 V P-MOS 高边管",
+    "source": "https://jlcpcb.com/partdetail/C49396278",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8756371961809113088-C49396278.pdf",
+    "kind": "Z",
+    "model": "C49396278",
+    "value": "AO3401A",
+    "package": "SOT-23",
+    "scope": "以目录阈值、RDS(on) 及 Ciss/Coss/Crss 下的固定电容近似；可看体二极管和栅极瞬态，不作为精确米勒电荷及开关损耗模型。",
+    "behavior": [
+      "栅驱动与导通压降",
+      "体二极管",
+      "栅漏反馈"
+    ],
+    "evidence": "behavioral",
+    "implementation": "mosp",
+    "params": {
+      "vt": 0.9,
+      "r": 0.045,
+      "vr": 10,
+      "ci": 553,
+      "co": 57,
+      "cr": 35
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "D",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "G",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "S",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "YONGYUTAI",
+      "sku": "C49396278",
+      "source": "https://jlcpcb.com/partdetail/C49396278",
+      "package": "SOT-23"
+    }
+  },
+  {
+    "category": 6,
+    "sku": "C5343305",
+    "mpn": "IRLML2502",
+    "title": "20 V 逻辑级 N-MOS",
+    "source": "https://jlcpcb.com/partdetail/C5343305",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8555435081925300224-C5343305.pdf",
+    "kind": "Z",
+    "model": "C5343305",
+    "value": "IRLML2502",
+    "package": "SOT-23",
+    "scope": "以目录阈值、RDS(on) 及 Ciss/Coss/Crss 下的固定电容近似；可看体二极管和栅极瞬态，不作为精确米勒电荷及开关损耗模型。",
+    "behavior": [
+      "栅驱动与导通压降",
+      "体二极管",
+      "栅漏反馈"
+    ],
+    "evidence": "behavioral",
+    "implementation": "mosn",
+    "params": {
+      "vt": 0.6,
+      "r": 0.03,
+      "vr": 4.5,
+      "ci": 500,
+      "co": 50,
+      "cr": 40
+    },
+    "pins": [
+      {
+        "id": "3",
+        "role": "D",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "G",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "S",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "MSKSEMI",
+      "sku": "C5343305",
+      "source": "https://jlcpcb.com/partdetail/C5343305",
+      "package": "SOT-23"
+    }
+  },
+  {
+    "category": 6,
+    "sku": "C232843",
+    "mpn": "MMBFJ310",
+    "title": "N 沟道耗尽型 JFET",
+    "source": "https://jlcpcb.com/partdetail/C232843",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586189440393469952-C232843.pdf",
+    "kind": "Z",
+    "model": "C232843",
+    "value": "MMBFJ310",
+    "package": "SOT-23",
+    "scope": "在手册范围取 IDSS=40 mA、VGS(off)=−4 V 的代表点；未拟合 RF 噪声、S 参数或全温区。",
+    "behavior": [
+      "零栅偏导通",
+      "负栅压夹断"
+    ],
+    "evidence": "behavioral",
+    "implementation": "jfet",
+    "params": {
+      "idss": 0.04,
+      "vto": -4
+    },
+    "pins": [
+      {
+        "id": "1",
+        "role": "D",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "3",
+        "role": "G",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "S",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "onsemi",
+      "sku": "C232843",
+      "source": "https://jlcpcb.com/partdetail/C232843",
+      "package": "SOT-23",
+      "datasheetAlternative": "https://www.onsemi.com/pdf/datasheet/mmbfj310-d.pdf"
+    }
+  },
+  {
+    "category": 6,
+    "sku": "C53132762",
+    "mpn": "STGP10H60DF-VB",
+    "title": "600 V N 型 IGBT",
+    "source": "https://jlcpcb.com/partdetail/C53132762",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C53132762",
+    "value": "STGP10H60DF-VB",
+    "package": "TO-220",
+    "scope": "栅控导通阈值约 5 V，按 1.7 V@20 A 构造静态压降近似；未建尾电流、短路耐量、反并联二极管或温升模型。",
+    "behavior": [
+      "栅压开关",
+      "导通压降"
+    ],
+    "evidence": "behavioral",
+    "implementation": "igbt",
+    "params": {
+      "vt": 5,
+      "drop": 0.85,
+      "ron": 0.0425
+    },
+    "pins": [
+      {
+        "id": "2",
+        "role": "C",
+        "dx": 20,
+        "dy": -40
+      },
+      {
+        "id": "1",
+        "role": "G",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "E",
+        "dx": 20,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "brand": "VBsemi Elec",
+      "sku": "C53132762",
+      "source": "https://jlcpcb.com/partdetail/C53132762",
+      "package": "TO-220"
+    }
+  },
+  {
+    "category": 7,
+    "sku": "C2057537",
+    "mpn": "LM358YDT",
+    "title": "通用双运放 LM358",
+    "source": "https://item.szlcsc.com/2149109.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20210324/C2649392_3AC2EBDF95F7F5F1B944475B4862C799.pdf",
+    "kind": "Z",
+    "model": "C2057537",
+    "value": "C2057537",
+    "package": "SO-8",
+    "scope": "各放大通道独立，单主极点以额定 GBW 拟合，压摆率限幅。有限开环增益、输出电阻和距电源轨余量为典型化假设；不含噪声、斩波纹波、通道串扰或热模型。",
+    "behavior": [
+      "闭环增益与带宽",
+      "跟随、求和及有源滤波",
+      "压摆受限和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "op",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "NA",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "VN",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "PB",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "NB",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "OB",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {
+      "gbw": 1100000.0,
+      "sr": 700000.0,
+      "head": 1.4
+    },
+    "props": {
+      "brand": "ST(意法半导体)",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "ba1b2b97c77ff449aabc67ba4269ef09e38aea50de433397f35bacd2fc0e4a3b",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 7,
+    "sku": "C7943",
+    "mpn": "LM324DR",
+    "title": "通用四路放大 LM324",
+    "source": "https://jlcpcb.com/partdetail/C7943",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/lm324.pdf",
+    "kind": "Z",
+    "model": "C7943",
+    "value": "C7943",
+    "package": "SOIC-14",
+    "scope": "各放大通道独立，单主极点以额定 GBW 拟合，压摆率限幅。有限开环增益、输出电阻和距电源轨余量为典型化假设；不含噪声、斩波纹波、通道串扰或热模型。",
+    "behavior": [
+      "闭环增益与带宽",
+      "跟随、求和及有源滤波",
+      "压摆受限和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "op",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -60
+      },
+      {
+        "id": "2",
+        "role": "NA",
+        "dx": -40,
+        "dy": -40
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "4",
+        "role": "VP",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "PB",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "6",
+        "role": "NB",
+        "dx": -40,
+        "dy": 40
+      },
+      {
+        "id": "7",
+        "role": "OB",
+        "dx": -40,
+        "dy": 60
+      },
+      {
+        "id": "8",
+        "role": "OC",
+        "dx": 40,
+        "dy": 60
+      },
+      {
+        "id": "9",
+        "role": "NC",
+        "dx": 40,
+        "dy": 40
+      },
+      {
+        "id": "10",
+        "role": "PC",
+        "dx": 40,
+        "dy": 20
+      },
+      {
+        "id": "11",
+        "role": "VN",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "12",
+        "role": "PD",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "13",
+        "role": "ND",
+        "dx": 40,
+        "dy": -40
+      },
+      {
+        "id": "14",
+        "role": "OD",
+        "dx": 40,
+        "dy": -60
+      }
+    ],
+    "params": {
+      "gbw": 1200000.0,
+      "sr": 500000.0,
+      "head": 1.4
+    },
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "32ae0ba42fe38269081b105f6b1cc54252966df20ba4d98197268775c33be4c3",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 7,
+    "sku": "C30878",
+    "mpn": "OPA333AIDBVR",
+    "title": "零漂精密运放 OPA333",
+    "source": "https://jlcpcb.com/partdetail/C30878",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/opa333.pdf",
+    "kind": "Z",
+    "model": "C30878",
+    "value": "C30878",
+    "package": "SOT-23-5",
+    "scope": "各放大通道独立，单主极点以额定 GBW 拟合，压摆率限幅。有限开环增益、输出电阻和距电源轨余量为典型化假设；不含噪声、斩波纹波、通道串扰或热模型。",
+    "behavior": [
+      "闭环增益与带宽",
+      "跟随、求和及有源滤波",
+      "压摆受限和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "op",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "VN",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "NA",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "VP",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {
+      "gbw": 350000.0,
+      "sr": 160000.0,
+      "head": 0.05
+    },
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "4366556b556a94d24f3c284014246cfacca84e28c5518d32e268313acb1a7d3d",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 7,
+    "sku": "C398362",
+    "mpn": "TLV9001IDCKR",
+    "title": "轨到轨低压运放 TLV9001",
+    "source": "https://jlcpcb.com/partdetail/C398362",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/tlv9001.pdf",
+    "kind": "Z",
+    "model": "C398362",
+    "value": "C398362",
+    "package": "SC-70-5",
+    "scope": "各放大通道独立，单主极点以额定 GBW 拟合，压摆率限幅。有限开环增益、输出电阻和距电源轨余量为典型化假设；不含噪声、斩波纹波、通道串扰或热模型。",
+    "behavior": [
+      "闭环增益与带宽",
+      "跟随、求和及有源滤波",
+      "压摆受限和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "op",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "VN",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "NA",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "OA",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "VP",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {
+      "gbw": 1000000.0,
+      "sr": 2000000.0,
+      "head": 0.05
+    },
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "2adc422cd10e921adc611564a57210af7d66e0d9cb164ce44c4f53c42dd8b2be",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 7,
+    "sku": "C93687",
+    "mpn": "TS922IDT",
+    "title": "轨到轨双运放 TS922",
+    "source": "https://item.szlcsc.com/94885.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20171116/C93687_15108227953171124499.pdf",
+    "kind": "Z",
+    "model": "C93687",
+    "value": "C93687",
+    "package": "SO-8",
+    "scope": "各放大通道独立，单主极点以额定 GBW 拟合，压摆率限幅。有限开环增益、输出电阻和距电源轨余量为典型化假设；不含噪声、斩波纹波、通道串扰或热模型。",
+    "behavior": [
+      "闭环增益与带宽",
+      "跟随、求和及有源滤波",
+      "压摆受限和削顶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "op",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "NA",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "VN",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "PB",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "NB",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "OB",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {
+      "gbw": 4000000.0,
+      "sr": 1300000.0,
+      "head": 0.15
+    },
+    "props": {
+      "brand": "ST(意法半导体)",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "bc3d2577d2c7198d7a06214e6d1c2aa4c4cead72696b77d23748dc793ca7554f",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 8,
+    "sku": "C131917",
+    "mpn": "LMV331M5/NOPB",
+    "title": "单路开集电极比较器",
+    "source": "https://jlcpcb.com/partdetail/C131917",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/lmv331.pdf",
+    "kind": "Z",
+    "model": "C131917",
+    "value": "C131917",
+    "package": "SOT-23-5",
+    "scope": "输出类型按器件资料；阈值及导通电阻为行为近似，不含输入共模越界、实际传播延时与过驱恢复。",
+    "behavior": [
+      "阈值翻转",
+      "外接上拉和负载"
+    ],
+    "evidence": "behavioral",
+    "implementation": "oc",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "VN",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "NA",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "OA",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "VP",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {
+      "hys": 0
+    },
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "7be1d3143ff8195d570123661d2f536c7a814827529c77fa2e59fae3b380bd8b",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 8,
+    "sku": "C48533484",
+    "mpn": "LMV393IDR(LX)",
+    "title": "双路开漏比较器",
+    "source": "https://item.szlcsc.com/50790400.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20250421/9E5F217E56985F29E3661EDE52706C96.pdf",
+    "kind": "Z",
+    "model": "C48533484",
+    "value": "C48533484",
+    "package": "SOP-8",
+    "scope": "输出类型按器件资料；阈值及导通电阻为行为近似，不含输入共模越界、实际传播延时与过驱恢复。",
+    "behavior": [
+      "阈值翻转",
+      "外接上拉和负载"
+    ],
+    "evidence": "behavioral",
+    "implementation": "oc",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "NA",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "VN",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "PB",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "NB",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "OB",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {
+      "hys": 0
+    },
+    "props": {
+      "brand": "LX(灵星芯微)",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "515dccef174b607f87051ae653c153702cf872ac2993d7f3b874829ea6e12b94",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 8,
+    "sku": "C105188",
+    "mpn": "TLV3201AIDBVR",
+    "title": "推挽迟滞比较器",
+    "source": "https://jlcpcb.com/partdetail/C105188",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/tlv3201.pdf",
+    "kind": "Z",
+    "model": "C105188",
+    "value": "C105188",
+    "package": "SOT-23-5",
+    "scope": "输出类型按器件资料；阈值及导通电阻为行为近似，不含输入共模越界、实际传播延时与过驱恢复。",
+    "behavior": [
+      "阈值翻转",
+      "1 mV 典型迟滞，双向扫压可见"
+    ],
+    "evidence": "behavioral",
+    "implementation": "cmp",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "VN",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "PA",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "NA",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "VP",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {
+      "hys": 0.001
+    },
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "873a36a8ce45bde185c13b6bb35cc1feb883605ce17a6b686364552c71746280",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 8,
+    "sku": "C23892",
+    "mpn": "TL431AIDBZR",
+    "title": "可调分流基准 TL431",
+    "source": "https://jlcpcb.com/partdetail/C23892",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/tl431.pdf",
+    "kind": "Z",
+    "model": "C23892",
+    "value": "C23892",
+    "package": "SOT-23-3",
+    "scope": "2.495 V 参考，受控分流及小信号动态近似；需偏置电阻，不用于高频稳环、热或低阴极电流验证。",
+    "behavior": [
+      "可调基准",
+      "分流稳压",
+      "引脚反馈"
+    ],
+    "evidence": "behavioral",
+    "implementation": "shunt",
+    "pins": [
+      {
+        "id": "1",
+        "role": "K",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "2",
+        "role": "REF",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "3",
+        "role": "A",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "3b51e5229a7c9af6c82bcc0fc7795fb31c5831241b4b702a1ae093a98392bc19",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 8,
+    "sku": "C11341",
+    "mpn": "REF5025AIDR",
+    "title": "2.5 V 串联精密基准",
+    "source": "https://jlcpcb.com/partdetail/C11341",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/ref50.pdf",
+    "kind": "Z",
+    "model": "C11341",
+    "value": "C11341",
+    "package": "SOIC-8",
+    "scope": "仅标称 2.5 V 供电与轻载，包括输出电阻近似；TEMP、TRIM/NR 引脚功能未建模，DNC 不可接。",
+    "behavior": [
+      "参考电压",
+      "供电与负载变化"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ref",
+    "pins": [
+      {
+        "id": "1",
+        "role": "DNC1",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "VIN",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "TEMP",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "GND",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "TRIM",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "OUT",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "NC7",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "DNC8",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "f43b8d83d9fd35459b1a083f074feb55b6a1f687022920111c77f5dbcf51c6f2",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 9,
+    "sku": "C53447024",
+    "mpn": "LXW-TS-6X6X75-SMD",
+    "title": "常开轻触按键（4 电气端子）",
+    "source": "https://item.szlcsc.com/56599283.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20260123/380978DD1FF6569696E2B6E75EA4E599.pdf",
+    "kind": "Z",
+    "model": "C53447024",
+    "value": "0",
+    "package": "SMD-4P,6x6mm",
+    "scope": "A1/A2 和 B1/B2 分别为永久相连的触点两端，采用功能端子而非 PCB 焊盘号。值 0=断开，1=按下；2=瞬态演示抖动（非实物抖动时间）。",
+    "behavior": [
+      "手动开合",
+      "瞬态抖动"
+    ],
+    "evidence": "behavioral",
+    "implementation": "button",
+    "pins": [
+      {
+        "id": "A1",
+        "role": "A1",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "A2",
+        "role": "A2",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "B1",
+        "role": "B1",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "B2",
+        "role": "B2",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "LXWCONN(连兴旺电子)",
+      "pinMapping": "物理端子按功能命名，未验证 PCB 焊盘编号，不用于封装映射",
+      "source_sha256": "ab1569c0f23d564eb5ea78b7280e715f9f5cf312bf4e081ffbca313e2df881cf",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 9,
+    "sku": "C431547",
+    "mpn": "SK12D07VG3",
+    "title": "单刀双掷滑动开关",
+    "source": "https://jlcpcb.com/partdetail/C431547",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8756350909406560256-C431547.pdf",
+    "kind": "Z",
+    "model": "C431547",
+    "value": "0",
+    "package": "插件,8.7x4.4mm",
+    "scope": "0=COM 接左端，1=COM 接右端，不模拟机械行程和触点弹跳。",
+    "behavior": [
+      "手动信号切换",
+      "断开泄漏"
+    ],
+    "evidence": "behavioral",
+    "implementation": "slide",
+    "pins": [
+      {
+        "id": "L",
+        "role": "L",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "COM",
+        "role": "COM",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "R",
+        "role": "R",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "SHOU HAN",
+      "pinMapping": "物理端子按功能命名，未验证 PCB 焊盘编号，不用于封装映射",
+      "source_sha256": "c2e7e803aeba261e678d24611d93e96a933ac72e66f598d42163abdae6e568bc",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 9,
+    "sku": "C35449",
+    "mpn": "SRD-05VDC-SL-C",
+    "title": "5 V 线圈 SPDT 继电器",
+    "source": "https://jlcpcb.com/partdetail/C35449",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588886957694443520-C35449.pdf",
+    "kind": "Z",
+    "model": "C35449",
+    "value": "C35449",
+    "package": "插件,19.2x15.6mm",
+    "scope": "5 V/70 Ω 线圈；用 100 mH 示范线圈储能，实际电感未定标。触点电阻取 0.1 Ω，吸合/释放门限及动态近似，不预测触点寿命或电弧。",
+    "behavior": [
+      "线圈电流和关断反压",
+      "常闭/常开切换"
+    ],
+    "evidence": "behavioral",
+    "implementation": "relay",
+    "pins": [
+      {
+        "id": "A1",
+        "role": "COILA",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "A2",
+        "role": "COILB",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "COM",
+        "role": "COM",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "NC",
+        "role": "NC",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "NO",
+        "role": "NO",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Ningbo Songle Relay",
+      "pinMapping": "物理端子按功能命名，未验证 PCB 焊盘编号，不用于封装映射",
+      "source_sha256": "26ef4ddb851a9911085c4b6e7c219ea33ecb0b9d58625e7b09ca250640232423",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 9,
+    "sku": "C92485",
+    "mpn": "TS5A3159DBVR",
+    "title": "单路 SPDT 模拟开关",
+    "source": "https://jlcpcb.com/partdetail/C92485",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/ts5a3159.pdf",
+    "kind": "Z",
+    "model": "C92485",
+    "value": "C92485",
+    "package": "SOT-23-6",
+    "scope": "0.5 VDD 作数字阈值；导通电阻典型化，不含电荷注入、失真、过轨保护或动态串扰。",
+    "behavior": [
+      "模拟信号切换",
+      "导通压降"
+    ],
+    "evidence": "behavioral",
+    "implementation": "aspdt",
+    "pins": [
+      {
+        "id": "1",
+        "role": "NO",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "NC",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "COM",
+        "dx": 40,
+        "dy": 20
+      },
+      {
+        "id": "5",
+        "role": "VP",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "6",
+        "role": "IN",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "796ea9651b9f9b8ee3f9be2d30749fd7e9b7627116d5d50d809b545ed4b09ee5",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 9,
+    "sku": "C21379",
+    "mpn": "CD4051BM96",
+    "title": "八选一模拟多路复用器",
+    "source": "https://jlcpcb.com/partdetail/C21379",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/cd4051b.pdf",
+    "kind": "Z",
+    "model": "C21379",
+    "value": "C21379",
+    "package": "SOIC-16-150mil",
+    "scope": "8 个双向通道及禁止端；导通电阻典型化，不含频变 Ron、过轨输入和开关串扰。",
+    "behavior": [
+      "三位地址译码",
+      "八通道切换",
+      "禁止端"
+    ],
+    "evidence": "behavioral",
+    "implementation": "mux",
+    "pins": [
+      {
+        "id": "1",
+        "role": "X4",
+        "dx": -40,
+        "dy": -70
+      },
+      {
+        "id": "2",
+        "role": "X6",
+        "dx": -40,
+        "dy": -50
+      },
+      {
+        "id": "3",
+        "role": "COM",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "4",
+        "role": "X7",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "5",
+        "role": "X5",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "6",
+        "role": "INH",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "7",
+        "role": "VEE",
+        "dx": -40,
+        "dy": 50
+      },
+      {
+        "id": "8",
+        "role": "GND",
+        "dx": -40,
+        "dy": 70
+      },
+      {
+        "id": "9",
+        "role": "C",
+        "dx": 40,
+        "dy": 70
+      },
+      {
+        "id": "10",
+        "role": "B",
+        "dx": 40,
+        "dy": 50
+      },
+      {
+        "id": "11",
+        "role": "A",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "12",
+        "role": "X3",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "13",
+        "role": "X0",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "14",
+        "role": "X1",
+        "dx": 40,
+        "dy": -30
+      },
+      {
+        "id": "15",
+        "role": "X2",
+        "dx": 40,
+        "dy": -50
+      },
+      {
+        "id": "16",
+        "role": "VP",
+        "dx": 40,
+        "dy": -70
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "1c0996fc5391130785142a7764e2a13a0bf773f673b698222e7c2adf31ad0d3f",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 10,
+    "sku": "C126055",
+    "mpn": "LM39100S-3.3",
+    "title": "3.3 V LDO 稳压器",
+    "source": "https://item.szlcsc.com/137335.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20170814/C126056_1502678389625885928.pdf",
+    "kind": "Z",
+    "model": "C126055",
+    "value": "C126055",
+    "package": "SOT-223",
+    "scope": "模拟轻载稳压、输出电流软限制与压降趋势；不预测补偿稳定性、热关断或完整 PSRR。散热片与 GND 同网。",
+    "behavior": [
+      "稳压与压差",
+      "负载突变",
+      "限流趋势"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ldo",
+    "pins": [
+      {
+        "id": "1",
+        "role": "VIN",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "HTC",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "2e06e15af6e2c9e2282ea7ba3908bc0173addc852e4fb31e34e63fd95c5dea8c",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 10,
+    "sku": "C116713",
+    "mpn": "LM2596S-5.0/NOPB",
+    "title": "5 V 降压 PWM 控制器",
+    "source": "https://jlcpcb.com/partdetail/C116713",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+    "kind": "Z",
+    "model": "C116713",
+    "value": "C116713",
+    "package": "TO-263-5",
+    "scope": "固定 5 V/150 kHz；需外接续流二极管及 L/C。瞬态用简化 PWM，DC/AC 用平均化通道；不能据此判环路裕度、EMI、保护边界或效率。",
+    "behavior": [
+      "降压开关波形",
+      "LC 滤波后输出",
+      "占空比"
+    ],
+    "evidence": "behavioral",
+    "implementation": "buck",
+    "pins": [
+      {
+        "id": "1",
+        "role": "VIN",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "SW",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "GND",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "FB",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "5",
+        "role": "OFF",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "f2545265aef42cc6faaa6f9aaf0d4f08de4d9982bcd1a26fa3df8848ce0ef3c3",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 10,
+    "sku": "C84817",
+    "mpn": "MT3608",
+    "title": "升压 PWM 控制器",
+    "source": "https://jlcpcb.com/partdetail/C84817",
+    "datasheet": "https://datasheet.lcsc.com/datasheet/pdf/f75add4b5091514ed95d31fe3c0e1182.pdf",
+    "kind": "Z",
+    "model": "C84817",
+    "value": "C84817",
+    "package": "SOT-23-6",
+    "scope": "0.6 V 反馈，1.2 MHz；需外接输入电感、整流二极管和电容。动态为简化控制律，不复现芯片的峰值电流模式、过流或控制环。",
+    "behavior": [
+      "升压波形",
+      "反馈分压",
+      "使能"
+    ],
+    "evidence": "behavioral",
+    "implementation": "boost",
+    "pins": [
+      {
+        "id": "1",
+        "role": "SW",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "FB",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "EN",
+        "dx": 40,
+        "dy": 20
+      },
+      {
+        "id": "5",
+        "role": "VIN",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "6",
+        "role": "NC",
+        "dx": 40,
+        "dy": -20
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "XI'AN Aerosemi Tech",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "d3af7bc198b325987ee56796a5335004f3c13d06ec9fb90ccfc8999ca970ec63",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 10,
+    "sku": "C636969",
+    "mpn": "TC7660EOA",
+    "title": "反相电荷泵",
+    "source": "https://jlcpcb.com/partdetail/C636969",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590209354399461376-C636969.pdf",
+    "kind": "Z",
+    "model": "C636969",
+    "value": "C636969",
+    "package": "SOIC-8",
+    "scope": "内置约 10 kHz 开关与飞跨电容接口；仅使用内部振荡模式。LV 和 OSC 外控不仿真；稳态压降为典型近似，纹波需使用瞬态分析。",
+    "behavior": [
+      "负压反相",
+      "飞跨电容与负载纹波"
+    ],
+    "evidence": "behavioral",
+    "implementation": "pump",
+    "pins": [
+      {
+        "id": "1",
+        "role": "NC",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "CP",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "GND",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "CN",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "OUT",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "LV",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "OSC",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Microchip Tech",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "14dad324890feb1832d97f28e76cf971bf81e21197d1febd8ec849aae3ac3da2",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 10,
+    "sku": "C661094",
+    "mpn": "LM334Z#PBF",
+    "title": "LM334 可编程恒流源",
+    "source": "https://jlcpcb.com/partdetail/C661094",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588916182078935040-C661094.pdf",
+    "kind": "Z",
+    "model": "C661094",
+    "value": "C661094",
+    "package": "TO-92-3",
+    "scope": "25 ℃近似，设置电阻接 SET 与 VM；仅限有足够电压余量的基本恒流行为。温度系数与饱和拐点未验证；功能端子不用于封装映射。",
+    "behavior": [
+      "设定电阻调电流",
+      "电源余量"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ireg",
+    "pins": [
+      {
+        "id": "R",
+        "role": "SET",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "Vminus",
+        "role": "VM",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "Vplus",
+        "role": "VP",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Analog Devices",
+      "pinMapping": "物理端子按功能命名，未验证 PCB 焊盘编号，不用于封装映射",
+      "source_sha256": "3e5230e574fdcbff434ce84fda1f74877a37566837ec940a85b70aea92f6fcad",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 11,
+    "sku": "C7593",
+    "mpn": "NE555DR",
+    "title": "双极型 555 定时器",
+    "source": "https://jlcpcb.com/partdetail/C7593",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+    "kind": "Z",
+    "model": "C7593",
+    "value": "C7593",
+    "package": "SOIC-8",
+    "scope": "含 1/3、2/3 电源阈值、锁存、复位与放电开关。输出限幅为近似，不预测最短脉宽、实际频率上限或峰值驱动。",
+    "behavior": [
+      "单稳延时",
+      "无稳态振荡",
+      "频率和占空比"
+    ],
+    "evidence": "behavioral",
+    "implementation": "timer",
+    "pins": [
+      {
+        "id": "1",
+        "role": "GND",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "TRIG",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "RESET",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "CTRL",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "THR",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "DIS",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "66f8ba16333c146ab730970a743f757d38c539efce2ecccf02d3a7a47d19c76c",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 11,
+    "sku": "C90760",
+    "mpn": "LMC555CMX/NOPB",
+    "title": "CMOS 555 定时器",
+    "source": "https://jlcpcb.com/partdetail/C90760",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/lmc555.pdf",
+    "kind": "Z",
+    "model": "C90760",
+    "value": "C90760",
+    "package": "SOIC-8",
+    "scope": "含 1/3、2/3 电源阈值、锁存、复位与放电开关。输出限幅为近似，不预测最短脉宽、实际频率上限或峰值驱动。",
+    "behavior": [
+      "单稳延时",
+      "无稳态振荡",
+      "频率和占空比"
+    ],
+    "evidence": "behavioral",
+    "implementation": "timer",
+    "pins": [
+      {
+        "id": "1",
+        "role": "GND",
+        "dx": -40,
+        "dy": -30
+      },
+      {
+        "id": "2",
+        "role": "TRIG",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "RESET",
+        "dx": -40,
+        "dy": 30
+      },
+      {
+        "id": "5",
+        "role": "CTRL",
+        "dx": 40,
+        "dy": 30
+      },
+      {
+        "id": "6",
+        "role": "THR",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "7",
+        "role": "DIS",
+        "dx": 40,
+        "dy": -10
+      },
+      {
+        "id": "8",
+        "role": "VP",
+        "dx": 40,
+        "dy": -30
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "Texas Instruments",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "d7eb385838d23dd0a9c7409fa9b3ba0b0e6d002b154ed12f1d3912ae46142136",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 11,
+    "sku": "C130253",
+    "mpn": "ABS07-32.768KHZ-T",
+    "title": "32.768 kHz 音叉晶体",
+    "source": "https://jlcpcb.com/partdetail/C130253",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588893138609426432-C130253.pdf",
+    "kind": "Z",
+    "model": "C130253",
+    "value": "C130253",
+    "package": "SMD3215-2P",
+    "scope": "基于额定并联负载频率与 CL=12.5 pF 换算串联谐振，ESR=70 kΩ 用规格边界；C0/Cm 假设，不表示批次实际起振时间。",
+    "behavior": [
+      "等效 RLC 谐振",
+      "负载电容牵引"
+    ],
+    "evidence": "behavioral",
+    "implementation": "xtal",
+    "pins": [
+      {
+        "id": "1",
+        "role": "X1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "2",
+        "role": "X2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "params": {
+      "f": 32768,
+      "rm": 70000.0,
+      "cm": 3e-15,
+      "c0": 1e-12,
+      "cl": 1.25e-11
+    },
+    "props": {
+      "brand": "Abracon LLC",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "d37081658f4cdff6b89c4f4e8aca81b6bb39cf2eba47bb773fef99c6138b991f",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 11,
+    "sku": "C32180",
+    "mpn": "CSTCE16M0V53-R0",
+    "title": "16 MHz 三端陶瓷谐振器",
+    "source": "https://jlcpcb.com/partdetail/C32180",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588884071140741120-C32180.pdf",
+    "kind": "Z",
+    "model": "C32180",
+    "value": "C32180",
+    "package": "SMD3213-3P",
+    "scope": "额定 16 MHz，内置两只 15 pF 对地负载电容，40 Ω 作为谐振阻抗近似；运动支路电容、杂散电容为假设。",
+    "behavior": [
+      "三端谐振与负载",
+      "振荡器外部频选网络"
+    ],
+    "evidence": "behavioral",
+    "implementation": "cer",
+    "pins": [
+      {
+        "id": "1",
+        "role": "X1",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "3",
+        "role": "X2",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {
+      "f": 16000000.0,
+      "rm": 40,
+      "cm": 1.2e-14,
+      "c0": 2e-12,
+      "cl": 7.5e-12
+    },
+    "props": {
+      "brand": "Murata Electronics",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "e450164d1a8c01b89466c4c5838107f323478e46633d51d9e4e31505198c5754",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 11,
+    "sku": "C712743",
+    "mpn": "CJO05-327681820B30",
+    "title": "32.768 kHz 有源晶振",
+    "source": "https://item.szlcsc.com/752734.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20210422/C712743_A386943C58CE4ADEECCF555B822DD090.pdf",
+    "kind": "Z",
+    "model": "C712743",
+    "value": "C712743",
+    "package": "SMD3225-4P",
+    "scope": "按该型号 PDF 取供电 1.8 V（商城摘要写 3.3 V，以型号专用规格为准）。50% 理想占空比；不含晶体真实起振、相噪及温漂。",
+    "behavior": [
+      "时钟频率",
+      "使能与高阻输出"
+    ],
+    "evidence": "behavioral",
+    "implementation": "clock",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OE",
+        "dx": -40,
+        "dy": -10
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": -40,
+        "dy": 10
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": 40,
+        "dy": 10
+      },
+      {
+        "id": "4",
+        "role": "VP",
+        "dx": 40,
+        "dy": -10
+      }
+    ],
+    "params": {},
+    "props": {
+      "brand": "CJ(江苏长电/长晶) 授权书",
+      "pinMapping": "封装电气引脚（不含机械固定片）",
+      "source_sha256": "04414012e5ca02289b6a74e4c58e6c15dd8644788b3f91a75ff05f1485561978",
+      "modelOrigin": "基于公开规格的自建行为模型，非原厂 SPICE 宏模型"
+    }
+  },
+  {
+    "category": 12,
+    "sku": "C7666",
+    "mpn": "SN74LVC1G08DBVR",
+    "title": "二输入与门",
+    "source": "https://jlcpcb.com/partdetail/C7666",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C7666",
+    "value": "SN74LVC1G08DBVR",
+    "package": "SOT-23-5",
+    "scope": "功能仿真端口（非封装编号）。理想阈值 VCC/2；不代表实际输入门限、驱动电流或延迟。",
+    "behavior": [
+      "真值表",
+      "级联",
+      "供电电平"
+    ],
+    "evidence": "behavioral",
+    "implementation": "and",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "B",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "Y",
+        "role": "Y",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "71815220cd06209ac99449576cd97d6205ddd089f806d03f9edc5bd0c9f012e5",
+      "sourceDate": "2026-12-08T18:46:41.760595+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Logic/Logic Gates",
+      "Manufacturer": "Texas Instruments",
+      "Package": "SOT-23-5",
+      "Output Logic Level - Low": "300mV、450mV、550mV",
+      "Operating Temperature": "-40℃~+125℃",
+      "Propagation Delay": "4ns@5V,50pF",
+      "Output Logic Level - High": "1.2V、1.9V、2.3V、3.8V",
+      "Logic Type": "AND Gate",
+      "Current - Output High(IOH)": "32mA",
+      "Input Logic Level - Low": "700mV、800mV",
+      "Series": "74LVC Series",
+      "Input Logic Level - High": "1.7V、2V",
+      "Voltage - Supply": "1.65V~5.5V",
+      "Number of Gates": "1",
+      "Quiescent Current": "10uA",
+      "Features": "Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection",
+      "Inputs per Gates": "2",
+      "Current - Output Low(IOL)": "32mA"
+    }
+  },
+  {
+    "category": 12,
+    "sku": "C7826",
+    "mpn": "SN74LVC1G00DBVR",
+    "title": "二输入与非门",
+    "source": "https://jlcpcb.com/partdetail/C7826",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C7826",
+    "value": "SN74LVC1G00DBVR",
+    "package": "SOT-23-5",
+    "scope": "功能仿真端口（非封装编号）。理想阈值 VCC/2；不模拟传播延迟。",
+    "behavior": [
+      "与非逻辑",
+      "反相组合"
+    ],
+    "evidence": "behavioral",
+    "implementation": "nand",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "B",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "Y",
+        "role": "Y",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "23505273b7c79e45cfae8de5c66407913b6d75e005b3beb1c0d3fcb9c13aa270",
+      "sourceDate": "2026-12-08T18:46:42.363593+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Logic/Logic Gates",
+      "Manufacturer": "Texas Instruments",
+      "Package": "SOT-23-5",
+      "Output Logic Level - Low": "300mV、400mV、450mV、550mV",
+      "Operating Temperature": "-40℃~+125℃",
+      "Propagation Delay": "4.3ns@5V,50pF",
+      "Output Logic Level - High": "1.2V、1.9V、2.3V、2.4V、3.8V",
+      "Logic Type": "NAND Gate",
+      "Current - Output High(IOH)": "32mA",
+      "Series": "74LVC Series",
+      "Input Logic Level - High": "1.7V~2V",
+      "Voltage - Supply": "1.65V~5.5V",
+      "Number of Gates": "1",
+      "Quiescent Current": "10uA",
+      "Features": "Overvoltage-tolerant input、Rear drive protection、Local shutdown mode、Live insertion protection",
+      "Inputs per Gates": "2",
+      "Current - Output Low(IOL)": "32mA"
+    }
+  },
+  {
+    "category": 12,
+    "sku": "C12484",
+    "mpn": "74AHC1G04GV,125",
+    "title": "单门反相器",
+    "source": "https://item.szlcsc.com/13118.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20240724/B870416EB50C311ADDAE3F3A98664C15.pdf",
+    "kind": "Z",
+    "model": "C12484",
+    "value": "74AHC1G04GV,125",
+    "package": "TSOP-5​",
+    "scope": "功能仿真端口（非封装编号）。轨到轨理想输出；实际 VIH/VIL 和延时须查手册。",
+    "behavior": [
+      "电平反转",
+      "逻辑裕量演示"
+    ],
+    "evidence": "behavioral",
+    "implementation": "inv",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "Y",
+        "role": "Y",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "0f82fab9aca1c28f0014d4be20a7bb962114c5dc40368bfd10cecca14395dca9",
+      "sourceDate": "2026-12-08T18:46:41.842653+00:00",
+      "brand": "Nexperia(安世)",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "输入类型": "标准CMOS",
+      "工作电压": "2V~5.5V",
+      "静态电流(Iq)": "1uA",
+      "通道数": "1",
+      "灌电流(IOL)": "8mA",
+      "拉电流(IOH)": "8mA",
+      "输入高电平(VIH)": "1.5V~3.85V",
+      "输入低电平(VIL)": "500mV~1.65V",
+      "输出高电平(VOH)": "4.4V；2.9V；1.9V",
+      "输出低电平(VOL)": "550mV；100mV",
+      "传播延迟(tpd)": "7.5ns@5V,50pF",
+      "系列": "74AHC",
+      "工作温度": "-40℃~+125℃",
+      "功能特性": "噪声抑制功能",
+      "输出类型": "推挽式"
+    }
+  },
+  {
+    "category": 12,
+    "sku": "C23654",
+    "mpn": "SN74LVC1G125DBVR",
+    "title": "使能三态缓冲器",
+    "source": "https://jlcpcb.com/partdetail/C23654",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C23654",
+    "value": "SN74LVC1G125DBVR",
+    "package": "SOT-23-5",
+    "scope": "功能仿真端口（非封装编号）。低有效使能；20 Ω 与 1 TΩ 为功能参数，不代表保证值。",
+    "behavior": [
+      "开输出",
+      "关断高阻",
+      "上拉/总线冲突"
+    ],
+    "evidence": "behavioral",
+    "implementation": "trist",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "OEn",
+        "role": "OEn",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "Y",
+        "role": "Y",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "20494d2eb7159055146afb9c75157f7946f4d426af4c587b1a8832a5814cfc15",
+      "sourceDate": "2026-12-08T18:46:41.508740+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Logic/Buffers, Drivers, Receivers, Transceivers",
+      "Manufacturer": "Texas Instruments",
+      "Package": "SOT-23-5",
+      "Operating Temperature": "-40℃~+125℃",
+      "Propagation Delay": "3.7ns@3.3V,15pF",
+      "Number of Bits per Element": "1",
+      "Voltage - Supply": "1.65V~5.5V",
+      "Channel Type": "Unidirectional",
+      "Quiescent Current": "10uA",
+      "Current - Output High(IOH)": "32mA",
+      "Features": "Power-off isolation、Output enable",
+      "Number of Elements": "1",
+      "Logic Family": "74LVC",
+      "Current - Output Low(IOL)": "32mA",
+      "output type": "Tri-State"
+    }
+  },
+  {
+    "category": 12,
+    "sku": "C840104",
+    "mpn": "SN74LVC1G74DCTR",
+    "title": "上升沿 D 触发器",
+    "source": "https://jlcpcb.com/partdetail/C840104",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C840104",
+    "value": "SN74LVC1G74DCTR",
+    "package": "MSOP-8",
+    "scope": "功能仿真端口（非封装编号）。透明主从锁存近似；不能预测建立保持时间、亚稳态，两个异步端不可同时拉低。",
+    "behavior": [
+      "时钟取样",
+      "异步预置/清零",
+      "互补输出"
+    ],
+    "evidence": "behavioral",
+    "implementation": "dff",
+    "pins": [
+      {
+        "id": "D",
+        "role": "D",
+        "dx": -40,
+        "dy": -40
+      },
+      {
+        "id": "CLK",
+        "role": "CLK",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "PREn",
+        "role": "PREn",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "CLRn",
+        "role": "CLRn",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "Q",
+        "role": "Q",
+        "dx": 40,
+        "dy": -40
+      },
+      {
+        "id": "Qn",
+        "role": "Qn",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "a0ce63a58815b52167986f6caeb30e898bf850f589802158008845b2bb0f4540",
+      "sourceDate": "2026-12-08T18:46:41.357160+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Logic/Flip Flops",
+      "Manufacturer": "Texas Instruments",
+      "Package": "MSOP-8",
+      "Operating Temperature": "-40℃~+125℃",
+      "Clock Frequency": "200MHz",
+      "Propagation Delay": "6.4ns@5V,50pF",
+      "Synchronous/Asynchronous": "Asynchronous",
+      "Number of Bits per Element": "1",
+      "输出类型": "Complementary",
+      "Trigger Type": "Rising Edge",
+      "Current - Output High(IOH)": "32mA",
+      "Setup Time": "1.1ns",
+      "Series": "74LVC Series",
+      "Function": "Set and Reset",
+      "Type": "D-Type",
+      "Voltage - Supply": "1.65V~5.5V",
+      "Quiescent Current": "10uA",
+      "Number of Elements": "1",
+      "Hold Time": "500ps",
+      "Input Capacitance": "5pF",
+      "Current - Output Low(IOL)": "32mA"
+    }
+  },
+  {
+    "category": 13,
+    "sku": "C2991842",
+    "mpn": "NTCG104BF473FT1X",
+    "title": "NTC 热敏电阻",
+    "source": "https://item.szlcsc.com/3454409.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20190412/C387869_7488A33476C163DAFB157DE1B3701229.pdf",
+    "kind": "Z",
+    "model": "C2991842",
+    "value": "25",
+    "package": "0402​",
+    "scope": "功能仿真端口（非封装编号）。数值=摄氏度（−40～125）；采用 47 kΩ、B25/50=4050 K，无自热。",
+    "behavior": [
+      "温度改变阻值",
+      "分压"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ntc",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "dc38a508edeffb04afb780733498986084087a4e520e97035de6f5a04c89c684",
+      "sourceDate": "2026-12-08T18:46:43.158206+00:00",
+      "brand": "TDK",
+      "valueMeaning": "数值=摄氏度（−40～125）；采用 47 kΩ、B25/50=4050 K，无自热。"
+    },
+    "sourceParameters": {
+      "功率": "100mW",
+      "阻值": "47kΩ",
+      "电阻精度": "±1%",
+      "B值精度": "±1%",
+      "B值(25℃/50℃)": "4050K",
+      "B值(25℃/75℃)": "4098K",
+      "B值(25℃/85℃)": "4114K",
+      "B值(25℃/100℃)": "4137K",
+      "耗散系数": "1mW/℃",
+      "工作温度": "-40℃~+125℃",
+      "长度": "1mm",
+      "宽度": "0.5mm",
+      "高度": "0.5mm"
+    }
+  },
+  {
+    "category": 13,
+    "sku": "C125627",
+    "mpn": "GL5528",
+    "title": "光敏电阻",
+    "source": "https://jlcpcb.com/partdetail/C125627",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588896505764069376-C125627.pdf",
+    "kind": "Z",
+    "model": "C125627",
+    "value": "10",
+    "package": "Plugin,P=3mm",
+    "scope": "功能仿真端口（非封装编号）。数值=lux。10 lux 取 15 kΩ，γ=0.6，暗态 1 MΩ；静态近似，不含光谱与迟滞。",
+    "behavior": [
+      "照度改变分压"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ldr",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "157ef15c74e00239325c1b7aa486c0c4e6063c33114debbfbc9ca6747eacbbfb",
+      "sourceDate": "2026-12-08T18:46:43.704159+00:00",
+      "brand": "Senba Sensing Tech",
+      "valueMeaning": "数值=lux。10 lux 取 15 kΩ，γ=0.6，暗态 1 MΩ；静态近似，不含光谱与迟滞。"
+    },
+    "sourceParameters": {
+      "Category": "Sensors/Photoresistors",
+      "Manufacturer": "Senba Sensing Tech",
+      "Package": "Plugin,P=3mm",
+      "Cell Resistance @ Illuminance": "10kΩ~20kΩ",
+      "Operating Temperature": "-30℃~+70℃",
+      "Voltage - Max": "150V",
+      "Rise Time": "30ms",
+      "γ Value": "0.6",
+      "Dark Resistance": "1MΩ",
+      "Wavelength - Peak": "540nm",
+      "Fall Time": "30ms"
+    }
+  },
+  {
+    "category": 13,
+    "sku": "C85128",
+    "mpn": "BPW34",
+    "title": "PIN 光电二极管",
+    "source": "https://jlcpcb.com/partdetail/C85128",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588892686845136896-C85128.pdf",
+    "kind": "Z",
+    "model": "C85128",
+    "value": "50",
+    "package": "Plugin,P=5.1mm",
+    "scope": "功能仿真端口（非封装编号）。数值=外设光生电流（µA，不是 lux）；2 nA 暗电流，忽略光谱、击穿及结电容。",
+    "behavior": [
+      "反偏光电流",
+      "跨阻读出"
+    ],
+    "evidence": "behavioral",
+    "implementation": "photod",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "K",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "4178fd28ae16955a66087483e8fb657bbe2cdbce71fcd88a87a7a617aaaa6c4d",
+      "sourceDate": "2026-12-08T18:46:43.801299+00:00",
+      "brand": "Vishay Intertech",
+      "valueMeaning": "数值=外设光生电流（µA，不是 lux）；2 nA 暗电流，忽略光谱、击穿及结电容。"
+    },
+    "sourceParameters": {
+      "Category": "Optoelectronics/Photodiodes",
+      "Manufacturer": "Vishay Intertech",
+      "Package": "Plugin,P=5.1mm",
+      "Operating Temperature": "-40℃~+100℃",
+      "Voltage - DC Reverse(Vr)": "60V",
+      "Spectral Range": "430nm~1100nm",
+      "Viewing Angle": "±65°",
+      "Pd - Power Dissipation": "215mW",
+      "Peak Wavelength": "900nm",
+      "Dark Current": "2nA"
+    }
+  },
+  {
+    "category": 13,
+    "sku": "C3210898",
+    "mpn": "VEMT2023X01",
+    "title": "NPN 光电三极管",
+    "source": "https://jlcpcb.com/partdetail/C3210898",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590888247742980097-C3210898.pdf",
+    "kind": "Z",
+    "model": "C3210898",
+    "value": "50",
+    "package": "SMD",
+    "scope": "功能仿真端口（非封装编号）。数值=指定光生电流 µA；1 nA 暗电流，0.4 V 幅值为平滑尺度；不做照度换算。",
+    "behavior": [
+      "光生集电极电流",
+      "负载饱和趋势"
+    ],
+    "evidence": "behavioral",
+    "implementation": "photot",
+    "pins": [
+      {
+        "id": "C",
+        "role": "C",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "E",
+        "role": "E",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "af2defd034709993cdb36daf86dd62415bb57a10ff0cd86ba25db77a997f6e9a",
+      "sourceDate": "2026-12-08T18:46:43.984206+00:00",
+      "brand": "Vishay Intertech",
+      "valueMeaning": "数值=指定光生电流 µA；1 nA 暗电流，0.4 V 幅值为平滑尺度；不做照度换算。"
+    },
+    "sourceParameters": {
+      "Category": "Optoelectronics/Phototransistors",
+      "Manufacturer": "Vishay Intertech",
+      "Package": "SMD",
+      "Operating Temperature": "-40℃~+100℃",
+      "Collector - Emitter Voltage VCEO": "20V",
+      "Dissipation Power(Max)": "100mW",
+      "Viewing Angle": "35°",
+      "Current - Dark(Id)": "1nA",
+      "Current - Collector(Ic)": "50mA",
+      "Vce Saturation(VCE(sat))": "0.4V@0.05mA",
+      "晶体管类型": "NPN",
+      "Peak Wavelength": "860nm"
+    }
+  },
+  {
+    "category": 13,
+    "sku": "C42381015",
+    "mpn": "EL357N(B)(TA)-G",
+    "title": "晶体管输出光耦",
+    "source": "https://jlcpcb.com/partdetail/C42381015",
+    "datasheet": "https://www.everlighteurope.com/custom/files/datasheets/DPC-0000014.pdf",
+    "kind": "Z",
+    "model": "C42381015",
+    "value": "1.3",
+    "package": "SOP-4-2.54mm",
+    "scope": "功能仿真端口（非封装编号）。数值=CTR 比率 1.3～2.6。只近似静态传输；不预测隔离强度或开关时间。",
+    "behavior": [
+      "输入 LED 电流",
+      "隔离输出",
+      "CTR 变化"
+    ],
+    "evidence": "behavioral",
+    "implementation": "opto",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "K",
+        "role": "K",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "C",
+        "role": "C",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "E",
+        "role": "E",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "b8476b0398d7c9ee4ac52f3ac3a5089880cfc52bb34686eb0e9e0aee41135a3c",
+      "sourceDate": "2026-12-08T18:46:44.333674+00:00",
+      "brand": "Everlight Elec",
+      "valueMeaning": "数值=CTR 比率 1.3～2.6。只近似静态传输；不预测隔离强度或开关时间。"
+    },
+    "sourceParameters": {
+      "Category": "Optoisolators/Transistor, Photovoltaic Output Optoisolators",
+      "Manufacturer": "Everlight Elec",
+      "Package": "SOP-4-2.54mm",
+      "Operating Temperature": "-55℃~+110℃",
+      "Load Voltage": "80V",
+      "Forward Current(If)": "50mA",
+      "Rise time": "3us",
+      "输出类型": "Phototransistor",
+      "Output Current": "50mA",
+      "Isolation Voltage(Vrms)": "3.75kV",
+      "Reverse Voltage": "6V",
+      "Total Power Dissipation(Pd)": "200mW",
+      "Current Transfer Ratio (CTR) Maximum/Saturation Value": "260%",
+      "Number of Outputs": "1",
+      "Input type": "DC",
+      "Current Transfer Ratio (CTR) Minimum": "130%",
+      "Vce Saturation(VCE(sat))": "100mV@20mA,1mA",
+      "Fall time": "4us",
+      "Voltage - Forward(Vf)": "1.2V"
+    }
+  },
+  {
+    "category": 14,
+    "sku": "C2677464",
+    "mpn": "SN74LVC1T45DBVRG4",
+    "title": "单通道双电源电平收发器",
+    "source": "https://jlcpcb.com/partdetail/C2677464",
+    "datasheet": "",
+    "kind": "Z",
+    "model": "C2677464",
+    "value": "SN74LVC1T45DBVRG4",
+    "package": "SOT-23-6",
+    "scope": "功能仿真端口（非封装编号）。DIR 高为 A→B；理想阈值和驱动阻抗；不模拟关断漏电与功耗。",
+    "behavior": [
+      "3.3/5 V 双向转换",
+      "方向控制"
+    ],
+    "evidence": "behavioral",
+    "implementation": "level",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "B",
+        "role": "B",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "DIR",
+        "role": "DIR",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "VCCA",
+        "role": "VCCA",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "VCCB",
+        "role": "VCCB",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "638cc8be8a53c350c1b3585c052db05f620d5712c0894eaed81d4c694308664a",
+      "sourceDate": "2026-12-08T18:46:45.132848+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Logic/Translators, Level Shifters",
+      "Manufacturer": "Texas Instruments",
+      "Package": "SOT-23-6",
+      "Operating Temperature": "-40℃~+85℃",
+      "输出类型": "Tri-State",
+      "Translator Type": "Level translator",
+      "Voltage - Supply(VCCA)": "1.65V~5.5V",
+      "Data Rate": "420Mbps",
+      "Voltage - Supply(VCCB)": "1.65V~5.5V",
+      "Channel Type": "Bidirectional",
+      "Number of Elements": "1",
+      "Features": "Power-off protection、Output enable high-impedance",
+      "Number of Circuits": "1"
+    }
+  },
+  {
+    "category": 14,
+    "sku": "C19738",
+    "mpn": "MAX485ESA+T",
+    "title": "半双工 RS-485 收发器",
+    "source": "https://jlcpcb.com/partdetail/C19738",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586171998141210624-C19738.pdf",
+    "kind": "Z",
+    "model": "C19738",
+    "value": "MAX485ESA+T",
+    "package": "SOIC-8",
+    "scope": "功能仿真端口（非封装编号）。功能等效，差分输出、0.2 V 接收门限；不模拟线缆、故障绝缘或协议。",
+    "behavior": [
+      "差分发送",
+      "使能高阻",
+      "差分接收"
+    ],
+    "evidence": "behavioral",
+    "implementation": "rs485",
+    "pins": [
+      {
+        "id": "DI",
+        "role": "DI",
+        "dx": -40,
+        "dy": -40
+      },
+      {
+        "id": "DE",
+        "role": "DE",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "REn",
+        "role": "REn",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "RO",
+        "role": "RO",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "A",
+        "role": "A",
+        "dx": 40,
+        "dy": -40
+      },
+      {
+        "id": "B",
+        "role": "B",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "dec82dbd72087db9d0ce6ae4bf99d266c040d53bb1a157cf1af8f999785877c1",
+      "sourceDate": "2026-12-08T18:46:45.952269+00:00",
+      "brand": "Analog Devices Inc./Maxim Integrated",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Interface/RS-485 / RS-422 ICs",
+      "Manufacturer": "Analog Devices Inc./Maxim Integrated",
+      "Package": "SOIC-8",
+      "Operating Temperature": "-40℃~+85℃",
+      "ESD Protect": "±15kV",
+      "Type": "Transceiver",
+      "Data Rate": "2.5Mbps",
+      "Voltage - Supply": "4.75V~5.25V",
+      "Number of Nodes": "32",
+      "Features": "Enable shutdown、Overcurrent Protection、Thermal shutdown protection、Tx/Rx enable",
+      "Number of Drivers": "1",
+      "Communication Mode": "Full-Duplex",
+      "Quiescent Supply Current": "500uA",
+      "Number of Receivers": "1"
+    }
+  },
+  {
+    "category": 14,
+    "sku": "C38695",
+    "mpn": "TJA1051T/3/1J",
+    "title": "高速 CAN 收发器",
+    "source": "https://jlcpcb.com/partdetail/C38695",
+    "datasheet": "https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf",
+    "kind": "Z",
+    "model": "C38695",
+    "value": "TJA1051T/3/1J",
+    "package": "SOIC-8-150mil",
+    "scope": "功能仿真端口（非封装编号）。5 V 偏置、VIO 逻辑；不含仲裁、位时序、EMC、唤醒与故障诊断。",
+    "behavior": [
+      "显性/隐性差分电平",
+      "收发与静默"
+    ],
+    "evidence": "behavioral",
+    "implementation": "can",
+    "pins": [
+      {
+        "id": "TXD",
+        "role": "TXD",
+        "dx": -40,
+        "dy": -40
+      },
+      {
+        "id": "RXD",
+        "role": "RXD",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "CANH",
+        "role": "CANH",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "CANL",
+        "role": "CANL",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "VCC",
+        "role": "VCC",
+        "dx": 40,
+        "dy": -40
+      },
+      {
+        "id": "VIO",
+        "role": "VIO",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "S",
+        "role": "S",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "71aea4e8060644c630d7f60a26615c3c6e8f512a4fa143b1cde217a903c40d98",
+      "sourceDate": "2026-12-08T18:46:46.113766+00:00",
+      "brand": "NXP Semicon",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Interface/CAN Transceivers",
+      "Manufacturer": "NXP Semicon",
+      "Package": "SOIC-8-150mil",
+      "Operating Temperature": "-40℃~+150℃",
+      "Type": "CAN FD Transceiver",
+      "Number of Channels": "1",
+      "Data Rate": "5Mbps",
+      "Voltage - Supply": "4.5V~5.5V",
+      "Features": "Low-power mode、Wake-up function、TXD dominant timeout、ESD Protection、Undervoltage Protection、Thermal shutdown protection、Silent mode、Integrated level shifting、Enable",
+      "Current - Supply": "110mA",
+      "Quiescent Supply Current": "1mA"
+    }
+  },
+  {
+    "category": 14,
+    "sku": "C2669871",
+    "mpn": "ADC120IPT",
+    "title": "12 位 SAR ADC",
+    "source": "https://item.szlcsc.com/2761785.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20210704/135844F96ABC9D601A8B80D9DB3027FB.pdf",
+    "kind": "Z",
+    "model": "C2669871",
+    "value": "ADC120IPT",
+    "package": "TSSOP-16​",
+    "scope": "功能仿真端口（非封装编号）。单通道功能端口：CODE 电压数值=无符号码 0～4095，不是真实封装引脚；不模拟 SPI、采样保持或误差。",
+    "behavior": [
+      "静态量化",
+      "LSB 与满量程限制"
+    ],
+    "evidence": "behavioral",
+    "implementation": "adc",
+    "pins": [
+      {
+        "id": "AIN",
+        "role": "AIN",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "VREF",
+        "role": "VREF",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "CODE",
+        "role": "CODE",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "3d5d5c8b18b949f7d595a1ec3cc74820047208d1c33ad899a72d270e9f723415",
+      "sourceDate": "2026-12-08T18:46:47.047326+00:00",
+      "brand": "ST(意法半导体)",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "分辨率(位)": "12",
+      "采样率": "50kHz",
+      "通道数": "8",
+      "工作电压": "2.7V~3.6V",
+      "接口类型": "SPI",
+      "差分输入": "否",
+      "积分非线性": "0.4LSB",
+      "工作温度": "-40℃~+125℃",
+      "信噪比": "73dB",
+      "时钟/振荡器": "-",
+      "时钟频率(fc)": "800kHz~16MHz；16MHz",
+      "基准电压源": "-",
+      "可变增益": "-",
+      "ADC架构": "SAR",
+      "静态电流": "5uA",
+      "功能特性": "多路复用器",
+      "微分非线性": "0.4LSB"
+    }
+  },
+  {
+    "category": 14,
+    "sku": "C144198",
+    "mpn": "MCP4725A0T-E/CH",
+    "title": "12 位 DAC",
+    "source": "https://jlcpcb.com/partdetail/C144198",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8586201939159207936-C144198.pdf",
+    "kind": "Z",
+    "model": "C144198",
+    "value": "MCP4725A0T-E/CH",
+    "package": "SOT-23-6",
+    "scope": "功能仿真端口（非封装编号）。功能端口 CODE 电压数值=整数码；不模拟 I²C、EEPROM、失调及建立时间。",
+    "behavior": [
+      "码值到模拟电压",
+      "量化台阶"
+    ],
+    "evidence": "behavioral",
+    "implementation": "dac",
+    "pins": [
+      {
+        "id": "CODE",
+        "role": "CODE",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "VDD",
+        "role": "VDD",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "OUT",
+        "role": "OUT",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "GND",
+        "role": "GND",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "8a3c95a4fb5d1fbea3211f8e1aa7374a65b62716bdb18e4c88a4aa647722d2f8",
+      "sourceDate": "2026-12-08T18:46:46.853493+00:00",
+      "brand": "Microchip Tech",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Data Acquisition/Digital to Analog Converters (DAC)",
+      "Manufacturer": "Microchip Tech",
+      "Package": "SOT-23-6",
+      "Function": "Integrated buffer、Power-on reset、Power-down mode",
+      "Integral non - linearity": "2LSB",
+      "Operating Temperature": "-40℃~+125℃",
+      "Number of Channels": "1",
+      "输出类型": "Voltage Buffer",
+      "Voltage - Supply": "2.7V~5.5V",
+      "Quiescent Current (Iq)": "210uA",
+      "Settling Time": "6us",
+      "Resolution (Bits)": "12",
+      "Interface": "I2C"
+    }
+  },
+  {
+    "category": 15,
+    "sku": "C122965",
+    "mpn": "0494002.NR",
+    "title": "快熔贴片熔丝",
+    "source": "https://jlcpcb.com/partdetail/C122965",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588899169956474880-C122965.pdf",
+    "kind": "Z",
+    "model": "C122965",
+    "value": "0494002.NR",
+    "package": "0603",
+    "scope": "功能仿真端口（非封装编号）。只对瞬态大故障电流采用 0.1103 A²s 熔化积分近似；冷阻 0.05 Ω 假设，不做认证、耐压或寿命预测。",
+    "behavior": [
+      "大电流短脉冲的熔断",
+      "重跑复位"
+    ],
+    "evidence": "behavioral",
+    "implementation": "fuse",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "db1591fa531f190ee952af4c0093d70864f76d1eede42274190349cb5ba50bfa",
+      "sourceDate": "2026-12-08T18:46:47.368945+00:00",
+      "brand": "Littelfuse",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Circuit Protection/Disposable fuses",
+      "Manufacturer": "Littelfuse",
+      "Package": "0603",
+      "Operating Temperature": "-50℃~+90℃",
+      "Type": "Surface Mount Fuse",
+      "Melting I2t": "0.1103",
+      "Length": "1.6mm",
+      "Interrupt Rating": "35A",
+      "Current Rating": "2A",
+      "Voltage Rating (DC)": "32V",
+      "Width": "0.8mm"
+    }
+  },
+  {
+    "category": 15,
+    "sku": "C3761209",
+    "mpn": "R1206-010",
+    "title": "自恢复保险丝",
+    "source": "https://item.szlcsc.com/4328740.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/266C8E564B146D22B48D323FD5E20022.pdf",
+    "kind": "Z",
+    "model": "C3761209",
+    "value": "R1206-010",
+    "package": "1206​",
+    "scope": "功能仿真端口（非封装编号）。Rmin=1.6 Ω，Ihold=0.10 A，Itrip=0.25 A；单热容示意，时间和热阻不是厂家动作保证值。",
+    "behavior": [
+      "过流发热",
+      "进入高阻与冷却恢复"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ptc",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "64cc8418f2764a8fbee4bdd06466080b290a432fb4c3703dc44e6de2c6fecd33",
+      "sourceDate": "2026-12-08T18:46:48.576745+00:00",
+      "brand": "OptiFuse",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "耐压(Vmax)": "60V",
+      "最大电流(Imax)": "100A",
+      "保持电流(Ihold)": "100mA",
+      "跳闸电流(Itrip)": "250mA",
+      "消耗功率(Pd)": "400mW",
+      "初始态阻值(Rmin)": "1.6Ω",
+      "跳断后阻值(R1max)": "15Ω",
+      "动作时间": "1s",
+      "工作温度": "-40℃~+85℃",
+      "长度": "-",
+      "宽度": "-",
+      "高度": "-",
+      "脚间距": "-"
+    }
+  },
+  {
+    "category": 15,
+    "sku": "C1527708",
+    "mpn": "V14E150P",
+    "title": "压敏电阻",
+    "source": "https://jlcpcb.com/partdetail/C1527708",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8590448040881385472-C1527708.pdf",
+    "kind": "Z",
+    "model": "C1527708",
+    "value": "V14E150P",
+    "package": "Plugin",
+    "scope": "功能仿真端口（非封装编号）。240 V@1 mA 名义点、395 V@50 A 拟合；含 800 pF，不预测能量寿命和失效。",
+    "behavior": [
+      "双向非线性钳位",
+      "浪涌负载线"
+    ],
+    "evidence": "behavioral",
+    "implementation": "mov",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "e04d82735aa0aa599588d8ecc965002360aff3b950b0175fac4e4cc50a0197b2",
+      "sourceDate": "2026-12-08T18:46:48.193693+00:00",
+      "brand": "Littelfuse",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Circuit Protection/Varistors",
+      "Manufacturer": "Littelfuse",
+      "Package": "Plugin",
+      "Varistor Voltage": "240V",
+      "Energy": "60J",
+      "Maximum AC Volts": "150V",
+      "Clamping Voltage": "395V",
+      "容值": "800pF@1MHz",
+      "Maximum DC Volts": "200V",
+      "Peak Current": "6kA"
+    }
+  },
+  {
+    "category": 15,
+    "sku": "C330094",
+    "mpn": "PESD5V0S1BA",
+    "title": "双向 ESD 保护",
+    "source": "https://jlcpcb.com/partdetail/C330094",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588948518492495872-C330094.pdf",
+    "kind": "Z",
+    "model": "C330094",
+    "value": "PESD5V0S1BA",
+    "package": "SOD-323",
+    "scope": "功能仿真端口（非封装编号）。5.8 V 膝点、10 V@5 A，12 pF；分段线性模型不能代表 IEC ESD 试验。",
+    "behavior": [
+      "双向击穿",
+      "钳位斜率",
+      "结电容"
+    ],
+    "evidence": "behavioral",
+    "implementation": "esd",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "3da85291befd7e07efbfa9dd6d6041648c741b3e06a896e0f1a1a033ae00379e",
+      "sourceDate": "2026-12-08T18:46:49.040812+00:00",
+      "brand": "Yenji Elec",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Circuit Protection/ESD and Surge Protection (TVS/ESD)",
+      "Manufacturer": "Yenji Elec",
+      "Package": "SOD-323",
+      "Type": "TVS",
+      "Junction Capacitance": "12pF",
+      "Peak Pulse Power Dissipation (Ppp)": "120W@8/20us",
+      "Number of Channels": "Single-channel",
+      "level of protection": "IEC 61000-4-2",
+      "Clamping Voltage": "10V",
+      "Polarity": "Bidirectional",
+      "Peak Pulse Current (Ipp)": "5A@8/20us",
+      "Voltage - Breakdown": "5.8V",
+      "Reverse Stand-Off Voltage (Vrwm)": "5V",
+      "Reverse Leakage Current (Ir)": "100nA"
+    }
+  },
+  {
+    "category": 15,
+    "sku": "C83333",
+    "mpn": "SMBJ5.0A",
+    "title": "单向瞬态抑制二极管",
+    "source": "https://jlcpcb.com/partdetail/C83333",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8756866086711107584-C83333.pdf",
+    "kind": "Z",
+    "model": "C83333",
+    "value": "SMBJ5.0A",
+    "package": "DO-214AA",
+    "scope": "功能仿真端口（非封装编号）。6.4 V 膝点、9.2 V@65.3 A 拟合；不代表热耗散能力或 IEC 认证。",
+    "behavior": [
+      "反向钳位",
+      "正向导通",
+      "浪涌分流"
+    ],
+    "evidence": "behavioral",
+    "implementation": "tvs",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "K",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "cfdd253eaf1dda19011f2a5da30b0aa69d8cfb1d26697ab4d48754026ac8ac45",
+      "sourceDate": "2026-12-08T18:46:49.161173+00:00",
+      "brand": "Littelfuse",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Circuit Protection/ESD and Surge Protection (TVS/ESD)",
+      "Manufacturer": "Littelfuse",
+      "Package": "DO-214AA",
+      "Operating Temperature": "-65℃~+150℃",
+      "Type": "TVS",
+      "Peak Pulse Power Dissipation (Ppp)": "600W@10/1000us",
+      "Number of Channels": "Single-channel",
+      "level of protection": "IEC 61000-4-2、IEC 61000-4-4",
+      "Clamping Voltage": "9.2V",
+      "Polarity": "Unidirectional",
+      "Peak Pulse Current (Ipp)": "65.3A",
+      "Voltage - Breakdown": "6.4V",
+      "Reverse Stand-Off Voltage (Vrwm)": "5V",
+      "Reverse Leakage Current (Ir)": "800uA"
+    }
+  },
+  {
+    "category": 16,
+    "sku": "C7422295",
+    "mpn": "FS3511NB0808-H5.2-R01",
+    "title": "8 Ω 扬声器电负载",
+    "source": "https://item.szlcsc.com/8404743.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20250915/AA6D0E6382E52BAA7F9EABD786128B5B.pdf",
+    "kind": "Z",
+    "model": "C7422295",
+    "value": "FS3511NB0808-H5.2-R01",
+    "package": "未标注",
+    "scope": "功能仿真端口（非封装编号）。8 Ω 标称阻抗近似为电负载，不代表直流音圈电阻、声压、谐振曲线或机械位移。",
+    "behavior": [
+      "1 kHz 电流",
+      "电功率"
+    ],
+    "evidence": "behavioral",
+    "implementation": "speaker",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "833ea5c4d1cc40307baf58b780088d6a8c48ead1bb06c372c84c4ae9a1f53cda",
+      "sourceDate": "2026-12-08T18:46:50.056248+00:00",
+      "brand": "FUET(福声科技)",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "构造类型": "电磁式",
+      "频率范围": "1000Hz~20kHz",
+      "阻抗": "8Ω",
+      "谐振频率": "1kHz",
+      "失真(THD)": "10%",
+      "额定功率": "800mW",
+      "声压(SPL)": "82dB",
+      "直径(φD)": "-",
+      "长度": "34.8mm",
+      "宽度": "11.3mm",
+      "高度": "5.2mm",
+      "工作温度": "-20℃~+50℃",
+      "安装方式": "-",
+      "脚间距": "-",
+      "最大功率": "1.2W"
+    }
+  },
+  {
+    "category": 16,
+    "sku": "C2895081",
+    "mpn": "LCM0720A3134F",
+    "title": "3 V 振动电机等效负载",
+    "source": "https://jlcpcb.com/partdetail/C2895081",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8764986492282789888-C2895081.pdf",
+    "kind": "Z",
+    "model": "C2895081",
+    "value": "0.001",
+    "package": "-",
+    "scope": "功能仿真端口（非封装编号）。3 V/85 mA 只作等效工作点；数值=用户指定等效电感 H，初值 1 mH 为假设，不是锁转电阻、转矩或转速模型。",
+    "behavior": [
+      "额定点电流",
+      "线圈上电瞬态"
+    ],
+    "evidence": "behavioral",
+    "implementation": "motor",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "64b259f52b2961025f81cdd7281b3c774a0be67cb2f53294251254460b409144",
+      "sourceDate": "2026-12-08T18:46:50.029562+00:00",
+      "brand": "LEADER",
+      "valueMeaning": "3 V/85 mA 只作等效工作点；数值=用户指定等效电感 H，初值 1 mH 为假设，不是锁转电阻、转矩或转速模型。"
+    },
+    "sourceParameters": {
+      "Category": "Audio Products / Vibration Motors/Vibration Motors",
+      "Manufacturer": "LEADER",
+      "Package": "-",
+      "Operating Temperature": "-20℃~+60℃",
+      "Type": "Flat Vibration Motor",
+      "Sense Of Rotation": "CW、CCW",
+      "Rated Speed": "13500rpm",
+      "Diameter (φD)": "7mm",
+      "Voltage Rating": "3V",
+      "Current Rating": "85mA",
+      "Height": "2.1mm",
+      "Mounting Type": "Lead Wire"
+    }
+  },
+  {
+    "category": 16,
+    "sku": "C20564953",
+    "mpn": "E-102",
+    "title": "1 mA 恒流二极管",
+    "source": "https://jlcpcb.com/partdetail/C20564953",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8604394525993684992-C20564953.pdf",
+    "kind": "Z",
+    "model": "C20564953",
+    "value": "E-102",
+    "package": "-",
+    "scope": "功能仿真端口（非封装编号）。额定 1.00 mA，1.7 V 肩部特性为上限附近的平滑近似，忽略温漂。",
+    "behavior": [
+      "稳流平台",
+      "反向导通"
+    ],
+    "evidence": "behavioral",
+    "implementation": "crd",
+    "pins": [
+      {
+        "id": "A",
+        "role": "A",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "K",
+        "role": "K",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "14185eb55ae9cb45add04b414f0ded4307b8c8215a3906c5cbe9a9323110a2ce",
+      "sourceDate": "2026-12-08T18:46:50.284451+00:00",
+      "brand": "SEMITEC",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Power Management (PMIC)/Current Source / Constant Current Source",
+      "Manufacturer": "SEMITEC",
+      "Package": "-"
+    }
+  },
+  {
+    "category": 16,
+    "sku": "C3017419",
+    "mpn": "SCR2512F1R",
+    "title": "1 Ω / 1 W 功率负载",
+    "source": "https://jlcpcb.com/partdetail/C3017419",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8603043023781707776-C3017419.pdf",
+    "kind": "Z",
+    "model": "C3017419",
+    "value": "SCR2512F1R",
+    "package": "2512",
+    "scope": "功能仿真端口（非封装编号）。阻值 1 Ω。耗散须与 1 W 额定值人工比较，不模拟损坏。",
+    "behavior": [
+      "电流",
+      "电功耗",
+      "负载变化"
+    ],
+    "evidence": "behavioral",
+    "implementation": "loadr",
+    "pins": [
+      {
+        "id": "P",
+        "role": "P",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "N",
+        "role": "N",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "e43afe2c884945c8e26e832a7e341a63b21e75aaa46a7f862e997a6beb59da36",
+      "sourceDate": "2026-12-08T18:46:51.385331+00:00",
+      "brand": "VO",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Resistors/Chip Resistor - Surface Mount",
+      "Manufacturer": "VO",
+      "Package": "2512",
+      "阻值": "1Ω",
+      "Operating Temperature": "-55℃~+155℃",
+      "Power(Watts)": "1W",
+      "Type": "Thick Film Resistor",
+      "Voltage-Supply(Max)": "200V",
+      "Tolerance": "±1%",
+      "Temperature Coefficient": "±400ppm/℃"
+    }
+  },
+  {
+    "category": 16,
+    "sku": "C1524129",
+    "mpn": "LM334M/NOPB",
+    "title": "三端可调电流源",
+    "source": "https://jlcpcb.com/partdetail/C1524129",
+    "datasheet": "https://www.ti.com/lit/ds/symlink/lm334.pdf",
+    "kind": "Z",
+    "model": "C1524129",
+    "value": "LM334M/NOPB",
+    "package": "SOIC-8",
+    "scope": "功能仿真端口（非封装编号）。25 °C 感测电压约 64 mV，总电流约 67.7 mV/Rset；外接设定电阻；不含温漂与启动细节。",
+    "behavior": [
+      "设定电阻控制电流",
+      "余量不足"
+    ],
+    "evidence": "behavioral",
+    "implementation": "lm334",
+    "pins": [
+      {
+        "id": "PLUS",
+        "role": "PLUS",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "R",
+        "role": "R",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "MINUS",
+        "role": "MINUS",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "cba6813438ae5e3e5444fd3837afb3d98ef67ed998ae9a63bc11d3791a7c73cf",
+      "sourceDate": "2026-12-08T18:46:51.195180+00:00",
+      "brand": "Texas Instruments",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Power Management (PMIC)/Current Source / Constant Current Source",
+      "Manufacturer": "Texas Instruments",
+      "Package": "SOIC-8",
+      "Operating Temperature": "0℃~+70℃",
+      "Type": "Current Source",
+      "Voltage - Supply": "1V~40V",
+      "Output Current": "10mA",
+      "Tolerance": "±6%",
+      "Features": "Programmable output current"
+    }
+  },
+  {
+    "category": 17,
+    "sku": "C2906768",
+    "mpn": "5015",
+    "title": "单点测量端子",
+    "source": "https://jlcpcb.com/partdetail/C2906768",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8589834408032575488-C2906768.pdf",
+    "kind": "Z",
+    "model": "C2906768",
+    "value": "5015",
+    "package": "-",
+    "scope": "功能仿真端口（非封装编号）。一个高阻测点，不施加激励、负载或地。",
+    "behavior": [
+      "表笔定位",
+      "单节点读数"
+    ],
+    "evidence": "behavioral",
+    "implementation": "terminal",
+    "pins": [
+      {
+        "id": "TP",
+        "role": "TP",
+        "dx": -40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "7cae677bf3ee84b363271152f73c265275151766bcbdae99078746c90b54cab2",
+      "sourceDate": "2026-12-08T18:46:52.337984+00:00",
+      "brand": "Keystone",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Connectors/Test Points / Test Rings",
+      "Manufacturer": "Keystone",
+      "Package": "-",
+      "Connector Type": "Ferrite Ring (SMD)",
+      "Plastic Color": "Non-Plastic",
+      "Board Space (Diameter φ/ Length x Width)": "3.43mmx1.78mm"
+    }
+  },
+  {
+    "category": 17,
+    "sku": "C429954",
+    "mpn": "12251103CNG0S115001",
+    "title": "三针排针",
+    "source": "https://item.szlcsc.com/426406.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20190920/C429964_97CF577D001CBBD1C5ADC89AE690F8A2.pdf",
+    "kind": "Z",
+    "model": "C429954",
+    "value": "12251103CNG0S115001",
+    "package": "插件,P=2.54mm​",
+    "scope": "功能仿真端口（非封装编号）。三个引脚不在器件内部相连；外部供电、负载须另加。",
+    "behavior": [
+      "引出三个独立节点"
+    ],
+    "evidence": "behavioral",
+    "implementation": "terminal",
+    "pins": [
+      {
+        "id": "P1",
+        "role": "P1",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "P2",
+        "role": "P2",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "P3",
+        "role": "P3",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "d88b15f9947f508a243d59916cfed4a9809cc77b05e948eb187a6dd135fb3bef",
+      "sourceDate": "2026-12-08T18:46:52.110598+00:00",
+      "brand": "JILN(锦凌)",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "插针结构": "1x3P",
+      "间距": "2.54mm",
+      "行距": "-",
+      "圆针/方针": "方针",
+      "安装方式": "直插",
+      "排数": "单排",
+      "总PIN位数": "3P",
+      "额定电流": "3A",
+      "额定电压": "-",
+      "配合针长度": "6mm",
+      "塑高": "2.5mm",
+      "端接针长度": "3mm",
+      "触头材质": "黄铜",
+      "触头镀层": "-",
+      "工作温度": "-40℃~+105℃",
+      "颜色": "黑色"
+    }
+  },
+  {
+    "category": 17,
+    "sku": "C474881",
+    "mpn": "KF301-5.0-2P",
+    "title": "双位螺钉端子",
+    "source": "https://jlcpcb.com/partdetail/C474881",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8588888669994561536-C474881.pdf",
+    "kind": "Z",
+    "model": "C474881",
+    "value": "KF301-5.0-2P",
+    "package": "Plugin,P=5mm",
+    "scope": "功能仿真端口（非封装编号）。两位独立，不预设电压、阻抗或极性。",
+    "behavior": [
+      "外部电源或负载接入"
+    ],
+    "evidence": "behavioral",
+    "implementation": "terminal",
+    "pins": [
+      {
+        "id": "P1",
+        "role": "P1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "P2",
+        "role": "P2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "8dd8a25010e607fce3aebcc7f4040e24fbb6fa13218b5243611c813b16e48bbc",
+      "sourceDate": "2026-12-08T18:46:52.575901+00:00",
+      "brand": "Cixi Kefa Elec",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Connectors/Screw Terminal Blocks",
+      "Manufacturer": "Cixi Kefa Elec",
+      "Package": "Plugin,P=5mm",
+      "Operating Temperature": "-30℃~+120℃",
+      "Number of Positions or Pins": "1x2P",
+      "Voltage Rating (Max)": "250V",
+      "Number of Rows": "1",
+      "Color": "Blue",
+      "Current Rating": "17A",
+      "Wire Gauge - AWG": "14~22",
+      "Wire Gauge - mm2": "1.5",
+      "Height Above Board": "10mm",
+      "Mounting Type": "Through Hole",
+      "Screw Specification": "M2.5",
+      "Number of Pins": "2P",
+      "Pitch": "5mm",
+      "Number of PINs Per Row": "2"
+    }
+  },
+  {
+    "category": 17,
+    "sku": "C20504437",
+    "mpn": "B2B-PH-K-S",
+    "title": "JST PH 双针连接器",
+    "source": "https://jlcpcb.com/partdetail/C20504437",
+    "datasheet": "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8603187011558002688-C20504437.pdf",
+    "kind": "Z",
+    "model": "C20504437",
+    "value": "B2B-PH-K-S",
+    "package": "Plugin,P=2mm",
+    "scope": "功能仿真端口（非封装编号）。两引脚不短接，不按型号自动注入电源。",
+    "behavior": [
+      "独立接口端口",
+      "供电方向标注"
+    ],
+    "evidence": "behavioral",
+    "implementation": "terminal",
+    "pins": [
+      {
+        "id": "P1",
+        "role": "P1",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "P2",
+        "role": "P2",
+        "dx": 40,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "d7575241022e72aa24bdf7b34a0e456e9242640b64d5788aa531d10deeb0d310",
+      "sourceDate": "2026-12-08T18:46:53.328089+00:00",
+      "brand": "JST",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "Category": "Connectors/Wire To Board Connector",
+      "Manufacturer": "JST",
+      "Package": "Plugin,P=2mm",
+      "Operating Temperature": "-25℃~+85℃",
+      "Number of Rows": "1",
+      "Voltage Rating": "100V",
+      "Color": "White",
+      "Current Rating": "2A",
+      "Pins Structure": "1x2P",
+      "Mounting Type": "Through Hole",
+      "Flame Retardant Rating": "UL94V-0",
+      "Y-Width of Bottom Edge on Board": "4.5mm",
+      "X-Length of Bottom Edge on Board (Spacing Line)": "5.9mm",
+      "Reference Series": "PH",
+      "Contact Plating": "Tin",
+      "Number of Pins": "2P",
+      "Contact Material": "Brass",
+      "Pitch": "2mm",
+      "Supplementary Features": "Kinked Pin",
+      "Z-Height of the Board": "6mm",
+      "Plastic Material": "PA66",
+      "Number of PINs Per Row": "2"
+    }
+  },
+  {
+    "category": 17,
+    "sku": "C53244553",
+    "mpn": "XY-PZ2.54R-01-08P",
+    "title": "八针排针",
+    "source": "https://item.szlcsc.com/56301439.html",
+    "datasheet": "https://atta.szlcsc.com/upload/public/pdf/source/20260109/BF18ABDB9942F501032BBAB61ED49EEE.pdf",
+    "kind": "Z",
+    "model": "C53244553",
+    "value": "XY-PZ2.54R-01-08P",
+    "package": "弯插,P=2.54mm​",
+    "scope": "功能仿真端口（非封装编号）。每一位独立，未建模线束及触点寄生。",
+    "behavior": [
+      "多路端口引出与探测"
+    ],
+    "evidence": "behavioral",
+    "implementation": "terminal",
+    "pins": [
+      {
+        "id": "P1",
+        "role": "P1",
+        "dx": -40,
+        "dy": -40
+      },
+      {
+        "id": "P2",
+        "role": "P2",
+        "dx": -40,
+        "dy": -20
+      },
+      {
+        "id": "P3",
+        "role": "P3",
+        "dx": -40,
+        "dy": 0
+      },
+      {
+        "id": "P4",
+        "role": "P4",
+        "dx": -40,
+        "dy": 20
+      },
+      {
+        "id": "P5",
+        "role": "P5",
+        "dx": 40,
+        "dy": -40
+      },
+      {
+        "id": "P6",
+        "role": "P6",
+        "dx": 40,
+        "dy": -20
+      },
+      {
+        "id": "P7",
+        "role": "P7",
+        "dx": 40,
+        "dy": 0
+      },
+      {
+        "id": "P8",
+        "role": "P8",
+        "dx": 40,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "roleMap": "功能仿真端子，不是 PCB 封装焊盘编号",
+      "sourceHash": "d397f0c1de90932a19dbd4c1e46bccfa5301ba1374a5c8770564b9a87fb8bb9e",
+      "sourceDate": "2026-12-08T18:46:53.951390+00:00",
+      "brand": "XYECONN(辛译)",
+      "valueMeaning": "固定模型"
+    },
+    "sourceParameters": {
+      "插针结构": "1x8P",
+      "间距": "2.54mm",
+      "圆针/方针": "方针",
+      "安装方式": "立贴",
+      "排数": "单排",
+      "总PIN位数": "8P",
+      "额定电流": "3A",
+      "配合针长度": "6mm",
+      "塑高": "2.5mm",
+      "触头材质": "黄铜",
+      "工作温度": "-40℃~+105℃"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-OR",
+    "title": "或门",
+    "value": "0",
+    "mpn": "",
+    "scope": "功能模型；使用 VCC 的一半作为阈值，不代表任何系列的延时或电流。",
+    "behavior": [
+      "观察任一输入变高时输出为高。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "OR",
+    "pins": [
+      {
+        "id": "1",
+        "role": "A",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "B",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "VCC",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "5",
+        "role": "GND",
+        "dx": 60,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-NOR",
+    "title": "或非门",
+    "value": "0",
+    "mpn": "",
+    "scope": "功能模型；不含系列延时、ESD 和电源瞬态。",
+    "behavior": [
+      "两路均为低时输出才为高。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "NOR",
+    "pins": [
+      {
+        "id": "1",
+        "role": "A",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "B",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "VCC",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "5",
+        "role": "GND",
+        "dx": 60,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-XOR",
+    "title": "异或门",
+    "value": "0",
+    "mpn": "",
+    "scope": "功能模型；不含系列延时。",
+    "behavior": [
+      "两路不相等时输出为高。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "XOR",
+    "pins": [
+      {
+        "id": "1",
+        "role": "A",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "B",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "OUT",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "VCC",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "5",
+        "role": "GND",
+        "dx": 60,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-BUFFER",
+    "title": "逻辑缓冲器",
+    "value": "0",
+    "mpn": "",
+    "scope": "功能模型，20 Ω 简化输出。不用于实物驱动能力评估。",
+    "behavior": [
+      "观察数字电平再整形。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "BUFFER",
+    "pins": [
+      {
+        "id": "1",
+        "role": "IN",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "OUT",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "VCC",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "4",
+        "role": "GND",
+        "dx": 60,
+        "dy": 0
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-DECODER2",
+    "title": "2 线—4 线高有效译码器",
+    "value": "0",
+    "mpn": "",
+    "scope": "功能模型，不含真实传播延时，只建议直流/瞬态分析。",
+    "behavior": [
+      "使能时四路只有目标位为高。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "DECODER2",
+    "pins": [
+      {
+        "id": "1",
+        "role": "A0",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "A1",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "EN",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "Y0",
+        "dx": -60,
+        "dy": 40
+      },
+      {
+        "id": "5",
+        "role": "Y1",
+        "dx": -60,
+        "dy": 60
+      },
+      {
+        "id": "6",
+        "role": "Y2",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "7",
+        "role": "Y3",
+        "dx": 60,
+        "dy": 0
+      },
+      {
+        "id": "8",
+        "role": "VCC",
+        "dx": 60,
+        "dy": 20
+      },
+      {
+        "id": "9",
+        "role": "GND",
+        "dx": 60,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-COUNTER3",
+    "title": "三位脉冲计数器",
+    "value": "0",
+    "mpn": "",
+    "scope": "边沿级教学模型。低有效异步清零，缓慢电气传播为数值稳定服务。仅适合瞬态仿真。",
+    "behavior": [
+      "在低有效清零后观察 Q0 / Q1 / Q2 分频与二进制计数。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "COUNTER3",
+    "pins": [
+      {
+        "id": "1",
+        "role": "CLK",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "CLR_N",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "Q0",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "Q1",
+        "dx": -60,
+        "dy": 40
+      },
+      {
+        "id": "5",
+        "role": "Q2",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "6",
+        "role": "VCC",
+        "dx": 60,
+        "dy": 0
+      },
+      {
+        "id": "7",
+        "role": "GND",
+        "dx": 60,
+        "dy": 20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 12,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-SHIFT3",
+    "title": "三位串入并出移位寄存器",
+    "value": "0",
+    "mpn": "",
+    "scope": "边沿级教学模型。低有效清零，不校验真实建立、保持时间。仅适合瞬态仿真。",
+    "behavior": [
+      "观察输入位在上升沿逐拍移入。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "SHIFT3",
+    "pins": [
+      {
+        "id": "1",
+        "role": "DATA",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "CLK",
+        "dx": -60,
+        "dy": 0
+      },
+      {
+        "id": "3",
+        "role": "CLR_N",
+        "dx": -60,
+        "dy": 20
+      },
+      {
+        "id": "4",
+        "role": "Q0",
+        "dx": -60,
+        "dy": 40
+      },
+      {
+        "id": "5",
+        "role": "Q1",
+        "dx": 60,
+        "dy": -20
+      },
+      {
+        "id": "6",
+        "role": "Q2",
+        "dx": 60,
+        "dy": 0
+      },
+      {
+        "id": "7",
+        "role": "VCC",
+        "dx": 60,
+        "dy": 20
+      },
+      {
+        "id": "8",
+        "role": "GND",
+        "dx": 60,
+        "dy": 40
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 13,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-TEMP",
+    "title": "线性温度传感器",
+    "value": "25",
+    "mpn": "",
+    "scope": "理想传感器，数值栏填温度 °C；输出 0.5 V + 10 mV/°C，不是具体芯片数据。",
+    "behavior": [
+      "把温度值从 25 改到 75，输出增加 0.5 V。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "TEMP",
+    "pins": [
+      {
+        "id": "1",
+        "role": "OUT",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "GND",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 15,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-EFUSE",
+    "title": "理想限流电子保险丝",
+    "value": "0.5",
+    "mpn": "",
+    "scope": "示意限流模型，数值为 A。无自动重试或故障锁存；不用于过流/安全选型。",
+    "behavior": [
+      "负载降低后电流趋近所设上限。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "EFUSE",
+    "pins": [
+      {
+        "id": "1",
+        "role": "IN",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "OUT",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 16,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-BATTERY",
+    "title": "理想电池 / 直流源",
+    "value": "3.3",
+    "mpn": "",
+    "scope": "数值为 V；固定端电压，未模拟容量、老化和内阻。不要与工作台激励跨接同一对端子。",
+    "behavior": [
+      "给电路供电，对比负载变化与电流。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "BATTERY",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PLUS",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "MINUS",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 16,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-ISOURCE",
+    "title": "理想独立电流源",
+    "value": "0.001",
+    "mpn": "",
+    "scope": "数值为 A，正值表示电流从 PLUS 流向 MINUS；无合规电压限制。",
+    "behavior": [
+      "按欧姆定律核对负载电压。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ISOURCE",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PLUS",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "MINUS",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 16,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-SIN",
+    "title": "理想正弦电压源",
+    "value": "1",
+    "mpn": "",
+    "scope": "数值为峰值 V，频率固定为 1 kHz；若要改频率/相位也可用工作台函数发生器。",
+    "behavior": [
+      "给滤波器施加 1 kHz 激励。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "SIN",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PLUS",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "MINUS",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 16,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-PULSE",
+    "title": "理想脉冲源",
+    "value": "5",
+    "mpn": "",
+    "scope": "数值为高电平 V，固定 1 kHz / 50% 占空比。可改用工作台函数发生器细调参数。",
+    "behavior": [
+      "用于数字边沿和启动演示。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "PULSE",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PLUS",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "MINUS",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  },
+  {
+    "category": 16,
+    "kind": "Z",
+    "sku": "",
+    "model": "VIRTUAL-ILOAD",
+    "title": "理想电子负载",
+    "value": "0.01",
+    "mpn": "",
+    "scope": "数值为 A，低压软启动。不模拟真实电子负载的带宽及跨导。",
+    "behavior": [
+      "改变吸收电流查看被测电源的输出变化。"
+    ],
+    "evidence": "behavioral",
+    "implementation": "ILOAD",
+    "pins": [
+      {
+        "id": "1",
+        "role": "PLUS",
+        "dx": -60,
+        "dy": -20
+      },
+      {
+        "id": "2",
+        "role": "MINUS",
+        "dx": 60,
+        "dy": -20
+      }
+    ],
+    "props": {
+      "symbolShape": "box"
+    }
+  }
+]

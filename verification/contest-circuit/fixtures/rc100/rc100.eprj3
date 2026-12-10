@@ -1,0 +1,17 @@
+{
+  "name": "rc100",
+  "format": "folder",
+  "profile": {
+    "sheets": {
+      "p1": {
+        "title": "p1",
+        "schematic_uuid": "s1"
+      }
+    },
+    "schematics": {
+      "s1": {
+        "name": "main"
+      }
+    }
+  }
+}

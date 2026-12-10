@@ -1,0 +1,218 @@
+[
+  {
+    "case": "audio-attenuator-v1",
+    "repo": "vrillusions/audio-attenuator-pcb",
+    "commit": "b98b7c19afe3d52994c2b781ee790064664f6cdb",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/LICENSE",
+        "git_blob_sha1": "670154e3538863b2d9891fd5483160fbdfc89164",
+        "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/LICENSE"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/README.md",
+        "git_blob_sha1": "ab562536d32b5400c2eae44a94ebeafd882c456a",
+        "sha256": "449a494a18e7b76af83600571e2cec48a0bdef2b8e680c3a64e9bf91b192d272",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/README.md"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/attenuator%20circuit-cache.lib",
+        "git_blob_sha1": "0b5c3fb47ae6ddc604fa958d2fbb943644875f2c",
+        "sha256": "1c629da86f98d4f8fd01d4e4d383f1552a54ea4c3174e3a2857b4cb72b319209",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/attenuator circuit-cache.lib"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/attenuator%20circuit.kicad_pcb",
+        "git_blob_sha1": "f45a21154149a4860c1ba3d8d7891ef195a6e388",
+        "sha256": "ef0033b7243d7d543dad3e572cc52c0c7dd77898bbe24a2f912cbd98b41b5310",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/attenuator circuit.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/attenuator%20circuit.pro",
+        "git_blob_sha1": "fe6e821692220ed264995d0f26e99151711915a6",
+        "sha256": "e01c87263f7138d2162a2475f87a6951a6b3951a293c9ff8f92c753656425028",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/attenuator circuit.pro"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/attenuator%20circuit.sch",
+        "git_blob_sha1": "a608158de488e7ac154b99c6440aaea3a541d748",
+        "sha256": "891b2e5979a69dae5fbd4b86bd259026fab07ee223f8e90163618859a46cf3e7",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/attenuator circuit.sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/libraries/SJ1-3525N/SJ1-3525N.lib",
+        "git_blob_sha1": "de92ddffe085006591494a066d29adc3a7f27228",
+        "sha256": "3c44dcaa087f21291dff0dd6df1fe26c9b0c13765e099b54b6f05869aae5c06c",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/libraries/SJ1-3525N/SJ1-3525N.lib"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/b98b7c19afe3d52994c2b781ee790064664f6cdb/attenuator%20circuit/sym-lib-table",
+        "git_blob_sha1": "ae041ade4b255777d4b86427aca15099ad22a036",
+        "sha256": "38036dee33f7755ff52ef87c109d891cd7a5e51cbebc6eb184ece095ad57918b",
+        "path": "verification/pcb-whole-github/audio-attenuator-v1/attenuator circuit/sym-lib-table"
+      }
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "case": "audio-attenuator",
+    "repo": "vrillusions/audio-attenuator-pcb",
+    "commit": "fe866f152113cd4eaf76277c6a99694e29b7a66a",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/LICENSE",
+        "git_blob_sha1": "670154e3538863b2d9891fd5483160fbdfc89164",
+        "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+        "path": "verification/pcb-whole-github/audio-attenuator/LICENSE"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/README.md",
+        "git_blob_sha1": "7e8d2feae923019e9e5cad1d1af170f32e10c090",
+        "sha256": "0e11f6f929f0c3f8e8754555ca0d28f65e27d2ef91ea041250357490511cdd2c",
+        "path": "verification/pcb-whole-github/audio-attenuator/README.md"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/attenuator%20circuit-cache.lib",
+        "git_blob_sha1": "0b5c3fb47ae6ddc604fa958d2fbb943644875f2c",
+        "sha256": "1c629da86f98d4f8fd01d4e4d383f1552a54ea4c3174e3a2857b4cb72b319209",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/attenuator circuit-cache.lib"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/attenuator%20circuit.kicad_pcb",
+        "git_blob_sha1": "56ecaa10de0387a809e7ce2c386d78abf0c8f7ed",
+        "sha256": "3945775eca4642be13f9725ce47d093b818cb071f379973356ca005509e32d40",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/attenuator circuit.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/attenuator%20circuit.pro",
+        "git_blob_sha1": "e247a1705171beb4b7b39b3cbbddcd048124a631",
+        "sha256": "8cdd6000cdb6859b08680abf7ccc827c518c7d210d48d0add74537612a433542",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/attenuator circuit.pro"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/attenuator%20circuit.sch",
+        "git_blob_sha1": "f94b5bae478b222706bbf8c6dbee443c2f717966",
+        "sha256": "9e478c3ca1101ac6c652ea4fb848ceb1a7583f54f6510f3b98e2f3b31008797b",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/attenuator circuit.sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/libraries/SJ1-3525N/SJ1-3525N.lib",
+        "git_blob_sha1": "de92ddffe085006591494a066d29adc3a7f27228",
+        "sha256": "3c44dcaa087f21291dff0dd6df1fe26c9b0c13765e099b54b6f05869aae5c06c",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/libraries/SJ1-3525N/SJ1-3525N.lib"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/vrillusions/audio-attenuator-pcb/fe866f152113cd4eaf76277c6a99694e29b7a66a/attenuator%20circuit/sym-lib-table",
+        "git_blob_sha1": "ae041ade4b255777d4b86427aca15099ad22a036",
+        "sha256": "38036dee33f7755ff52ef87c109d891cd7a5e51cbebc6eb184ece095ad57918b",
+        "path": "verification/pcb-whole-github/audio-attenuator/attenuator circuit/sym-lib-table"
+      }
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "case": "07-qwiic-hub",
+    "repo": "SolderedElectronics/qwiic-hub-hardware-design",
+    "commit": "796cbfaa9d7ca910adf968060e11566d6e268e54",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/qwiic-hub-hardware-design/796cbfaa9d7ca910adf968060e11566d6e268e54/CAD/V1.0.0/EasyC_hub.kicad_pcb",
+        "git_blob_sha1": "0944763a1c2b296ab2b9bf0cad7616a7981c5067",
+        "sha256": "d2847943cba58bd42962805e1faaca23710528806d43295011bff58dd1512cf2",
+        "path": "verification/pcb-public-projects/07-qwiic-hub/EasyC_hub.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/qwiic-hub-hardware-design/796cbfaa9d7ca910adf968060e11566d6e268e54/CAD/V1.0.0/EasyC_hub.kicad_sch",
+        "git_blob_sha1": "739af54faf6c3ba142be5f3bb60d319613e28e0a",
+        "sha256": "06e012e76bff5e0c4faf6f3e767fc81edff6dc034be27e4ac9b18e4d5235c124",
+        "path": "verification/pcb-public-projects/07-qwiic-hub/EasyC_hub.kicad_sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/qwiic-hub-hardware-design/796cbfaa9d7ca910adf968060e11566d6e268e54/LICENSE.md",
+        "git_blob_sha1": "3f9f53813f3d953397272f864c0b64e5002e954f",
+        "sha256": "ae647e302f1a8023b5f490f42c4d724fafb410bd551e6086c730d8f814f5e0fe",
+        "path": "verification/pcb-public-projects/07-qwiic-hub/upstream-LICENSE.md"
+      }
+    ],
+    "license": "TAPR Open Hardware License 1.0"
+  },
+  {
+    "case": "14-adc",
+    "repo": "SolderedElectronics/ADC-16-bit-ADS1115-4-channel-with-PGA-breakout-hardware-design",
+    "commit": "96c4f79f874b829f140202a9d92c7886edbdf8c7",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/ADC-16-bit-ADS1115-4-channel-with-PGA-breakout-hardware-design/96c4f79f874b829f140202a9d92c7886edbdf8c7/CAD/v1.1.1/ADS1115_ADC.kicad_pcb",
+        "git_blob_sha1": "36f87036c1093b2a1b65b503ed5092138f015b80",
+        "sha256": "a6a34301ce93954d63cdaa710eb4dd3950e1576e72ddfe2747895fdbc9508a65",
+        "path": "verification/pcb-public-projects/14-adc/ADS1115_ADC.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/ADC-16-bit-ADS1115-4-channel-with-PGA-breakout-hardware-design/96c4f79f874b829f140202a9d92c7886edbdf8c7/CAD/v1.1.1/ADS1115_ADC.kicad_sch",
+        "git_blob_sha1": "f576e4335e8d171015939a4adb17892199516fab",
+        "sha256": "4a8ed62c9bcdc0dff372ae5eb00909591111bd04309bddc6852025ef773de209",
+        "path": "verification/pcb-public-projects/14-adc/ADS1115_ADC.kicad_sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/ADC-16-bit-ADS1115-4-channel-with-PGA-breakout-hardware-design/96c4f79f874b829f140202a9d92c7886edbdf8c7/LICENSE.md",
+        "git_blob_sha1": "3f9f53813f3d953397272f864c0b64e5002e954f",
+        "sha256": "ae647e302f1a8023b5f490f42c4d724fafb410bd551e6086c730d8f814f5e0fe",
+        "path": "verification/pcb-public-projects/14-adc/upstream-LICENSE.md"
+      }
+    ],
+    "license": "TAPR Open Hardware License 1.0"
+  },
+  {
+    "case": "21-boost",
+    "repo": "SolderedElectronics/Mini-low-power-TPS613222A-boost-converter-hardware-design",
+    "commit": "2433d1ea0b30983c11a7d4225419c16b58ff7e53",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Mini-low-power-TPS613222A-boost-converter-hardware-design/2433d1ea0b30983c11a7d4225419c16b58ff7e53/CAD/V1.0.0/TPS613222A_mini_low_power_boost.kicad_pcb",
+        "git_blob_sha1": "760df713b2e5a0d5e05b7e4e0a488352bf076c31",
+        "sha256": "48a3ecc56ed2f6d32f594492edda4f18ff1538352fc88bfae36c88ddb670daff",
+        "path": "verification/pcb-public-projects/21-boost/TPS613222A_mini_low_power_boost.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Mini-low-power-TPS613222A-boost-converter-hardware-design/2433d1ea0b30983c11a7d4225419c16b58ff7e53/CAD/V1.0.0/TPS613222A_mini_low_power_boost.kicad_sch",
+        "git_blob_sha1": "65902b54b9cbb69056f299d9a897056debf5711f",
+        "sha256": "734772e616849e5dae44051f5dba5c8424d4d09529250bcc7bf25ca33e3a6748",
+        "path": "verification/pcb-public-projects/21-boost/TPS613222A_mini_low_power_boost.kicad_sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Mini-low-power-TPS613222A-boost-converter-hardware-design/2433d1ea0b30983c11a7d4225419c16b58ff7e53/LICENSE.md",
+        "git_blob_sha1": "3f9f53813f3d953397272f864c0b64e5002e954f",
+        "sha256": "ae647e302f1a8023b5f490f42c4d724fafb410bd551e6086c730d8f814f5e0fe",
+        "path": "verification/pcb-public-projects/21-boost/upstream-LICENSE.md"
+      }
+    ],
+    "license": "TAPR Open Hardware License 1.0"
+  },
+  {
+    "case": "04-usb-c",
+    "repo": "SolderedElectronics/Soldered-USB-C-male-connector-breakout-hardware-design",
+    "commit": "db54fa1c600cf5f5df62278a1495905022f3051e",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Soldered-USB-C-male-connector-breakout-hardware-design/db54fa1c600cf5f5df62278a1495905022f3051e/CAD/V1.1/USB-C%20male%20connector%20breakout.kicad_pcb",
+        "git_blob_sha1": "b68f4a49d213bd5be53ad6ca0134110bb87b3c56",
+        "sha256": "859c1ba186d05914b88ed4640f71a415aac190a0d4e3dfe8541ea9ecf7a9151d",
+        "path": "verification/pcb-public-projects/04-usb-c/USB-C male connector breakout.kicad_pcb"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Soldered-USB-C-male-connector-breakout-hardware-design/db54fa1c600cf5f5df62278a1495905022f3051e/CAD/V1.1/USB-C%20male%20connector%20breakout.kicad_sch",
+        "git_blob_sha1": "75aec47e12a559edf743fa628081401b7c904776",
+        "sha256": "5c51e1118ff7c0a01c81801a07102a444fee4ceabf0c323dbc9932ce7664740a",
+        "path": "verification/pcb-public-projects/04-usb-c/USB-C male connector breakout.kicad_sch"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/SolderedElectronics/Soldered-USB-C-male-connector-breakout-hardware-design/db54fa1c600cf5f5df62278a1495905022f3051e/LICENSE.md",
+        "git_blob_sha1": "3f9f53813f3d953397272f864c0b64e5002e954f",
+        "sha256": "ae647e302f1a8023b5f490f42c4d724fafb410bd551e6086c730d8f814f5e0fe",
+        "path": "verification/pcb-public-projects/04-usb-c/upstream-LICENSE.md"
+      }
+    ],
+    "license": "TAPR Open Hardware License 1.0"
+  }
+]

@@ -1,0 +1,5 @@
+# Preserve original fixture bytes; provenance uses SHA-256.
+* -text
+*.eprj binary
+*.eprj2 binary
+*.png binary

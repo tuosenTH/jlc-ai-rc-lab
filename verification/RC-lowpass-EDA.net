@@ -1,0 +1,79 @@
+PROTEL NETLIST 2.0
+[
+DESIGNATOR
+R1
+FOOTPRINT
+
+PARTTYPE
+R
+DESCRIPTION
+undefined
+Component Kind
+Standard
+Unique ID
+gge1
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+R
+PCB Layer
+Default
+Symbol
+R
+Designator
+R1
+Value
+1k
+Name
+
+
+*
+]
+[
+DESIGNATOR
+C1
+FOOTPRINT
+
+PARTTYPE
+C
+DESCRIPTION
+undefined
+Component Kind
+Standard
+Unique ID
+gge2
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+C
+PCB Layer
+Default
+Symbol
+C
+Designator
+C1
+Value
+100nF
+Name
+
+
+*
+]
+(
+IN 
+R1-1 R-1 Passive 
+)
+(
+OUT 
+R1-2 R-2 Passive 
+C1-2 C-2 Passive 
+)
+(
+GND 
+C1-1 C-1 Passive 
+)
+
