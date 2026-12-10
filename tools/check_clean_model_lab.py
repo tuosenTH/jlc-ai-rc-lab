@@ -22,7 +22,7 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base + "/model-lab")
     expect(page.locator("#q")).to_have_value("C7428000")
-    expect(page.locator("#sample option")).to_have_count(170 if has_library else 2)
+    expect(page.locator("#sample option[value]:not([value=''])")).to_have_count(170 if has_library else 1)
     report = page.request.get(base + "/model-lab/results.csv")
     if has_library:
         expect(page.locator("#resultsDownload")).to_be_visible()
