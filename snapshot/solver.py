@@ -159,6 +159,12 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,d
 
 def run(task, *, build_ac_only=False):
     graph=task['graph']
+    if 'bench_d' in task:
+        from d_faults import run_d
+        return run_d(task,graph)
+    if 'bench_analysis' in task:
+        from c_analysis import run_analysis
+        return run_analysis(task,graph)
     if 'bench_lab' in task:
         from instrument_lab import run_lab
         return run_lab(task,graph)

@@ -1,15 +1,23 @@
 {
-  "time_of_evidence": "2026-12-09T02:15:50+08:00",
-  "title": "B 组虚拟仪器",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。源码含不同的激励与仪器面板。",
+  "time_of_evidence": "2026-12-09T02:23:39+08:00",
+  "title": "C、D 组高级分析与波形",
+  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。有源瞬态与后处理相关源码。",
   "matched_files": [
+    {
+      "name": "c_analysis.py",
+      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
+    },
     {
       "name": "circuit.py",
       "sha256": "1036fa26de63aa7b02729a09b83bf6d9fa9bb75e417c1f595c4ecf7f29d4a60f"
     },
     {
+      "name": "d_faults.py",
+      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
+    },
+    {
       "name": "index.html",
-      "sha256": "0f850e97fdfad89d6c0bb4405ab44b1de9def28451c5e2f873f31ad75750becb"
+      "sha256": "bd6604eba3168d7bd7b93105400b344e839e5ab2fc0fb518caca7b63ff95cdf9"
     },
     {
       "name": "instrument_lab.py",
@@ -53,7 +61,7 @@
     },
     {
       "name": "solver.py",
-      "sha256": "d205c842c612041c4dd9b89cd4df0fec8b1bc3d7478058b5bf4a8b6b12580042"
+      "sha256": "d9ed94636d2a686ba1501a2ec2349739a769530facff72731d3cf7fd4a51c35d"
     },
     {
       "name": "verify.py",
@@ -81,9 +89,9 @@
     }
   ],
   "changed_since_prior_capture": [
+    "c_analysis.py",
+    "d_faults.py",
     "index.html",
-    "instrument_lab.py",
-    "instrument_sources.py",
     "solver.py"
   ]
 }
