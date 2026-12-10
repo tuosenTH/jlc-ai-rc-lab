@@ -99,8 +99,12 @@ def apply_candidate(graph,part_id,result):
     if sorted(part['pin_roles'])==sorted(required):
         order=[part['pin_roles'].index(r) for r in required]
         for key in ('pin_roles','pins','pin_numbers','nets'):part[key]=[part[key][i] for i in order]
+        meta=part.get('sourceMetadata')
+        if meta and len(meta.get('pins',[]))==len(order):meta['pins']=[meta['pins'][i] for i in order]
         part['pending_roles']=[]
     else:part['pending_roles']=required
     g['issues']=[m for m in g['issues'] if m not in part['unresolved']]
+    removed=set(part['unresolved'])
+    g['erc']=[e for e in g.get('erc',[]) if not (e.get('objectId')==part.get('editorId') and e.get('message') in removed)]
     part['unresolved']=[]
     return g

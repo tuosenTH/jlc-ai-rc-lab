@@ -101,7 +101,8 @@ class Handler(BaseHTTPRequestHandler):
                         result={'doc':doc}
                     else:
                         from editor_topology import compile_document
-                        graph=compile_document(doc)
+                        from recover_models import restore_verified
+                        graph=restore_verified(compile_document(doc))
                         graph['editorPageNames']={p['id']:p['name'] for p in doc['pages']}
                         if len(doc['pages'])==1:
                             page=doc['pages'][0]
@@ -148,7 +149,8 @@ class Handler(BaseHTTPRequestHandler):
                             result=report(task.get('doc'),task.get('kind'))
                         else:
                             from editor_topology import compile_document
-                            graph=compile_document(task.get('doc'))
+                            from recover_models import restore_verified
+                            graph=restore_verified(compile_document(task.get('doc')))
                             if path=='/editor/project' and not graph.get('issues'):
                                 graph['source_sha256']=hashlib.sha256(raw).hexdigest()
                                 key=secrets.token_urlsafe(16);projects[key]=graph
@@ -163,6 +165,13 @@ class Handler(BaseHTTPRequestHandler):
                     key=secrets.token_urlsafe(16);projects[key]=graph
                     if len(projects)>16:projects.popitem(last=False)
                     result={'project':key,**graph}
+                elif self.path=='/model-lab/source':
+                    from sheet_service import lookup
+                    task=json.loads(raw)
+                    query=task.get('query')
+                    if not isinstance(query,str) or not 1<=len(query)<=150:raise ValueError('请提供有效料号或候选型号')
+                    p=lookup(query)
+                    result={k:p[k] for k in ('code','mpn','brand','category','url','pdf') if k in p}
                 elif self.path=='/model-lab/build':
                     from sheet_service import lookup,execute
                     task=json.loads(raw);p=lookup(task['query'])

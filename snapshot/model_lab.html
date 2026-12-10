@@ -11,7 +11,7 @@
 <label><input id="pdf" type="checkbox"> 核对数据手册中的单器件参数表</label>
 <small>支持可检索的二极管正向压降表或三极管增益表。请确认型号、温度和表头；可用商品页关联手册或上传本地 PDF。</small>
 <label for="upload">本地 PDF（可选，最多 16 MB）</label><input id="upload" type="file" accept=".pdf">
-<button class="primary" id="build" disabled>生成候选模型并运行 ngspice</button>
+<button id="findSource" type="button">查找器件资料</button><div id="resolved-source" aria-live="polite"></div><button class="primary" id="build" disabled>生成候选模型并运行 ngspice</button>
 <div class="progress" id="progress" hidden></div><p role="status" aria-live="polite" id="state">准备中</p><a href="/model-lab/results.csv" download="170款逐项验证.csv">下载 170 款单项测试记录</a>
 </section><div><section id="out" aria-labelledby="verdict"><div id="name" class="meta">候选模型</div>
 <h2 id="verdict">尚未生成</h2><p id="overview">运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。</p>
@@ -30,6 +30,19 @@ function line(parent,title,txt){let h=document.createElement('h3'),p=document.cr
 function verdict(mode,title,summary,next){$('out').dataset.mode=mode;$('verdict').textContent=title;$('overview').textContent=summary;$('next').textContent='下一步：'+next}
 function controls(){for(const id of formIds)$(id).disabled=busy||(id==='ai'&&!reader);$('build').disabled=busy||!ready||!$('q').value.trim();$('progress').hidden=!busy;$('out').setAttribute('aria-busy',String(busy))}
 function reset(){record=null;applied=false;$('bind').hidden=true;$('bind').disabled=true;$('save').disabled=$('persist').disabled=true;$('details').replaceChildren();$('evidence').replaceChildren();$('net').textContent='等待运行';$('name').textContent='候选模型';$('evidenceDetails').hidden=true;$('evidenceDetails').open=false;$('deckDetails').open=false;$('source').hidden=$('manual').hidden=$('reviewPdf').hidden=true;$('state').textContent='等待运行';verdict('idle','尚未生成','运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。','确认料号后生成并运行。');controls()}
+const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+function showSource(label,url){const v=safeUrl(url);if(!v)return;const a=document.createElement('a');a.href=v;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;$('resolved-source').append(a,document.createTextNode('　'));}
+showSource('打开图纸关联的资料',params.get('datasheet'));
+$('findSource').onclick=async()=>{
+  const q=$('q').value.trim(),target=$('resolved-source');if(!q){target.textContent='请输入料号或所收录的型号。';return;}
+  target.textContent='正在按型号找资料…';$('findSource').disabled=true;
+  try{
+   const p=await post('/model-lab/source',{query:q});
+   target.textContent=[p.mpn,p.code,p.brand].filter(Boolean).join(' · ')+'　';
+   showSource('已核对的商品页',p.url);showSource('数据手册',p.pdf);
+  }catch(e){target.textContent=e.message;showSource('打开图纸关联的资料',params.get('datasheet'));}
+  finally{$('findSource').disabled=false;}
+};
 function fmt(x){return Number.isFinite(x)?Number(x.toPrecision(6)).toString():'未返回数值'}
 function show(r){
   const {product:p,spec:s,check:c,reader:rd}=r,pre=r.binding_preview;
