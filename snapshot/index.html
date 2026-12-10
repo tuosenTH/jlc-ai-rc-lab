@@ -435,6 +435,14 @@ async function loadFile(blob,name,updated=null,sample=null){
  const keepMeters=Boolean(updated?.project && updated.project===graph?.project);
  meterReset(keepMeters);
  activeDemo=sample;
+ const editorEntry=document.querySelector('a.editor-entry');
+ if(editorEntry){
+   editorEntry.href='/editor';editorEntry.textContent='原理图编辑';
+   if(sample?.exampleFile){
+     editorEntry.href='/editor?legacy='+encodeURIComponent(sample.exampleFile);editorEntry.textContent='编辑此样例';
+     try{sessionStorage.setItem('rc-editor-legacy-'+sample.exampleFile,JSON.stringify({settings:sample.settings,measure:sample.measure}));}catch{}
+   }
+ }
  const note=$('sampleNote'),download=$('sampleDownload');
  download.hidden=!sample?.exampleFile;
  if(sample?.exampleFile){download.href='/examples/'+encodeURIComponent(sample.exampleFile)+'.eprj';download.download=sample.exampleFile+'.eprj';}
@@ -3063,7 +3071,9 @@ window.addEventListener('resize',mark);collect();
  const key='rc-editor-transfer-v1';
  try{const t=JSON.parse(sessionStorage.getItem(key)||'null');sessionStorage.removeItem(key);
    window.history.replaceState(null,'',location.pathname);
-   if(t?.graph?.project)queueMicrotask(()=>loadFile(null,t.name||'编辑器副本',t.graph,t.sample?.settings?t.sample:null));
+   if(t?.graph?.project)queueMicrotask(async()=>{await loadFile(null,t.name||'编辑器副本',t.graph,t.sample?.settings?t.sample:null);
+     if(t.editorHref){const u=new URL(t.editorHref,location.origin),a=document.querySelector('a.editor-entry');if(a&&u.origin===location.origin&&u.pathname==='/editor'){a.href=u.pathname+u.search;if(u.search)a.textContent='返回编辑此样例';}}
+   });
  }catch(e){status('无法接收编辑副本，请重新从编辑器发送。',true);}
 })();
 </script></body></html>

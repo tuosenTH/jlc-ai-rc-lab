@@ -1,24 +1,33 @@
 {
-  "time_of_evidence": "2026-12-09T02:52:15+08:00",
-  "title": "样例更新/另存入口之前",
+  "time_of_evidence": "2026-12-09T02:54:08+08:00",
+  "title": "扩展元件库发布前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
       "name": "editor.html",
-      "sha256": "be620a97f87c728257dcef91ca372c531705557ddf1693393337a4f7de74a490"
+      "sha256": "1645a68d54ee65c1098bb4707dc8188f902f80182bcbb18db4e0b7ef2c9c6f1d"
     },
     {
-      "name": "editor_gallery.html",
-      "sha256": "45afbd9d7cd1c7b1d9453b9234b419b5a785d009801328126f4a623e4ef82eab"
+      "name": "editor_interop.py",
+      "sha256": "11960f1d7ed972b4ba6e2a3610ff91a30949bad61c1141dacf731afd8da1c60e"
+    },
+    {
+      "name": "editor_topology.py",
+      "sha256": "8534ec432b14ecf0bd9321470be8da1de117903a580569f119281e74bfb8217f"
     },
     {
       "name": "index.html",
-      "sha256": "c0df2df6d53c8d7ea5fa102d9be258b1e43e40d230fca6fb1c23ee533cacbcee"
+      "sha256": "00450099c53ab6c03512c24089de3dd1822372d88f3ab17b3fb2c07ab3690a52"
+    },
+    {
+      "name": "solver.py",
+      "sha256": "908d7c598b1a8f872678d58213102c904c6c07094acf36b408b0004812334789"
     }
   ],
   "changed_since_prior_capture": [
     "editor.html",
-    "editor_gallery.html",
+    "editor_interop.py",
+    "editor_topology.py",
     "index.html"
   ]
 }

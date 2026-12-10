@@ -74,6 +74,9 @@ button.ed-primary:hover:not(:disabled){background:#acdcca;color:#142c25}
 .ai-interop .ai-status.bad{color:#a13232}.ai-interop .ai-import-preview p{margin:2px 0 4px}
 
 .ai-interop .ai-footprint{background:#18464a;border-radius:4px;padding:5px}.ai-interop .ai-footprint svg{display:block;width:100%;height:77px}
+.example-decision{width:min(510px,90vw);max-width:none;padding:22px;border:1px solid #c6d4e2;border-radius:12px;color:#17263a;background:#fff}
+.example-decision::backdrop{background:#14244473}.example-decision h2{margin:0}.example-decision p{margin:8px 0 16px}.example-decision label{display:block;font-weight:600}.example-decision input{width:100%;padding:8px;margin:5px 0 12px}
+.example-decision-actions{display:flex;gap:8px;flex-wrap:wrap}.example-decision-actions button{padding:7px 10px;cursor:pointer}.example-decision-actions [data-action=update]{background:#1d5a88;color:#fff;border:1px solid #154a76;border-radius:5px}
 </style></head>
 <body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
 <main class="ed-main">
@@ -797,8 +800,8 @@ $('eUndo').onclick=api.undo;$('eRedo').onclick=api.redo;
 $('eFit').onclick=()=>cv('fit');
 $('eRotate').onclick=()=>cv('rotate');$('eMirror').onclick=()=>cv('mirror');$('eDelete').onclick=()=>cv('remove');
 $('eAutoRoute').onclick=()=>cv('autoRoute');
-$('eNew').onclick=()=>replace(blank(),'已建空白工程，可撤销');
-$('eDemo').onclick=()=>{
+$('eNew').onclick=()=>{window.RCExampleRecord=null;replace(blank(),'已建空白工程，可撤销');};
+$('eDemo').onclick=()=>{window.RCExampleRecord=null;
  let d=blank('RC 低通演示'),p=d.pages[0];
  const P=(id,ref,kind,val,x,y)=>({id,ref,kind,value:val,model:kind,x,y,rotation:0,mirror:false,pins:[{id:'1',dx:-20,dy:0,role:'1'},{id:'2',dx:20,dy:0,role:'2'}],nc:[],props:{}});
  p.parts=[P('d_r','R1','R','1k',230,140),{...P('d_c','C1','C','100n',350,210),rotation:90}];
@@ -812,7 +815,7 @@ $('eOpen').onclick=()=>$('eFile').click();$('eFile').onchange=async e=>{
  if(/\.eprj$/i.test(f.name))r=await request('/editor/import-eprj',f);
  else if(/\.(cir|net|sp|spice)$/i.test(f.name))r=await request('/editor/import-spice',{text:await f.text()});
  else {r=JSON.parse(await f.text());if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(r.doc||r);}
- if(replace(r.doc||r,'已打开 '+f.name+' 的编辑副本'))setTimeout(()=>cv('fit'),0);
+ if(replace(r.doc||r,'已打开 '+f.name+' 的编辑副本')){window.RCExampleRecord=null;setTimeout(()=>cv('fit'),0);}
  }catch(e){note(e.message,true)}finally{$('eFile').value=''}
 };
 $('eCopy').onclick=()=>download(doc,(doc.name||'RC-Lab').replace(/[\\/:*?"<>|]/g,'_')+'.rceda.json');
@@ -833,10 +836,18 @@ $('eCheck').onclick=async()=>{if(checking)return;checking=true;$('eCheck').disab
  finally{checking=false;$('eCheck').disabled=false;}
 };
 $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
- try{const g=await request('/editor/project',{doc});
+ const record=window.RCExampleRecord;
+ let decision={how:'none'};
+ try{
+   if(record){decision=await RCExampleSave.ask(record,doc.name);if(!decision)return;}
+   const g=await request('/editor/project',{doc});
+
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
    g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
-   sessionStorage.setItem('rc-editor-transfer-v1',JSON.stringify({name:doc.name,graph:g,sample:window.RCExampleRecord&&window.RCExampleRecord.docName===doc.name?{settings:window.RCExampleRecord.setup||{},measure:(window.RCExampleRecord.probes||[]).join(' · ')}:null}));location.href='/?editor=1';
+   const out=record&&decision.how!=='none'?RCExampleSave.save(record,doc,decision.how,decision.name):record;
+   let editorHref=out?RCExampleSave.href(out):'/editor';
+   if(decision.how==='none'&&new URLSearchParams(location.search).has('factory'))editorHref+='&factory=1';
+   sessionStorage.setItem('rc-editor-transfer-v1',JSON.stringify({name:out?.title||doc.name,graph:g,editorHref,sample:out?{settings:out.setup||{},measure:(out.probes||[]).join(' · ')}:null}));location.href='/?editor=1';
  }catch(e){note(e.message,true);}finally{b.disabled=false;}
 };
 window.addEventListener('keydown',e=>{
@@ -852,16 +863,69 @@ emit('ready');
 
 
 
-(()=>{const slug=new URLSearchParams(location.search).get('example');if(!slug||!/^0[4-9]0[ab]$|^100[ab]$/.test(slug))return;
-(async()=>{try{
- const api=window.RCEditor,r=await fetch('/editor/examples/'+slug+'.rceda.json');if(!r.ok)throw Error('该样例暂未上线。');
- const [d,all]=await Promise.all([r.json(),fetch('/editor/examples.json').then(q=>q.ok?q.json():{}).catch(()=>({}))]);
- const item=(all.items||[]).find(x=>x.slug===slug);if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(d);
- // A gallery example opens in a separate tab and must not replace the main editor autosave.
- window.RCExampleMode=true;window.RCExampleRecord=item?{...item,docName:d.name}:null;
- if(api.replace(d,'已打开样例副本，可编辑、检查或送入仿真')){window.RCCanvas?.fit();}
- }catch(e){window.RCEditor?.notify(e.message,true);}})();
+(()=>{const K='rc-editor-sample-edits-v1',h=(t,s)=>{const x=document.createElement(t);if(s)x.textContent=s;return x;};
+function read(){try{const o=JSON.parse(localStorage.getItem(K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}}
+function save(record,doc,how,newName){
+ const all=read(),id=how==='copy'?('copy-'+crypto.randomUUID().replaceAll('-','')):record.key;
+ if(how==='copy'&&Object.values(all).filter(x=>x?.type==='copy').length>=28)throw Error('最多保留 28 个浏览器副本，请先导出或删除一些。');
+ const copy=structuredClone(doc);
+ if(how==='copy')copy.name=newName.trim();
+ all[id]={key:id,origin:record.origin||record.key,type:how==='copy'?'copy':(record.type||'update'),title:copy.name,
+  slug:record.slug||null,setup:record.setup||{},probes:record.probes||[],savedAt:new Date().toISOString(),doc:copy};
+ try{localStorage.setItem(K,JSON.stringify(all));}catch{throw Error('浏览器空间不足，尚未保存。请导出工程副本。');}
+ return all[id];
+}
+function ask(current,name){
+ const dialog=h('dialog');dialog.id='eExampleDecision';
+ dialog.setAttribute('aria-labelledby','eExampleDecisionTitle');dialog.className='example-decision';let resolved=false,submit;
+ const head=h('h2','如何送入仿真？');head.id='eExampleDecisionTitle';dialog.append(head,h('p','两种方式都不会覆盖出厂样例或原 .eprj。保存的改动只在当前浏览器中可见。'));
+ const actions=h('div');actions.className='example-decision-actions';
+ function settle(value){if(resolved)return;resolved=true;dialog.close();dialog.remove();submit(value);}
+ const update=h('button',current.type==='copy'?'更新这个副本':'更新我的样例');update.dataset.action='update';update.type='button';update.onclick=()=>settle({how:'update'});
+ const input=h('input');input.type='text';input.maxLength=100;input.value=(name+' · 副本').slice(0,100);input.setAttribute('aria-label','副本名称');
+ const label=h('label','副本名称 ');label.append(input);
+ const dup=h('button','另存副本');dup.dataset.action='copy';dup.type='button';dup.onclick=()=>{if(input.value.trim())settle({how:'copy',name:input.value});else{input.setCustomValidity('请输入副本名称');input.reportValidity();}};
+ input.oninput=()=>input.setCustomValidity('');
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dup.click();}});
+ const dry=h('button','仅仿真，不保存');dry.type='button';dry.dataset.action='dry-run';dry.onclick=()=>settle({how:'none'});
+ const cancel=h('button','取消');cancel.type='button';cancel.dataset.action='cancel';cancel.onclick=()=>settle(null);
+ actions.append(update,dup,dry,cancel);dialog.append(label,actions);document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();settle(null)});dialog.showModal();cancel.focus();
+ return new Promise(resolve=>submit=resolve);
+}
+const href=r=>r?.type==='copy'?'/editor?fork='+encodeURIComponent(r.key):r?.key?.startsWith('legacy:')?'/editor?legacy='+encodeURIComponent(r.key.slice(7)):'/editor?example='+encodeURIComponent(r?.slug||r?.key||'');
+window.RCExampleSave={read,save,ask,href,remove(key){const all=read();delete all[key];localStorage.setItem(K,JSON.stringify(all));}};
 })();
+
+(()=>{const q=new URLSearchParams(location.search), slug=q.get('example'),fork=q.get('fork'),legacy=q.get('legacy');
+const sampleOk=!!slug&&/^(?:0[4-9]0|100)[ab]$/.test(slug),forkOk=!!fork&&/^copy-[0-9a-f]{32}$/.test(fork),legacyOk=!!legacy&&/^[\p{L}\p{N}_ ().-]{1,150}$/u.test(legacy)&&!legacy.includes('..');
+if(!(sampleOk||forkOk||legacyOk))return;
+window.RCExampleMode=true;
+(async()=>{const api=window.RCEditor;try{
+ const save=window.RCExampleSave,all=save.read(),key=forkOk?fork:legacyOk?'legacy:'+legacy:slug;
+ const stored=q.has('factory')?null:all[key];
+ let record,d;
+ if(stored?.doc&&(stored.type==='update'||stored.type==='copy')){record=stored;d=stored.doc;}
+ else if(forkOk){throw Error('在这个浏览器里找不到这个副本。');}
+ else if(legacyOk){
+  const r=await fetch('/examples/'+encodeURIComponent(legacy)+'.eprj');if(!r.ok)throw Error('此样例文件暂不可用。');
+  d=(await api.request('/editor/import-eprj',await r.blob())).doc;
+  let meta={};try{meta=JSON.parse(sessionStorage.getItem('rc-editor-legacy-'+legacy)||'{}')}catch{}
+  record={key,origin:key,type:'update',setup:meta.settings||{},probes:meta.measure?[meta.measure]:[]};
+ }else{
+  const [r,manifest]=await Promise.all([fetch('/editor/examples/'+slug+'.rceda.json'),fetch('/editor/examples.json')]);
+  if(!r.ok||!manifest.ok)throw Error('该样例暂未上线。');
+  d=await r.json();const row=((await manifest.json()).items||[]).find(x=>x.slug===slug);
+  if(!row)throw Error('该样例不在清单中。');
+  record={...row,key,origin:key,type:'update'};
+ }
+ if(window.RCProjectFiles?.validate)window.RCProjectFiles.validate(d);
+ if(api.replace(d,stored?(record.type==='copy'?'已打开你的副本':'已打开你更新过的样例'):'已打开出厂样例；送入仿真时可更新自己的版本或另存副本')){
+   window.RCExampleRecord=record;window.RCCanvas?.fit();
+ }
+ }catch(e){api?.notify(e.message,true);}
+})();
+})();
+
 
 </script></body></html>
 
