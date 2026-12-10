@@ -1,75 +1,14 @@
 {
-  "time_of_evidence": "2026-12-09T01:48:41+08:00",
-  "title": "仪表面板集成",
-  "note": "验收或开发副本。时间为所选源码的最后写入时间，并非原 Git 提交。仪表接到工作台，未合并后续虚拟仪器。",
+  "time_of_evidence": "2026-12-09T02:03:03+08:00",
+  "title": "可拖吸附表笔上线前",
+  "note": "这是局部预改备份，而非表笔上线页。",
   "matched_files": [
     {
-      "name": "circuit.py",
-      "sha256": "1036fa26de63aa7b02729a09b83bf6d9fa9bb75e417c1f595c4ecf7f29d4a60f"
-    },
-    {
       "name": "index.html",
-      "sha256": "4dd1af926456528a5ac5e27e810676e18a3c0f27bcd6b40c1e28790a76252eea"
-    },
-    {
-      "name": "launch_preview.py",
-      "sha256": "ccad6f2a7c6e1ca2c1f18218023cf44620235187cd6057496a1774ac65aad8c2"
-    },
-    {
-      "name": "model_lab.html",
-      "sha256": "af8ff7f466f0d8da7fbe6db7cd49b32c3294ffa0d3955616f8168cc7decf75c2"
-    },
-    {
-      "name": "model_reader.py",
-      "sha256": "fec04d6933bed96656597dceb12abae3db80120258fc03c9a18d3c0b52ec880e"
-    },
-    {
-      "name": "pdf_fit.py",
-      "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
-    },
-    {
-      "name": "server.py",
-      "sha256": "3101246b28d0e9f02bfecec7185118e42004967896776f607e85994b481d51d8"
-    },
-    {
-      "name": "sheet_models.py",
-      "sha256": "82fbaaafec92a8d457f5a4c490870bfc6f1d989a6b4bbf5913708bf50ae4d466"
-    },
-    {
-      "name": "sheet_service.py",
-      "sha256": "3efd5a5344f1b7b042d27b8f66902a4e8620c25847ca913d46bcbcded951dc61"
-    },
-    {
-      "name": "shop_evidence.py",
-      "sha256": "8897f2bf04622aef88ce747ed5f3521b470de99eea86e1a048a6e45f29071612"
-    },
-    {
-      "name": "solver.py",
-      "sha256": "aaf9cda5bfe350204270b45c83bd9b1bebe71f933a66fafbfc7241a2d0110e6e"
-    },
-    {
-      "name": "verify.py",
-      "sha256": "c32c6a2aad3bb556e8dd9298190c748a2b919fa0a5f990bec5c96e7057977c8d"
-    },
-    {
-      "name": "verify_active.py",
-      "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
-    },
-    {
-      "name": "verify_powered.py",
-      "sha256": "4b36c166952436b6c48337039976b669bdc29cb21c70a59ff6c33b205cf40a4b"
-    },
-    {
-      "name": "verify_preview.py",
-      "sha256": "a5c589d099bbe7018d316a09a44ee22833259dd29a594903848ef1ee198147e5"
-    },
-    {
-      "name": "verify_sheet.py",
-      "sha256": "8da94ee3c4ef9eb1a153a6b4978cf40a50d4e916fbbd1aed787648fe7cd6420f"
+      "sha256": "8b2e52e2359255f70009c1fb10e6813bd5606fe5f04f822e02e22e055121dcd9"
     }
   ],
   "changed_since_prior_capture": [
-    "index.html",
-    "launch_preview.py"
+    "index.html"
   ]
 }
