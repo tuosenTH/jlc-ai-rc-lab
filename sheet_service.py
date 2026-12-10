@@ -20,8 +20,19 @@ def snapshots():
         source=(ROOT/'model_lab_samples.json').read_text('utf8')
     return json.loads(source)
 
+def require_bindable_evidence(result):
+    spec=result['spec']
+    if not result['check']['passed'] or spec.get('conflict'):
+        raise ValueError('存在证据冲突或测试未通过')
+    evidence=spec.get('pdf_evidence') or []
+    if spec['kind'] in ('D','Q') and evidence and any(
+            row.get('temperature_C')!=25 or row.get('column')!=('max' if spec['kind']=='D' else 'range')
+            or not row.get('table_header') for row in evidence):
+        raise ValueError('旧版手册模型缺少列或温度证据，请重新核对 PDF')
+
+
 def save_local(result):
-    if not result['check']['passed'] or result['spec'].get('conflict'):raise ValueError('存在证据冲突或测试未通过')
+    require_bindable_evidence(result)
     code=result['product']['code']
     if not re.fullmatch(r'C\d+',code):raise ValueError('无效料号')
     folder=saved_dir();folder.mkdir(exist_ok=True,parents=True)
@@ -29,14 +40,23 @@ def save_local(result):
     tmp.write_text(json.dumps(result,ensure_ascii=False,indent=1),'utf8');tmp.replace(target)
 
 def restore_local(graph):
-    for p in list(graph['parts']):
-        sku=p.get('sku')
-        if not p.get('unresolved') or not sku or not re.fullmatch(r'C\d+',sku):continue
-        path=saved_dir()/(sku+'.json')
-        if path.is_file():
-            try:graph=apply_candidate(graph,p['id'],json.loads(path.read_text('utf8')))
-            except (ValueError,KeyError,TypeError):pass
+    loaded={}
+    copied=False
+    for part in graph['parts']:
+        sku=part.get('sku')
+        if not part.get('unresolved') or not sku or not re.fullmatch(r'C\d+',sku):continue
+        if sku not in loaded:
+            path=saved_dir()/(sku+'.json')
+            try:loaded[sku]=json.loads(path.read_text('utf8'))
+            except (OSError,ValueError):loaded[sku]=None
+        if loaded[sku] is None:continue
+        if not copied:
+            graph=copy.deepcopy(graph)
+            copied=True
+        try:_bind(graph,part['id'],loaded[sku])
+        except (ValueError,KeyError,TypeError):pass
     return graph
+
 def lookup(query):
     query=str(query).strip()
     if re.fullmatch(r'https://item\.szlcsc\.com/\d+\.html',query):
@@ -81,10 +101,15 @@ def binding_preview(graph, part_id, result):
             'ref':part['ref'],'roles':part.get('pending_roles',[])}
 
 def apply_candidate(graph,part_id,result):
+    return _bind(copy.deepcopy(graph),part_id,result)
+
+
+def _bind(g,part_id,result):
     s=result['spec'];prod=result['product']
-    if not result['check']['passed'] or s.get('conflict'):raise ValueError('候选模型未通过核对或存在资料冲突')
-    g=copy.deepcopy(graph);part=next((p for p in g['parts'] if p['id']==part_id),None)
-    if not part:raise ValueError('工程元件不存在')
+    require_bindable_evidence(result)
+    index=next((i for i,p in enumerate(g['parts']) if p['id']==part_id),None)
+    if index is None:raise ValueError('工程元件不存在')
+    part=copy.deepcopy(g['parts'][index])
     if part['kind'] in ('R','C') or (part.get('value') and not part.get('unresolved') and not part.get('generated')):
         raise ValueError('该元件已有绑定')
     keys=part.get('identities',[])
@@ -123,4 +148,5 @@ def apply_candidate(graph,part_id,result):
     removed=set(part['unresolved'])
     g['erc']=[e for e in g.get('erc',[]) if not (e.get('objectId')==part.get('editorId') and e.get('message') in removed)]
     part['unresolved']=[]
+    g['parts'][index]=part
     return g

@@ -1,6 +1,6 @@
 # 可复验验收
 
-先按 [启动说明](../README.md) 配好兼容的 ngspice DLL。从仓库根目录执行：
+先按 [启动说明](../README.md) 配好兼容的 ngspice DLL。从仓库根目录运行 `python tools/verify_project.py`，可执行基础、器件、仪表、EDA 验收和公开库清单检查。可用 `--full-models` 追加全部模型台架与独立 RLC 数值对照。也可以分别执行下列基础命令：
 
 ```powershell
 python -m unittest verify

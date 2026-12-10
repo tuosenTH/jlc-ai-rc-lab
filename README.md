@@ -26,6 +26,8 @@
 
 安装资料读取依赖后，可在 `/model-lab` 选择随仓库提供的 B0520W（C7428000），点击「生成候选模型并运行 ngspice」。样例使用公开商品页的正向压降参数，可离线复现所列工况。也可以输入其他立创 C 料号或官方商品详情链接查询。只有本地放有 `datasheet_lab/170款逐项验证.csv` 时，页面才显示该报告的下载入口。
 
+输入精确立创 C 号时，建模实验室可离线查询并复跑已随仓库发布的批量候选台架。结果中列出归档工况与历史测量，本次求解状态单独显示。三个公开的二极管与双极晶体管示例使用教学模型，可在没有厂商模型包的环境下运行。
+
 ## 三条可运行的验收案例
 
 安装验证依赖：`python -m pip install playwright`（使用 Windows 上默认路径安装的 Microsoft Edge）。另开终端运行 `python launch_preview.py --port 8799`，保持运行；然后在仓库根目录执行：
@@ -36,7 +38,7 @@
 | `python verification/contest-rc-closure/test_rc.py 8799` | 使用 160 nF，温度及容差角点的截止频率约为 927.97–1070.19 Hz，符合 900–1100 Hz。 |
 | `python verification/contest-divider/browser_test.py 8799` | 使用 1.5 kΩ/1.5 kΩ，带载输出约 2.256–2.556 V，最大空载电流 1.717 mA。 |
 
-用 `python -m unittest verify` 运行基础测试。三条浏览器命令也同时核验可下载的复验包。更细的验收项和限制在[中文目标验收表](docs/acceptance.md)。
+用 `python tools/verify_project.py` 运行公开版回归。三条浏览器命令也同时核验可下载的复验包。更细的验收项和限制在[中文目标验收表](docs/acceptance.md)。
 
 ## 目前做不到什么
 

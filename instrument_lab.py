@@ -51,14 +51,14 @@ def iv_model(graph, cfg):
             raise ValueError('该元件不能接入 I–V 夹具')
         model = part['value']
     else:
-        model = cfg.get('model', '1N4148W')
+        model = cfg.get('model', 'GENERIC-SI-DIODE')
     if not isinstance(model, str):
         raise ValueError('请选择已验证器件模型')
     if part and part.get('generated'):
         source = part['generated'].get('native') or []
     elif model in CATALOG:
         source = CATALOG[model]['card']
-    elif model in ('GENERIC-NMOS-1','GENERIC-PMOS-1'):
+    elif model in TEACHING_DECKS:
         source = TEACHING_DECKS[model][1]
     else:
         raise ValueError('该模型未提供已验证的二极管、BJT 或 MOS 原生模型卡')

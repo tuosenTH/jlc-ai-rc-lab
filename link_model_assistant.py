@@ -287,6 +287,8 @@ def assess(p,*,origin,query='',ai=False,wants=False,pdf=None):
    if wants and k not in ('D','Q'):result['spec']['handbook_notice']='该类别未进行手册表格拟合；仅按已标注规格检查明确指标。'
   except ValueError as exc:
    msg=str(exc)
+   if wants and k in ('D','Q'):
+    return stop('insufficient',msg,['同型号、明确工况和列标题的手册表格'])
    return fallback('insufficient',msg,['明确工作条件下的参数或同型号原厂模型'])
   except (IndexError,StopIteration,OverflowError,ZeroDivisionError,RuntimeError) as exc:
    return stop('test_unavailable','该模型的测试点无法得到有效结果：'+str(exc)[:190],['重新核对参数、单位和激励范围'])

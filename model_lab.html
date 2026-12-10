@@ -281,20 +281,23 @@ function show(r){
   let status,next;
   if(s.conflict){status='资料冲突 · 不能绑定';next='核对下方冲突说明，使用匹配的 PDF 重新生成。';$('reviewPdf').hidden=false}
   else if(!c.passed){status='单项测试未通过 · 不能绑定';next='核对料号、单位和工况，再重新生成。'}
+  else if(s.archived){status='归档候选模型 · 台架已运行';next='可下载模型和配套台架，核对其适用条件。'}
   else if(pre?.status==='ready'){status='单项已测 · 可绑定当前元件';next='绑定到 '+(pre.ref||'原理图')+'，再回工作台运行电路。'}
   else if(pre?.status==='needs_pins'){status='单项已测 · 绑定后需核对引脚';next='先绑定，再按手册指定 '+pre.roles.join(' / ')+' 引脚后运行。'}
   else if(pre){status='单项已测 · 暂不能绑定当前元件';next=pre.reason+'。可在本页查看单项结果，或回到原理图核对器件。'}
   else {status='单项已测 · 独立测试台';next='可保存或下载候选模型；若要用于已有工程，请从原理图中缺模型的元件进入。'}
   verdict(!eligible?'bad':(!pre||pre.status==='ready'?'ok':'warn'),status,held?'本次用未参与拟合的手册点检查一个工况，不代表整颗器件的精度。':'本次只检查下列指标；通过不等于所有工况、实物或整板精度已验证。',next);
   if(s.conflict)line('evidence','为什么被阻止',s.conflict);
-  line('evidence','本次测了什么',s.metric+' ｜ '+(held?'手册上限 ':'参考值 ')+fmt(s.expected)+' ｜ 仿真值 '+fmt(c.actual));
-  line('evidence','证据范围',held?'手册独立留出点（只核验上述工况）':s.pdf_evidence?'用手册参数拟合后检查，不是独立实测。':'按商城资料建立的单项台架，未以独立手册点或实物核验。');
+  if(s.archived){
+   line('evidence','本次复跑','ngspice 返回 '+c.points+' 行数据。下方测量项和数值来自归档记录。');
+  }else line('evidence','本次测了什么',s.metric+' ｜ '+(held?'手册上限 ':'参考值 ')+fmt(s.expected)+' ｜ 仿真值 '+fmt(c.actual));
+  if(!s.archived)line('evidence','证据范围',held?'手册独立留出点（只核验上述工况）':s.pdf_evidence?'用手册参数拟合后检查，不是独立实测。':'按商城资料建立的单项台架，未以独立手册点或实物核验。');
   line('evidence','适用条件',s.scope);
   if(s.handbook_notice)line('evidence','手册核对方式',s.handbook_notice);
   for(const [id,url] of [['source',p.url],['manual',p.pdf]])if(url){$(id).href=url;$(id).hidden=false}
   $('evidenceDetails').hidden=false;
-  line('details','商城原文字段',Object.entries(s.evidence||{}).map(x=>x.join(' = ')).join(' ｜ '));
-  if(s.pdf_evidence)line('details','手册原文',s.pdf_evidence.map(e=>'第 '+e.page+' 页 · '+e.role+'：'+e.quote).join(' ｜ '));
+  line('details',s.archived?'归档测量记录':'商城原文字段',Object.entries(s.evidence||{}).map(x=>x.join(' = ')).join(' ｜ '));
+  if(s.pdf_evidence)line('details','手册原文',s.pdf_evidence.map(e=>'第 '+e.page+' 页 · '+e.role+'：'+[e.table_header,e.quote].filter(Boolean).join(' / ')).join(' ｜ '));
   if(rd?.pdf_reading)line('details','AI 在手册中的定位',rd.pdf_reading.selected||'证据不足，使用已核对的表格行');
   line('details','阅读方式',[rd?.model,rd?.selected,rd?.decision].filter(Boolean).join(' ｜ '));
   $('net').textContent=s.lib.join('\n');$('persist').disabled=!eligible||!!s.lab_only;$('save').disabled=!eligible;$('saveDeck').disabled=!eligible||!s.deck?.length;
@@ -331,7 +334,7 @@ $('reviewPdf').onclick=()=>{$('pdf').checked=true;reset();$('state').textContent
  $('aiNote').textContent=reader?'默认按商品原文字段建模；可另选本地 AI 协助读证据。':'当前副本未配置本机 AI 阅读器。将用原文字段规则建模，不会调用 AI。';
  $('q').value=params.get('query')||$('q').value.trim()||(project?'':'C7428000');$('sample').value=$('q').value;
  if(project&&part)$('context').textContent='来自原理图'+(params.get('ref')?' · '+params.get('ref'):'')+'。先取证并单项求解；通过绑定检查后，再回原理图运行。';
- ready=capabilities.modelling_available;$('findSource').disabled=!ready;reset();
+ ready=capabilities.modelling_available||capabilities.archive_available;$('findSource').disabled=!ready;reset();
  }catch(e){$('state').textContent='无法加载：'+e.message+'。请刷新，或重新启动本机服务。'}})();
 </script>
 <script id="rc-eda-shell-v3">

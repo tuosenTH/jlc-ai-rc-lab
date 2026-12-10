@@ -3476,7 +3476,7 @@ plugins.push({id:'logic-analyzer',title:'B8 · 逻辑分析仪',mount:circuitPlu
    }
    let g=ctx.graph?.()||{nets:[],parts:[]};let defaults={};try{defaults=ctx.defaults?.()||{};}catch{}
    let parts=g.parts||[];const nets=(g.nets||[]).map(n=>[n,n]);
-   const builtin=[['1N4148W','1N4148W · 开关二极管','D'],['BAT54','BAT54 · 肖特基二极管','D'],['MMBT3904','MMBT3904 · NPN','Q'],['MMBT3906','MMBT3906 · PNP','Q'],['GENERIC-NMOS-1','教学 NMOS · LEVEL 1','M'],['GENERIC-PMOS-1','教学 PMOS · LEVEL 1','M']];
+   const builtin=[['GENERIC-SI-DIODE','教学硅二极管','D'],['GENERIC-NPN-1','教学硅 NPN','Q'],['GENERIC-PNP-1','教学硅 PNP','Q'],['GENERIC-NMOS-1','教学 NMOS · LEVEL 1','M'],['GENERIC-PMOS-1','教学 PMOS · LEVEL 1','M']];
    const partList=()=>parts.filter(p=>['D','Q','M'].includes(p.kind));
    function ivKind(){
      const key=ctl.device.value;return key.startsWith('p:')?partList().find(p=>String(p.id)===key.slice(2))?.kind:builtin.find(p=>p[0]===key.slice(2))?.[2];

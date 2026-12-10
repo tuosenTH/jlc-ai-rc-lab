@@ -9,6 +9,7 @@ import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from run_records import write_record
 
 ROOT = Path(__file__).resolve().parent
 RUNS = ROOT / 'runs' / 'contest'
@@ -26,7 +27,7 @@ def _assert(ok,message):
     if not ok: raise ValueError(message)
 
 def _source_id(graph):
-    return graph.get('source_sha256') if graph else None
+    return (graph.get('simulation_sha256') or graph.get('source_sha256')) if graph else None
 
 def _context(project, graph, demo, supplied):
     targets = supplied.get('targets', {}); parameters = supplied.get('parameters', {})
@@ -160,10 +161,8 @@ def handle(path, data, projects):
             rec=json.loads(provenance.read_text('utf8'))
             if rec.get('task')==task:
                 recorded={k:v for k,v in rec.items() if k!='task'}
-    report={'run_id':run_id,'task':task,'result':result,'input_version':ctx['project_id'],'revision_version':_source_id(revised),'demo':demo, 'task_proposal':recorded, 'replay_note':'仿真执行不调用语言模型' if recorded else '结构化任务重放：无本机解析记录'}
-    RUNS.mkdir(parents=True,exist_ok=True)
-    out=RUNS/(run_id+'.json')
-    with out.open('x',encoding='utf-8') as f: json.dump(report,f,ensure_ascii=False,allow_nan=False)
+    report={'run_id':run_id,'task':task,'result':result,'input_version':ctx['project_id'],'source_sha256':graph.get('source_sha256') if graph else None,'revision_version':_source_id(revised),'demo':demo, 'task_proposal':recorded, 'replay_note':'仿真执行不调用语言模型' if recorded else '结构化任务重放：无本机解析记录'}
+    write_record(RUNS/(run_id+'.json'),report)
     return report
 
 def evidence(run_id):
@@ -190,4 +189,3 @@ if __name__=='__main__':
         sys.stdout.buffer.write(json.dumps(out,ensure_ascii=False,allow_nan=False).encode('utf-8'))
     except ValueError as e:
         sys.stdout.buffer.write(json.dumps({'status':'invalid','error':str(e)},ensure_ascii=False).encode('utf-8'))
-

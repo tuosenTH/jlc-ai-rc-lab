@@ -7,12 +7,15 @@ import os
 import re
 import sys
 from pathlib import Path
-from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind
+from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind, model_card_path
 from instrument_sources import build_sources
 
 # Constant decks. No netlist elements or code come from the project; an exact lookup
 # selects the model and user node names have already been translated to ASCII IDs.
 TEACHING_DECKS={
+    'GENERIC-SI-DIODE':('TEACH_D',('.model TEACH_D D (IS=1e-14 N=1 RS=1)',)),
+    'GENERIC-NPN-1':('TEACH_NPN',('.model TEACH_NPN NPN (IS=1e-14 BF=180 BR=5 VAF=80)',)),
+    'GENERIC-PNP-1':('TEACH_PNP',('.model TEACH_PNP PNP (IS=1e-14 BF=180 BR=5 VAF=80)',)),
     'GENERIC-OPAMP-1':('TEACH_OP1',(
         '.subckt TEACH_OP1 pos neg vp vn out',
         '* Single-pole A0=1e5, fp=10 Hz, GBW about 1 MHz. Behavioral output, not power draw.',
@@ -414,10 +417,22 @@ def run(task, *, build_ac_only=False):
             model=p['value']
             generated=p.get('generated')
             if not generated and model_kind(model)!=kind: raise ValueError('模型未验证 '+model)
-            variant=(model,tuple(sorted(overrides.items()))) if overrides else model
+            if generated:
+                source=generated['native']
+            elif model in TEACHING_DECKS:
+                source=TEACHING_DECKS[model][1]
+            elif CATALOG.get(model, {}).get('card'):
+                source=CATALOG[model]['card']
+            else:
+                try:
+                    source=model_card_path(model).read_text('latin1').splitlines()
+                except FileNotFoundError:
+                    raise ValueError(f'{p["ref"]} 已识别 {model}，当前安装缺少对应仿真模型') from None
+            variant=(model,tuple(source),tuple(sorted(overrides.items())))
             if variant not in models:
-                source=generated['native'] if generated else (CATALOG[model]['card'] if model in CATALOG else (Path(__file__).parent/'models'/(model+'.lib')).read_text('latin1').splitlines())
                 card=[line for line in source if line.lower().split()[:1]==['.model'] or line.startswith('+')]
+                if not card or not card[0].lower().startswith('.model '):
+                    raise ValueError(f'{p["ref"]} 的模型卡格式无效')
                 # Separate instances of differently sourced models with the same vendor identifier.
                 identifier='DEV'+str(len(models)+1)
                 card[0]='.model '+identifier+' '+card[0].split(None,2)[2]

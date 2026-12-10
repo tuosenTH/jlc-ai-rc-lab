@@ -9,12 +9,12 @@ import re
 import sys
 
 try:
-    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles
+    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles, model_available
 except ModuleNotFoundError as e:
     if e.name != "circuit" or not (Path(__file__).resolve().parents[2]/"circuit.py").is_file():
         raise
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles
+    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles, model_available
 
 SCALE = 100000
 # Resource budgets are on the *expanded* design, not only on the stored templates.
@@ -259,6 +259,8 @@ class Compiler:
             if model_kind(value)!=kind:
                 err('unsupported-model',r+' 缺少受支持的模型：'+(value or '未指定'),'选择与器件类型、引脚角色匹配的内置模型。')
             else:
+                if not model_available(value):
+                    err('model-unavailable',f'{r} 已识别 {value}，当前安装缺少对应仿真模型','安装该型号模型或在建模实验室生成有明确适用范围的候选。')
                 need=list(model_roles(value))
                 if sorted(roles)!=sorted(need):
                     err('model-pin-mismatch',r+' 的引脚与模型角色不符','核对引脚数量和角色：'+', '.join(need))

@@ -1,7 +1,7 @@
 """Local board -> inert copper geometry + ideal pin-net graph. Never read embedded SPICE."""
 from collections import Counter,defaultdict
 import math,re
-from circuit import PIN_ROLE, EDUCATIONAL_MODELS, CATALOG, magnitude, model_roles, model_kind
+from circuit import PIN_ROLE, EDUCATIONAL_MODELS, CATALOG, magnitude, model_roles, model_kind, model_available
 from stock_devices import registry
 
 LIMIT=8*1024*1024
@@ -228,6 +228,7 @@ def graph(b):
             if kind in ('R','C') and not value:value=row['value']
             scope=row['scope'];model_label=row.get('mpn') or row['title'];required=[role(p['role']) for p in row['pins']] if kind=='Z' else list(model_roles(value))
         elif model:
+            if not model_available(model):local.append(f'已识别 {model}，当前安装缺少对应仿真模型')
             kind=model_kind(model);value=model;required=list(model_roles(model));scope=EDUCATIONAL_MODELS.get(model,(0,0,0,''))[3]
         elif re.fullmatch(r'[RC]\d+[A-Za-z]?',ref,re.I) and (not kindHint or kindHint==ref[0].upper()):
             kind=ref[0].upper()

@@ -4,13 +4,14 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
-import re
+import math
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sheet_models import FAMILIES, design, evaluate
+from sheet_models import FAMILIES, design, evaluate, quantity
 from solver import solve_deck
+from public_model_archive import replay as replay_catalog, validated_deck
 
 
 def require(flag, message):
@@ -40,6 +41,24 @@ def check_lab():
     return len(rows)
 
 
+def check_independent_rlc(lines,row):
+    family=row['family']
+    value=quantity(row['source_value'],{'R':'Ω','C':'F','L':'H'}[family])
+    resistance=float(row['reference_ohms'])
+    axis='v-sweep' if family=='R' else 'frequency'
+    vectors,_=solve_deck(validated_deck(lines),[axis,'out'])
+    require(len(vectors[axis])==len(vectors['out'])==int(row['points']), 'RLC data row count mismatch')
+    for x,actual in zip(vectors[axis],vectors['out']):
+        if family=='R':
+            expected=x.real*value/(resistance+value)
+        else:
+            jw=2j*math.pi*x.real
+            z=1/(jw*value) if family=='C' else jw*value
+            expected=z/(resistance+z)
+        require(abs(actual-expected)<=float(row['absolute_tolerance']),
+                f'RLC response mismatch at {x.real:g}: {actual} vs {expected}')
+
+
 def audit(replay):
     root = ROOT / 'model-library' / 'catalog-audit'
     rows = csv_rows(root / 'status-9054.csv')
@@ -52,22 +71,21 @@ def audit(replay):
     independent = sorted((root / 'independent-testbenches').glob('*.cir'))
     require(len({p.stem for p in independent}) == 1593 and
             {p.stem for p in independent} <= ready, 'Audit independent bench inventory mismatch')
-    decks = sorted((root / 'testbenches').glob('*.cir')) + independent
-    permitted = re.compile(r'\s*\.(?:subckt|ends|model|end|op|ac|dc|tran|temp)\b', re.I)
-    for path in decks:
-        lines = path.read_text('utf-8-sig').splitlines()
-        require(bool(lines) and lines[-1].strip().lower() == '.end', f'{path}: missing .end')
-        body = [line for line in lines[1:] if line.strip() and not line.lstrip().startswith('*')]
-        require(all(not line.lstrip().startswith('.') or permitted.match(line) for line in body),
-                f'{path}: unexpected SPICE directive')
-        if replay:
-            try:
-                _, log = solve_deck(['Public catalog qualification'] + body, [])
-                require(any(re.search(r'No\. of Data Rows\s*:\s*[1-9]\d*', x, re.I) for x in log),
-                        'ngspice returned no data rows')
-            except (ValueError, RuntimeError) as exc:
-                raise ValueError(f'{path.parent.name}/{path.name}: {exc}') from exc
-    return len(decks)
+    measurement={row['sku']:row for row in csv_rows(root/'independent-RLC-1593.csv')}
+    require(set(measurement)=={path.stem for path in independent}, 'RLC evidence inventory mismatch')
+    standard=sorted((root/'testbenches').glob('*.cir'))
+    for path in standard+independent:
+        lines=path.read_text('utf-8-sig').splitlines()
+        try:
+            if replay and path.parent.name=='independent-testbenches':
+                check_independent_rlc(lines,measurement[path.stem])
+            elif replay:
+                replay_catalog(lines)
+            else:
+                validated_deck(lines)
+        except (ValueError,RuntimeError) as exc:
+            raise ValueError(f'{path.parent.name}/{path.name}: {exc}') from exc
+    return len(standard),len(independent)
 
 
 def main():
@@ -76,9 +94,11 @@ def main():
                    help='also ask ngspice to complete every archived catalog deck')
     args = p.parse_args()
     print(f'{check_lab()} lab decks passed numeric model assertions')
-    count = audit(args.full)
-    print(f'{count} catalog decks passed ' + ('ngspice completion and inventory checks'
-                                               if args.full else 'syntax allowlist and inventory checks'))
+    standard,independent=audit(args.full)
+    if args.full:
+        print(f'{standard} catalog decks completed ngspice; {independent} independent RLC decks passed analytic comparisons')
+    else:
+        print(f'{standard+independent} catalog decks passed syntax and inventory checks')
     vendor = ROOT / 'model-library' / 'vendor-index'
     for name, expected in [('packages.csv', 209), ('members.csv', 4624),
                            ('official-channels.csv', 59), ('pending-or-unavailable.csv', 1008)]:
