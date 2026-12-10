@@ -119,6 +119,12 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
             if self.path=='/import-pcb' and size>8*1024*1024:raise ValueError('PCB 输入最大 8 MiB')
             raw=self.rfile.read(size)
+            if self.path=='/whole/v2-experiment':
+                if size>1000 or json.loads(raw)!={}:raise ValueError('覆铜实验只接受固定板和固定测试工况')
+                from pcb_whole_web import sample, perform
+                graph,_=sample('audio-v2')
+                body=perform(graph,{},experimental_v2=True)
+                return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             if self.path=='/whole/sample':
                 if size>1000:raise ValueError('样例选择无效')
                 from pcb_whole_web import sample, project_info

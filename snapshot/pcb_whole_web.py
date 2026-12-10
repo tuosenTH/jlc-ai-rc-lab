@@ -38,11 +38,11 @@ def project_info(graph):
                 pads=[{k:p.get(k) for k in ('ref','number','net','at','layers','technology')} for p in board.get('pads',[])],
                 notes=['整板静态直流和全波电磁仿真不是同一分析。','未能建模的几何或器件不能被静默视为理想短路。'])
 
-def perform(project, task, options=None, *, audit_only=False):
+def perform(project, task, options=None, *, audit_only=False, experimental_v2=False):
     if not isinstance(task,dict) or not isinstance(options or {},dict):
         raise ValueError('工况和制造参数必须是 JSON 对象。')
     info=project_info(project)
-    raw=json.dumps(dict(project=project,task=task,options=options or {},audit_only=audit_only),ensure_ascii=False,allow_nan=False).encode()
+    raw=json.dumps(dict(project=project,task=task,options=options or {},audit_only=audit_only,experimental_v2=experimental_v2),ensure_ascii=False,allow_nan=False).encode()
     if len(raw)>_LIMIT: raise ValueError('板卡拓扑过大，本次未求解。')
     if not LOCK.acquire(blocking=False):
         raise ValueError('当前正在处理两份分析，请等完成后重试。')
@@ -72,6 +72,12 @@ def record(run):
     return p.read_bytes() if p.is_file() else None
 
 def _worker(data):
+    if data.get('experimental_v2') is True:
+        import importlib.util
+        src=ROOT/'verification'/'pcb-pour-v2'/'convergence.py'
+        spec=importlib.util.spec_from_file_location('rc_lab_pinned_v2',src)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        return module.demo(data['project'])
     from pcb_whole_geometry import extract
     p=data['project']; task=data['task']; g=extract(p,data['options'])
     if g.get('status')!='ready' or data['audit_only']:return g

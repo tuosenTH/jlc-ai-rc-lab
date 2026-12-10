@@ -1,24 +1,24 @@
 {
-  "time_of_evidence": "2026-12-10T00:37:09+08:00",
-  "title": "实际铺铜 V2 上线前",
-  "note": "局部回滚包，不等于上线后覆铜结果。",
+  "time_of_evidence": "2026-12-10T00:43:52+08:00",
+  "title": "从固定案例拓展普通 KiCad 之前",
+  "note": "局部回滚包，分清实际铺铜和通用几何接入两轮。",
   "matched_files": [
     {
-      "name": "server.py",
-      "sha256": "8c6f73fa5b0f51666d3ac29700128dbb5401d9e9da4c1d02e16e656298f3b5ee"
-    },
-    {
       "name": "pcb_whole_web.py",
-      "sha256": "dd0ea6b08996b0f74b944968d39beb37064ec7f5995c28faba7ead71e429cd77"
+      "sha256": "d7f6d52c79ba455ec99430bbff6e9be060255887bc6fed88d2bfcd3a8b15af06"
     },
     {
       "name": "pcb_whole.html",
-      "sha256": "cbbdd0137a38478c1d7bd364caac935d4f9043ee9ad186793e194584f21bdd58"
+      "sha256": "a7e409835efdbfc512586755eb51e84be2f2304bcffc8c49b8c26d7ee3a5de88"
+    },
+    {
+      "name": "server.py",
+      "sha256": "e7977d78c42fb23477a6ec0eced46007966ccef39df17dbbc6c8e8d1a4608dcd"
     }
   ],
   "changed_since_prior_capture": [
-    "server.py",
     "pcb_whole_web.py",
-    "pcb_whole.html"
+    "pcb_whole.html",
+    "server.py"
   ]
 }
