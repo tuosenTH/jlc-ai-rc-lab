@@ -1,0 +1,3 @@
+.subckt DS_C3760955 P N
+R1 P N 0.18
+.ends DS_C3760955

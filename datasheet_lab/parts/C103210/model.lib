@@ -1,0 +1,3 @@
+.subckt DS_C103210 P N
+R1 P N 10000
+.ends DS_C103210

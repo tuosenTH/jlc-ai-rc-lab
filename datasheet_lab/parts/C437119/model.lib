@@ -1,0 +1,3 @@
+.subckt DS_C437119 OUT REF
+Vosc OUT REF PULSE(0 1 0 2.5e-11 2.5e-11 1.2475e-08 2.5e-08)
+.ends DS_C437119

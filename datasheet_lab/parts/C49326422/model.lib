@@ -1,0 +1,4 @@
+.subckt DS_C49326422 A K
+D1 A K localD
+.model localD D (IS=1.77313694497e-11 N=1.3 TNOM=25)
+.ends DS_C49326422

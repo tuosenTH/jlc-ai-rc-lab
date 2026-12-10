@@ -1,0 +1,4 @@
+.subckt DS_C46596006 A1 B1 A2 B2
+R1 A1 B1 1m
+R2 A2 B2 1m
+.ends DS_C46596006

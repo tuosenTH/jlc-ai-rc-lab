@@ -1,0 +1,10 @@
+Datasheet qualification
+Vin in 0 0
+Vcc hi 0 1
+X1 in out hi 0 DS_C2873113
+.subckt DS_C2873113 IN OUT VDD VSS
+Bnot OUT VSS V=(V(IN,VSS)>0.5*V(VDD,VSS) ? 0 : V(VDD,VSS))
+.ends DS_C2873113
+.temp 25
+.dc Vin 0 1 0.05
+.end

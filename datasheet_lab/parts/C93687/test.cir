@@ -1,0 +1,12 @@
+Datasheet qualification
+Vin in 0 AC 1
+X1 in 0 out 0 DS_C93687
+.subckt DS_C93687 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 3.9788735772974e-06
+Ebuf OUT REF pole REF 1
+.ends DS_C93687
+.temp 25
+.ac lin 1 4e+06 4e+06
+.end

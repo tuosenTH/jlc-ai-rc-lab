@@ -1,0 +1,3 @@
+.subckt DS_C70159 P N
+R1 P N 0.003
+.ends DS_C70159

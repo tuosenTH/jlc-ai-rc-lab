@@ -1,0 +1,6 @@
+.subckt DS_C2878946 PLUS MINUS OUT REF
+Egain internal REF PLUS MINUS 100000
+Rp internal pole 1k
+Cp pole REF 3.5367765131532e-06
+Ebuf OUT REF pole REF 1
+.ends DS_C2878946

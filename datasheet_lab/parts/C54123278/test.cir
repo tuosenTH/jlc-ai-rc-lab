@@ -1,0 +1,12 @@
+Datasheet qualification
+Vin ctrl 0 0
+Vcc hi 0 1
+Rload hi out 1000
+X1 out 0 ctrl 0 DS_C54123278
+.subckt DS_C54123278 P N CTRL REF
+S1 P N CTRL REF contact
+.model contact SW(Ron=0.01 Roff=1e12 Vt=0.5 Vh=0.05)
+.ends DS_C54123278
+.temp 25
+.dc Vin 0 1 0.1
+.end

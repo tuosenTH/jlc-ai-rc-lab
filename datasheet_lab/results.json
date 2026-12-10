@@ -1,0 +1,4731 @@
+[
+  {
+    "mpn": "0603 ±5% 10K",
+    "code": "C2889392",
+    "brand": "VO(翔胜) 授权书",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/3112143.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210902/777BF6DFB3B29B13210374B07BC23D84.pdf",
+    "sha256": "1092f529c306541be9c8b015694562a8c384d351a847bfa9a7497d27d29a2667",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RNCF0603BTC1K00",
+    "code": "C2492185",
+    "brand": "SEI(Stackpole Electronics Inc.)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "1kΩ"
+    },
+    "url": "https://item.szlcsc.com/2584055.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210414/25C8E02B6578DE301EDEC8C36CE9A09D.pdf",
+    "sha256": "c9bf5a2b43ba5141a50792887db78a3462f545828b246e964e535f6b4054b37f",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "1kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.001,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.001,
+    "error": 0.0,
+    "tolerance": 2e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CRT0603-BY-1002EAS",
+    "code": "C2089037",
+    "brand": "BOURNS",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/2180628.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210504/9A7C314930894D599FB764132FEC0234.pdf",
+    "sha256": "76a3a2fc8a7fb85bf766612f42647643647fd390c6b9fa2f8abed07a12fc59c5",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TFCR0603-10W-E-1001BT-1K",
+    "code": "C4324714",
+    "brand": "Venkel",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "1kΩ"
+    },
+    "url": "https://item.szlcsc.com/4895167.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/TFCR-Series.pdf",
+    "sha256": "611188c3017c8d4fba04471d65ce0fef449395d73e9c7208bf1118b3bab9544d",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "1kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.001,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.001,
+    "error": 0.0,
+    "tolerance": 2e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PTFR0603B10K0P9",
+    "code": "C328421",
+    "brand": "RESI(开步睿思) 授权书",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/308323.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250401/FF0B2EF5B31106388F28E532ECCD4B84.pdf",
+    "sha256": "16e76c3ad93b730610ff243f7c28ba452bab104185159e6f794bca6c69cd6344",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RS-03K103JT",
+    "code": "C73809",
+    "brand": "FH(风华)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/74924.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260525/1D8CDEB9F7F4208858E1F2F6F2BB4F43.pdf",
+    "sha256": "874f5e710fde77026fa3f99cc74f7b108342a1d7107463a46a46c3c6f328a399",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RT0603BRD0710KL",
+    "code": "C95204",
+    "brand": "YAGEO(国巨)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/96405.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250609/0E6D5617EADA80FA3B707391883DF2D5.pdf",
+    "sha256": "b4f69a87cc4d803c30d25f35857a31839b1c86281cce1197591866822d228d31",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CRG0603F10K/10",
+    "code": "C2073653",
+    "brand": "TE Connectivity(泰科电子)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/2165239.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210608/D95D7196C11938F01E5013E79A9A3DFC.pdf",
+    "sha256": "5796c751f34680390d07bd66ddf906914d1afef5d31c70b8f25ce7545e387df5",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RTT03103JTP",
+    "code": "C103210",
+    "brand": "RALEC(旺诠)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/104425.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191219/C158410_884373A5B7E1BC76BF57BC45A946C093.pdf",
+    "sha256": "ac0d694efdeaf455adb673dffa3098e8e1b2d4dbe346ab1d54f1c79857c4a14a",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RMEF0603FT10K0",
+    "code": "C7292950",
+    "brand": "SEI(Stackpole Electronics Inc.)",
+    "package": "0603​",
+    "category": "贴片电阻",
+    "attrs": {
+      "阻值": "10kΩ"
+    },
+    "url": "https://item.szlcsc.com/8262646.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240124/F86BDAEFD1F5199B821A7F3CCD33B280.pdf",
+    "sha256": "3ebd2c28f12f2f287f8ddd4c110cba0900a1fe9d7aac66bd85707c86b7809727",
+    "library_hit": false,
+    "family": "电阻",
+    "template": "R",
+    "evidence": {
+      "阻值": "10kΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 0.01,
+    "scope": "标称电阻，忽略温升与容差",
+    "actual": 0.01,
+    "error": 0.0,
+    "tolerance": 0.0002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "C0603C104J5RAC7867",
+    "code": "C490602",
+    "brand": "KEMET(基美)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/501007.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200306/C490602_9FE6125035F8D440BE1493391CF259AF.pdf",
+    "sha256": "409ff01568f8af115fd1fae4247e66e9e69a730d330fcb53c8b7d56d7a4486f0",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0603B104K101CT",
+    "code": "C116838",
+    "brand": "Walsin(华新科)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/118093.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191217/C469650_84AD5C6F618CF4AC0C6D987F2E8FE6F8.pdf",
+    "sha256": "f62d8f2e36808d106ecfbc4cc66d2bc864e2e850fdeeab7f9dadc85b4cee3b0e",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "C0603X6S0J104M030BC",
+    "code": "C3903308",
+    "brand": "TDK",
+    "package": "0201​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/4471840.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230606/A83975C7E70EF5AFCD4A17254ABD78F2.pdf",
+    "sha256": "28cc0d601b329cc4aa2d9205f0884745f2d9ec4c1b8295062c868ef829d64700",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0603B104K160NT",
+    "code": "C2846678",
+    "brand": "FH(风华)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/3041402.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260730/02F3503A6D76391150EDFB346112EFA5.pdf",
+    "sha256": "db468a79777fc2ce54a452a0be92865f2cb09a10cae12093d9ff704310c0c527",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0603ZC104JAT2A",
+    "code": "C2239931",
+    "brand": "Kyocera AVX",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/2332010.html",
+    "pdf": "",
+    "sha256": "c372a4685e74735a2ace8687b8d1ccee1e45e9b337b6e28d8131d5ebfbdef706",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "C0603X5R1A104KT00NN",
+    "code": "C694262",
+    "brand": "TDK",
+    "package": "0201​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/727361.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191008/C432930_1569A900251E35B50161EFC1E9A1C511.pdf",
+    "sha256": "6c4d98285a8fd761772aaae6e7fe6e4c6dab88661ba76946a7ab0627894fb45f",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0603B104K160CT",
+    "code": "C80516",
+    "brand": "Walsin(华新科)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/81663.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191217/C469650_84AD5C6F618CF4AC0C6D987F2E8FE6F8.pdf",
+    "sha256": "ccf28ada45cf42b98de10eb2d8a6b3920b6a0e9438791923c0aaed1b34e860e7",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0603B104K101NT",
+    "code": "C88219",
+    "brand": "FH(风华)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/89397.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260730/02F3503A6D76391150EDFB346112EFA5.pdf",
+    "sha256": "f524622130341fbdb473cc24d7182ac16a56a4fb8bab5babb3b461e10080877a",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CHA06C104K5RXL7189",
+    "code": "C25848341",
+    "brand": "KEMET(基美)",
+    "package": "0603​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/27583998.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260701/A5557D1C7704445828EDCEDEF4DAE002.pdf",
+    "sha256": "b7a9652d59e013132614b3530d075a70f8dcfba8fb48b43cfc0d87d3e4389033",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "C0603X6S0J104K030BC",
+    "code": "C3863962",
+    "brand": "TDK",
+    "package": "0201​",
+    "category": "贴片电容(MLCC)",
+    "attrs": {
+      "容值": "100nF"
+    },
+    "url": "https://item.szlcsc.com/4432455.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230606/A83975C7E70EF5AFCD4A17254ABD78F2.pdf",
+    "sha256": "723925e785f2beb156b572fee19f7f5544a60b766e866d4c4cdfb94260e713ef",
+    "library_hit": false,
+    "family": "电容",
+    "template": "C",
+    "evidence": {
+      "容值": "100nF"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 0.0015915494309189533,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 0.0015915494309189536,
+    "error": 2.168404344971009e-19,
+    "tolerance": 3.183098861837907e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "103-102HS",
+    "code": "C17587966",
+    "brand": "API Delevan",
+    "package": "SMD,2.5x2.5mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "1uH"
+    },
+    "url": "https://item.szlcsc.com/18717199.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240129/169F5333E6A17F11F576CBFACFAD3B0F.pdf",
+    "sha256": "11403585988d84c242259686376038d110cd1af622490d74a428f5b924c49c16",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "1uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 6.2831853071795855e-09,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 6.2831853071795855e-09,
+    "error": 0.0,
+    "tolerance": 1.2566370614359172e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AWVC002016101R5M00",
+    "code": "C17640595",
+    "brand": "Chilisin(奇力新)",
+    "package": "0806​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "1.5uH"
+    },
+    "url": "https://item.szlcsc.com/18769855.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241122/2C21A44B4EBFE84413C22F87E881189A.pdf",
+    "sha256": "3d1286afc86cfa093089d8932dc357bcc415904b1fc474f3312237a8588e1c70",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "1.5uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 9.424777960769378e-09,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 9.424777960769378e-09,
+    "error": 0.0,
+    "tolerance": 1.8849555921538757e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CTDO5040F-222M",
+    "code": "C7116589",
+    "brand": "Central(中环)",
+    "package": "SMD,18.5x15.2mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "2.2uH"
+    },
+    "url": "https://item.szlcsc.com/8083335.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/ctdo5040f.pdf",
+    "sha256": "b1c46b0478ad689db12a47d6e6699f75e1b16823a1cc7bfc8c9870e4f6816216",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "2.2uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 1.3823007675795089e-08,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 1.3823007675795089e-08,
+    "error": 0.0,
+    "tolerance": 2.7646015351590177e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LPS3015-223MRC",
+    "code": "C5441602",
+    "brand": "Coilcraft(线艺)",
+    "package": "SMD,3.9x3.9mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "22uH"
+    },
+    "url": "https://item.szlcsc.com/6329718.html",
+    "pdf": "",
+    "sha256": "6c064b3512adecaa3face5bcab89e28a3df99790a6fac8265581ce5a14b30d94",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "22uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 1.382300767579509e-07,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 1.3823007675795086e-07,
+    "error": -2.6469779601696886e-23,
+    "tolerance": 2.7646015351590177e-09,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LMRNJ10155GL6R8NN",
+    "code": "C6286876",
+    "brand": "TAIYO YUDEN(太诱)",
+    "package": "SMD,10.1x10.1mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "6.8uH"
+    },
+    "url": "https://item.szlcsc.com/7233598.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241101/E73662EF274E793F0150C99CD51D759F.pdf",
+    "sha256": "4bfbc3fa956d41774261e8d50964c56d3b48d04b1a87d0fbde948b62afc5f22a",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "6.8uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 4.272566008882118e-08,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 4.272566008882118e-08,
+    "error": 0.0,
+    "tolerance": 8.545132017764236e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "103-182H",
+    "code": "C17420185",
+    "brand": "API Delevan",
+    "package": "SMD,2.5x2.5mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "1.8uH"
+    },
+    "url": "https://item.szlcsc.com/18549375.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240129/169F5333E6A17F11F576CBFACFAD3B0F.pdf",
+    "sha256": "5ec14f0f1b45e60234579e2155685beee264e0c89930c53906e57ad1ec2b9cdb",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "1.8uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 1.1309733552923253e-08,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 1.1309733552923255e-08,
+    "error": 1.6543612251060553e-24,
+    "tolerance": 2.2619467105846506e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CTCDRH2D18/LDF-100N",
+    "code": "C17576838",
+    "brand": "Central(中环)",
+    "package": "SMD,3.2x3.2mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "10uH"
+    },
+    "url": "https://item.szlcsc.com/18706069.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/C17219976-5833ef96b3994557f160dd884c2c0ad6.pdf",
+    "sha256": "426a84e3ab6632f1400e831c876579eeac8a5d734e4130f1d4e192e333fd8039",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "10uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 6.283185307179585e-08,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 6.283185307179586e-08,
+    "error": 1.3234889800848443e-23,
+    "tolerance": 1.256637061435917e-09,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "BPSY00191576150M00",
+    "code": "C17640904",
+    "brand": "Chilisin(奇力新)",
+    "package": "",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "15uH"
+    },
+    "url": "https://item.szlcsc.com/18770164.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/C17221994-f6c65e608dbc4ac0b1839186211ddc8b.pdf",
+    "sha256": "560511c0339af49214b9605c282a2099ecd2d8d603a2638112d7bb1fac30295c",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "15uH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 9.424777960769377e-08,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 9.424777960769377e-08,
+    "error": 0.0,
+    "tolerance": 1.8849555921538754e-09,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "103-181J",
+    "code": "C17351799",
+    "brand": "API Delevan",
+    "package": "SMD,2.5x2.5mm​",
+    "category": "功率电感",
+    "attrs": {
+      "电感值": "180nH"
+    },
+    "url": "https://item.szlcsc.com/18480964.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240129/169F5333E6A17F11F576CBFACFAD3B0F.pdf",
+    "sha256": "a8cdd858f9c66476b973383c7b45f833e072c4c5d3a3d75f02ab02470d0ea65b",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "180nH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 1.1309733552923257e-09,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 1.1309733552923255e-09,
+    "error": -2.0679515313825692e-25,
+    "tolerance": 1e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "BDCD00252012R68MS1",
+    "code": "C2838372",
+    "brand": "Chilisin(奇力新)",
+    "package": "",
+    "category": "一体成型电感",
+    "attrs": {
+      "电感值": "680nH"
+    },
+    "url": "https://item.szlcsc.com/3012697.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240329/FEF847D9125FF567C2804BE1EC0C8877.pdf",
+    "sha256": "e4b9624a9665734968fe2f6cc9dcf98d49efa225f45fc1743e2ec219ce9f8199",
+    "library_hit": false,
+    "family": "电感与磁性元件",
+    "template": "L",
+    "evidence": {
+      "电感值": "680nH"
+    },
+    "metric": "1 kHz、1 μA 下的端电压幅值 / V",
+    "expected": 4.2725660088821184e-09,
+    "scope": "理想小信号标称值；ESR、偏压降容与磁芯饱和未表征",
+    "actual": 4.2725660088821184e-09,
+    "error": 0.0,
+    "tolerance": 1e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS34",
+    "code": "C47018524",
+    "brand": "baocheng(宝乘) 授权书",
+    "package": "SMA​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "550mV@3A"
+    },
+    "url": "https://item.szlcsc.com/49200019.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20261125/1210C3E4EE3FF72C45814D72B304F1F4.pdf",
+    "sha256": "43f87284e4c30293ab81fbf4b93d18582e221e34aaa61d003996c2a6520e14b1",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "550mV@3A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.55,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.5500000191644849,
+    "error": 1.916448488792355e-08,
+    "tolerance": 0.011000000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS24",
+    "code": "C2829443",
+    "brand": "CJ(江苏长电/长晶) 授权书",
+    "package": "SMAG​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "550mV@2A"
+    },
+    "url": "https://item.szlcsc.com/2979524.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20211215/D3A84FE1ADED5816729B4A876C7DC644.pdf",
+    "sha256": "905d3f9b76ca566893adcb092a527d05c6f30efc12a07bb868934956bfe0c655",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "550mV@2A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.55,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.5499999963560303,
+    "error": -3.6439697925771952e-09,
+    "tolerance": 0.011000000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS14",
+    "code": "C266551",
+    "brand": "BORN(伯恩半导体) 授权书",
+    "package": "SMA(DO-214AC)​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "550mV@1A"
+    },
+    "url": "https://item.szlcsc.com/256900.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20261022/386BD4B042434FBD9D5DB66F1693784D.pdf",
+    "sha256": "001afa9be82099fe00dbcbd59761c6fb09c78b59b878e5de69ee6bba5113c865",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "550mV@1A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.55,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.5499999398892852,
+    "error": -6.011071485012565e-08,
+    "tolerance": 0.011000000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS14F",
+    "code": "C50229769",
+    "brand": "DDF(鼎德丰) 授权书",
+    "package": "SMAF​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "700mV@1A"
+    },
+    "url": "https://item.szlcsc.com/52814923.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250808/395FDC11F6654B4656B8ED803009B8B9.pdf",
+    "sha256": "f7a8513ceaf6092f8b15f6b9da3f7b333abaed85dbca4c52666ce9e53610b383",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "700mV@1A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.7000000000000001,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.6999998889782064,
+    "error": -1.1102179364730347e-07,
+    "tolerance": 0.014000000000000002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS16",
+    "code": "C51897887",
+    "brand": "Zhengxin(正芯) 授权书",
+    "package": "SMB(DO-214AA)​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "700mV@2A"
+    },
+    "url": "https://item.szlcsc.com/54583239.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250909/AC2936E7C37821413A084FAD77895371.pdf",
+    "sha256": "befe3f5f7d828a2b3e1b4864f40cd5956ba2bb14db8ba0abd3820cbca911e3d7",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "700mV@2A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.7000000000000001,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.6999999454450457,
+    "error": -5.455495433182023e-08,
+    "tolerance": 0.014000000000000002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "B0520W",
+    "code": "C7428000",
+    "brand": "NH(纽航) 授权书",
+    "package": "SOD-123​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "385mV@0.5A"
+    },
+    "url": "https://item.szlcsc.com/8422349.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20231215/1DE9ACF6AF59DF7B10F269151C3F3168.pdf",
+    "sha256": "32108f51e53c2f01fc6656664fd6c8ba4a41516ea271cb84dcb85a7b32abe2f0",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "385mV@0.5A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.385,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.38499992492726887,
+    "error": -7.507273114271129e-08,
+    "tolerance": 0.0077,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SR1100",
+    "code": "C698894",
+    "brand": "YANGJIE(扬杰) 授权书",
+    "package": "DO-41​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "850mV@1A"
+    },
+    "url": "https://item.szlcsc.com/733586.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200709/C698895_169AB27CF3DE5DC30DC30707C14B9D0C.pdf",
+    "sha256": "627816e8caf88194920c599c7c98639a51169077bd3ffcc4d221e56ba19496c9",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "850mV@1A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.85,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.8499998380671635,
+    "error": -1.619328364732553e-07,
+    "tolerance": 0.017,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "BAT46JFILM",
+    "code": "C111205",
+    "brand": "ST(意法半导体)",
+    "package": "SOD-323​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "1V@250mA"
+    },
+    "url": "https://item.szlcsc.com/112431.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20181022/C283255_95BA7B703D1D9AFDD1AC226B838185E2.pdf",
+    "sha256": "3e5161790494d337b9293ad9777408869c10b766dcca86f596afdfa09244d74d",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "1V@250mA"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 1.0,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.9999996673915353,
+    "error": -3.3260846465932303e-07,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "1N5819W",
+    "code": "C402219",
+    "brand": "LGE(鲁光) 授权书",
+    "package": "SOD-123​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "900mV@3A"
+    },
+    "url": "https://item.szlcsc.com/387364.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20190705/C402219_2009EA3D7FB00C8B1236866A0C573AC9.pdf",
+    "sha256": "7a40347bd10a83bee60f05eda2eb4dfbb7cd855fc5e75bcdcc0297cfbe363ed5",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "900mV@3A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.9,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.8999999003720132,
+    "error": -9.962798686036223e-08,
+    "tolerance": 0.018000000000000002,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SR2100",
+    "code": "C49326422",
+    "brand": "XUMAO(旭茂微) 授权书",
+    "package": "DO-15​",
+    "category": "肖特基二极管",
+    "attrs": {
+      "正向压降(Vf)": "850mV@2A"
+    },
+    "url": "https://item.szlcsc.com/51802186.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250709/66B7E5E9682814FFD9A2F30D8ADC5AC0.pdf",
+    "sha256": "423c8ccf228b3b79be695ec671e473bd2b242807dc24af3adaf4673b4c6d4285",
+    "library_hit": false,
+    "family": "二极管",
+    "template": "D",
+    "evidence": {
+      "正向压降(Vf)": "850mV@2A"
+    },
+    "metric": "列示电流下正向压降 / V",
+    "expected": 0.85,
+    "scope": "正向单点拟合，N=1.3 为假设；未验证反向恢复、击穿及结电容",
+    "actual": 0.8499998945339257,
+    "error": -1.0546607431827226e-07,
+    "tolerance": 0.017,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S8550T",
+    "code": "C2836082",
+    "brand": "CBI(创基) 授权书",
+    "package": "SOT-523​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "120"
+    },
+    "url": "https://item.szlcsc.com/3001703.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20261103/25F999E6529B5C40BFBC589D11DEA39F.pdf",
+    "sha256": "d0d01bfd9c20870095cff3eaef885f8bd6e1840161c27cccc8b59f59dca5555f",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "120"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 120.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 120.00000550910964,
+    "error": 5.509109641366194e-06,
+    "tolerance": 2.4,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S8550",
+    "code": "C5372883",
+    "brand": "晶导微电子 授权书",
+    "package": "SOT-23​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "400"
+    },
+    "url": "https://item.szlcsc.com/6225328.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241111/43F56B91F59B32F972F0C6D261B3C381.pdf",
+    "sha256": "7bed462c01260895fd2509fc668fa671f7a9c638e407a7fcb19be1f1b8390b64",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "400"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 400.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 399.9999780711284,
+    "error": -2.1928871603904554e-05,
+    "tolerance": 8.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S8550(RANGE:160-300)",
+    "code": "C141644",
+    "brand": "CJ(江苏长电/长晶) 授权书",
+    "package": "TO-92​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "160"
+    },
+    "url": "https://item.szlcsc.com/152975.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20171129/C147846_15119539814511151334.pdf",
+    "sha256": "a1e888df8141f433019d8a337f8cf086f25eab593b68e256e5c146be07b0ed8c",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "160"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 160.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 160.000003341764,
+    "error": 3.3417639997423976e-06,
+    "tolerance": 3.2,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MMBT3906(2A)",
+    "code": "C3024454",
+    "brand": "ST(先科)",
+    "package": "TO-236​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "300"
+    },
+    "url": "https://item.szlcsc.com/3551227.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20161024/1477288599957.pdf",
+    "sha256": "88721aa837f3245c678ea0f8692b8dc90892e2fc365ab69c35426dd0f7fe3df8",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "300"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 300.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 299.99999054137345,
+    "error": -9.458626550440385e-06,
+    "tolerance": 6.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S8050",
+    "code": "C2992076",
+    "brand": "星海",
+    "package": "SOT-23​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "400"
+    },
+    "url": "https://item.szlcsc.com/3454720.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20220412/23B2261F7486AF0B250D66C32D3117E2.pdf",
+    "sha256": "16e120ae8556d71a987c3856e06842b2bed4b34b7fad19fdebc8dc4b17aea436",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "400"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 400.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 400.0002546202479,
+    "error": 0.0002546202479152271,
+    "tolerance": 8.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SS8050",
+    "code": "C717455",
+    "brand": "LGE(鲁光) 授权书",
+    "package": "TO-92​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "200"
+    },
+    "url": "https://item.szlcsc.com/758099.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200803/C717455_168B7243018B25119E5FABED7A028DED.pdf",
+    "sha256": "7d91a3925561275f44671e00f86930e0364ebcbb393c2006f9d3cc7ef4cc1e7f",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "200"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 200.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 200.00013610879589,
+    "error": 0.0001361087958855478,
+    "tolerance": 4.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S9013",
+    "code": "C20069127",
+    "brand": "R+O(宏嘉诚) 授权书",
+    "package": "SOT-23​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "120"
+    },
+    "url": "https://item.szlcsc.com/21397165.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250624/379AEA8AC114F2FF32EA39EB70F2BC95.pdf",
+    "sha256": "050789e013e7693791fd9068a219f4889059ab27d3b356e881fef7dbceb4b032",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "120"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 120.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 120.00008616154533,
+    "error": 8.61615453260356e-05,
+    "tolerance": 2.4,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "S9014",
+    "code": "C50176457",
+    "brand": "SEP(威旺) 授权书",
+    "package": "SOT-23​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "450"
+    },
+    "url": "https://item.szlcsc.com/52750347.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250815/AA9D2B2A9E99FF9E8EE0EC9FDA09BE94.pdf",
+    "sha256": "dacb9729ef623e9ea220b595426921275042a198651867caa3f44b84d232ac55",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "450"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 450.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 450.0002833064469,
+    "error": 0.00028330644687457607,
+    "tolerance": 9.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MMBT9015",
+    "code": "C54934194",
+    "brand": "Semiwell(矽门微)",
+    "package": "SOT-23​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "220"
+    },
+    "url": "https://item.szlcsc.com/58484504.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260512/658915EE9B2EFC4B1E7B2F663ACEADC1.pdf",
+    "sha256": "72bd8f6e32c83d9d34e6bf66cd946ca5f307961a52a5a5e9a51b5639b1b99742",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "PNP",
+      "直流电流增益(hFE)": "220"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 220.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 219.9999986793106,
+    "error": -1.3206893925143959e-06,
+    "tolerance": 4.4,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MMBT3904D2",
+    "code": "C7529039",
+    "brand": "AM(安美) 授权书",
+    "package": "DFN1006-3L​",
+    "category": "三极管(BJT)",
+    "attrs": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "300"
+    },
+    "url": "https://item.szlcsc.com/8628439.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230825/3699040DBE14FCC5D9CFB07B0603E1F5.pdf",
+    "sha256": "e2ce7d448d1d707afa829d9c09cc8e60f353db2e621486875e58a44509974673",
+    "library_hit": false,
+    "family": "双极型三极管",
+    "template": "Q",
+    "evidence": {
+      "晶体管类型": "NPN",
+      "直流电流增益(hFE)": "300"
+    },
+    "metric": "正向放大区电流增益",
+    "expected": 300.0,
+    "scope": "hFE 作 BF 近似；测试台 |VCE|=2 V、|IB|=1 μA，IS 为假设。饱和、频响及原厂偏置条件待独立验证",
+    "actual": 300.0001962351514,
+    "error": 0.00019623515140665404,
+    "tolerance": 6.0,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "2N7002",
+    "code": "C375010",
+    "brand": "GME(银河微电)",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "13.5Ω@10V"
+    },
+    "url": "https://item.szlcsc.com/347285.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240312/306A0E2D616768C45F403FA2CFA8AC2F.pdf",
+    "sha256": "15dd7010b306851ad793e02a8c0ee950b8b3392912e85d0ebfad72429464fa21",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "13.5Ω@10V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 0.0135,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 0.0135000000000135,
+    "error": 1.3499618090051513e-14,
+    "tolerance": 0.00027,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "2N7002BK",
+    "code": "C7603346",
+    "brand": "TECH PUBLIC(台舟) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "2.2Ω@10V"
+    },
+    "url": "https://item.szlcsc.com/8728852.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230906/3EEC7A7B7DB1F27462CA32C90AD2D7AD.pdf",
+    "sha256": "d52b4b9fed7e31cf30b0f0ebd07cd92368ceb3c94240db595f990c63f475d669",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "2.2Ω@10V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 0.0022,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 0.0021999999999780004,
+    "error": -2.1999763122337868e-14,
+    "tolerance": 4.4000000000000006e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AO3401",
+    "code": "C53261043",
+    "brand": "GMIC(绿微) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个P沟道",
+      "导通电阻(RDS(on))": "75mΩ@4.5V"
+    },
+    "url": "https://item.szlcsc.com/56319604.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260121/1E1CE3046CA7FC412552BBAADE748BE3.pdf",
+    "sha256": "82a2e2c4a3bac531d7fbd914e96f1f1a2a0b1c1a76add0dbfe13269608241ba8",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "75mΩ@4.5V",
+      "数量": "1个P沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": -7.5e-05,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": -7.5000000001875e-05,
+    "error": -1.8750056845692753e-15,
+    "tolerance": 1.4999999999999998e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SK3401",
+    "code": "C122851",
+    "brand": "SHIKUES(时科) 授权书",
+    "package": "SC-59​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个P沟道",
+      "导通电阻(RDS(on))": "180mΩ@2.5V"
+    },
+    "url": "https://item.szlcsc.com/124121.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20251028/BA87C981906854BCE5904221FFC07B38.pdf",
+    "sha256": "b5f35b1bfe047d9dbb2701c7a35de9e3119f81701f97065b6f0fd3bf837d908a",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "180mΩ@2.5V",
+      "数量": "1个P沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": -0.00017999999999999998,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": -0.00017999999999856,
+    "error": 1.4399831153866227e-15,
+    "tolerance": 3.6e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AO3401A",
+    "code": "C49396278",
+    "brand": "YONGYUTAI(永裕泰) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个P沟道",
+      "导通电阻(RDS(on))": "45mΩ@10V"
+    },
+    "url": "https://item.szlcsc.com/51917118.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250718/1B19B47FE1876CD9A17A5716A6DB7A5E.pdf",
+    "sha256": "a049c71726469c6113951c72370395bfae8fe607d8375b335fe64dd5c251cfbf",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "45mΩ@10V",
+      "数量": "1个P沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": -4.4999999999999996e-05,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": -4.5000000000449994e-05,
+    "error": -4.499981116901086e-16,
+    "tolerance": 9e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "IRLML2502",
+    "code": "C5343305",
+    "brand": "MSKSEMI(美森科) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "30mΩ@4.5V"
+    },
+    "url": "https://item.szlcsc.com/6120028.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241212/268CD3D67DE43FD0E728261712DAFB0F.pdf",
+    "sha256": "5a97cdfc478df7514566fa479768ea0f33fe007873be33804cbb71f2ccd6efff",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "30mΩ@4.5V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 3e-05,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 3.0000000000300003e-05,
+    "error": 3.000021292585281e-16,
+    "tolerance": 6.000000000000001e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TPW1R005PL,L1Q",
+    "code": "C5802971",
+    "brand": "TOSHIBA(东芝)",
+    "package": "DSOPADVANCE-8​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "0.75mΩ@10V"
+    },
+    "url": "https://item.szlcsc.com/6731663.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/inline-8d0b92d9eb503d61727bd3e86dc9f066.pdf",
+    "sha256": "ab3cff4c591cb5c080d6cb40efc44e6d5a08461fb2c89f28ff8f7fcc9ca8647e",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "0.75mΩ@10V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 7.5e-07,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 7.5000000001875e-07,
+    "error": 1.87500271995396e-17,
+    "tolerance": 1.5000000000000002e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "HM2302A-VB",
+    "code": "C7525075",
+    "brand": "VBsemi(微碧半导体) 授权书",
+    "package": "SOT-23(TO-236)​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "22mΩ@4.5V"
+    },
+    "url": "https://item.szlcsc.com/8617856.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250415/01B0E1638D1990191432F89DDC1F97DE.pdf",
+    "sha256": "5eb6276c698a7ac8cbb11ccafa962f4a127efd495e70b43df9ccb51d1c1e4029",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "22mΩ@4.5V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 2.2e-05,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 2.1999999999779998e-05,
+    "error": -2.2000156145625394e-16,
+    "tolerance": 4.4e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "IRLML2402",
+    "code": "C5364307",
+    "brand": "HKT(合科泰) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "250mΩ@4.5V"
+    },
+    "url": "https://item.szlcsc.com/6193385.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230301/0754588F14BDF9CFA3BB8BD95EE6F603.pdf",
+    "sha256": "e7226118daabac2381d46893130367462eb91f767a2d6cdecc8e3e9a335767e3",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "250mΩ@4.5V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 0.00025,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 0.00025,
+    "error": 0.0,
+    "tolerance": 5e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "IRLML2402TRPBF-JSM",
+    "code": "C7529468",
+    "brand": "JSMSEMI(杰盛微) 授权书",
+    "package": "SOT-23​",
+    "category": "场效应管(MOSFET)",
+    "attrs": {
+      "数量": "1个N沟道",
+      "导通电阻(RDS(on))": "85mΩ@2.5V"
+    },
+    "url": "https://item.szlcsc.com/8630609.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230821/38B242E04156080A8A7571B95454A534.pdf",
+    "sha256": "bef1ad7d0439dbb92ecc8f0b699f4ae640ddfeaa301e95981f508aacde55eed7",
+    "library_hit": false,
+    "family": "场效应管与功率管",
+    "template": "M",
+    "evidence": {
+      "导通电阻(RDS(on))": "85mΩ@2.5V",
+      "数量": "1个N沟道"
+    },
+    "metric": "列示栅压下 1 mA 的等效压降 / V",
+    "expected": 8.5e-05,
+    "scope": "仅验证 RDS(on)；开关点为测试假设，忽略体二极管、栅电荷及开关损耗",
+    "actual": 8.500000000255e-05,
+    "error": 2.549989299577282e-15,
+    "tolerance": 1.7000000000000002e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TLV9001IDCKR",
+    "code": "C398362",
+    "brand": "TI(德州仪器)",
+    "package": "SC-70-5​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "1MHz"
+    },
+    "url": "https://item.szlcsc.com/380592.html",
+    "pdf": "",
+    "sha256": "0537e99a57eaee158c55db9f3add4c34bf18bb52b35ddf99002c938f06ca943d",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "1MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999499709,
+    "error": -5.002909198026373e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TLV9001IDBVR-TUDI",
+    "code": "C52941411",
+    "brand": "Tudi(钍地半导体)",
+    "package": "SOT-23-5​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "1.5MHz"
+    },
+    "url": "https://item.szlcsc.com/55855839.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20251120/E950BE4F2504A5D87BAC4486F5B47025.pdf",
+    "sha256": "6defd6728768babee5200d447e8398db9060aeef292f298a8deb4eed99b1d320",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "1.5MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999499709,
+    "error": -5.002909198026373e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LM358YDT",
+    "code": "C2057537",
+    "brand": "ST(意法半导体)",
+    "package": "SO-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "1.1MHz"
+    },
+    "url": "https://item.szlcsc.com/2149109.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210324/C2649392_3AC2EBDF95F7F5F1B944475B4862C799.pdf",
+    "sha256": "7afec2e876f2e444c304b7be50201b35075217641100aa6147dfd703af50c573",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "1.1MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999500212,
+    "error": -4.997879887724821e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LM358",
+    "code": "C5252902",
+    "brand": "MSKSEMI(美森科) 授权书",
+    "package": "SOP-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "1.2MHz"
+    },
+    "url": "https://item.szlcsc.com/5971203.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20261014/404C49AE2E30ECED64DB8952C5D5E4BE.pdf",
+    "sha256": "2f9ead3fdae79a45a669ac732368b7baca55fcf9cd36c2a2d6f38f147c32c056",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "1.2MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999499708,
+    "error": -5.002920300256619e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LM358A-SR",
+    "code": "C415708",
+    "brand": "3PEAK(思瑞浦) 授权书",
+    "package": "SOIC-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "900kHz"
+    },
+    "url": "https://item.szlcsc.com/408422.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20190821/C415708_1645E5CFB7CB16CEDC7907A26AA817F2.pdf",
+    "sha256": "ca31921a7746b26477ebe90969955ac7a716081b16a5bf2c9adf449001ce6293",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "900kHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999500087,
+    "error": -4.9991344397426474e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LM358AXK",
+    "code": "C42459433",
+    "brand": "RUNIC(润石) 授权书",
+    "package": "SOP-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "1.4MHz"
+    },
+    "url": "https://item.szlcsc.com/44539917.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250206/91C05AF7772CDEE303712356944CFC34.pdf",
+    "sha256": "d8fb3aac200120409d0172fc9ad2b3bf7f5a5298d30e717b7ff7be019e7ffb23",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "1.4MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999499711,
+    "error": -5.0028869935658804e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MCP601-E/P",
+    "code": "C640395",
+    "brand": "MICROCHIP(美国微芯)",
+    "package": "PDIP-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "2.8MHz"
+    },
+    "url": "https://item.szlcsc.com/670192.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20140510/1457707063468.pdf",
+    "sha256": "528d672885bb170b44b864de3ef97d6eaa6a789c1efad111926cd8f0552cac1b",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "2.8MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999500061,
+    "error": -4.999389791038311e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "OPA4991IRUCR",
+    "code": "C2878946",
+    "brand": "TI(德州仪器)",
+    "package": "QFN-14(2x2)​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "4.5MHz"
+    },
+    "url": "https://item.szlcsc.com/3087559.html",
+    "pdf": "",
+    "sha256": "60e83529db79a2305004d3385941a39e57779f7e9501e658ec848161daa7b70f",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "4.5MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999500087,
+    "error": -4.9991344397426474e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TS922IDT",
+    "code": "C93687",
+    "brand": "ST(意法半导体)",
+    "package": "SO-8​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "4MHz"
+    },
+    "url": "https://item.szlcsc.com/94885.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20171116/C93687_15108227953171124499.pdf",
+    "sha256": "cbcb4ad53ac0ddebd2b7f7ad7573db76665da344eb084210b983b2821989792c",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "4MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999499961,
+    "error": -5.000388991760474e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "OPA2690I-14DR",
+    "code": "C2873211",
+    "brand": "TI(德州仪器)",
+    "package": "SOIC-14​",
+    "category": "运算放大器",
+    "attrs": {
+      "增益带宽积(GBW)": "300MHz"
+    },
+    "url": "https://item.szlcsc.com/3077888.html",
+    "pdf": "",
+    "sha256": "4c67e886dd6478eb128767cd7a93684594e32aaad1b0d780e5cce523c0c23b0b",
+    "library_hit": false,
+    "family": "运算放大器",
+    "template": "OP",
+    "evidence": {
+      "增益带宽积(GBW)": "300MHz"
+    },
+    "metric": "GBW 频率处开环增益 / V/V",
+    "expected": 1,
+    "scope": "单通道单极点小信号近似，假设 A0=100 dB；未建模压摆率、削顶与多极点",
+    "actual": 0.9999999999500087,
+    "error": -4.9991344397426474e-11,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LMV331M7X/NOPB",
+    "code": "C701938",
+    "brand": "TI(德州仪器)",
+    "package": "SC-70-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "7mV",
+      "输出类型": "开集"
+    },
+    "url": "https://item.szlcsc.com/737014.html",
+    "pdf": "",
+    "sha256": "258fe2563c002833c48451155040bfa31ebed2cc8fe9252ee2fca0a304b64126",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开集",
+      "输入失调电压(Vos)": "7mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.007,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.0070999999999883,
+    "error": 9.999999998844267e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LMV393IDR(LX)",
+    "code": "C48533484",
+    "brand": "LX(灵星芯微)",
+    "package": "SOP-8​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "双路",
+      "输入失调电压(Vos)": "1mV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/50790400.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250421/9E5F217E56985F29E3661EDE52706C96.pdf",
+    "sha256": "a48acd179d885207bd9fceb38c978388f7190333c87e7f8a2ff337ad789fba8f",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "1mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.001,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.001099999999989,
+    "error": 9.99999999891088e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LMV331TP",
+    "code": "C41431784",
+    "brand": "TECH PUBLIC(台舟) 授权书",
+    "package": "SOT-23-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "800uV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/43289909.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241023/BD821A83B416DE9E348B6456BC3E460F.pdf",
+    "sha256": "ba4e04556c1232f971dc032233e0097bf6dc50878a66637481903d4dc1a6b752",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "800uV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.0008,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.000899999999989,
+    "error": 9.99999999891088e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "MCP6566RT-E/OT",
+    "code": "C623507",
+    "brand": "MICROCHIP(美国微芯)",
+    "package": "SOT-23-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "3mV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/655465.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20221017/9F431479C91D79AEF7DC5C470CF70B49.pdf",
+    "sha256": "d6468cd734cad256bdda3e260927d035149e8b8b99f066b521e1b4933de739d9",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "3mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.003,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.0030999999999888,
+    "error": 9.999999998888676e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LMV331M5/TR",
+    "code": "C22446583",
+    "brand": "HGSEMI(华冠) 授权书",
+    "package": "SOT-23-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "500uV",
+      "输出类型": "推挽"
+    },
+    "url": "https://item.szlcsc.com/24099131.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240718/B2DF289FCF6CA19BB465B4B5835F7AE1.pdf",
+    "sha256": "4295c2240d06f96dd66de7636953e7635bca85cca95f25a81022e5b1229d983d",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "推挽",
+      "输入失调电压(Vos)": "500uV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.0005,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.000599999999989,
+    "error": 9.99999999891088e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LM393",
+    "code": "C18164407",
+    "brand": "GR(国睿) 授权书",
+    "package": "SOP-8​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "双路",
+      "输入失调电压(Vos)": "5mV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/19305520.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230915/F95601E594BD3388307FDB697287C62A.pdf",
+    "sha256": "b39365f82cac82b9d4305ee03e8d87955868e55465d8fecc382a7460ece29f5f",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "5mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.005,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.0050999999999886,
+    "error": 9.999999998866471e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "TLV3501AIDBVR(TOKMAS)",
+    "code": "C54582190",
+    "brand": "Tokmas(托克马斯) 授权书",
+    "package": "SOT-23-6L​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "1",
+      "输入失调电压(Vos)": "1mV",
+      "输出类型": "推挽"
+    },
+    "url": "https://item.szlcsc.com/57968582.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260407/05D086A8833EF74D455455F26D7E02FF.pdf",
+    "sha256": "fc5ab913919d8cee7150270f32ec05854cd2a20d83c65ed6e68fe4ae5a8c2eb1",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "推挽",
+      "输入失调电压(Vos)": "1mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.001,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.001099999999989,
+    "error": 9.99999999891088e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LM393XK",
+    "code": "C2931601",
+    "brand": "RUNIC(润石) 授权书",
+    "package": "SOIC-8​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "双路",
+      "输入失调电压(Vos)": "10mV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/3273022.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20211228/894951F1E0EF27C8DAA61E99FF4A02A9.pdf",
+    "sha256": "13b64944ad570bace2941687c884cc4883b790b9e9c73d6f7cd4b79d3cd6da9b",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "10mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.01,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.010099999999988,
+    "error": 9.999999998799858e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LMV331IDBVR",
+    "code": "C7419964",
+    "brand": "TECH PUBLIC(台舟) 授权书",
+    "package": "SOT23-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "500uV",
+      "输出类型": "开漏"
+    },
+    "url": "https://item.szlcsc.com/8395212.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260528/14567CD1FC9CFF25FE3C8A0607312143.pdf",
+    "sha256": "557caf648c004ca58448c24c84ae9e463d1f87daa01a042254f9f2d68172ad6f",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开漏",
+      "输入失调电压(Vos)": "500uV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.0005,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.000599999999989,
+    "error": 9.99999999891088e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LMV331M5/NOPB",
+    "code": "C131917",
+    "brand": "TI(德州仪器)",
+    "package": "SOT-23-5​",
+    "category": "比较器",
+    "attrs": {
+      "比较器数": "单路",
+      "输入失调电压(Vos)": "1.7mV",
+      "输出类型": "开集"
+    },
+    "url": "https://item.szlcsc.com/143213.html",
+    "pdf": "",
+    "sha256": "4bbc9b34686d841c7debe521e669d3b5eb7f49267552cafe9a286a14cbaa9207",
+    "library_hit": false,
+    "family": "比较器与基准",
+    "template": "COMP",
+    "evidence": {
+      "输出类型": "开集",
+      "输入失调电压(Vos)": "1.7mV"
+    },
+    "metric": "等效翻转输入电压 / V",
+    "expected": 1.0017,
+    "scope": "取正失调边界，理想化 5 V 测试电源与输出级，未表征传播延迟及迟滞",
+    "actual": 1.001799999999989,
+    "error": 9.999999998888676e-05,
+    "tolerance": 0.00012,
+    "passed": true,
+    "points": 2001
+  },
+  {
+    "mpn": "LXW-TS-6X6X75-SMD",
+    "code": "C53447024",
+    "brand": "LXWCONN(连兴旺电子)",
+    "package": "SMD-4P,6x6mm​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/56599283.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260123/380978DD1FF6569696E2B6E75EA4E599.pdf",
+    "sha256": "ca60b517b5e1ebcc3651216ebd8a7ed420b8c565a61a473b6d2acffa4e83c0fc",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "TS-C-092B-H043-260T",
+    "code": "C53431199",
+    "brand": "CAX(创都) 授权书",
+    "package": "插件​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/56569726.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260122/A83C6ED71F2BB0EC091B4D263E7DB4DD.pdf",
+    "sha256": "75546c1eda7aa59f5b7b5161e30c40d09553fbb6e8e5d6db3a7cef399892984e",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "3.14.100.006/0000",
+    "code": "C5366598",
+    "brand": "RAFI",
+    "package": "插件​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/6201660.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/RF15_PCB_Key_Switch_Ds.pdf",
+    "sha256": "61ecadf21ac4c2c7cc2efd8d30c530a6b315c2ab65a9c568d8303683866dfdd4",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "LXW-TS-6X6X65-SMD",
+    "code": "C53447022",
+    "brand": "LXWCONN(连兴旺电子)",
+    "package": "SMD-4P,6x6mm​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/56599281.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260123/380978DD1FF6569696E2B6E75EA4E599.pdf",
+    "sha256": "761eb457fc6a977ea6c6d7b72bd3dd988b0362b94b966e49fc58c688a63b859b",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "TS-1101CC4PLH-3x6x3.5-260",
+    "code": "C54123278",
+    "brand": "CAX(创都) 授权书",
+    "package": "插件​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/57348509.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260303/B99F42D2217D8CB507FDCCFEAD3C8D2D.pdf",
+    "sha256": "c6fc66f7ca7a3aa9921e1014078088931056c6b928262498d1cbfd70e24e473a",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "1.14.100.501/0000",
+    "code": "C5366599",
+    "brand": "RAFI",
+    "package": "插件​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/6201661.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230308/F16C9EEF6A408C6A9402E3E0B5B249A5.pdf",
+    "sha256": "53f58d84a559a536ce14314c0e076ff111cc06654f3b55a4c8c18a1ac6174a70",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "LXW-TS-6X6X5-SMD",
+    "code": "C53447020",
+    "brand": "LXWCONN(连兴旺电子)",
+    "package": "SMD-4P,6x6mm​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/56599279.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260123/380978DD1FF6569696E2B6E75EA4E599.pdf",
+    "sha256": "7620580814b3c3dd8bfbfa1634be9d387639fdf8d13e2f25a7af718bcc592518",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "TS1101DH-3x6x8.5-160",
+    "code": "C54123277",
+    "brand": "CAX(创都) 授权书",
+    "package": "插件,6.1x3.5mm​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/57348508.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260303/E40F3BAC852E0D1013C4EE05D596E3F0.pdf",
+    "sha256": "520be31fe19a0535a656b4b7ca8caf93e60e40e2f029244014dd6b696bb78817",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "3.14.001.006/0000",
+    "code": "C5366600",
+    "brand": "RAFI",
+    "package": "插件​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/6201662.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/3.14001.0060000-bb1d29160b74721067dd39cc48a301e5.pdf",
+    "sha256": "ed5715e15329b506f40a1b43ecce863d68c5b49006db404bfd04162f76ee13d3",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "LXW-4X3X2-SMD",
+    "code": "C53447012",
+    "brand": "LXWCONN(连兴旺电子)",
+    "package": "SMD​",
+    "category": "轻触开关",
+    "attrs": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "url": "https://item.szlcsc.com/56599271.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260123/054EC6534C7447CF0A3E98E24B2D54A6.pdf",
+    "sha256": "e4c6158f1c1ee6c7df5a2cc12ebf1d9fc756f7b56e1350b3f185b604b7bf0425",
+    "library_hit": false,
+    "family": "开关与机电元件",
+    "template": "SW",
+    "evidence": {
+      "电路结构": "单刀单掷-常开"
+    },
+    "metric": "断开与闭合输出差 / V",
+    "expected": 1,
+    "scope": "常开触点逻辑；0.01 Ω、1 TΩ 为假设；CTRL 表示操作，忽略回弹",
+    "actual": 0.9999899990999991,
+    "error": -1.0000900000917134e-05,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 11
+  },
+  {
+    "mpn": "LM39100S-3.3",
+    "code": "C126055",
+    "brand": "HTC",
+    "package": "SOT-223​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "3.3V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/137335.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20170814/C126056_1502678389625885928.pdf",
+    "sha256": "e416415756203d74367860a4637a03648ac698d18a66e1f43fe25790059b089d",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "3.3V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 3.3,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 3.3000000000000003,
+    "error": 4.440892098500626e-16,
+    "tolerance": 0.066,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MIC39100-5.0WS-TR",
+    "code": "C481372",
+    "brand": "MICROCHIP(美国微芯)",
+    "package": "SOT-223​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "5V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/488913.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20180416/C182504_B245725A55F752F6EC41E0F96D460FFB.pdf",
+    "sha256": "703f7d8d6d62ca0fb308525fce2891b3433073c57c030e4484320077bf04d208",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "5V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 5.0,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 5.0,
+    "error": 0.0,
+    "tolerance": 0.1,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LT3021ES8-1.2#PBF",
+    "code": "C117203",
+    "brand": "ADI(亚德诺)",
+    "package": "SO-8​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "1.2V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/118461.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20170712/C117203_1499832335879814387.pdf",
+    "sha256": "05fc6d90371c9d22315272155863d60ba11c5abc3e04c64aa74868abd010fa4e",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "1.2V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 1.2,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 1.2,
+    "error": 0.0,
+    "tolerance": 0.024,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LD39020ATPU32R",
+    "code": "C5268048",
+    "brand": "ST(意法半导体)",
+    "package": "DFN-4(1x1)​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "3.2V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/5994457.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191106/C443849_F01C8704E73771BDB4E20F1B6C9DBFFD.pdf",
+    "sha256": "e731f0cdf799ea38d9d6913ddb662c8f02138a95eb385965b588cc5fd9c48fd0",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "3.2V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 3.2,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 3.2,
+    "error": 0.0,
+    "tolerance": 0.064,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TP132C18D4",
+    "code": "C2923396",
+    "brand": "TECH PUBLIC(台舟) 授权书",
+    "package": "DFN-4(1x1)​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "1.8V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/3234854.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20211126/9830F61567904192AD82CD02A70EDC22.pdf",
+    "sha256": "922e8e3b5c36d9c41632832eccd0326034223134ebf09a8724f3315592bfb5c6",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "1.8V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 1.8,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 1.8,
+    "error": 0.0,
+    "tolerance": 0.036000000000000004,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RP152N001B-TR-FE",
+    "code": "C7059816",
+    "brand": "Nisshinbo",
+    "package": "SOT-23-6​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "2.8V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/8026416.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/rp152-ea.pdf",
+    "sha256": "018a4899f3ee4ccf62fbd72ecfc94f1df2e8b3acb3957ad3e65b2796925ee675",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "2.8V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 2.8,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 2.8000000000000003,
+    "error": 4.440892098500626e-16,
+    "tolerance": 0.055999999999999994,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MIC5219-2.5YM5-TR",
+    "code": "C481374",
+    "brand": "MICROCHIP(美国微芯)",
+    "package": "SOT-23-5​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "2.5V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/488915.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20220308/DA7E777F7B5E98A0CDCA690AA8ECE812.pdf",
+    "sha256": "fda91d3a35ec7a18c2431ecc6cf88708123d11392cd2369a21e6dab291d78b28",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "2.5V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 2.5,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 2.5,
+    "error": 0.0,
+    "tolerance": 0.05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RS3215-3.3XTDC8-G",
+    "code": "C42459574",
+    "brand": "RUNIC(润石) 授权书",
+    "package": "DFN-8-EP(3x3)​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "3.3V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/44540008.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250206/A767F32760BFDD20A9058B3F8CBA542D.pdf",
+    "sha256": "37e1cfeb154cfd6f5a47f5cbb3ce3e90622eec9b6968a9611d1bc7a8ee8f3544",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "3.3V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 3.3,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 3.3000000000000003,
+    "error": 4.440892098500626e-16,
+    "tolerance": 0.066,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LM39100S-5.0",
+    "code": "C126056",
+    "brand": "HTC",
+    "package": "SOT-223​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "5V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/137336.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20170814/C126056_1502678389625885928.pdf",
+    "sha256": "bc6c33f4cac40d23a678fd518e7e137096db81c604414993aa6b2aa17ae80483",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "5V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 5.0,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 5.0,
+    "error": 0.0,
+    "tolerance": 0.1,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RS3217-1.2XF5",
+    "code": "C42459576",
+    "brand": "RUNIC(润石) 授权书",
+    "package": "SOT-23-5​",
+    "category": "线性稳压器(LDO)",
+    "attrs": {
+      "输出极性": "正极",
+      "输出电压": "1.2V",
+      "输出类型": "固定"
+    },
+    "url": "https://item.szlcsc.com/44540010.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250206/FA3293D7D2F680F47259C48C2ADA25AA.pdf",
+    "sha256": "4b965f31d526a97800d6af2b1dea41589f5bc4cb25d68f5a1c3f0124e3cedae2",
+    "library_hit": false,
+    "family": "电源管理",
+    "template": "LDO",
+    "evidence": {
+      "输出类型": "固定",
+      "输出极性": "正极",
+      "输出电压": "1.2V"
+    },
+    "metric": "轻载且有输入余量时输出电压 / V",
+    "expected": 1.2,
+    "scope": "标称稳压点；未预测压差、动态稳压、使能和环路稳定性",
+    "actual": 1.2,
+    "error": 0.0,
+    "tolerance": 0.024,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "CJO05-327681820B30",
+    "code": "C712743",
+    "brand": "CJ(江苏长电/长晶) 授权书",
+    "package": "SMD3225-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "32.768kHz"
+    },
+    "url": "https://item.szlcsc.com/752734.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210422/C712743_A386943C58CE4ADEECCF555B822DD090.pdf",
+    "sha256": "57a698a600c009c8aa6acc61ca56bd7bea42df0f2b4530d90418917b2d6af105",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "32.768kHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 32768.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 32768.0,
+    "error": 0.0,
+    "tolerance": 655.36,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "ECS-2520MVLC-073-BN-TR",
+    "code": "C2599590",
+    "brand": "ECS",
+    "package": "SMD2520-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "7.3728MHz"
+    },
+    "url": "https://item.szlcsc.com/2691480.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210612/F441B482FCE263224AA75460091C5940.pdf",
+    "sha256": "d98a4c4308b2d6943175b5c38d96361ff73bb1f7b0c2e5ce10d428c2d9ae8e94",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "7.3728MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 7372800.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 7372799.99999976,
+    "error": -2.4028122425079346e-07,
+    "tolerance": 147456.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "Y322524MNCCZ",
+    "code": "C49207797",
+    "brand": "JLYE(晶力源)",
+    "package": "SMD3225-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "24MHz"
+    },
+    "url": "https://item.szlcsc.com/51613313.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250815/C5274171F4AE7FBDFB30F945671E13F0.pdf",
+    "sha256": "3356698837eea886800908944b164a6b242b1d9707f1588582f1468af6dbe3ea",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "24MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 24000000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 23999999.999999825,
+    "error": -1.7508864402770996e-07,
+    "tolerance": 480000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "O5340000153350",
+    "code": "C437119",
+    "brand": "JGHC(晶光华) 授权书",
+    "package": "SMD5032-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "40MHz"
+    },
+    "url": "https://item.szlcsc.com/434967.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191012/C437120_88BB302BA34F580AD209B02934C3F163.pdf",
+    "sha256": "503c55499985d7d20a2254ac21b6f4c935504b395a5f8faba9efdf596bbc1d32",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "40MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 40000000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 39999999.99999999,
+    "error": -7.450580596923828e-09,
+    "tolerance": 800000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "AC13570001",
+    "code": "C2452547",
+    "brand": "TXC(晶技)",
+    "package": "SMD5032-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "13.5MHz"
+    },
+    "url": "https://item.szlcsc.com/2544402.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210415/A9807B5807001DF03FDF3869A909140F.pdf",
+    "sha256": "b277d1a4c6f4d7ce057be912ff15377f6c0efff694f3e087034df71487d2a07b",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "13.5MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 13500000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 13500000.000000015,
+    "error": 1.4901161193847656e-08,
+    "tolerance": 270000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "ECS-2520MVLC-020.48-BN-TR",
+    "code": "C2599580",
+    "brand": "ECS",
+    "package": "SMD2520-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "2.048MHz"
+    },
+    "url": "https://item.szlcsc.com/2691470.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210612/F441B482FCE263224AA75460091C5940.pdf",
+    "sha256": "5069a0f2ced8166fcdb381a3e1f97b2efac3c82c6325b9c667f46f39915b1ffb",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "2.048MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 2048000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 2048000.0,
+    "error": 0.0,
+    "tolerance": 40960.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "CJO05-035795020B30",
+    "code": "C712732",
+    "brand": "CJ(江苏长电/长晶) 授权书",
+    "package": "SMD3225-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "3.579545MHz"
+    },
+    "url": "https://item.szlcsc.com/752723.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210422/C712732_86DD66F82738828482D38D97DAF837B1.pdf",
+    "sha256": "37809610acef52771f36e6bdd97a6919b1f14f1828a95cc2415f51d505d06af4",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "3.579545MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 3579545.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 3579545.0000000587,
+    "error": 5.8673322200775146e-08,
+    "tolerance": 71590.90000000001,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "O7510000153350",
+    "code": "C437100",
+    "brand": "JGHC(晶光华) 授权书",
+    "package": "SMD7050-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "10MHz"
+    },
+    "url": "https://item.szlcsc.com/434948.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20191012/C437110_2C7BF62E8CDBBD1CC941A31A81E7514C.pdf",
+    "sha256": "472efd4f05192ed1fa9d60d9fe9affccc6018dc638725d9fc2ab9535319c9160",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "10MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 10000000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 10000000.0,
+    "error": 0.0,
+    "tolerance": 200000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "ECS-3225SMV-500-FN-TR",
+    "code": "C2451880",
+    "brand": "ECS",
+    "package": "SMD3225-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "50MHz"
+    },
+    "url": "https://item.szlcsc.com/2543734.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210416/84EEC347768FFE03C6B869A1ACFE037E.pdf",
+    "sha256": "aa3b04c02ce9bbd01a841bd7d8dfb54541f467a945aeec2026101a0efcdecdd7",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "50MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 50000000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 49999999.999999985,
+    "error": -1.4901161193847656e-08,
+    "tolerance": 1000000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "ECS-2520MVLC-120-CN-TR",
+    "code": "C17361989",
+    "brand": "ECS",
+    "package": "SMD2520-4P​",
+    "category": "有源晶振",
+    "attrs": {
+      "频率": "12MHz"
+    },
+    "url": "https://item.szlcsc.com/18491159.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/231023/C17200075-5e63db9cc57936a6d0581b36d2c97658.pdf",
+    "sha256": "6b78c09bb90c635b775f23e3428f45f436ca77ab2a560f47604ccd477c533843",
+    "library_hit": false,
+    "family": "定时与振荡",
+    "template": "OSC",
+    "evidence": {
+      "频率": "12MHz"
+    },
+    "metric": "振荡频率 / Hz",
+    "expected": 12000000.0,
+    "scope": "归一化 0/1 V 时钟，假设占空比 50%；未模拟起振、相噪",
+    "actual": 12000000.000000052,
+    "error": 5.21540641784668e-08,
+    "tolerance": 240000.0,
+    "passed": true,
+    "points": 555
+  },
+  {
+    "mpn": "CJ74LVC1G04DJN",
+    "code": "C52145582",
+    "brand": "CJ(江苏长电/长晶) 授权书",
+    "package": "DFN-4L(0.8x0.8)​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "标准CMOS",
+      "系列": "74LVC"
+    },
+    "url": "https://item.szlcsc.com/54945737.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20251031/A69703AD92E9508DA018B1A31E2ABC58.pdf",
+    "sha256": "fff69313700e5995747391e187a360057fa60e9f8be4df89cb5b5932caf9ec55",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74AHC1G04GV,125",
+    "code": "C12484",
+    "brand": "Nexperia(安世)",
+    "package": "TSOP-5​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "标准CMOS",
+      "系列": "74AHC"
+    },
+    "url": "https://item.szlcsc.com/13118.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240724/B870416EB50C311ADDAE3F3A98664C15.pdf",
+    "sha256": "df208c9333cfccb75ad4ac054609bc6e8befae4cb6b870c1326064ea7699e3c7",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74AHC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74HC04DRG",
+    "code": "C5145447",
+    "brand": "HGC(深圳汉芯) 授权书",
+    "package": "SOP-14​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "标准CMOS",
+      "系列": "74HC"
+    },
+    "url": "https://item.szlcsc.com/5767814.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20221024/D0E86195F3CB48D62A3412080E404B47.pdf",
+    "sha256": "5b6f278f194df329e3c47ff51bcf91272a3242ee30287e9dae4ec6c8459536b6",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74HC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "SN74AUC2GU04DBVR",
+    "code": "C2873113",
+    "brand": "TI(德州仪器)",
+    "package": "SOT-23-6​",
+    "category": "反相器",
+    "attrs": {
+      "系列": "74AUC"
+    },
+    "url": "https://item.szlcsc.com/3077790.html",
+    "pdf": "",
+    "sha256": "66240f63f424cc590fd3dfabe54d75edabe9562e81d3f94d24c1c369b0bb136e",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74AUC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "SN74LVCU04ADGVR",
+    "code": "C2860368",
+    "brand": "TI(德州仪器)",
+    "package": "TFSOP-14-175mil​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "-",
+      "系列": "74LVCU"
+    },
+    "url": "https://item.szlcsc.com/3065045.html",
+    "pdf": "",
+    "sha256": "ba222605716791b893d808f8efa7a58ef5fd63fad573e7143b7776ffd98ba13d",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVCU"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74LVC1G04GW,125-JSM",
+    "code": "C53436304",
+    "brand": "JSMSEMI(杰盛微) 授权书",
+    "package": "SOT-353​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "-",
+      "系列": "74LVC"
+    },
+    "url": "https://item.szlcsc.com/56583187.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260122/A34A67767BC08BC5E6555E07F45BD4A8.pdf",
+    "sha256": "4c18b11dd177f0841e995a242b3525867f0b6cff72a6f4fb7fc35023a949fc03",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74HC1G04GV,125",
+    "code": "C12496",
+    "brand": "Nexperia(安世)",
+    "package": "TSOP-5​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "标准CMOS",
+      "系列": "74HC"
+    },
+    "url": "https://item.szlcsc.com/13130.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240724/B97C06C5D72F325C62A95928C593EB94.pdf",
+    "sha256": "3cf046738647bcd6996b78b4ee3db3abb6201b5acf5c09d93ac9d94f3df795bc",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74HC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74LVC1G04GW",
+    "code": "C52140432",
+    "brand": "MDD(辰达半导体) 授权书",
+    "package": "SOT-353​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "施密特触发器",
+      "系列": "74LVC"
+    },
+    "url": "https://item.szlcsc.com/54938161.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20251016/0DC8A67D8962BCD18F6D991CEDE240F0.pdf",
+    "sha256": "6fa0d033d41a911da86489f498d59c222c6fdc45a708169821a690837ff352cd",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "SN74LVC1G04DBVR",
+    "code": "C5250996",
+    "brand": "TWGMC(迪嘉) 授权书",
+    "package": "SOT-23-5​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "标准CMOS",
+      "系列": "74LVC"
+    },
+    "url": "https://item.szlcsc.com/5967332.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20221109/A53AE5B52C7123A63FEF8E75432FD3C0.pdf",
+    "sha256": "33c5b9110f11700c75dd77c23965b9c8a890f1975bbe1463d4dde878ab47b2aa",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "74LVC1G04SE-7",
+    "code": "C264081",
+    "brand": "DIODES(美台)",
+    "package": "SOT-353​",
+    "category": "反相器",
+    "attrs": {
+      "输入类型": "TTL兼容CMOS",
+      "系列": "74LVC"
+    },
+    "url": "https://item.szlcsc.com/255290.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241225/0CE731AA116C9F6A3F74BF4CEDFEB55E.pdf",
+    "sha256": "0e93b4b4eeffd3c294a43d3237a3c2897c69e2e2b68d841c6fc73a8f813cf2dc",
+    "library_hit": false,
+    "family": "数字逻辑",
+    "template": "LOGIC",
+    "evidence": {
+      "系列": "74LVC"
+    },
+    "metric": "归一化反相器真值表输出差 / V",
+    "expected": 1,
+    "scope": "单门归一化逻辑功能；实际电平、延时、三态和驱动能力待表征",
+    "actual": 1.0,
+    "error": 0.0,
+    "tolerance": 0.02,
+    "passed": true,
+    "points": 21
+  },
+  {
+    "mpn": "NTCG104BF473FT1X",
+    "code": "C2991842",
+    "brand": "TDK",
+    "package": "0402​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "47kΩ",
+      "B值(25℃/50℃)": "4050K"
+    },
+    "url": "https://item.szlcsc.com/3454409.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20190412/C387869_7488A33476C163DAFB157DE1B3701229.pdf",
+    "sha256": "b02dbb01be1e99c003ae47287887f3b9397fb1cf9161a611103fd3d49f1fd5f4",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "47kΩ",
+      "B值(25℃/50℃)": "4050K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.016432490597946624,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.01643249059794665,
+    "error": 2.7755575615628914e-17,
+    "tolerance": 0.00032864981195893247,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTC 3D-9",
+    "code": "C42383220",
+    "brand": "DGCX(成希) 授权书",
+    "package": "插件,P=7.5mm​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "2600K"
+    },
+    "url": "https://item.szlcsc.com/44301555.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241114/7F511DD258266BBCF94F95E300CE6540.pdf",
+    "sha256": "167383cf0f97a64f59a09f8e3f894ba135ab415e06160b65e0ae4cde2d1e5648",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "2600K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 1.5280138013083996e-06,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 1.5280138013084013e-06,
+    "error": 1.6940658945086007e-21,
+    "tolerance": 3.056027602616799e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NCU18WF104J60RB",
+    "code": "C3195218",
+    "brand": "muRata(村田)",
+    "package": "0603​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "100kΩ",
+      "B值(25℃/50℃)": "4250K"
+    },
+    "url": "https://item.szlcsc.com/3756978.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230811/CBB56F4AF5A35B85F79752771A1C6459.pdf",
+    "sha256": "11be28826c49c7325858a5725067203a441c7e49efd8a99992952fbc7b63cedb",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "100kΩ",
+      "B值(25℃/50℃)": "4250K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.033194607378523186,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.033194607378523255,
+    "error": 6.938893903907228e-17,
+    "tolerance": 0.0006638921475704637,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "B57471V2104J062",
+    "code": "C3195217",
+    "brand": "TDK",
+    "package": "0805​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "100kΩ",
+      "B值(25℃/50℃)": "4386K"
+    },
+    "url": "https://item.szlcsc.com/3756977.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20231106/80145D0CF25B0BADC1020F8BCB50DB5E.pdf",
+    "sha256": "be417e384da8405600957ddfc311bb210595af928975e02505c39ea3a2b67137",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "100kΩ",
+      "B值(25℃/50℃)": "4386K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.03204362918792652,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.032043629187926595,
+    "error": 7.632783294297951e-17,
+    "tolerance": 0.0006408725837585304,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTC 2.5D-11",
+    "code": "C42383215",
+    "brand": "DGCX(成希) 授权书",
+    "package": "插件,P=7.5mm​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "2.5Ω",
+      "B值(25℃/50℃)": "2700K"
+    },
+    "url": "https://item.szlcsc.com/44301550.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260309/07245E327A6B0D05A7AE0AC3BFEAC923.pdf",
+    "sha256": "db13aa445e2127a0f73cb24474fdaabcc4c9e1dfe3432b1f0412e27f4d400ec0",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "2.5Ω",
+      "B值(25℃/50℃)": "2700K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 1.2407292811918177e-06,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 1.240729281191819e-06,
+    "error": 1.2705494208814505e-21,
+    "tolerance": 2.4814585623836355e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTCGS163JF103FT7",
+    "code": "C22452541",
+    "brand": "TDK",
+    "package": "0603​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "10kΩ",
+      "B值(25℃/50℃)": "3380K"
+    },
+    "url": "https://item.szlcsc.com/24121056.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241025/72200753EB0E09C8C0DB7848952D9D8A.pdf",
+    "sha256": "2785655915de49368ca5b4b219df7a428154cfda909835f68ab587b097064e10",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "10kΩ",
+      "B值(25℃/50℃)": "3380K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.004160138876920096,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.004160138876920103,
+    "error": 6.938893903907228e-18,
+    "tolerance": 8.320277753840193e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTC 3D-15",
+    "code": "C42383218",
+    "brand": "DGCX(成希) 授权书",
+    "package": "插件,P=7.5mm​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "2700K"
+    },
+    "url": "https://item.szlcsc.com/44301553.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241114/184B35A4E3E2C869D9C0CA1BFD33C84A.pdf",
+    "sha256": "28a85daa6323ee7a0df51aa5ecd9e09213bc79e7bf148e2dfb22f1d36bb58af3",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "2700K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 1.488875137430181e-06,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 1.4888751374301824e-06,
+    "error": 1.2705494208814505e-21,
+    "tolerance": 2.9777502748603623e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTCG164BH682JT1",
+    "code": "C17468113",
+    "brand": "TDK",
+    "package": "0603​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "6.8kΩ",
+      "B值(25℃/50℃)": "4067K"
+    },
+    "url": "https://item.szlcsc.com/18597306.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241111/F1164E15BC3759C64AE79DDADCCC43FB.pdf",
+    "sha256": "cc5f5a7b421691ce4630dd4d8e3410511371ae0c8aad6af0040165bb2f42cd66",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "6.8kΩ",
+      "B值(25℃/50℃)": "4067K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.0023670025041146307,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.0023670025041146363,
+    "error": 5.637851296924623e-18,
+    "tolerance": 4.734005008229261e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTC 3D-20",
+    "code": "C42383219",
+    "brand": "DGCX(成希) 授权书",
+    "package": "插件,P=10mm​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "3000K"
+    },
+    "url": "https://item.szlcsc.com/44301554.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241114/E5151FF1020917DC282B234D95BFF995.pdf",
+    "sha256": "0a235961fdeb0b13778bac444b5614da9200ebd91375e208156f4210111f3543",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "3Ω",
+      "B值(25℃/50℃)": "3000K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 1.3773720955991306e-06,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 1.3773720955991325e-06,
+    "error": 1.9058241313221758e-21,
+    "tolerance": 2.7547441911982613e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "NTCG064BH103HTB",
+    "code": "C531299",
+    "brand": "TDK",
+    "package": "0201​",
+    "category": "NTC热敏电阻",
+    "attrs": {
+      "阻值": "10kΩ",
+      "B值(25℃/50℃)": "4067K"
+    },
+    "url": "https://item.szlcsc.com/551460.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20190412/C387869_7488A33476C163DAFB157DE1B3701229.pdf",
+    "sha256": "8aec01f23984684b8918cb64e015194ce3fae4ee838276e76519334a424d5676",
+    "library_hit": false,
+    "family": "传感与光电",
+    "template": "NTC",
+    "evidence": {
+      "阻值": "10kΩ",
+      "B值(25℃/50℃)": "4067K"
+    },
+    "metric": "50 ℃、1 μA 端电压 / V",
+    "expected": 0.0034808860354626926,
+    "scope": "列示阻值按 R25 处理，B 公式拟合温区；忽略自热和响应时间",
+    "actual": 0.0034808860354626995,
+    "error": 6.938893903907228e-18,
+    "tolerance": 6.961772070925385e-05,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "ADC120IPT",
+    "code": "C2669871",
+    "brand": "ST(意法半导体)",
+    "package": "TSSOP-16​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "12"
+    },
+    "url": "https://item.szlcsc.com/2761785.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210704/135844F96ABC9D601A8B80D9DB3027FB.pdf",
+    "sha256": "9947681a538a986b202636cecacceb8249c90a7c33f5dce1498aefe67912c047",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "12"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 1531,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 1531.0,
+    "error": 0.0,
+    "tolerance": 30.62,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LTC2378CDE-18#PBF",
+    "code": "C680474",
+    "brand": "ADI(亚德诺)",
+    "package": "DFN-16-EP(3x4)​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "18"
+    },
+    "url": "https://item.szlcsc.com/711382.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200716/C680481_C662B23858508AAA1549AA8C6D517DBD.pdf",
+    "sha256": "c553d54ff7698d5690276201f7d4a5e718d2243d327662eb376dc129b41df334",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "18"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 98041,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 98041.0,
+    "error": 0.0,
+    "tolerance": 1960.82,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XC081S051",
+    "code": "C23377938",
+    "brand": "SiChange(芯昌科技)",
+    "package": "SOT-23-6​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "8"
+    },
+    "url": "https://item.szlcsc.com/25106197.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241202/B13663F49252880B0BE5886BC84C7385.pdf",
+    "sha256": "39271b5f0b45824225c69baf1adf043830f5cc3fee81e8f37145fa58cded08ad",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "8"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 95,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 95.0,
+    "error": 0.0,
+    "tolerance": 1.9000000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "ADC104S051CIMM/NOPB",
+    "code": "C2669875",
+    "brand": "TI(德州仪器)",
+    "package": "VSSOP-10​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "10"
+    },
+    "url": "https://item.szlcsc.com/2761789.html",
+    "pdf": "",
+    "sha256": "a4dbd9df9b17b70c4f5a689d576854c02059bbc2b04ceb8c112bb4da0cba49d7",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "10"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 382,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 382.0,
+    "error": 0.0,
+    "tolerance": 7.640000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AD4681BCPZ-RL7",
+    "code": "C5548273",
+    "brand": "ADI(亚德诺)",
+    "package": "LFCSP-16(3x3)​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "16"
+    },
+    "url": "https://item.szlcsc.com/6464478.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230919/BC8E6754C8499F03E432E4AF5F99E02B.pdf",
+    "sha256": "193896cb281c57659d439603476c2e3e68cb85abb6dc278caadef128296d2f69",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "16"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 24510,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 24510.0,
+    "error": 0.0,
+    "tolerance": 490.2,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AD7381-4BCPZ",
+    "code": "C7453403",
+    "brand": "ADI(亚德诺)",
+    "package": "LFCSP-24(4x4)​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "14"
+    },
+    "url": "https://item.szlcsc.com/8478761.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20231009/779C8A60FAC0B8DBF86F0AEE6276423A.pdf",
+    "sha256": "6d5131e85ed926b00e0f82f853ab6607922c732104d7c024fca4c6e1b9019db6",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "14"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 6127,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 6127.0,
+    "error": 0.0,
+    "tolerance": 122.54,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XC11661",
+    "code": "C23377961",
+    "brand": "SiChange(芯昌科技)",
+    "package": "SOT-23-6​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "8"
+    },
+    "url": "https://item.szlcsc.com/25106220.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241202/D8CBBA53C7B83519D8F9CFBCA61688B5.pdf",
+    "sha256": "17625974975fef6976517c93889b3d2767b91757ca2bb266a39471f4ee4de1d3",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "8"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 95,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 95.0,
+    "error": 0.0,
+    "tolerance": 1.9000000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "ADC122S051QIMMX/NOPB",
+    "code": "C2669873",
+    "brand": "TI(德州仪器)",
+    "package": "VSSOP-8​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "12"
+    },
+    "url": "https://item.szlcsc.com/2761787.html",
+    "pdf": "",
+    "sha256": "4049de5ebbe8a81bbb7d29800cb507b4abcc4554f919946cdd2826d31419f0e9",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "12"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 1531,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 1531.0,
+    "error": 0.0,
+    "tolerance": 30.62,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XC101S051",
+    "code": "C23377937",
+    "brand": "SiChange(芯昌科技)",
+    "package": "SOT-23-6​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "10"
+    },
+    "url": "https://item.szlcsc.com/25106196.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241202/EC41C6F516950FD512FFA2C12B7BC4ED.pdf",
+    "sha256": "62615cc65f8b360ebf5ff50a67f0328fa371670a20106f0cf32d2c3db3dc878f",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "10"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 382,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 382.0,
+    "error": 0.0,
+    "tolerance": 7.640000000000001,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AD7661ASTZRL",
+    "code": "C651354",
+    "brand": "ADI(亚德诺)",
+    "package": "LQFP-48(7x7)​",
+    "category": "模数转换芯片ADC",
+    "attrs": {
+      "分辨率(位)": "16"
+    },
+    "url": "https://item.szlcsc.com/680905.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200709/C651351_26EDF788ADF567C11088BC38903128FB.pdf",
+    "sha256": "c3a700a883a6391e0f728536872377e5e840988cbff645511c8c0d3ab024b32a",
+    "library_hit": false,
+    "family": "接口与转换",
+    "template": "ADC",
+    "evidence": {
+      "分辨率(位)": "16"
+    },
+    "metric": "0.374 满量程的理想量化码",
+    "expected": 24510,
+    "scope": "单通道归一化单极性量化，CODE_V 每伏表示一个码；未建模差分前端、采样时钟、INL 或 SPI",
+    "actual": 24510.0,
+    "error": 0.0,
+    "tolerance": 490.2,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "LSMD300/30",
+    "code": "C42411725",
+    "brand": "KUU 授权书",
+    "package": "2920​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "10mΩ"
+    },
+    "url": "https://item.szlcsc.com/44397128.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241211/A4DFEE41B3C688BAB7B90600C7AC2150.pdf",
+    "sha256": "763d2f6605c735c3f1738b217c7a801a49e45508d4ba0db01be19a2133457f74",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "10mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 1e-08,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 1e-08,
+    "error": 0.0,
+    "tolerance": 2e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "JK-D175",
+    "code": "C2988314",
+    "brand": "JK(金科) 授权书",
+    "package": "",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "29mΩ"
+    },
+    "url": "https://item.szlcsc.com/3445159.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20220407/8E49620F777B8B0F7852E9586203A697.pdf",
+    "sha256": "98babdc1e004ce22b4fdaf6e79aaca5d8e2daba88024fdc82d279009320bafc9",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "29mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 2.9e-08,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 2.9000000000000005e-08,
+    "error": 3.308722450212111e-24,
+    "tolerance": 5.800000000000001e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "R1206-010",
+    "code": "C3761209",
+    "brand": "OptiFuse",
+    "package": "1206​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "1.6Ω"
+    },
+    "url": "https://item.szlcsc.com/4328740.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/266C8E564B146D22B48D323FD5E20022.pdf",
+    "sha256": "2bebb6379dd999e924d649c0d7ed4cf5af15d9c0690451b2716acb8daf502f32",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "1.6Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 1.6e-06,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 1.6e-06,
+    "error": 0.0,
+    "tolerance": 3.2e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "0ZRM0100FF2B",
+    "code": "C3760955",
+    "brand": "belfuse",
+    "package": "插件​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "180mΩ"
+    },
+    "url": "https://item.szlcsc.com/4328486.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/FFAD80D5162744EA93E16F1A5A187C22.pdf",
+    "sha256": "1d7b5c3d40040dae68a5677a73bda1af89d0a8b46e459adaf010eb4a1871a566",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "180mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 1.8e-07,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 1.8e-07,
+    "error": 0.0,
+    "tolerance": 3.6e-09,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "MPTS1812L020",
+    "code": "C3761526",
+    "brand": "Meritek",
+    "package": "1812​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "800mΩ"
+    },
+    "url": "https://item.szlcsc.com/4329057.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/3D68CFFB823AD9427FE75827351BCE3F.pdf",
+    "sha256": "6ccfa6cd45011e46e2d9dea1e62b35df25782453f920af9da2cd109711b7b37e",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "800mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-07,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 8e-07,
+    "error": 0.0,
+    "tolerance": 1.6e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "SL0805260",
+    "code": "C70159",
+    "brand": "台湾陆海 授权书",
+    "package": "0805​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "3mΩ"
+    },
+    "url": "https://item.szlcsc.com/71254.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260710/F86E8E8BF2D165ADE25A9088840B2D39.pdf",
+    "sha256": "76e2a566e065138f11c597fb69e10712835d27e61b55fc21eb8c756a3ef1b7e9",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "3mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 3e-09,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 3e-09,
+    "error": 0.0,
+    "tolerance": 1e-10,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PFRA.050.2",
+    "code": "C2154082",
+    "brand": "SCHURTER(硕特)",
+    "package": "插件​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "410mΩ"
+    },
+    "url": "https://item.szlcsc.com/2246130.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/9A4C40DFE442D1E6D84DC663E18DC82E.pdf",
+    "sha256": "67049d827983339996c92597c4604810ceb691f0c1ff257cea6110100b882d4a",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "410mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4.1e-07,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 4.1e-07,
+    "error": 0.0,
+    "tolerance": 8.2e-09,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "TLC-FSMD020",
+    "code": "C261935",
+    "brand": "TLC(竞沃) 授权书",
+    "package": "0603​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "550mΩ"
+    },
+    "url": "https://item.szlcsc.com/253410.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20180802/C261937_562DA76668C6F085E5FE22BFB6BD6385.pdf",
+    "sha256": "13dc7ad8a697ce9b7e2bc22fa0faa80b4716149faf2c283d58b062f754dd2cfc",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "550mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 5.5e-07,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 5.5e-07,
+    "error": 0.0,
+    "tolerance": 1.1000000000000001e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "KPSMD020",
+    "code": "C42441111",
+    "brand": "KUU 授权书",
+    "package": "0805​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "650mΩ"
+    },
+    "url": "https://item.szlcsc.com/44488447.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250109/8A66EE579F1705E2A9C75D92F6433204.pdf",
+    "sha256": "6b465c80f0bc89965ef0dc6e821befb3de45582e0495694146a46e20f6b87bf9",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "650mΩ"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 6.5e-07,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 6.5e-07,
+    "error": 0.0,
+    "tolerance": 1.3e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "RS120-010",
+    "code": "C3761420",
+    "brand": "OptiFuse",
+    "package": "插件​",
+    "category": "自恢复保险丝",
+    "attrs": {
+      "初始态阻值(Rmin)": "3Ω"
+    },
+    "url": "https://item.szlcsc.com/4328951.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240116/844CA5C140A3DE5D6E8F0D38CC164A7B.pdf",
+    "sha256": "84325ec7f67844204e2087aaa25f13b5b3ee1e8a8ddc7935299d68569a92fbdf",
+    "library_hit": false,
+    "family": "保护器件",
+    "template": "PTC",
+    "evidence": {
+      "初始态阻值(Rmin)": "3Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 3e-06,
+    "scope": "冷态最小电阻边界；热跳闸过程待测",
+    "actual": 3e-06,
+    "error": 0.0,
+    "tolerance": 6.000000000000001e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "FS3511NB0808-H5.2-R01",
+    "code": "C7422295",
+    "brand": "FUET(福声科技)",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "8Ω"
+    },
+    "url": "https://item.szlcsc.com/8404743.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250915/AA6D0E6382E52BAA7F9EABD786128B5B.pdf",
+    "sha256": "176edc69d2be8892f4cf0795ec4ace14afe928175e7f609285424b3a33f19d1e",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "8Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 8e-06,
+    "error": 0.0,
+    "tolerance": 1.6e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "20MM-4Ω3W",
+    "code": "C50387236",
+    "brand": "XHXDZ(兴华鑫)",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "4Ω"
+    },
+    "url": "https://item.szlcsc.com/53008619.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250826/13AE382A7DB1EA3BBA2EA2611CE3B192.pdf",
+    "sha256": "c5e7d8f130acc3bb848ec53027266d5bd9dd0634e29730575ddd1abd4b9b879f",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "4Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 4e-06,
+    "error": 0.0,
+    "tolerance": 8e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "AS02808MR-R",
+    "code": "C3312049",
+    "brand": "PUIAUDIO",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "8Ω"
+    },
+    "url": "https://item.szlcsc.com/3876641.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241028/55917AA35850ED36F913A0240D8CDF63.pdf",
+    "sha256": "3b6cf18074d0fb6e0f186122e10f11884472c417ea9363e0f5d0799184fcfdfd",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "8Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 8e-06,
+    "error": 0.0,
+    "tolerance": 1.6e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "GSPK4020057TN-4R3W",
+    "code": "C3012621",
+    "brand": "INGHAi(赢海) 授权书",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "4Ω"
+    },
+    "url": "https://item.szlcsc.com/3517613.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20200723/C530573_B036104F947DDFEB38A37327AA7EA08C.pdf",
+    "sha256": "aad9fa9cddf985e1ed01e2b102659dc92174e1d6a6baea9156cb4977d06feb73",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "4Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 4e-06,
+    "error": 0.0,
+    "tolerance": 8e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "DL 13/2 ES - 8 OHM",
+    "code": "C3311721",
+    "brand": "Visaton",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "8Ω"
+    },
+    "url": "https://item.szlcsc.com/3876313.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240403/B3681CF7F0945065C8097B4534F4B5C1.pdf",
+    "sha256": "ce99dbd895e206718241efe335ea211bab526adbdf62f287f573922599c69472",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "8Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 8e-06,
+    "error": 0.0,
+    "tolerance": 1.6e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "4230BOX-4Ω3W-2P1.25",
+    "code": "C49247023",
+    "brand": "XHXDZ(兴华鑫)",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "4Ω"
+    },
+    "url": "https://item.szlcsc.com/51674992.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250627/BB93862B9F162E8762042E953AFC8622.pdf",
+    "sha256": "9a9ef6974a8c3db9e76bdbad05186dfc94e6dad0763aff08003def38b4020210",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "4Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 4e-06,
+    "error": 0.0,
+    "tolerance": 8e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "FS2415NB0808-H5.3-R01",
+    "code": "C5156412",
+    "brand": "FUET(福声科技)",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "8Ω"
+    },
+    "url": "https://item.szlcsc.com/5789203.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20220914/80A636C94C9909DAD9CE9CF7391F3888.pdf",
+    "sha256": "6cbacd5c3b176f8db958ba02cbb2a78e35d64e9b4c9852758c2740003e699dd1",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "8Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 8e-06,
+    "error": 0.0,
+    "tolerance": 1.6e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "ASX03304-SM-R",
+    "code": "C3310946",
+    "brand": "PUIAUDIO",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "4Ω"
+    },
+    "url": "https://item.szlcsc.com/3875538.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240403/FBBE8EC098CFDDF038B6ACA87908CF68.pdf",
+    "sha256": "a09bdb8d52cc0af8468098b49e989340f5759f079730a075aa37deea5fedaf5a",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "4Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 4e-06,
+    "error": 0.0,
+    "tolerance": 8e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "DX 13 - 4 OHM",
+    "code": "C3311265",
+    "brand": "Visaton",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "4Ω"
+    },
+    "url": "https://item.szlcsc.com/3875857.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240320/C825248E6CAA0D542138F9BE2624A82E.pdf",
+    "sha256": "d5a0b5c8f6a62044810484ed20d9e5593a524d039cd096db4644894dbe93d330",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "4Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 4e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 4e-06,
+    "error": 0.0,
+    "tolerance": 8e-08,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "27MM-8Ω1W",
+    "code": "C49246991",
+    "brand": "XHXDZ(兴华鑫)",
+    "package": "",
+    "category": "扬声器/喇叭",
+    "attrs": {
+      "阻抗": "8Ω"
+    },
+    "url": "https://item.szlcsc.com/51674960.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250627/EC4AC59C3D6E6165D36DF898BB6CEFB3.pdf",
+    "sha256": "f50eeb6ecc8834aea895edb5c6662f3b3db67a25f749f11fab51911a724a3ff4",
+    "library_hit": false,
+    "family": "电源、激励与负载",
+    "template": "BAT",
+    "evidence": {
+      "阻抗": "8Ω"
+    },
+    "metric": "1 μA 下的等效端电压 / V",
+    "expected": 8e-06,
+    "scope": "标称阻抗的单频电负载近似，测试取 1 kHz；不代表直流音圈电阻或声压",
+    "actual": 8e-06,
+    "error": 0.0,
+    "tolerance": 1.6e-07,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PH1.0-03-20PWD",
+    "code": "C41361020",
+    "brand": "XUNPU(讯普) 授权书",
+    "package": "SMD,P=1mm(交错脚)​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "20P"
+    },
+    "url": "https://item.szlcsc.com/43104247.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20240819/2B6F086320D9657D808F5F1FC74897F0.pdf",
+    "sha256": "ab3a405aecfe7b2accf58ded1f9b1c1e6bc770a32a5bc2c0c31f686b4f25f04a",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "20P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XY-PZ2.54R-01-08P",
+    "code": "C53244553",
+    "brand": "XYECONN(辛译)",
+    "package": "弯插,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "8P"
+    },
+    "url": "https://item.szlcsc.com/56301439.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260109/BF18ABDB9942F501032BBAB61ED49EEE.pdf",
+    "sha256": "abc8e98331b9080c30396400661df946ed3bdd23fe3a7f4369925e17c5fe143a",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "8P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "12251103CNG0S115001",
+    "code": "C429954",
+    "brand": "JILN(锦凌)",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "3P"
+    },
+    "url": "https://item.szlcsc.com/426406.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20190920/C429964_97CF577D001CBBD1C5ADC89AE690F8A2.pdf",
+    "sha256": "85c3e199c1a46b9b31ebc683401efa6e7ce5cd727f8404dc220e0d14e6867f42",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "3P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PH-00015",
+    "code": "C2829888",
+    "brand": "Liansheng(连盛) 授权书",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "4P"
+    },
+    "url": "https://item.szlcsc.com/2980555.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20210507/C2829888_39A693133DEF85B8C06C0B5A72669F0A.pdf",
+    "sha256": "1ef0f8dee9d0ee843d80a7337ef5c6845e5507238822d554792e8be42df5c90c",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "4P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PZ2.54-1X5P-H25",
+    "code": "C42431812",
+    "brand": "JXTCONN(聚兴泰)",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "5P"
+    },
+    "url": "https://item.szlcsc.com/44458942.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20241230/1A8A85DA2D616C9764BEC94FE1AD904E.pdf",
+    "sha256": "d0c2d14a27a524702d5dadd473a9c1eeabc0fc59d717ac61b8f494fba207ef4b",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "5P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "929647-05-24-EU",
+    "code": "C7057447",
+    "brand": "3M",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "24P"
+    },
+    "url": "https://item.szlcsc.com/8024047.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20230606/A288CD99CDF21A0A3CDE1487A8D1755F.pdf",
+    "sha256": "4ead99d69362c0fbdb7e803458968586f4515f5f410112a368c2d67800c8553f",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "24P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "PZ508R-11-02P-H25-FW",
+    "code": "C46596006",
+    "brand": "XFCN(兴飞) 授权书",
+    "package": "弯插,P=5.08mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "2P"
+    },
+    "url": "https://item.szlcsc.com/48735287.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20250311/7047B7DECD9637F4A98D3E71A869EB1B.pdf",
+    "sha256": "0f169f45ec77290962d1bd9258089c454d4e21180d2892311e64cc8ba457bcc1",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "2P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "ZX-PZ2.54-1-40PZZ",
+    "code": "C7501272",
+    "brand": "Megastar(兆星) 授权书",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "40P"
+    },
+    "url": "https://item.szlcsc.com/8582485.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20231122/0086172FB1F8D503CAD30C3F1D8D99DF.pdf",
+    "sha256": "e20995edbf2994ffdf9522cd324d88aa2ead768c291f48dc5690ac1720cf6e56",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "40P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XY-PZ2.54R-01-07P",
+    "code": "C53244552",
+    "brand": "XYECONN(辛译)",
+    "package": "弯插,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "7P"
+    },
+    "url": "https://item.szlcsc.com/56301438.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260109/BF18ABDB9942F501032BBAB61ED49EEE.pdf",
+    "sha256": "7012547ee72f40cf304e72d7c08efe1e7f2d31c0fbcb71857947700a9cc6f67a",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "7P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  },
+  {
+    "mpn": "XY-PZ2.54V-01-14P",
+    "code": "C53244522",
+    "brand": "XYECONN(辛译)",
+    "package": "插件,P=2.54mm​",
+    "category": "排针",
+    "attrs": {
+      "总PIN位数": "14P"
+    },
+    "url": "https://item.szlcsc.com/56301408.html",
+    "pdf": "https://atta.szlcsc.com/upload/public/pdf/source/20260109/A1277F405B0F7B9ACFD29F938EF9F3B6.pdf",
+    "sha256": "cb5e4c9d190fcac8989ef9d4e89e6647b2f3360ddcf7e6fee08a67959fda8064",
+    "library_hit": false,
+    "family": "连接与测量",
+    "template": "CONN",
+    "evidence": {
+      "总PIN位数": "14P"
+    },
+    "metric": "逐针连通最大电压残差 / V",
+    "expected": 0,
+    "scope": "仅逻辑配对，假设每触点 1 mΩ；未验证接触电阻及高速传输",
+    "actual": 9.999990000508774e-07,
+    "error": 9.999990000508774e-07,
+    "tolerance": 2e-06,
+    "passed": true,
+    "points": 1
+  }
+]

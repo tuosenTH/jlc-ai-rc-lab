@@ -1,0 +1,3 @@
+.subckt DS_C261935 P N
+R1 P N 0.55
+.ends DS_C261935

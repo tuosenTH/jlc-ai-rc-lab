@@ -1,0 +1,3 @@
+.subckt DS_C17576838 P N
+L1 P N 1e-05
+.ends DS_C17576838

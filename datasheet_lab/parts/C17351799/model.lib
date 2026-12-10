@@ -1,0 +1,3 @@
+.subckt DS_C17351799 P N
+L1 P N 1.8e-07
+.ends DS_C17351799
