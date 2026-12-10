@@ -85,17 +85,28 @@ def apply_candidate(graph,part_id,result):
         raise ValueError('该元件已有绑定')
     keys=part.get('identities',[])
     if part.get('sku') and prod['code']!=part['sku']:raise ValueError('立创料号与实例不符')
+    expected=(part.get('sourceMetadata') or {}).get('mpn')
+    normalize=lambda v:re.sub(r'[\s]+',' ',re.sub(r'\(RANGE:[^)]*\)$','',str(v or '').strip(),flags=re.I)).upper()
+    if expected and normalize(prod.get('mpn'))!=normalize(expected):
+        raise ValueError('图纸厂商型号与商品页不一致，不能绑定模型')
     if not part.get('sku') and prod['mpn'].upper() not in (str(x).upper() for x in keys):
         raise ValueError('元件型号与商品不符')
     if s['kind'] in ('ADC','NTC','SW','OP','OSC','CONN','LOGIC') or (s['kind']=='COMP' and prod['attrs'].get('比较器数') not in ('1','单路')):
         raise ValueError('此模型有归一化端口、虚拟端口或通道简化，请在专用测试台使用。尚未核对封装映射')
     required=s['ports'];kind=s['kind']
     if len(required)!=len(part['nets']):raise ValueError('元件引脚数与候选模型不符')
+    if s.get('switch_control'):
+        pins=s['pin_roles']
+        actual=dict(zip(part['pin_numbers'],part['pin_roles']))
+        if actual!=pins:raise ValueError('开关焊盘编号或功能脚位与已核对的型号不同，不能绑定')
     part['kind']='X' if kind not in ('D','Q') else kind
     part['value']=prod['code'];part['model_type']=s['native'][0].split()[2] if s['native'] else 'SUBCKT'
     part['generated']={'subckt':s['lib'],'native':s['native'],'name':s['name'],'scope':s['scope'],
                        'sku':prod['code'],'mpn':prod['mpn'],'url':prod['url'],'pdf':prod['pdf'],'evidence':s['evidence'],
                        'pdf_evidence':s.get('pdf_evidence',[]),'pdf_sha256':s.get('pdf_sha256'),'evidence_sha256':prod['sha256']}
+    if s.get('switch_control'):
+        part['generated']['switch_control']=True
+        part.update(model_label=prod['mpn'],model_setting='0',model_scope=s['scope'])
     if sorted(part['pin_roles'])==sorted(required):
         order=[part['pin_roles'].index(r) for r in required]
         for key in ('pin_roles','pins','pin_numbers','nets'):part[key]=[part[key][i] for i in order]

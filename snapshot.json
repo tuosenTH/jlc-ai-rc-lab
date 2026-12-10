@@ -1,36 +1,23 @@
 {
-  "time_of_evidence": "2026-12-09T03:32:35+08:00",
-  "title": "静态触点模型上线前",
+  "time_of_evidence": "2026-12-09T03:45:45+08:00",
+  "title": "商城链接建模合并前",
   "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
   "matched_files": [
     {
-      "name": "device_params.py",
-      "sha256": "5f21dd65bd7669833e204ef2155d3937f498d11d60c1edc9c4469af117a55f0d"
-    },
-    {
       "name": "model_lab.html",
-      "sha256": "51386a3835c94f0bce533186bd6ffc9f6532ee67710d5ef89557fa9c5154ed12"
-    },
-    {
-      "name": "recover_models.py",
-      "sha256": "9f8e9617fb21efb0307a41e3b70b0a42a44c1b676dcbe4264cb6d278ffcb0bcb"
+      "sha256": "10be9d539b987b4b7d59fa3028910a3b50489519b247b56f868d5e5bd8058bba"
     },
     {
       "name": "server.py",
-      "sha256": "66ba6f19f6a517eaae7c1933f876dcad87f4e517a0de4c4c2154fc476000de0a"
+      "sha256": "a800611b577136fa46170fe2a88678b3577f494f48b624b05f927edbcd6dea07"
     },
     {
       "name": "sheet_service.py",
-      "sha256": "d1b468b5f58729033dc082f7152543f4c40a372dba9bf067bfec2d184fe1f23a"
-    },
-    {
-      "name": "solver.py",
-      "sha256": "366c84aec68d33f0e640d7e33d4a5de1da51242f624f56cadc3ea3788878e511"
+      "sha256": "2e2d4b91d2f41ac81b9fb323c1d68f9ca76dc80d440d1ab7664f89ace47878d1"
     }
   ],
   "changed_since_prior_capture": [
     "model_lab.html",
-    "recover_models.py",
     "server.py",
     "sheet_service.py"
   ]
