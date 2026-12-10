@@ -6,7 +6,7 @@
 <header><strong>RC LAB</strong><a href="/">仿真工作台</a><a href="/editor">原理图编辑</a></header><main>
 <div class="head"><div><h1>按目标运行仿真</h1><p class="muted">选工程、确认测点和工况，再运行。结果只写入仿真报告，不修改源工程。</p></div></div>
 <div class="split"><div class="left">
-<section><h2>1　选择工程</h2><div class="cases"><button data-demo="rc">RC 低通</button><button data-demo="i2c">I²C 上升沿</button><button data-demo="pcb">PCB 走线压降</button></div>
+<section><h2>1　选择工程</h2><div class="cases"><button data-demo="rc">RC 低通</button><button data-demo="i2c">I²C 上升沿</button><button id="i2cClosedDemo" type="button">I²C 自动诊断与复验</button><button data-demo="pcb">PCB 走线压降</button></div>
 <details><summary>导入自己的工程</summary>
 <label for="input">单文件：原理图 .eprj / .eprj2，或 PCB .kicad_pcb / .epcb2</label><input id="input" type="file" accept=".eprj,.eprj2,.kicad_pcb,.epcb2">
 <label for="folder">原生 .eprj3 工程目录（原理图）</label><input id="folder" type="file" webkitdirectory multiple>
@@ -17,21 +17,21 @@
 <details><summary>结构化任务</summary><pre id="taskView"></pre></details>
 <button id="save" disabled>下载测试任务</button><label for="replay">加载已保存的测试任务</label><input id="replay" type="file" accept=".json"></section>
 </div><section><div class="head"><h2>3　仿真结果</h2><button id="run" class="primary" disabled>确认工况并运行</button></div><p class="status" id="runStatus" role="status">待运行。通过只代表报告中明确列出的指标。</p>
-<div id="output"></div><p><a id="evidence" hidden>下载完整运行证据</a></p></section></div></main>
+<div id="output"></div><p><a id="evidence" hidden>下载完整运行证据</a>　<a id="closureBundle" hidden>下载复验包 ZIP</a></p></section></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 const defs={
 rc_cutoff:[['input_net','输入网络'],['output_net','输出网络'],['ground_net','参考地网络'],['resistor_ref','电阻位号'],['capacitor_ref','电容位号'],['capacitance_candidates_nF','候选电容 (nF，逗号分开)','list']],
-i2c_rise:[['signal_net','受测网络'],['ground_net','参考地网络'],['pullup_ref','上拉电阻位号'],['supply_V','供电 (V)','number'],['bus_capacitance_pF','总线电容 (pF)','number'],['pullup_candidates_ohm','候选阻值 (Ω，逗号分开)','list'],['limit_ns','上升时间上限 (ns)','number']],
+i2c_rise:[['signal_net','受测网络'],['ground_net','参考地网络'],['pullup_ref','上拉电阻位号'],['supply_V','供电 (V)','number'],['bus_capacitance_pF','总线电容 (pF)','number'],['pullup_candidates_ohm','候选阻值 (Ω，逗号分开)','list'],['limit_ns','上升时间上限 (ns)','number'],['auto_close','自动找边界并复验建议','bool'],['pullup_tol_pct','电阻容差 (%)','number'],['bus_cap_tol_pct','总线电容额外裕量 (%)','number'],['sink_mA','最弱下拉器件保证 IOL (mA)','number'],['vol_max_V','对应保证 VOL (V)','number']],
 pcb_dc:[['source_pad','源正极焊盘'],['load_pad','负载正极焊盘'],['source_ground_pad','源地焊盘'],['load_ground_pad','负载地焊盘'],['supply_V','供电 (V)','number'],['load_A','负载电流 (A)','number'],['copper_um','铜厚 (μm)','number'],['target_min_V','负载最低电压 (V)','number'],['segment_only','只测供电走线（不推断实际负载电压）','bool']]
 };
 const prompts={rc:'比较 RC 低通的截止频率，电容用 100 nF 和 200 nF',i2c:'3.3 V I²C 快速模式，SDA 电容 100 pF，对比 4.7 kΩ 和 2.2 kΩ 上拉，检查上升时间',pcb:'比较 PCB 供电走线压降，3.3 V，负载 0.5 A，铜厚 35 µm，最低电压 3.25 V'};
 const demoKind={rc:'rc_cutoff',i2c:'i2c_rise',pcb:'pcb_dc'};
 const names={ready:'待确认',needs_input:'缺工况或测点',invalid:'任务无效',passed:'达标',pass:'达标',over_limit:'超限',fail:'未达标',completed:'计算完成',ok:'计算完成',solver_failed:'求解失败',insufficient:'资料不足',blocked:'不能计算'};
 let selection=null, task=null,receipt=null,busy=false,graph=null,kind='',revision=null;
-function clearTask(){task=null;receipt=null;$('taskView').textContent='';$('save').disabled=true;$('run').disabled=true}
+function clearTask(){task=null;receipt=null;$('closureBundle').hidden=true;$('taskView').textContent='';$('save').disabled=true;$('run').disabled=true}
 function state(id,text,type){const n=$(id);n.textContent=text;n.dataset.kind=type||''}
 function renderFields(){const box=$('fields');box.replaceChildren();const chooser=node('select');chooser.id='kind';chooser.append(new Option('按问题自动判断',''));for(const [k,v] of Object.entries({rc_cutoff:'RC 截止频率',i2c_rise:'I²C 上升沿',pcb_dc:'PCB 直流压降'}))chooser.append(new Option(v,k));chooser.value=kind;const l=node('label','分析类型');l.htmlFor='kind';box.append(l,chooser);chooser.onchange=()=>{kind=chooser.value;clearTask();renderFields()};for(const [key,title,type] of defs[kind]||[]){const wrap=node('div');const id='f_'+key;const label=node('label',title);label.htmlFor=id;const input=node('input');input.id=id;if(type==='bool'){input.type='checkbox'}else if(type==='number'){input.type='number';input.step='any'}else {input.type='text';if(graph){const options=key.endsWith('_net')?(Array.isArray(graph.nets)?graph.nets.map(x=>typeof x==='string'?x:x.name):Object.keys(graph.nets||{})):key.endsWith('_ref')?(graph.parts||[]).map(x=>x.ref):key.endsWith('_pad')?(graph.pcb?.pads||[]).map(x=>x.ref&&x.number!=null?x.ref+'.'+x.number:x.id):[];if(options.length){const dl=node('datalist');dl.id='l_'+key;for(const x of [...new Set(options.filter(Boolean))].slice(0,3000))dl.append(new Option('',x));input.setAttribute('list',dl.id);wrap.append(dl)}}}input.addEventListener('input',clearTask);wrap.append(label,input);box.append(wrap)}}
 function drawPadPicker(){
@@ -65,13 +65,20 @@ function drawPadPicker(){
 function supplied(){const targets={},parameters={};for(const [k,title,type] of defs[kind]||[]){const el=$('f_'+k);if(type==='bool'){if(el.checked)parameters[k]=true;continue}const v=el.value.trim();if(!v)continue;if(type==='number')parameters[k]=Number(v);else if(type==='list')parameters[k]=v.split(/[,，]/).map(x=>Number(x.trim()));else targets[k]=v}return {targets,parameters}}
 function select(x,text){graph=x.graph||null;selection=x.demo?{demo:x.demo}:{project:x.project};revision=null;$('revision').value='';$('revisionBox').hidden=!graph?.pcb;$('revisionInfo').textContent='';kind=x.demo?demoKind[x.demo]:x.graph?.pcb?'pcb_dc':'';clearTask();renderFields();drawPadPicker();$('projectInfo').textContent=text;$('parse').disabled=false;$('output').replaceChildren();$('evidence').hidden=true;state('taskStatus','等待检查。');state('runStatus','待运行。');if(x.demo)$('q').value=prompts[x.demo]}
 for(const b of document.querySelectorAll('[data-demo]'))b.onclick=()=>select({demo:b.dataset.demo},b.textContent+' · 随附案例');
+$('i2cClosedDemo').onclick=()=>{
+ select({demo:'i2c'},'I²C 自动诊断与复验 · 随附案例');
+ $('q').value='自动找 I²C 快速模式 SDA 的超时边界并复验修改。供电 3.3 V，总线电容 100 pF，电阻容差 5%，总线电容容差 20%，保证灌电流 3 mA，VOL 0.4 V。';
+ $('conditions').open=true;$('f_auto_close').checked=true;
+ for(const [k,v] of Object.entries({pullup_tol_pct:5,bus_cap_tol_pct:20,sink_mA:3,vol_max_V:.4}))$('f_'+k).value=v;
+ state('taskStatus','样例 IOL/VOL 是本次验证假设，不是任意器件的保证值。请解析目标并检查。','warn');
+};
 async function post(path,data,raw=false){const res=await fetch(path,{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?data:JSON.stringify(data)});const r=await res.json();if(!res.ok)throw new Error(r.error||('HTTP '+res.status));return r}
 $('input').onchange=async()=>{const f=$('input').files[0];if(!f)return;try{const name=f.name.toLowerCase();const route=name.endsWith('.eprj2')?'/import-native-eprj2':name.endsWith('.eprj')?'/import':'/import-pcb';const g=await post(route,f,true);select({project:g.project,graph:g},f.name+' · '+(g.pcb?'PCB':'原理图'))}catch(e){state('taskStatus',e.message,'warn')}};
 function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
 $('folder').onchange=async()=>{try{const files={};let total=0,name='';for(const f of $('folder').files){const [root,...p]=f.webkitRelativePath.split('/');name=root;const key=p.join('/');if(!/\.(eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)$/i.test(key))continue;total+=f.size;if(total>20*1024*1024)throw Error('原理图工程超过 20 MiB');files[key]=encode(new Uint8Array(await f.arrayBuffer()))}const g=await post('/import-native-eprj3',{name,files});select({project:g.project,graph:g},name+' · 原理图')}catch(e){state('taskStatus',e.message,'warn')}};
 $('revision').onchange=async()=>{const f=$('revision').files[0];revision=null;$('revisionInfo').textContent='';if(f){try{const g=await post('/import-pcb',f,true);revision=g.project;$('revisionInfo').textContent=f.name+' · 将按与原版相同的已确认工况运行。'}catch(e){$('revisionInfo').textContent=e.message}}};
 $('q').addEventListener('input',clearTask);$('provider').onchange=clearTask;
-$('parse').onclick=async()=>{if(!selection||busy)return;busy=true;clearTask();$('parse').disabled=true;state('taskStatus','正在检查测点和工况…');try{const r=await post('/contest/parse',{...selection,question:$('q').value,provider:$('provider').value,...supplied()});if(r.task?.analysis&&r.task.analysis!==kind){kind=r.task.analysis;renderFields()}if(r.task)$('taskView').textContent=JSON.stringify(r.task,null,2);const good=r.status==='ready';const labels=Object.fromEntries((defs[kind]||[]).map(([k,n])=>[k,n]));const miss=(r.missing||[]).map(x=>typeof x==='string'?(labels[x.split('.').at(-1)]||x):JSON.stringify(x));const more=[r.error,...(r.errors||[]),...miss].filter(Boolean).join('；');state('taskStatus',(names[r.status]||r.status)+(more?'：'+more:''),good?'good':'warn');if(good){const source=r.provider?.model||r.provider?.id;if(source)state('taskStatus','待确认 · '+source+(r.provider?.called?' 已参与解析':' 未调用大模型'),'good');task=r.task;receipt=r.receipt||null;$('run').disabled=false;$('save').disabled=false}else $('conditions').open=true}catch(e){state('taskStatus',e.message,'warn')}finally{busy=false;$('parse').disabled=false}};
+$('parse').onclick=async()=>{if(!selection||busy)return;busy=true;clearTask();$('parse').disabled=true;state('taskStatus','正在检查测点和工况…');try{const r=await post('/contest/parse',{...selection,question:$('q').value,provider:$('provider').value,...supplied()});if(r.task?.analysis&&r.task.analysis!==kind){kind=r.task.analysis;renderFields()}if(r.task)$('taskView').textContent=JSON.stringify(r.task,null,2);const good=r.status==='ready';const labels=Object.fromEntries((defs[kind]||[]).map(([k,n])=>[k,n]));const miss=(r.missing||[]).map(x=>typeof x==='string'?(labels[x.split('.').at(-1)]||x):JSON.stringify(x));const more=[r.error,...(r.errors||[]),...miss].filter(Boolean).join('；');state('taskStatus',(names[r.status]||r.status)+(more?'：'+more:''),good?'good':'warn');if(good){const source=r.provider?.model||r.provider?.id;if(source)state('taskStatus','待确认 · '+source+(r.provider?.called?' 已参与解析':' 未调用大模型'),'good');task=r.task;receipt=r.receipt||null;if(task.parameters?.auto_close){for(const [k,v] of Object.entries({...task.targets,...task.parameters})){const f=$('f_'+k);if(f){if(f.type==='checkbox')f.checked=Boolean(v);else f.value=Array.isArray(v)?v.join(', '):v;}}}$('run').disabled=false;$('save').disabled=false}else $('conditions').open=true}catch(e){state('taskStatus',e.message,'warn')}finally{busy=false;$('parse').disabled=false}};
 function dl(name,value){const u=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=node('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
 $('save').onclick=()=>{if(task)dl('rc-lab-test-task.json',{kind:'rc-lab-task',demo:selection.demo||null,task,receipt})};
 $('replay').onchange=async()=>{const f=$('replay').files[0];if(!f)return;try{if(f.size>200000)throw Error('测试任务文件过大');const v=JSON.parse(await f.text());if(v.kind!=='rc-lab-task'||!v.task?.analysis)throw Error('不是保存的测试任务');if(v.demo&&prompts[v.demo])select({demo:v.demo},'重放 '+v.demo+' 随附案例');if(!selection)throw Error('请先导入这份任务所对应的工程');task=v.task;receipt=v.receipt||null;$('taskView').textContent=JSON.stringify(task,null,2);$('run').disabled=false;$('save').disabled=false;state('taskStatus','任务已加载。运行前将核对工程版本并重新校验工况。')}catch(e){state('taskStatus',e.message,'warn')}};
@@ -96,7 +103,46 @@ function copperMap(host,rows){
  host.append(title,svg,lines,info);
 }
 function details(title,value){const d=node('details');d.append(node('summary',title),node('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));return d}
-function display(r){const out=$('output');out.replaceChildren();const result=r.result||r;const status=names[result.status]||result.status||'结果已返回';const msg=[result.error,result.message,...(Array.isArray(result.missing)?result.missing:[])].filter(Boolean).join('；');state('runStatus',(r.run_id?'运行 '+r.run_id+' · ':'')+status+(msg?'：'+msg:''),r.run_id&&!msg?'good':'warn');for(const c of result.cases||[]){const n=node('article');n.append(node('strong',(c.name||c.label||c.id||'测试工况')+(c.verdict?' · '+(names[c.verdict]||pretty(c.verdict)):'')));const d=node('dl');for(const [k,v] of Object.entries(c.metrics||{}))d.append(node('dt',k),node('dd',pretty(v)));n.append(d);chart(n,c.waveform?.samples||c.waveform?.rows||c.waveform||c.samples);copperMap(n,c.segments);if(c.netlist)n.append(details('仿真网表',c.netlist));if(c.log)n.append(details('求解日志',c.log));out.append(n)}if(Array.isArray(result.notes))for(const n of result.notes)out.append(node('p',pretty(n)));if(result.comparison)out.append(details('同工况前后对比',result.comparison));out.append(details('原始指标、对象来源与运行数据',result));if(r.task_proposal)out.append(details('任务解析方式与模型版本',r.task_proposal));if(r.run_id){const e=$('evidence');e.href='/contest/evidence/'+encodeURIComponent(r.run_id);e.download=r.run_id+'.json';e.hidden=false}}
+function compareI2c(host,c,rows){
+ if(!c.candidate||rows.length<2)return;
+ const tmax=Math.max(c.input.timing_limit_ns,c.before.max_rise_ns,c.candidate.max_rise_ns)*1.1,V=c.input.fixed_supply_V;
+ const X=t=>47+t/tmax*518,Y=v=>149-v/V*119,NS='http://www.w3.org/2000/svg';
+ const mk=(name,attrs,text)=>{const el=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!=null)el.textContent=text;return el};
+ const g=mk('svg',{viewBox:'0 0 600 188',role:'img','aria-label':'同一最大负载下，改前改后的上升沿以百分之三十交点对齐'});
+ const stroke=(x1,y1,x2,y2,color='#9caebc',dash='')=>mk('line',{x1,y1,x2,y2,stroke:color,'stroke-dasharray':dash});
+ const label=(str,x,y,fill='#30475c',align='start')=>mk('text',{x,y,fill,'text-anchor':align,'font-size':12},str);
+ const xLimit=X(c.input.timing_limit_ns);
+ for(const ratio of [.3,.7]){
+  const y=Y(ratio*V);g.append(stroke(47,y,565,y,'#b4c6d0','4 4'),label((ratio*100)+'%',42,y+4,'#30475c','end'));
+ }
+ g.append(stroke(xLimit,22,xLimit,149,'#536b82','5 5'),label(pretty(c.input.timing_limit_ns)+' ns 上限',xLimit,17,'#30475c','middle'),stroke(47,149,565,149),label('0：30% 交点',47,173),label('时间 / ns',565,173,'#30475c','end'));
+ rows.slice(0,2).forEach((row,i)=>{
+  const outline=row.waveform?.rows||[],base=row.metrics.t30_ns, color=i?'#166c62':'#ba4a26';
+  const coeff=outline.filter(q=>q[0]*1e9>=base&&q[0]*1e9<=base+tmax&&Number.isFinite(q[1])).map(q=>X(q[0]*1e9-base)+','+Y(q[1]));
+  if(coeff.length)g.append(mk('polyline',{fill:'none',stroke:color,'stroke-width':2.8,points:[X(0)+','+Y(.3*V),...coeff].join(' ')}));
+  const x=X(row.metrics.rise_ns),y=Y(.7*V);
+  g.append(mk('circle',{cx:x,cy:y,r:4.5,fill:color}),label((i?'改后 ':'改前 ')+pretty(row.metrics.rise_ns)+' ns',x-5,y+(i?-11:17),color,'end'));
+ });
+ host.append(g,node('small','两条波形使用相同最大负载和对应阻值的正容差，均从 30% 处对齐。'));
+}
+function displayClosure(host,c,r){
+ const border=node('article');border.id='closureReport';border.style.borderLeft='4px solid #1b856a';border.style.padding='8px 10px';
+ const ref=c.pullup,bl=c.boundary;
+ border.append(node('h3','I²C 自动诊断：'+ref.ref+' · '+ref.rail_net+' → '+ref.signal_net));
+ border.append(node('p','原阻值 '+pretty(ref.original_ohm)+' Ω。在本次电阻正容差下，实际总线电容超过约 '+pretty(bl.original_effective_limit_pf_at_r_plus)+' pF 会超过上升时间上限。'));
+ border.append(node('p','ngspice 复核：'+pretty(bl.spice_pass_sample_pf)+' pF → '+pretty(bl.spice_pass_ns)+' ns（限值内）；'+pretty(bl.spice_fail_sample_pf)+' pF → '+pretty(bl.spice_fail_ns)+' ns（超限）。'));
+ if(c.candidate){
+  const a=c.candidate;
+  border.append(node('strong','建议改 '+ref.ref+' 为 '+pretty(a.new_ohm)+' Ω'));
+  border.append(node('p','同一最大负载和正容差：'+pretty(c.before.max_rise_ns)+' → '+pretty(a.max_rise_ns)+' ns。低阻角点灌电流预算 '+pretty(a.static_sink_mA_at_low_r)+' mA，未超过输入的 '+pretty(c.input.sink_mA)+' mA。'));
+  border.append(node('small',a.native_project_reimported?'改版原生样例已重导复跑，原工程未修改。':'已在临时网表复跑，没有修改或伪造原生工程副本。'));
+ }else {
+  border.append(node('p',({needs_sink_evidence:'已夹住上升时间边界。未提供成对的器件 IOL/VOL 保证值，不发布可用的替换阻值。',timing_only:'原值通过本次上升时间上限，但缺灌电流保证值。',no_safe_candidate:'在指定容差、负载和灌电流条件下没有符合的 E24 候选。',within_limits:'原值通过本次上限和灌电流预算，无需改值。'})[c.status]||c.status));
+ }
+ compareI2c(border,c,r.result?.cases||[]);host.append(border);
+ if(r.run_id){const a=$('closureBundle');a.href='/contest/bundle/'+encodeURIComponent(r.run_id);a.download='I2C-闭环复验-'+r.run_id+'.zip';a.hidden=false;const top=a.cloneNode(true);top.removeAttribute('id');top.textContent='下载复验包（含波形和网表）';const p=node('p');p.append(top);border.append(p);}
+}
+function display(r){const out=$('output');out.replaceChildren();const result=r.result||r;const status=names[result.status]||result.status||'结果已返回';const msg=[result.error,result.message,...(Array.isArray(result.missing)?result.missing:[])].filter(Boolean).join('；');state('runStatus',(r.run_id?'运行 '+r.run_id+' · ':'')+status+(msg?'：'+msg:''),r.run_id&&!msg?'good':'warn');$('closureBundle').hidden=true;if(result.closure)displayClosure(out,result.closure,r);for(const c of result.cases||[]){const n=node('article');n.append(node('strong',(c.name||c.label||c.id||'测试工况')+(c.verdict?' · '+(names[c.verdict]||pretty(c.verdict)):'')));const d=node('dl');for(const [k,v] of Object.entries(c.metrics||{}))d.append(node('dt',k),node('dd',pretty(v)));n.append(d);chart(n,c.waveform?.samples||c.waveform?.rows||c.waveform||c.samples);copperMap(n,c.segments);if(c.netlist)n.append(details('仿真网表',c.netlist));if(c.log)n.append(details('求解日志',c.log));out.append(n)}if(Array.isArray(result.notes))for(const n of result.notes)out.append(node('p',pretty(n)));if(result.comparison)out.append(details('同工况前后对比',result.comparison));out.append(details('原始指标、对象来源与运行数据',result));if(r.task_proposal)out.append(details('任务解析方式与模型版本',r.task_proposal));if(r.run_id){const e=$('evidence');e.href='/contest/evidence/'+encodeURIComponent(r.run_id);e.download=r.run_id+'.json';e.hidden=false}}
 $('run').onclick=async()=>{if(!task||busy)return;const snapshot=task;busy=true;$('run').disabled=true;$('evidence').hidden=true;state('runStatus','在本机运行 ngspice…');try{display(await post('/contest/run',{...selection,...(revision?{revision_project:revision}:{}),task:snapshot,receipt}))}catch(e){state('runStatus',e.message,'warn')}finally{busy=false;$('run').disabled=!task}};
 renderFields();
 (async()=>{try{const k=sessionStorage.getItem('rc-lab-contest-project');sessionStorage.removeItem('rc-lab-contest-project');if(k){const g=await post('/contest/context',{project:k});if(!selection)select({project:g.project,graph:g},g.name+' · 工作台当前工程')}}catch(e){state('taskStatus',e.message,'warn')}})();

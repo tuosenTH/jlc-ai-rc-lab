@@ -128,7 +128,7 @@ def do_i2c(t,g):
         if mode not in MODES:raise Incomplete('明确上升时间上限，或指定 Standard / Fast / Fast-mode Plus。')
         limit=MODES[mode]
     if 'mode' in t and (t['mode'] not in MODES or MODES[t['mode']]!=limit):raise ValueError('自定义阈值与指定 I²C 模式不匹配。')
-    ps=values(required(t,'pullup_candidates_ohm'),'pullup_candidates_ohm',1.,1e8)
+    ps=values(t.get('pullup_candidates_ohm',[rv]) if t.get('auto_close') is True else required(t,'pullup_candidates_ohm'),'pullup_candidates_ohm',1.,1e8)
     sink=t.get('sink_mA');vol=t.get('vol_max_V')
     if sink is not None:sink=checknum(sink,'sink_mA',1e-9,1e4)
     if vol is not None:vol=checknum(vol,'vol_max_V',0.,supply)
@@ -182,6 +182,10 @@ def execute(task,project=None):
         graph_data=[{k:p.get(k) for k in ('id','ref','kind','value','nets','pin_numbers','sim_params')} for p in g['parts']]
         result.update(project={'name':project.get('name',g.get('name','当前原理图')),'graph_sha256':digest(graph_data),'source_files':project.get('source_files',{}),'parts':graph_data},task=t)
         cases,notes,boundary=(do_rc if a=='rc_cutoff' else do_i2c)(t,g)
+        if a=='i2c_rise' and t.get('auto_close') is True:
+            from contest_i2c_closure import close
+            result['closure'],cases=close(t,g,cases,boundary,fixture=result.get('fixture')=='i2c')
+            notes=result['closure']['limitations']
         if result.get('fixture')=='rc100':
             for case in cases:
                 cap=case['parameters']['capacitance_F']

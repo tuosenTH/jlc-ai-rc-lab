@@ -29,7 +29,7 @@ TARGETS = {
 }
 PARAMS = {
  'rc_cutoff':('resistance_ohm','capacitance_nF','capacitance_candidates_nF'),
- 'i2c_rise':('supply_V','bus_capacitance_pF','bus_capacitance_range_pF','pullup_candidates_ohm','limit_ns','sink_mA','vol_max_V'),
+ 'i2c_rise':('supply_V','bus_capacitance_pF','bus_capacitance_range_pF','pullup_candidates_ohm','limit_ns','sink_mA','vol_max_V','auto_close','pullup_tol_pct','bus_cap_tol_pct'),
  'pcb_dc':('supply_V','load_A','copper_um','target_min_V','resistivity_ohm_m','temperature_C','segment_only')
 }
 LISTS={'capacitance_candidates_nF','pullup_candidates_ohm','bus_capacitance_range_pF'}
@@ -133,7 +133,7 @@ def validate(task,context=None):
         if not prov.get(key):missing.append('provenance.'+key)
     used=[v for k,v in dst.items() if isinstance(v,str) and v and (a!='rc_cutoff' or k.endswith('_net'))]
     if len(used)!=len(set(used)):err.append('不同测点不能指向同一工程对象')
-    requiredp={'rc_cutoff':(), 'i2c_rise':('supply_V','pullup_candidates_ohm','limit_ns'),
+    requiredp={'rc_cutoff':(), 'i2c_rise':('supply_V','limit_ns') if par.get('auto_close') is True else ('supply_V','pullup_candidates_ohm','limit_ns'),
                'pcb_dc':('load_A','copper_um') if par.get('segment_only') is True else ('load_A','copper_um','supply_V')}[a]
     for k in requiredp:
         if k not in par:missing.append('parameters.'+k)
@@ -145,15 +145,17 @@ def validate(task,context=None):
         if k not in PARAMS[a]:continue
         key='parameters.'+k
         if not prov.get(key):missing.append('provenance.'+key)
-        if k=='segment_only':
-            if not isinstance(v,bool):err.append('segment_only 应为布尔值')
+        if k in ('segment_only','auto_close'):
+            if not isinstance(v,bool):err.append(k+' 应为布尔值')
             continue
         try:
             vs=v if k in LISTS else [v]
             if k in LISTS and (not isinstance(v,list) or not 1<=len(v)<=32):raise ValueError
             vals=[asnum(n) for n in vs]
             if k=='bus_capacitance_range_pF' and (len(vals)!=2 or vals[0]>=vals[1]):raise ValueError
-            if any(n<=0 for n in vals) and k!='temperature_C':raise ValueError
+            if k in ('pullup_tol_pct','bus_cap_tol_pct'):
+                if not 0<=vals[0]<=(50 if k=='pullup_tol_pct' else 100):raise ValueError
+            elif any(n<=0 for n in vals) and k!='temperature_C':raise ValueError
             if k=='temperature_C' and not -273.15<vals[0]<1085:raise ValueError
             if k in LISTS and len(vals)!=len(set(vals)):raise ValueError
         except (TypeError,ValueError,OverflowError):err.append(f'{key} 数值或单位不合理，请按字段指定的单位填写有限数值')
@@ -270,6 +272,18 @@ def _fields(t,ctx,s):
         near('signal_net',r'(?:信号(?:网络|线)?|测量|测|网络)')
         hits=[n for n in _inventory(ctx,'nets') if n.upper() in ('SDA','SCL') and re.search(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])',s,re.I)]
         if hits:target('signal_net',hits)
+        if not dst.get('ground_net'):
+            grounds=[n for n in _inventory(ctx,'nets') if n.upper() in ('GND','0')]
+            if len(grounds)==1:setv('targets','ground_net',grounds[0],'topology:unique_reference_net')
+        if re.search(r'自动.{0,6}(?:找|搜|诊断|选型|修正)|闭环|容限边界',s):
+            setv('parameters','auto_close',True,'question:请求自动找边界并复验')
+        if not dst.get('pullup_ref') and dst.get('signal_net') and dst.get('ground_net'):
+            ps=[x for x in ctx.get('resistor_pairs',[]) if dst['signal_net'] in x.get('nets',[]) and dst['ground_net'] not in x.get('nets',[])
+                and any(re.fullmatch(r'(?:VDD|VCC|3V3|V3P3|5V|\+3\.3V|\+5V)',n,re.I) for n in x['nets'] if n!=dst['signal_net'])]
+            if len(ps)==1:setv('targets','pullup_ref',ps[0]['ref'],'topology:唯一连接信号和明确命名供电网的电阻')
+        for key,words in (('pullup_tol_pct','(?:电阻|阻值)容差'),('bus_cap_tol_pct','(?:总线电容|电容|负载)容差')):
+            m=re.search(words+r'\s*(?:[:=为]\s*)?(?:±\s*)?('+NUMBER+r')\s*%',s)
+            if m:setv('parameters',key,convert(m[1],1),'question:'+m[0])
         put('pullup_candidates_ohm',get('R'),ls=True)
         caps=get('C')
         ranged=re.search(r'(?<![A-Za-z0-9_.])('+NUMBER+r')\s*(到|至|~|～|–|—|-)\s*('+NUMBER+r')\s*('+units('C')+r')(?![A-Za-z0-9_])',s,re.I)

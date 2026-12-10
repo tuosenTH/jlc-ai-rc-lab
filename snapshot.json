@@ -1,34 +1,29 @@
 {
-  "time_of_evidence": "2026-12-10T01:22:17+08:00",
-  "title": "I²C 自动诊断闭环接入前",
-  "note": "局部回滚包。",
+  "time_of_evidence": "2026-12-10T01:28:59+08:00",
+  "title": "RC 温度容差闭环接入前",
+  "note": "局部回滚包，包含当时已有的 I²C 闭环代码。",
   "matched_files": [
     {
       "name": "contest_intent.py",
-      "sha256": "7fba413d1a7d6d63fad32081e197d8ad9195a72799f3076ef500a9e8d064b3df"
+      "sha256": "2695931c057bab0865e7190133b8f071850533d7b07a94caf9e3f89d8dbfcd40"
+    },
+    {
+      "name": "contest_i2c_closure.py",
+      "sha256": "8038075a7fe6725be679cbbd35f56f52e509ea4b2801fa89394af2ecf987c13f"
     },
     {
       "name": "contest_circuit.py",
-      "sha256": "54184f1932c640deabf573073979477cb3ab2dc4f240b7b9bb4d3997779e96e8"
+      "sha256": "511ea4aca49c62eb9c4b6e0f3a58f5f8162653e636d4cab7dea5d61bca15b9aa"
     },
     {
       "name": "contest_assistant.html",
-      "sha256": "e47ab730fd01374084595fa876a82a50bcab966642f84064af19d76961d962c8"
-    },
-    {
-      "name": "contest_assistant.py",
-      "sha256": "783c276433ac321a180ac22396f7b94f91aaa6bf6bd1d5f30d0956787ae79d8e"
-    },
-    {
-      "name": "server.py",
-      "sha256": "2d5531cccb2deae7805c766266ae8e75b752bad6a611c6f676336a2653ae3de3"
+      "sha256": "d556abc4c6f74a77b0631f95d80d2595d81b9c2402718987acf070d469447d49"
     }
   ],
   "changed_since_prior_capture": [
     "contest_intent.py",
+    "contest_i2c_closure.py",
     "contest_circuit.py",
-    "contest_assistant.html",
-    "contest_assistant.py",
-    "server.py"
+    "contest_assistant.html"
   ]
 }
