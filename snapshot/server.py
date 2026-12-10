@@ -166,40 +166,29 @@ class Handler(BaseHTTPRequestHandler):
                     if len(projects)>16:projects.popitem(last=False)
                     result={'project':key,**graph}
                 elif self.path=='/model-lab/source':
-                    from sheet_service import lookup
-                    task=json.loads(raw)
-                    query=task.get('query')
-                    if not isinstance(query,str) or not 1<=len(query)<=150:raise ValueError('请提供有效料号或候选型号')
-                    from pdf_sources import normalized_product
-                    p=normalized_product(lookup(query))
+                    from link_model_assistant import load_product,public_fields
+                    task=json.loads(raw);query=task.get('query')
+                    p,origin=load_product(query)
                     result={k:p[k] for k in ('code','mpn','brand','category','url','pdf') if k in p}
+                    result.update(attributes=public_fields(p), source_status=origin)
                 elif self.path=='/model-lab/build':
-                    from sheet_service import lookup,execute
-                    from pdf_sources import normalized_product,fetch_public_pdf
-                    from sheet_models import family
-                    task=json.loads(raw);p=normalized_product(lookup(task['query']))
-                    category=family(p);pdf=None
-                    is_switch=p.get('code')=='C412367' and str(p.get('mpn')).strip().upper()=='TS3315A'
-                    wants=bool(task.get('pdf_data') or task.get('linked_pdf'))
-                    if not is_switch and wants and category in ('D','Q'):
-                        if task.get('pdf_data'):
-                            pdf=base64.b64decode(task['pdf_data'],validate=True)
-                            if len(pdf)>16*1024*1024 or not pdf.startswith(b'%PDF-'):
-                                raise ValueError('请选择 16 MB 以内的 PDF 文件。')
-                        else:pdf=fetch_public_pdf(p)
-                    if is_switch:
-                        from switch_candidate import from_verified_switch
-                        result=from_verified_switch(p)
-                    else:
-                        result=execute(p,False if wants and category not in ('D','Q') else task.get('ai',True),pdf)
-                    if not is_switch and wants and category not in ('D','Q'):
-                        result['spec']['handbook_notice']='当前手册表格拟合只支持二极管和双极型三极管；本结果使用已标注的型号资料进行单项行为验证，未冒充 PDF 拟合。'
-                    token=secrets.token_urlsafe(16);candidates[token]=result
-                    if len(candidates)>32:candidates.popitem(last=False)
-                    result=result|{'candidate':token}
-                    if task.get('project') and task.get('part'):
-                        from sheet_service import binding_preview
-                        result['binding_preview']=binding_preview(projects.get(task['project']),task['part'],result)
+                    from link_model_assistant import run_query
+                    task=json.loads(raw)
+                    if not isinstance(task,dict) or set(task)-{'query','ai','linked_pdf','pdf_data','project','part'}:
+                        raise ValueError('模型请求包含无效字段')
+                    pdf=None
+                    if task.get('pdf_data'):
+                        pdf=base64.b64decode(task['pdf_data'],validate=True)
+                        if len(pdf)>16*1024*1024 or not pdf.startswith(b'%PDF-'):
+                            raise ValueError('请选择 16 MB 以内的 PDF 文件。')
+                    result=run_query(task.get('query'),ai=task.get('ai') is True,wants=bool(task.get('linked_pdf') or pdf),pdf=pdf)
+                    if result['status']=='model_ready':
+                        token=secrets.token_urlsafe(16);candidates[token]=result
+                        if len(candidates)>32:candidates.popitem(last=False)
+                        result=result|{'candidate':token}
+                        if task.get('project') and task.get('part'):
+                            from sheet_service import binding_preview
+                            result['binding_preview']=binding_preview(projects.get(task['project']),task['part'],result)
                 elif self.path=='/model-lab/save':
                     from sheet_service import save_local
                     item=candidates[json.loads(raw)['candidate']]

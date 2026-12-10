@@ -453,6 +453,10 @@ def run(task, *, build_ac_only=False):
         elif kind=='X' and p.get('generated'):
             generated=p['generated']
             parameters=generated['name'];models[parameters]=generated['subckt']
+            if generated.get('switch_control'):
+                setting=str(task.get('values',{}).get(p['id'],p.get('model_setting','0'))).strip()
+                if setting not in ('0','1'):raise ValueError(p['ref']+' 按键状态必须为 0（松开）或 1（按下）')
+                parameters+=' PRESSED='+setting
         else:raise ValueError('缺少模型 '+p['ref'])
         spice_pins=[nodes[n] for n in pins]
         for j,original in enumerate(physical_order):

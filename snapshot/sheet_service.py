@@ -93,6 +93,7 @@ def apply_candidate(graph,part_id,result):
         raise ValueError('元件型号与商品不符')
     if s['kind'] in ('ADC','NTC','SW','OP','OSC','CONN','LOGIC') or (s['kind']=='COMP' and prod['attrs'].get('比较器数') not in ('1','单路')):
         raise ValueError('此模型有归一化端口、虚拟端口或通道简化，请在专用测试台使用。尚未核对封装映射')
+    if s.get('lab_only'):raise ValueError('此模型是独立台架近似，尚不能自动绑定到物理封装。')
     required=s['ports'];kind=s['kind']
     if len(required)!=len(part['nets']):raise ValueError('元件引脚数与候选模型不符')
     if s.get('switch_control'):

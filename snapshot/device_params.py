@@ -59,7 +59,8 @@ BASIC={
 def spec(part):
  kind=part.get('kind');model=str(part.get('model') or part.get('value') or '')
  basic=('阻值','Ω',1e-9,1e15) if kind=='R' else ('容值','F',1e-18,1) if kind=='C' else None
- if part.get('generated'):return None,{},None
+ if part.get('generated'):
+  return (('按键状态（0 松开 / 1 按下）','',0,1),{},None) if kind=='X' and model=='C412367' else (None,{},None)
  if kind=='Z':
   from stock_devices import registry
   r=registry().get(model)
@@ -100,7 +101,7 @@ def validate_value(part,v):
   val=number(t)
  else:val=number(original)
  if not lo<=val<=hi:raise ValueError(f'{label} 需在 {lo:g} 到 {hi:g} {unit} 之间')
- if impl in ('button','slide') and val!=int(val):raise ValueError('开关状态必须填整数')
+ if (impl in ('button','slide') or k=='X') and val!=int(val):raise ValueError('开关状态必须填整数')
  return original if k in ('R','C') else f'{val:.15g}'
 def describe(part):
  basic,fields,r=spec(part)

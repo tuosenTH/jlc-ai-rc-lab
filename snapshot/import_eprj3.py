@@ -9,6 +9,7 @@ import json
 import math
 import re
 from pathlib import PurePosixPath
+from native_part_metadata import metadata_from_native
 
 LIMIT = 32 << 20
 MAX_ROWS = 160000
@@ -172,7 +173,8 @@ def from_page(uid,records,libs,name):
             if pr.get('partId')!=partid:continue
             if len(pins)>=256:raise ValueError(ref+' 引脚超过编辑器上限')
             pa=sa.get(pid,{})
-            num=string(attr_value(pa,'Pin Number'),80); pname=string(attr_value(pa,'Pin Name'),90)
+            source_num=string(attr_value(pa,'Pin Number'),80); pname=string(attr_value(pa,'Pin Name'),90)
+            num=source_num
             # Stacked/missing pin numbers are retained as distinct source positions;
             # never assign an executable model until the mapping is resolved.
             if not num or num in seen:
@@ -180,7 +182,8 @@ def from_page(uid,records,libs,name):
                 pin_ids_ok=False
             if num in seen:raise ValueError(ref+' 引脚标识冲突')
             seen.add(num);dx,dy=point(pr.get('x'),pr.get('y'))
-            pins.append(dict(id=num,name=pname or num,role=pname or num,dx=dx,dy=dy,sourceId=pid))
+            pins.append(dict(id=num,name=pname or num,role=pname or num,dx=dx,dy=dy,sourceId=pid,
+                             sourceNumber=source_num,sourceName=pname,sourceType=string(attr_value(pa,'Pin Type'),60)))
             if str(a.get(cid+'-'+pid,{}).get('NO_CONNECT','')).lower() in ('yes','true','1'):nc.append(num)
         sp=int(sm.get('docType') or 0)
         if sp==18 or sp==19:
@@ -200,7 +203,8 @@ def from_page(uid,records,libs,name):
                    sku=string(attrs.get('Supplier Part')),mpn=string(attrs.get('Manufacturer Part')),
                    symbolId=string(sid),deviceId=string(di),symbolName=string(sm.get('title') or ref),
                    modelStatus=status,symbolShape='standard' if k in ('R','C','D','Q','M','U') else 'box',
-                   package=string(attrs.get('Supplier Footprint')))
+                   package=string(attrs.get('Supplier Footprint')),
+                   sourceMetadata=metadata_from_native(ca,dm.get('attributes',{}),sm.get('title')))
         pg['parts'].append(dict(id='p_'+cid,ref=ref,kind=k,value=v,model=m,x=x,y=y,
             rotation=rot,mirror=mirror,pins=pins,nc=nc,props=props))
     wires=records.get('WIRE',{})

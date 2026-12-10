@@ -17,7 +17,9 @@ def web(v):
 def models():
  p=ROOT/'radio_models.json'
  pairs=json.loads(p.read_text('utf-8-sig')) if p.is_file() else {}
- return {'C100044':JUMPER,**pairs}
+ switch_path=ROOT/'ts3315_model.json'
+ switch=json.loads(switch_path.read_text('utf-8-sig')) if switch_path.is_file() else {}
+ return {'C100044':JUMPER,**pairs,**({'C412367':switch} if switch else {})}
 def bundled(r):
  kind=r['kind'];native=r.get('native',[]);subckt=r.get('subckt',[]);name=r.get('name','')
  if kind=='X' and (not subckt or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{1,55}',name)):
@@ -63,6 +65,9 @@ def restore_verified(g,*,saved=True):
    if len(meta.get('pins',[]))==len(order):meta['pins']=[meta['pins'][j] for j in order]
    p.update(kind='TERMINAL' if special else r['kind'],pin_roles=expected,pending_roles=[],sku=sku,model_label=r['mpn'],value=sku,
             model_type=r.get('model_type') or r['kind'],model_scope=r['scope'],unresolved=[])
+   if sku=='C412367':
+    new['switch_control']=True
+    p['model_setting']='0'
    if not special:p['generated']=new
    p['model_evidence']={'source':new['url'],'datasheet':new['pdf'],'scope':new['scope'],'grade':new['model_grade']}
    g['issues']=[e for e in g.get('issues',[]) if e not in removed]

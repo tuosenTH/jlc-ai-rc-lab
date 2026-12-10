@@ -1,24 +1,183 @@
 {
-  "time_of_evidence": "2026-12-09T03:45:45+08:00",
-  "title": "商城链接建模合并前",
-  "note": "改动前局部备份。记载待修改动作之前保存的文件，不代表动作已经完成。",
+  "time_of_evidence": "2026-12-09T03:48:30+08:00",
+  "title": "换肤前完整备份（仅源码）",
+  "note": "从原备份读取受控的根目录源码；不上传原 ZIP 或里面的本地数据。",
   "matched_files": [
     {
+      "name": "c_analysis.py",
+      "sha256": "79983ac9eb9447ab600287534970b6e3b98efa2e8b3ae8bc7ce65adf44ea4f6e"
+    },
+    {
+      "name": "circuit.py",
+      "sha256": "2fa722327aa1da8e1274c63cb5ea8a9f3f36fcfa763be434771b0b6266e6fc3a"
+    },
+    {
+      "name": "d_faults.py",
+      "sha256": "64ff9b159120aaad3503a4244f89bea7de020bb2e8a50209c86de7c36e5e9cc4"
+    },
+    {
+      "name": "device_params.py",
+      "sha256": "3b6cbbfb1075f6c00fd4c5a4a98f53678a083ec4427edcb0a1cca4138909d8cf"
+    },
+    {
+      "name": "editor.html",
+      "sha256": "ebabae589b5c3a477733a1f562291f1697add52e36db95e616b37d961c99b891"
+    },
+    {
+      "name": "editor_gallery.html",
+      "sha256": "a04f8b64f62642e3b0363953f8d803beb76607d3436b5264d6e63d79ccef16f9"
+    },
+    {
+      "name": "editor_interop.py",
+      "sha256": "587143df9e538d7eaa398b13f9de7ccf8e1ffba8339007bbb11458d2d3b08188"
+    },
+    {
+      "name": "editor_topology.py",
+      "sha256": "729de8b1ceee351c37c4f765a4a15f4deec8a4285fe2c4fc4b1a13dcdae58715"
+    },
+    {
+      "name": "import_eprj2.py",
+      "sha256": "38823067729030cede0e24c78922be3e8cc23b88992a429c350c88b87811ed4f"
+    },
+    {
+      "name": "import_eprj3.py",
+      "sha256": "14104cee72900e897a0603ecced2f5588101eeaf5a9608299d4f1720c76a9f20"
+    },
+    {
+      "name": "index.html",
+      "sha256": "81118ef2de3c71aa1a43d55f0dde1b282acf46329ac377f9d1bd259ba05643a1"
+    },
+    {
+      "name": "instrument_lab.py",
+      "sha256": "4a201c63457dce85f3e294159f2fa4a3c3f9497457740b0bb4449d4a0b9d6865"
+    },
+    {
+      "name": "instrument_sources.py",
+      "sha256": "b1b29cc15f0af476122b86790092fa59ece9812884afd702ada66843814c2a67"
+    },
+    {
+      "name": "launch_preview.py",
+      "sha256": "ccad6f2a7c6e1ca2c1f18218023cf44620235187cd6057496a1774ac65aad8c2"
+    },
+    {
+      "name": "link_model_assistant.py",
+      "sha256": "1595585386ca43f6a83ad261443e8c2c93f49a007003f8f803c57333dc0a16ee"
+    },
+    {
+      "name": "model_analog.py",
+      "sha256": "129e490c0b37990012e3b3eef5ec496b3835c5558644b68c65be7e4681dc2523"
+    },
+    {
       "name": "model_lab.html",
-      "sha256": "10be9d539b987b4b7d59fa3028910a3b50489519b247b56f868d5e5bd8058bba"
+      "sha256": "be7cd76731936c43ba6b6e285db25182bb479b9e8449e46155769a57f3402432"
+    },
+    {
+      "name": "model_passives.py",
+      "sha256": "69acafcc1505ff2997b3fd8f39c5c340888c8cde1cb350544fa23300a8376bc6"
+    },
+    {
+      "name": "model_reader.py",
+      "sha256": "fec04d6933bed96656597dceb12abae3db80120258fc03c9a18d3c0b52ec880e"
+    },
+    {
+      "name": "model_system.py",
+      "sha256": "107ce8957e23f68ca54c3f55ccc8a2b5401454d21c5a9bc9e8d862fe2bd11eda"
+    },
+    {
+      "name": "model_virtual.py",
+      "sha256": "29a93ddacd734415eaee42186a5aa9b2d7c5accae9215987f60b34402a42839b"
+    },
+    {
+      "name": "native_eda.py",
+      "sha256": "aff69d8375c455a516296f5f531325c07802e0e6cfb37b0ed9cb7a08e0ccd9d2"
+    },
+    {
+      "name": "native_part_metadata.py",
+      "sha256": "7957c4d02e3cfa8f5dd538da5e0c8add41c2f2404fc6c0a246d93e5cc833894e"
+    },
+    {
+      "name": "pdf_fit.py",
+      "sha256": "fb256208becc49c927a524cbe7b1c0c135b1168b9bfb7afdb0c7f76f5d196a64"
+    },
+    {
+      "name": "pdf_sources.py",
+      "sha256": "902d715019a824b4ea299e7f31cc36dd2fc1c984fa384b0e3fec52b0b833b4cc"
+    },
+    {
+      "name": "recover_models.py",
+      "sha256": "9ff684ef406d82820a26e380fff92167e4e978f2f369709bbd24e7cf494fa0f2"
     },
     {
       "name": "server.py",
-      "sha256": "a800611b577136fa46170fe2a88678b3577f494f48b624b05f927edbcd6dea07"
+      "sha256": "1743509da75ef895ce17f2885e62b3050d12f218045def9d0dd9c5d0c6f451cc"
+    },
+    {
+      "name": "sheet_models.py",
+      "sha256": "82fbaaafec92a8d457f5a4c490870bfc6f1d989a6b4bbf5913708bf50ae4d466"
     },
     {
       "name": "sheet_service.py",
-      "sha256": "2e2d4b91d2f41ac81b9fb323c1d68f9ca76dc80d440d1ab7664f89ace47878d1"
+      "sha256": "87c0012c9a2886979153b7676bd5db75561a7ad41e7ecbbc57d86a45f9fbeb79"
+    },
+    {
+      "name": "shop_evidence.py",
+      "sha256": "8897f2bf04622aef88ce747ed5f3521b470de99eea86e1a048a6e45f29071612"
+    },
+    {
+      "name": "solver.py",
+      "sha256": "0525f4edd33138997256ce632b84aa05a174a80c71b12648f2ac68940297d0d2"
+    },
+    {
+      "name": "stock_devices.py",
+      "sha256": "7c1e956fadc3482d65610bef9971d5267705bfe72b2e63790b0258fecc22a1a6"
+    },
+    {
+      "name": "stock_samples.py",
+      "sha256": "91a737cffddd433dbeafba8e7c680544f0c6815e0e850580793a692d36755e78"
+    },
+    {
+      "name": "switch_candidate.py",
+      "sha256": "1a586643ea71f6a1286f6e73d191f8ba9a45fc0832be2506072526c4ff077211"
+    },
+    {
+      "name": "verify.py",
+      "sha256": "c32c6a2aad3bb556e8dd9298190c748a2b919fa0a5f990bec5c96e7057977c8d"
+    },
+    {
+      "name": "verify_active.py",
+      "sha256": "3751a64876a3eb3d410ec9a5583979228b7ac4bc6a33e670684eca169094ad13"
+    },
+    {
+      "name": "verify_meters.py",
+      "sha256": "cf66a4a686812e55933a797b576130c8f9ad4a7eec7d0b791b878a1e12d0d5d2"
+    },
+    {
+      "name": "verify_powered.py",
+      "sha256": "4b36c166952436b6c48337039976b669bdc29cb21c70a59ff6c33b205cf40a4b"
+    },
+    {
+      "name": "verify_preview.py",
+      "sha256": "a5c589d099bbe7018d316a09a44ee22833259dd29a594903848ef1ee198147e5"
+    },
+    {
+      "name": "verify_sheet.py",
+      "sha256": "8da94ee3c4ef9eb1a153a6b4978cf40a50d4e916fbbd1aed787648fe7cd6420f"
     }
   ],
   "changed_since_prior_capture": [
+    "device_params.py",
+    "editor.html",
+    "editor_topology.py",
+    "import_eprj3.py",
+    "index.html",
+    "link_model_assistant.py",
     "model_lab.html",
+    "native_part_metadata.py",
+    "pdf_sources.py",
+    "recover_models.py",
     "server.py",
-    "sheet_service.py"
+    "sheet_service.py",
+    "solver.py",
+    "switch_candidate.py"
   ]
 }

@@ -50,6 +50,7 @@ aside h2{font-size:13px}aside input,aside select{min-width:0;min-height:31px;pad
 #outArea #legend,#outArea #cursor{padding:0 10px 5px}
 #outArea .heading output{font-size:13px}
 #outArea #plot{height:232px}
+#runMeta:not(:empty){display:block;padding:3px 12px 0;color:#b4c9c3;font-variant-numeric:tabular-nums}
 details.readout summary{padding:8px 10px}
 details.readout pre{padding:0 10px 8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -165,7 +166,7 @@ details.readout pre{padding:0 10px 8px}
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
 <div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><button id="benchOpen" type="button" aria-controls="benchDock" aria-expanded="false">虚拟仪器</button><button id="meterQuickProbe" type="button" title="添加可拖动的电压表笔" disabled>电压表笔</button><button id="meterQuickCurrent" type="button" title="添加可拖到导线或器件引脚的电流表笔" disabled>电流表笔</button><button id="meterJump" type="button" aria-controls="meterPanel" aria-expanded="false" disabled>测量仪表</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><div id="benchSourcePick" role="status" hidden><span id="benchPickWords"></span><button id="benchPickCancel" type="button">取消</button></div><div id="probeHint" role="status" aria-live="polite" hidden></div><div id="meterPickNotice" role="status" hidden><span id="meterPickText"></span><button id="meterCancelPick" type="button">取消选点</button></div><svg id="schematic" aria-label="仿真原理图"></svg></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
-<section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
+<section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><small id="runMeta" role="status"></small><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
 <details class="readout"><summary>网表与求解日志</summary><pre id="deck"></pre></details></div><aside><div id="runDock"><button class="primary" id="run" disabled>运行扫频</button><small>保留最近两次成功运行的曲线供比较</small></div><div class="panelBar"><h2>仿真设置</h2></div><label>分析方式<select id="analysis"><option value="ac">交流扫频</option><option value="tran">瞬态波形</option><option value="dc">直流扫描</option></select></label><div class="fields"><label>输入节点<select id="input"></select></label><label>输出节点<select id="output"></select></label></div><label>参考地<select id="ground"></select></label>
 <div id="acFields"><div class="fields"><label>起始频率 / Hz<input id="start" type="number" value="10"></label><label>终止频率 / Hz<input id="stop" type="number" value="100000"></label></div><small>交流激励 1 V · 每十倍频程 100 点</small></div>
 <div id="tranFields" hidden><label>激励波形<select id="wave"><option value="sin">正弦</option><option value="pulse">方波</option></select></label>
@@ -198,7 +199,7 @@ details.readout pre{padding:0 10px 8px}
 
 <script>
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
-let graph=null,history=[],epoch=0,serial=0,demoTicket=0,activeDemo=null;
+let graph=null,history=[],epoch=0,serial=0,demoTicket=0,activeDemo=null,plotStale=false;
 const advancedDemos=Object.freeze({
  "30C-active-audio-bandpass": {
   "key": "30C-active-audio-bandpass",
@@ -433,7 +434,7 @@ function el(tag,attrs={},str){let n=document.createElementNS(ns,tag);for(let [k,
 function line(s,x1,y1,x2,y2,color,width=1){let n=el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});s.append(n);return n}
 function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:color,'font-size':sz,'font-family':'Consolas, sans-serif'},msg))}
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
-function clearRun(){meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent=''}
+function clearRun(){meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;$('run').disabled=!graph||graph.issues.length>0;$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent='';if(history.length&&!plotStale){plotStale=true;drawPlot()}}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
 function RCSourceCard(part,project){
  const p=part.props||{},meta=part.sourceMetadata||p.sourceMetadata||{},model=part.model_evidence||{};
@@ -1346,11 +1347,11 @@ $('schematic').addEventListener('wheel',event=>{
 },{passive:false});
 $('schematic').ondblclick=fitSimulationSheet;
 function drawPlot(){
- let s=$('plot');s.replaceChildren();$('cursor').textContent='';s.onpointermove=null;$('legend').replaceChildren();
- if(!history.length){
+ let s=$('plot');s.replaceChildren();$('cursor').textContent='';s.onpointermove=null;$('legend').replaceChildren();$('runMeta').textContent='';
+ if(!history.length||plotStale){
   s.setAttribute('viewBox','0 0 720 220');
-  s.setAttribute('aria-label','尚未生成仿真结果');
-  s.append(el('text',{x:360,y:111,fill:'#97aca8','font-size':15,'text-anchor':'middle'},'运行仿真后在此查看结果'));
+  s.setAttribute('aria-label',plotStale&&history.length?'参数已更改，旧波形已隐藏':'尚未生成仿真结果');
+  s.append(el('text',{x:360,y:111,fill:'#97aca8','font-size':15,'text-anchor':'middle'},plotStale&&history.length?'参数已更改，请重新运行后查看波形':'运行仿真后在此查看结果'));
   return;
  }
  s.setAttribute('aria-label', $('chartTitle').textContent);
@@ -1366,14 +1367,18 @@ $('run').onclick=async()=>{
  let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
  try{let t={project:graph.project,values,param_overrides:activeModelOverrides(),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;benchSourcesInto(t);const ms=meterPayload();if(ms.length)t.meters=ms;
- let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;meterSuccess(r);benchState.lastResult=r;benchEvent('run',r);
+ let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;meterSuccess(r);plotStale=false;r.runSettings={legacy:t.source_mode!=='replace',hz:Number(t.hz),cycles:Number(t.cycles),customStop:t.tran_stop!=null};benchState.lastResult=r;benchEvent('run',r);
  const changed=graph.parts.filter(p=>p.value!==values[p.id]).map(p=>p.ref+' '+values[p.id]);
  r.name='#'+(++serial)+' '+t.output+' / '+t.input+(changed.length?' · '+changed.slice(0,4).join(' · ')+(changed.length>4?' 等':''):'');if(t.analysis==='ac'){history.push(r);history=history.slice(-2)}else{history=[r];const ch=$('channel');const old=ch.value;ch.replaceChildren(new Option('输入与输出电压','both'));r.channels.slice(2).forEach((v,i)=>ch.add(new Option(v.name+' / '+v.unit,String(i+2))));ch.value=[...ch.options].some(o=>o.value===old)?old:'both'}drawPlot();
  $('deck').textContent=r.netlist+'\n\n'+JSON.stringify(r.nodes)+'\n\n'+r.log.join('\n');$('result').textContent=t.analysis!=='ac'?('输出 '+rangeText(r.samples.map(p=>p[2]))+' V'):activeDemo?.advanced?acPeak(r.samples):r.cutoff===null?'未检出单一低通截止点':r.cutoff.toFixed(2)+' Hz';
  status('完成 · '+r.samples.length+(t.analysis==='ac'?' 个频点':' 个采样点'));
  }catch(e){if(token===epoch){meterDirty();status(e.message,true);$('result').textContent='本次运行失败';if(!$('benchDock').hidden)benchNotice(e.message);benchEvent('error',e);history=[];drawPlot()}}
  finally{if(token===epoch)$('run').disabled=false}};
-for(const k of sweepFields.filter(key=>key!=='analysis'))$(k).onchange=()=>{clearRun();drawSheet()};
+for(const k of sweepFields.filter(key=>key!=='analysis')){
+ const n=$(k),dirty=()=>{if(!graph)return;clearRun();status('参数已更改 · 待运行');drawSheet()};
+ if(n.tagName==='INPUT')n.addEventListener('input',dirty);
+ n.addEventListener('change',dirty);
+}
 function acPeak(rows){
  const peak=rows.reduce((a,b)=>b[1]>a[1]?b:a);
  return '峰值 '+peak[1].toFixed(2)+' dB @ '+peak[0].toPrecision(4)+' Hz';
@@ -1394,12 +1399,20 @@ function drawSignal(svg){
  const samples=r.samples, ys=samples.flatMap(row=>indices.map(i=>row[i+1]));
  const minX=samples[0][0],maxX=samples.at(-1)[0],minY=Math.min(0,...ys),maxY=Math.max(minY+1e-9,...ys);
  const X=x=>62+625*(x-minX)/(maxX-minX),Y=y=>180-158*(y-minY)/(maxY-minY);
+ const isTime=r.analysis==='tran', stop=Math.max(Math.abs(minX),Math.abs(maxX));
+ const [scale,unit]=isTime?([[1,'s'],[1e-3,'ms'],[1e-6,'µs'],[1e-9,'ns'],[1e-12,'ps'],[1e-15,'fs']].find(([x])=>stop>=x*.999999)||[1e-15,'fs']):[1,r.axis_unit||'V'];
+ const tick=x=>String(Number((x/scale).toPrecision(5)));
+ const tickText=(x,y,anchor,msg)=>svg.append(el('text',{x,y,fill:'#b4c9c3','font-size':11,'font-family':'Consolas, sans-serif','text-anchor':anchor},msg));
+ if(isTime){
+  const cfg=r.runSettings;
+  $('runMeta').textContent=['时窗 '+tick(minX)+'–'+tick(maxX)+' '+unit,cfg?.legacy&&('内置输入 '+meterFmt(cfg.hz,'Hz')),cfg?.legacy&&!cfg.customStop&&cfg.cycles+' 周期'].filter(Boolean).join(' · ');
+ }
  for(let i=0;i<=4;i++){
    const x=minX+(maxX-minX)*i/4,y=minY+(maxY-minY)*i/4;
    line(svg,X(x),22,X(x),180,'#344549');line(svg,62,Y(y),687,Y(y),'#344549');
-   label(svg,2,Y(y)+3,y.toPrecision(3),'#b4c9c3',11);label(svg,X(x)-8,202,(r.analysis==='tran'?x*1000:x).toPrecision(3),'#b4c9c3',11);
+   label(svg,2,Y(y)+3,y.toPrecision(3),'#b4c9c3',11);tickText(X(x),198,i===0?'start':i===4?'end':'middle',tick(x));
  }
- label(svg,10,13,r.channels[indices[0]].unit,'#b4c9c3',11);label(svg,699,202,r.analysis==='tran'?'ms':'V','#b4c9c3',10);
+ label(svg,10,13,r.channels[indices[0]].unit,'#b4c9c3',11);tickText(375,215,'middle',(isTime?'时间':'扫描输入')+' ('+unit+')');
  indices.forEach((i,k)=>{let col=colors[indices.length===1?1:k];svg.append(el('polyline',{points:samples.map(row=>X(row[0])+','+Y(row[i+1])).join(' '),fill:'none',stroke:col,'stroke-width':2}));
  const tag=document.createElement('span');tag.textContent=r.channels[i].name+'  '+rangeText(samples.map(row=>row[i+1]))+' '+r.channels[i].unit;tag.style.borderColor=col;$('legend').append(tag)});
  const svgPoint=new DOMPoint();
@@ -1419,7 +1432,7 @@ function drawSignal(svg){
     measurements.push(p.ref+' '+state);
    }
   }
-  $('cursor').textContent=(r.analysis==='tran'?(point[0]*1000).toFixed(4)+' ms':point[0].toFixed(3)+' V')+' ｜ '+measurements.join(' ｜ ');
+  $('cursor').textContent=(tick(point[0])+' '+unit)+' ｜ '+measurements.join(' ｜ ');
  };
  $('cursor').textContent='移动到曲线上可查看该点的电压、电流'+(r.analysis==='dc'?'与偏置状态':'');
 
@@ -3281,4 +3294,262 @@ window.addEventListener('resize',mark);collect();
    });
  }catch(e){status('无法接收编辑副本，请重新从编辑器发送。',true);}
 })();
-</script></body></html>
+</script>
+<!-- RC-PARAM-HISTORY BEGIN -->
+<style>
+/* Scoped parameter history controls, both existing backgrounds unchanged. */
+.rph{margin:8px 0;padding:7px 8px;min-width:0;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:6px;font:12px/1.35 system-ui,"Microsoft YaHei",sans-serif}
+.rph summary{cursor:pointer;font-weight:700;padding:1px 0}.rph[open] summary{margin-bottom:6px}
+.rph small{display:block;font-size:11.5px;line-height:1.42;margin:3px 0;overflow-wrap:anywhere}
+.rph .rph-line{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:5px 0;min-width:0}
+.rph input,.rph select,.rph button{min-width:0;margin:0;width:auto;min-height:28px;padding:3px 6px;font:inherit;box-sizing:border-box}
+.rph input{flex:1 1 80px}.rph>select{width:100%;margin:3px 0}.rph button{cursor:pointer}.rph button:disabled{opacity:.52;cursor:default}
+.rph small[role=status]{font-weight:650}.rph-error{color:#a82f27}.rph [hidden]{display:none!important}
+body:not(:has(#eCanvas)) .rph-error{color:#db806d}
+
+
+</style>
+<script>
+/* RC-PARAM-HISTORY: shared capture/restore UI; no geometry, netlist or model rebinding. */
+(function(g){
+'use strict';
+const keyPrefix='rc-param-history/v1/', maxNamed=32, maxBackup=12, maxBytes=560000;
+const hash=x=>{const s=JSON.stringify(x);let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),0x01000193);b=Math.imul(b^s.charCodeAt(i),0x85ebca6b)^(i&255);}return (a>>>0).toString(36)+(b>>>0).toString(36);};
+const own=(o,k)=>Object.hasOwn(o,k), isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const clone=x=>JSON.parse(JSON.stringify(x)), id=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint32Array(3)),v=>v.toString(36)).join('-');
+const assert=(ok,m)=>{if(!ok)throw Error(m);};
+function canonical(x){
+ if(Array.isArray(x)) return x.map(canonical);
+ if(isObj(x))return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));
+ return x;
+}
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+const validValue=x=>x===null||['string','number','boolean'].includes(typeof x)&&String(x).length<=1200&&(typeof x!=='number'||Number.isFinite(x));
+function validFields(x){
+ return x===null||isObj(x)&&Object.keys(x).length<=70&&Object.entries(x).every(([k,v])=>/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&validValue(v));
+}
+function cleanName(x){let s=String(x??'').trim();assert(s.length&&s.length<=64&&!/[\u0000-\u001f]/.test(s),'版本名须为 1–64 个字符。');return s;}
+function read(key){let text=localStorage.getItem(keyPrefix+key);if(!text)return{history:[],draft:null};let obj;try{obj=JSON.parse(text)}catch{throw Error('本地历史暂时无法读取。未覆盖原记录。');}
+ assert(isObj(obj)&&Array.isArray(obj.history),'本地历史格式无法读取。未覆盖原记录。');return obj;}
+function save(key,obj){const raw=JSON.stringify(obj);assert(raw.length<=maxBytes,'此设计的历史超过 560 KB，不能安全保存。请先导出备份，再删除不需要的版本。');
+ try{localStorage.setItem(keyPrefix+key,raw);}catch{throw Error('浏览器空间不足或禁用了本地存储，未覆盖参数。');}}
+function goodRecord(rec){return isObj(rec)&&typeof rec.id==='string'&&rec.id.length<=120&&typeof rec.name==='string'&&rec.name.length<=100&&typeof rec.at==='string'&&['part','project'].includes(rec.scope)&&typeof rec.backup==='boolean'&&isObj(rec.data)&&Array.isArray(rec.data.parts)&&rec.data.parts.length<=2400;}
+function join(local,portable=[]){let m=new Map();for(const q of [...local,...portable])if(goodRecord(q))m.set(q.id,q);return[...m.values()].sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:b.id.localeCompare(a.id));}
+function addRec(rows,rec){let all=join([rec,...rows]), back=0;return all.filter(q=>!q.backup||back++<maxBackup);}
+function make(scope,raw,name,backup=false){
+ assert(raw.parts.length>0||raw.setup!==null,'没有可保存的仿真参数。');
+ return{id:id(),name,at:new Date().toISOString(),scope,backup,data:clone(raw)};
+}
+function plan(target,current){
+ assert(target&&Array.isArray(target.parts),'参数版本格式有误；未修改当前工程。');
+ const known=new Map(current.parts.map(p=>[p.key,p]));let previous=[],next=[],matched=new Set(),unknown=[];
+ for(const p of target.parts){
+  assert(isObj(p)&&typeof p.key==='string'&&!matched.has(p.key)&&validValue(p.value)&&validFields(p.fields),'参数版本有重复或无效字段；未修改当前工程。');
+  matched.add(p.key);const now=known.get(p.key);
+  if(!now||p.sig!==now.sig||p.editable!==now.editable){unknown.push(p.ref||p.key);continue;}
+  if(!same(p.fields,now.fields)||p.editable&&!same(p.value,now.value)){next.push(p);previous.push(now);}
+ }
+ if(unknown.length)throw Error('无法完整回退：'+unknown.slice(0,6).join('、')+(unknown.length>6?' 等':'')+' 已删除或型号/引脚映射变化。没有覆盖参数。');
+ const setup=target.setup===null||same(target.setup,current.setup)?null:target.setup;
+ return{next:{parts:next,setup},previous:{parts:previous,setup:setup===null?null:current.setup},count:next.length,setupChanged:setup!==null};
+}
+const el=(t,txt)=>{const x=document.createElement(t);if(txt!=null)x.textContent=txt;return x;};
+function button(parent,l,fn){const b=el('button',l);b.type='button';b.onclick=fn;parent.append(b);return b;}
+function labelled(n,l){n.setAttribute('aria-label',l);return n;}
+function selectValue(s,v){if([...s.options].some(o=>o.value===v))s.value=v;}
+function opts(s,x,old){s.replaceChildren(...x.map(([key,title])=>new Option(title,key)));selectValue(s,old);}
+function file(rows,title){
+ const u=URL.createObjectURL(new Blob([JSON.stringify({format:'rc-param-history',version:1,entries:rows},null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download=(String(title||'RC-Lab').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_')+'_参数历史.json').slice(-108);a.click();setTimeout(()=>URL.revokeObjectURL(u),6000);
+}
+function mount(host,adapter){
+ const root=el('details');root.className='rph';root.id=adapter.id;
+ const heading=el('summary','参数版本');root.append(heading);host.append(root);
+ const desc=el('small',adapter.description);root.append(desc);
+ const line=el('div');line.className='rph-line';root.append(line);
+ const scope=labelled(el('select'),'保存范围');opts(scope,[['project','整份参数'],['part','单个元件']],'project');line.append(scope);
+ const picker=labelled(el('select'),'历史元件');picker.hidden=true;root.append(picker);
+ const name=labelled(el('input'),'参数版本名称');name.maxLength=64;name.placeholder='例：滤波器调参前';name.type='text';line.append(name);
+ const row=el('div');row.className='rph-line';root.append(row);
+ const show=el('small');show.className='rph-detail';
+ const bucket=labelled(el('select'),'历史版本');root.append(bucket,show);
+ const tools=el('div');tools.className='rph-line';root.append(tools);
+ const status=el('small');status.setAttribute('role','status');root.append(status);
+ let key='',selected='',armedDelete='',sourceKey='',sig='';
+ let data={history:[],draft:null}, rows=[];
+ function say(x,bad=false){status.textContent=x;status.classList.toggle('rph-error',bad);}
+ function current(title){
+   key=adapter.key()||'';
+   if(key){data=read(key);rows=join(data.history,adapter.portable?.()||[]).filter(r=>!(data.deleted||[]).includes(r.id));}else{data={history:[],draft:null};rows=[];}
+   if(sourceKey!==key){selected='';armedDelete='';sourceKey=key;}
+   return selected;
+ }
+ function details(){
+  selected=bucket.value;const r=rows.find(z=>z.id===selected);armedDelete='';
+  show.textContent=r?((r.scope==='project'?'整份 · '+r.data.parts.length+' 个元件'+(r.data.setup!==null?'，含仿真设置':''):'元件 · '+(r.data.parts[0]?.ref||'') )+' · '+new Date(r.at).toLocaleString()+(r.backup?' · 回退前自动保留':'')):'尚未保存参数版本。';
+  restore.disabled=!r;remove.disabled=!r;
+ }
+ function render(hard=false){
+   if(!root.open&&!hard)return;
+   const p=adapter.choices?.()||[], sel=picker.value;
+   const xSig=JSON.stringify([key,p.map(q=>[q.key,q.ref]),adapter.selected?.(),rows.map(q=>q.id)]);
+   if(!hard&&xSig===sig)return;sig=xSig;
+   opts(picker,p.map(q=>[q.key,q.ref]),sel||adapter.selected?.());picker.hidden=scope.value!=='part';
+   opts(bucket,[['','选择可回退版本'],...rows.map(q=>[q.id,(q.backup?'↶ ':'')+q.name])],selected);
+   saveButton.disabled=!key||(scope.value==='part'&&!picker.value);exportButton.disabled=!rows.length;details();
+ }
+ function wrap(fn){return(...args)=>{try{fn(...args);}catch(e){say(e.message,true);}};}
+ function seed(){current();render(true);}
+ function commit(rec,chosen,archive=true){
+   const all=addRec(rows,rec);
+   data={...data,history:all};
+   save(key,data);
+   if(archive)adapter.archive?.(all);
+   current();selected=chosen;render(true);
+ }
+ const saveButton=button(row,'保存版本',wrap(()=>{
+   adapter.ensureIdentity?.();current();
+   assert(key,'请先打开要保存的工程。');
+   const label=cleanName(name.value);
+   assert(rows.filter(q=>!q.backup).length<maxNamed,'最多保留 32 个手动版本。请先删除不需要的版本。');
+   assert(!rows.some(q=>!q.backup&&q.name===label),'已有同名版本，请换一个名称。');
+   const cap=adapter.capture(scope.value,scope.value==='part'?picker.value:null);
+   const rec=make(scope.value,cap,label);commit(rec,rec.id);name.value='';say('已保存「'+label+'」。');
+ }));
+ const restore=button(tools,'一键回退',wrap(()=>{
+   current();const rec=rows.find(q=>q.id===selected);assert(rec,'请选择一个版本。');
+   const now=adapter.capture('project',null);
+   const actions=plan(rec.data,now);
+   if(!actions.count&&!actions.setupChanged){say('当前参数已经与「'+rec.name+'」一致。');return;}
+   adapter.check?.(actions.next);
+   // Scope backup like the target; keep all affected compatible values, not just the delta.
+   const nextBefore={parts:now.parts.filter(q=>rec.data.parts.some(p=>p.key===q.key)),setup:rec.data.setup===null?null:now.setup};
+   const backup=make(rec.scope,nextBefore,'回退前备份 · '+rec.name.slice(0,64),true);
+   commit(backup,rec.id,false);
+   adapter.restore(actions.next,data.history);
+   current();selected=rec.id;render(true);
+   say('已回退「'+rec.name+'」：'+actions.count+' 个元件'+(actions.setupChanged?'及仿真设置':'')+'。原改动已保留为回退前备份。');
+ }));
+ const remove=button(tools,'移除版本',wrap(()=>{
+   current();const rec=rows.find(q=>q.id===selected);assert(rec,'请选择一个版本。');
+   if(armedDelete!==selected){armedDelete=selected;say('再次点击「移除版本」以删除历史记录。不会改动当前参数。');return;}
+   const next=rows.filter(q=>q.id!==selected);data={...data,history:next,deleted:[...new Set([...(data.deleted||[]),selected])].slice(-128)};
+   save(key,data);
+   adapter.archive?.(next);
+   selected='';armedDelete='';seed();say('已移除「'+rec.name+'」。');
+ }));
+ const exportButton=button(tools,'导出历史',wrap(()=>{current();assert(rows.length,'尚无参数版本。');file(rows,adapter.title());say('已导出参数历史。');}));
+ bucket.onchange=details;scope.onchange=()=>render(true);picker.onchange=()=>saveButton.disabled=!key||!picker.value;
+ name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveButton.click();}});
+ root.addEventListener('toggle',wrap(()=>{if(root.open)seed();}));
+ adapter.subscribe?.(wrap(()=>{if(root.open){current();render();}}));
+ window.addEventListener('storage',wrap(e=>{if(root.open&&e.key?.startsWith(keyPrefix)){current();render();}}));
+ return{refresh:wrap(seed),root};
+}
+g.RCParamHistory={hash,clone,same,read,save,plan,join,mount,keyPrefix};
+})(window);
+
+
+/* RC-PARAM-HISTORY bench adapter. Use the same form fields/overrides consumed by /sweep. */
+(()=>{
+'use strict';
+const H=window.RCParamHistory, anchor=document.getElementById('values');
+if(!H||!anchor)return;
+const host=document.createElement('section');host.setAttribute('aria-label','工作台参数版本');anchor.before(host);
+const own=(o,k)=>Object.hasOwn(o,k), srcObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+let activeGraph=null,replaying=false,seq=0,timer=null,ui;
+function key(){
+ if(!graph)return'';
+ if(typeof graph.editorParamHistoryKey==='string'&&graph.editorParamHistoryKey)return'bench/edited/'+encodeURIComponent(graph.editorParamHistoryKey);
+ if(typeof graph.source_sha256==='string'&&graph.source_sha256)return'bench/sha/'+encodeURIComponent(graph.source_sha256);
+ return'bench/shape/'+H.hash([graph.sheet,graph.nets,graph.parts.map(p=>[p.id,p.ref,p.kind,p.nets])]);
+}
+function inputs(){return new Map([...anchor.querySelectorAll('input[data-part]')].map(n=>[n.dataset.part,n]));}
+function signature(p){return JSON.stringify([p.kind,p.model||p.model_label||(!['R','C','L','V','I','P'].includes(p.kind)&&p.value)||'',p.generated||null,p.mapping||null,p.pin_roles||null,p.pin_numbers||null]);}
+function capture(scope,which){
+ if(!graph)throw Error('请先打开或导入原理图。');
+ const values=inputs(),parts=[];
+ for(const p of graph.parts){
+  const inp=values.get(p.id);if(!inp||scope==='part'&&which!==p.id)continue;
+  parts.push({key:p.id,ref:p.ref,sig:signature(p),editable:!inp.readOnly,value:inp.readOnly?null:inp.value,fields:own(p,'sim_params')?p.sim_params:null});
+ }
+ const setup=scope==='part'?null:{settings:Object.fromEntries(sweepFields.map(k=>[k,$(k).value])),sources:H.clone(benchState.sources),sourceMode:benchState.sourceMode,sweepSource:benchState.sweepSource,timeStop:benchState.timeStop,timeStep:benchState.timeStep};
+ return{parts,setup};
+}
+function check(next){
+ const values=inputs(),ps=new Map(graph.parts.map(p=>[p.id,p]));
+ for(const row of next.parts){
+  const p=ps.get(row.key),input=values.get(row.key);
+  if(!p||!input||signature(p)!==row.sig||row.editable===input.readOnly||row.editable&&typeof row.value!=='string')throw Error('元件参数版本与当前型号不匹配。');
+ }
+ const s=next.setup;if(s!==null){
+  if(!srcObj(s)||!srcObj(s.settings)||!Array.isArray(s.sources)||s.sources.length>8||!s.sources.every(srcObj)||!['add','replace'].includes(s.sourceMode)||typeof s.sweepSource!=='string'||[s.timeStop,s.timeStep].some(x=>x!==null&&(!Number.isFinite(x)||x<=0))||
+    sweepFields.some(k=>typeof s.settings[k]!=='string'||s.settings[k].length>128||$(k).tagName==='SELECT'&&![...$(k).options].some(o=>o.value===s.settings[k])))
+   throw Error('旧版仿真设置与当前电路不兼容，未改动任何参数。');
+  if(s.sources.some(q=>!graph.nets.includes(q.plus)||!graph.nets.includes(q.minus)))throw Error('旧版激励使用了当前不存在的网络，未改动任何参数。');
+ }
+ return{values,ps};
+}
+function apply(next){
+ const {values,ps}=check(next);replaying=true;
+ try{
+  for(const row of next.parts){const p=ps.get(row.key);if(row.editable)values.get(row.key).value=row.value;if(row.fields===null)delete p.sim_params;else p.sim_params=H.clone(row.fields);}
+  if(next.setup!==null){const s=next.setup;for(const k of sweepFields)$(k).value=s.settings[k];
+   modeControls();benchApply(s.sources,{mode:s.sourceMode,sweepSource:s.sweepSource,timeStop:s.timeStop,timeStep:s.timeStep,origin:'param-history'});
+  }else clearRun();
+  drawSheet();
+ }finally{replaying=false;}
+}
+function writeDraft(k=key()){
+ if(!graph||!k||k!==key()||replaying)return;
+ const before=H.read(k),data=capture('project'),value={basis:baseline,data};
+ if(H.same(before.draft,value))return;
+ H.save(k,{...before,draft:value});
+}
+function later(){
+ if(!graph||!key()||replaying)return;
+ const k=key(),cur=graph,token=++seq;clearTimeout(timer);timer=setTimeout(()=>{
+   if(token!==seq||graph!==cur||key()!==k)return;
+   try{writeDraft(k);}catch(e){status('未自动保存参数：'+e.message,true);}
+ },130);
+}
+let baseline='';
+function loadDraft(){
+ const k=key();if(!k||!graph||graph===activeGraph)return;
+ activeGraph=graph;clearTimeout(timer);++seq;
+ const now=capture('project');
+ // Only topology/model compatibility, not temporary project IDs or edited scalar values.
+ // For editor-derived projects, include their source values so a new handoff is not overwritten.
+ baseline=H.hash([now.parts.map(p=>[p.key,p.sig,p.editable,graph.editorParamHistoryKey?p.value:null,graph.editorParamHistoryKey?p.fields:null]),graph.nets,graph.editorParamHistoryKey?now.setup:null]);
+ try{
+  const saved=H.read(k).draft;
+  if(saved?.basis===baseline){
+   const action=H.plan(saved.data,now);
+   if(action.count||action.setupChanged){apply(action.next);status('已恢复此电路上次保存的工作台参数。');}
+  }
+ }catch(e){status('保留当前参数：'+e.message,true);}
+ ui?.refresh();
+}
+const fn=f=>benchState.subs.add(e=>{if(['graph','graph-update','dirty','sources'].includes(e.kind))f(e);});
+ui=H.mount(host,{
+ id:'rphBench',description:'按电路保留。可单独回退某元件，也可回退整份数值、分析与激励设置。不修改原始工程。',
+ key,title:()=>graph?.sheet||'RC-Lab',capture,choices:()=>graph?capture('project').parts:[],
+ subscribe:f=>fn(e=>{if(e.kind==='graph'||e.kind==='graph-update')f();}),check,
+ restore(next){
+  check(next);
+  const k=key(),saved=H.read(k),before=capture('project'),diff=new Map(next.parts.map(p=>[p.key,p]));
+  const after={parts:before.parts.map(p=>diff.get(p.key)||p),setup:next.setup===null?before.setup:next.setup};
+  H.save(k,{...saved,draft:{basis:baseline,data:after}});
+  try{apply(next);}catch(e){try{H.save(k,saved);}catch{}throw e;}
+ },
+});
+window.RCParamHistoryBench={key,capture};
+fn(e=>{if(e.kind==='graph'||e.kind==='graph-update')loadDraft();else later();});
+for(const e of ['input','change'])document.addEventListener(e,ev=>{if(anchor.contains(ev.target)||sweepFields.includes(ev.target?.id))later();});
+window.addEventListener('pagehide',()=>{if(graph&&timer)try{writeDraft();}catch{}});
+if(graph)loadDraft();
+})();
+
+
+</script>
+<!-- RC-PARAM-HISTORY END -->
+</body></html>

@@ -1094,7 +1094,9 @@ $('eSim').onclick=async()=>{const b=$('eSim');b.disabled=true;
  let decision={how:'none'};
  try{
    if(record){decision=await RCExampleSave.ask(record,doc.name);if(!decision)return;}
+   window.RCParamHistoryEditor?.ensureIdentity();
    const g=await request('/editor/project',{doc});
+   if(window.RCParamHistoryEditor){const k=window.RCParamHistoryEditor.key();if(k)g.editorParamHistoryKey=k;}
 
    if(g.issues?.length){findings(g);throw Error('先处理阻止仿真的问题。');}
    g.editorPageNames=Object.fromEntries(doc.pages.map(p=>[p.id,p.name]));
@@ -1190,5 +1192,225 @@ window.RCExampleMode=true;
 })();
 
 
-</script></body></html>
+</script>
+<!-- RC-PARAM-HISTORY BEGIN -->
+<style>
+/* Scoped parameter history controls, both existing backgrounds unchanged. */
+.rph{margin:8px 0;padding:7px 8px;min-width:0;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:6px;font:12px/1.35 system-ui,"Microsoft YaHei",sans-serif}
+.rph summary{cursor:pointer;font-weight:700;padding:1px 0}.rph[open] summary{margin-bottom:6px}
+.rph small{display:block;font-size:11.5px;line-height:1.42;margin:3px 0;overflow-wrap:anywhere}
+.rph .rph-line{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:5px 0;min-width:0}
+.rph input,.rph select,.rph button{min-width:0;margin:0;width:auto;min-height:28px;padding:3px 6px;font:inherit;box-sizing:border-box}
+.rph input{flex:1 1 80px}.rph>select{width:100%;margin:3px 0}.rph button{cursor:pointer}.rph button:disabled{opacity:.52;cursor:default}
+.rph small[role=status]{font-weight:650}.rph-error{color:#a82f27}.rph [hidden]{display:none!important}
+body:not(:has(#eCanvas)) .rph-error{color:#db806d}
+
+
+</style>
+<script>
+/* RC-PARAM-HISTORY: shared capture/restore UI; no geometry, netlist or model rebinding. */
+(function(g){
+'use strict';
+const keyPrefix='rc-param-history/v1/', maxNamed=32, maxBackup=12, maxBytes=560000;
+const hash=x=>{const s=JSON.stringify(x);let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),0x01000193);b=Math.imul(b^s.charCodeAt(i),0x85ebca6b)^(i&255);}return (a>>>0).toString(36)+(b>>>0).toString(36);};
+const own=(o,k)=>Object.hasOwn(o,k), isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const clone=x=>JSON.parse(JSON.stringify(x)), id=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint32Array(3)),v=>v.toString(36)).join('-');
+const assert=(ok,m)=>{if(!ok)throw Error(m);};
+function canonical(x){
+ if(Array.isArray(x)) return x.map(canonical);
+ if(isObj(x))return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));
+ return x;
+}
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+const validValue=x=>x===null||['string','number','boolean'].includes(typeof x)&&String(x).length<=1200&&(typeof x!=='number'||Number.isFinite(x));
+function validFields(x){
+ return x===null||isObj(x)&&Object.keys(x).length<=70&&Object.entries(x).every(([k,v])=>/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&validValue(v));
+}
+function cleanName(x){let s=String(x??'').trim();assert(s.length&&s.length<=64&&!/[\u0000-\u001f]/.test(s),'版本名须为 1–64 个字符。');return s;}
+function read(key){let text=localStorage.getItem(keyPrefix+key);if(!text)return{history:[],draft:null};let obj;try{obj=JSON.parse(text)}catch{throw Error('本地历史暂时无法读取。未覆盖原记录。');}
+ assert(isObj(obj)&&Array.isArray(obj.history),'本地历史格式无法读取。未覆盖原记录。');return obj;}
+function save(key,obj){const raw=JSON.stringify(obj);assert(raw.length<=maxBytes,'此设计的历史超过 560 KB，不能安全保存。请先导出备份，再删除不需要的版本。');
+ try{localStorage.setItem(keyPrefix+key,raw);}catch{throw Error('浏览器空间不足或禁用了本地存储，未覆盖参数。');}}
+function goodRecord(rec){return isObj(rec)&&typeof rec.id==='string'&&rec.id.length<=120&&typeof rec.name==='string'&&rec.name.length<=100&&typeof rec.at==='string'&&['part','project'].includes(rec.scope)&&typeof rec.backup==='boolean'&&isObj(rec.data)&&Array.isArray(rec.data.parts)&&rec.data.parts.length<=2400;}
+function join(local,portable=[]){let m=new Map();for(const q of [...local,...portable])if(goodRecord(q))m.set(q.id,q);return[...m.values()].sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:b.id.localeCompare(a.id));}
+function addRec(rows,rec){let all=join([rec,...rows]), back=0;return all.filter(q=>!q.backup||back++<maxBackup);}
+function make(scope,raw,name,backup=false){
+ assert(raw.parts.length>0||raw.setup!==null,'没有可保存的仿真参数。');
+ return{id:id(),name,at:new Date().toISOString(),scope,backup,data:clone(raw)};
+}
+function plan(target,current){
+ assert(target&&Array.isArray(target.parts),'参数版本格式有误；未修改当前工程。');
+ const known=new Map(current.parts.map(p=>[p.key,p]));let previous=[],next=[],matched=new Set(),unknown=[];
+ for(const p of target.parts){
+  assert(isObj(p)&&typeof p.key==='string'&&!matched.has(p.key)&&validValue(p.value)&&validFields(p.fields),'参数版本有重复或无效字段；未修改当前工程。');
+  matched.add(p.key);const now=known.get(p.key);
+  if(!now||p.sig!==now.sig||p.editable!==now.editable){unknown.push(p.ref||p.key);continue;}
+  if(!same(p.fields,now.fields)||p.editable&&!same(p.value,now.value)){next.push(p);previous.push(now);}
+ }
+ if(unknown.length)throw Error('无法完整回退：'+unknown.slice(0,6).join('、')+(unknown.length>6?' 等':'')+' 已删除或型号/引脚映射变化。没有覆盖参数。');
+ const setup=target.setup===null||same(target.setup,current.setup)?null:target.setup;
+ return{next:{parts:next,setup},previous:{parts:previous,setup:setup===null?null:current.setup},count:next.length,setupChanged:setup!==null};
+}
+const el=(t,txt)=>{const x=document.createElement(t);if(txt!=null)x.textContent=txt;return x;};
+function button(parent,l,fn){const b=el('button',l);b.type='button';b.onclick=fn;parent.append(b);return b;}
+function labelled(n,l){n.setAttribute('aria-label',l);return n;}
+function selectValue(s,v){if([...s.options].some(o=>o.value===v))s.value=v;}
+function opts(s,x,old){s.replaceChildren(...x.map(([key,title])=>new Option(title,key)));selectValue(s,old);}
+function file(rows,title){
+ const u=URL.createObjectURL(new Blob([JSON.stringify({format:'rc-param-history',version:1,entries:rows},null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download=(String(title||'RC-Lab').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_')+'_参数历史.json').slice(-108);a.click();setTimeout(()=>URL.revokeObjectURL(u),6000);
+}
+function mount(host,adapter){
+ const root=el('details');root.className='rph';root.id=adapter.id;
+ const heading=el('summary','参数版本');root.append(heading);host.append(root);
+ const desc=el('small',adapter.description);root.append(desc);
+ const line=el('div');line.className='rph-line';root.append(line);
+ const scope=labelled(el('select'),'保存范围');opts(scope,[['project','整份参数'],['part','单个元件']],'project');line.append(scope);
+ const picker=labelled(el('select'),'历史元件');picker.hidden=true;root.append(picker);
+ const name=labelled(el('input'),'参数版本名称');name.maxLength=64;name.placeholder='例：滤波器调参前';name.type='text';line.append(name);
+ const row=el('div');row.className='rph-line';root.append(row);
+ const show=el('small');show.className='rph-detail';
+ const bucket=labelled(el('select'),'历史版本');root.append(bucket,show);
+ const tools=el('div');tools.className='rph-line';root.append(tools);
+ const status=el('small');status.setAttribute('role','status');root.append(status);
+ let key='',selected='',armedDelete='',sourceKey='',sig='';
+ let data={history:[],draft:null}, rows=[];
+ function say(x,bad=false){status.textContent=x;status.classList.toggle('rph-error',bad);}
+ function current(title){
+   key=adapter.key()||'';
+   if(key){data=read(key);rows=join(data.history,adapter.portable?.()||[]).filter(r=>!(data.deleted||[]).includes(r.id));}else{data={history:[],draft:null};rows=[];}
+   if(sourceKey!==key){selected='';armedDelete='';sourceKey=key;}
+   return selected;
+ }
+ function details(){
+  selected=bucket.value;const r=rows.find(z=>z.id===selected);armedDelete='';
+  show.textContent=r?((r.scope==='project'?'整份 · '+r.data.parts.length+' 个元件'+(r.data.setup!==null?'，含仿真设置':''):'元件 · '+(r.data.parts[0]?.ref||'') )+' · '+new Date(r.at).toLocaleString()+(r.backup?' · 回退前自动保留':'')):'尚未保存参数版本。';
+  restore.disabled=!r;remove.disabled=!r;
+ }
+ function render(hard=false){
+   if(!root.open&&!hard)return;
+   const p=adapter.choices?.()||[], sel=picker.value;
+   const xSig=JSON.stringify([key,p.map(q=>[q.key,q.ref]),adapter.selected?.(),rows.map(q=>q.id)]);
+   if(!hard&&xSig===sig)return;sig=xSig;
+   opts(picker,p.map(q=>[q.key,q.ref]),sel||adapter.selected?.());picker.hidden=scope.value!=='part';
+   opts(bucket,[['','选择可回退版本'],...rows.map(q=>[q.id,(q.backup?'↶ ':'')+q.name])],selected);
+   saveButton.disabled=!key||(scope.value==='part'&&!picker.value);exportButton.disabled=!rows.length;details();
+ }
+ function wrap(fn){return(...args)=>{try{fn(...args);}catch(e){say(e.message,true);}};}
+ function seed(){current();render(true);}
+ function commit(rec,chosen,archive=true){
+   const all=addRec(rows,rec);
+   data={...data,history:all};
+   save(key,data);
+   if(archive)adapter.archive?.(all);
+   current();selected=chosen;render(true);
+ }
+ const saveButton=button(row,'保存版本',wrap(()=>{
+   adapter.ensureIdentity?.();current();
+   assert(key,'请先打开要保存的工程。');
+   const label=cleanName(name.value);
+   assert(rows.filter(q=>!q.backup).length<maxNamed,'最多保留 32 个手动版本。请先删除不需要的版本。');
+   assert(!rows.some(q=>!q.backup&&q.name===label),'已有同名版本，请换一个名称。');
+   const cap=adapter.capture(scope.value,scope.value==='part'?picker.value:null);
+   const rec=make(scope.value,cap,label);commit(rec,rec.id);name.value='';say('已保存「'+label+'」。');
+ }));
+ const restore=button(tools,'一键回退',wrap(()=>{
+   current();const rec=rows.find(q=>q.id===selected);assert(rec,'请选择一个版本。');
+   const now=adapter.capture('project',null);
+   const actions=plan(rec.data,now);
+   if(!actions.count&&!actions.setupChanged){say('当前参数已经与「'+rec.name+'」一致。');return;}
+   adapter.check?.(actions.next);
+   // Scope backup like the target; keep all affected compatible values, not just the delta.
+   const nextBefore={parts:now.parts.filter(q=>rec.data.parts.some(p=>p.key===q.key)),setup:rec.data.setup===null?null:now.setup};
+   const backup=make(rec.scope,nextBefore,'回退前备份 · '+rec.name.slice(0,64),true);
+   commit(backup,rec.id,false);
+   adapter.restore(actions.next,data.history);
+   current();selected=rec.id;render(true);
+   say('已回退「'+rec.name+'」：'+actions.count+' 个元件'+(actions.setupChanged?'及仿真设置':'')+'。原改动已保留为回退前备份。');
+ }));
+ const remove=button(tools,'移除版本',wrap(()=>{
+   current();const rec=rows.find(q=>q.id===selected);assert(rec,'请选择一个版本。');
+   if(armedDelete!==selected){armedDelete=selected;say('再次点击「移除版本」以删除历史记录。不会改动当前参数。');return;}
+   const next=rows.filter(q=>q.id!==selected);data={...data,history:next,deleted:[...new Set([...(data.deleted||[]),selected])].slice(-128)};
+   save(key,data);
+   adapter.archive?.(next);
+   selected='';armedDelete='';seed();say('已移除「'+rec.name+'」。');
+ }));
+ const exportButton=button(tools,'导出历史',wrap(()=>{current();assert(rows.length,'尚无参数版本。');file(rows,adapter.title());say('已导出参数历史。');}));
+ bucket.onchange=details;scope.onchange=()=>render(true);picker.onchange=()=>saveButton.disabled=!key||!picker.value;
+ name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveButton.click();}});
+ root.addEventListener('toggle',wrap(()=>{if(root.open)seed();}));
+ adapter.subscribe?.(wrap(()=>{if(root.open){current();render();}}));
+ window.addEventListener('storage',wrap(e=>{if(root.open&&e.key?.startsWith(keyPrefix)){current();render();}}));
+ return{refresh:wrap(seed),root};
+}
+g.RCParamHistory={hash,clone,same,read,save,plan,join,mount,keyPrefix};
+})(window);
+
+
+/* RC-PARAM-HISTORY editor adapter. Source drawings and model records are left alone. */
+(()=>{
+'use strict';
+const H=window.RCParamHistory,a=window.RCEditor;
+const target=document.getElementById('eInspector');
+if(!a||!target)return;
+const host=document.createElement('section');host.setAttribute('aria-label','原理图参数版本');target.before(host);
+const own=(o,k)=>Object.hasOwn(o,k), code=(page,part)=>JSON.stringify([page,part]);
+const paramFields=p=>own(p.props||{},'simParams')?p.props.simParams:null;
+const geometry=(d)=>d.pages.map(pg=>[pg.id,pg.parts.map(p=>[p.id,p.kind])]);
+const key=()=>{
+ const d=a.doc(),sample=window.RCExampleRecord?.key;
+ if(sample)return'editor/example/'+encodeURIComponent(sample);
+ if(d.paramHistoryId)return'editor/doc/'+encodeURIComponent(d.paramHistoryId);
+ if(d.pages.some(pg=>pg.parts.length))return'editor/original/'+H.hash(geometry(d));
+ return'';
+};
+const compatibility=p=>{
+ const props=p.props||{};
+ return JSON.stringify([p.kind,p.model||p.stock||p.stock_id||props.stock||(!['R','C','L','V','I','P'].includes(p.kind)&&p.value)||'',p.generated||null,props.modelBinding||props.boundModel||props.modelRecovery||null,(p.pins||[]).map(q=>[q.id,q.role])]);
+};
+function capture(scope,which){
+ const d=a.doc();let parts=[];
+ for(const pg of d.pages)for(const p of pg.parts){if(p.sheetId)continue;const k=code(pg.id,p.id);
+  if(scope==='part'&&which!==k)continue;
+  parts.push({key:k,ref:(d.pages.length>1?pg.name+' / ':'')+p.ref,sig:compatibility(p),editable:true,value:p.value??'',fields:paramFields(p)});
+ }
+ return{parts,setup:null};
+}
+function changes(next,list){
+ const apply=a.change(d=>{let m=new Map();
+  for(const pg of d.pages)for(const p of pg.parts)m.set(code(pg.id,p.id),p);
+  for(const n of next.parts){
+   const p=m.get(n.key);if(!p||compatibility(p)!==n.sig)throw Error('元件参数版本与当前型号不匹配');
+   p.value=n.value;
+   if(n.fields!==null)p.props={...p.props,simParams:n.fields};
+   else if(own(p.props||{},'simParams'))delete p.props.simParams;
+  }
+  d.paramCheckpoints=list;
+ },'已恢复元件参数，未修改布线。');
+ if(!apply)throw Error('当前工程未接受参数恢复。');
+}
+function ensureIdentity(){
+ const d=a.doc();
+ if(window.RCExampleRecord||d.paramHistoryId)return;
+ if(!d.pages.some(p=>p.parts.some(z=>!z.sheetId)))return;
+ const old=key(),next='p-'+crypto.getRandomValues(new Uint32Array(4)).join('-');
+ const saved=H.read(old);if(saved.history.length)H.save('editor/doc/'+next,saved);
+ if(!a.change(doc=>{doc.paramHistoryId=next;},'参数历史已关联此工程。'))throw Error('无法创建工程的参数历史。');
+}
+function selected(){const p=a.page(),sel=a.state().selection?.find(n=>p.parts.some(q=>q.id===n&&!q.sheetId));return sel?code(p.id,sel):'';}
+window.RCParamHistoryEditor={key,capture,ensureIdentity};
+H.mount(host,{
+ id:'rphEditor',description:'只保存元件数值及仿真参数。不移动元件、不修改接线、不覆盖原始工程文件。',
+ key,capture,selected,ensureIdentity,title:()=>a.doc().name,
+ choices:()=>capture('project').parts,subscribe:fn=>a.subscribe(fn),
+ portable:()=>Array.isArray(a.doc().paramCheckpoints)?a.doc().paramCheckpoints:[],
+ archive:list=>{a.change(d=>{d.paramCheckpoints=list;},'已记录参数历史。');},
+ restore:changes
+});
+})();
+
+
+</script>
+<!-- RC-PARAM-HISTORY END -->
+</body></html>
 

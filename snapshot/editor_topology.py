@@ -87,7 +87,7 @@ class Compiler:
         self.inst=[];self.parts=[];self.lines=[];self.labels=[];self.blocks=[]
         self.refs={};self.xyoff={};self.contacts={};self.pins_at=defaultdict(list)
         self.edgedegr=Counter();self.tile_right=None;self.inst_names={};self.loc_labels=defaultdict(list)
-        self.net_ids={};self.names_used=set()
+        self.net_ids={};self.names_used=set();self.source_metadata={}
 
     def report(self,sev,code,msg,hint,inst,pt=(0,0),ref='',obj=None):
         if len(self.issues)>=12000: raise ValueError("ERC 发现过多问题，请分批检查图纸")
@@ -277,6 +277,9 @@ class Compiler:
                 self.sim_params[i,k]=validate_model({'kind':kind,'value':value},changes)
             except ValueError as e:
                 err('invalid-model-parameter',r+' '+str(e),'重新打开元件参数修改或恢复型号默认。')
+        from native_part_metadata import metadata_for_graph
+        metadata=metadata_for_graph(raw,[q[0] for q in pr])
+        if metadata:self.source_metadata[i,k]=metadata
         self.parts.append((i,k,r,kind,value,pos,pr,roles,typ,scope,unresolved))
 
     def simxy(self,i,p): return plain((p[0]+self.xyoff[i],-p[1]))
@@ -356,6 +359,11 @@ class Compiler:
                 stock=registry().get(value,{})
                 rec.update(sku=stock.get('sku'),model_label=stock.get('mpn') or stock.get('title') or value, model_setting=getattr(self,'model_values',{}).get((i,k),'') )
             if (i,k) in getattr(self,'sim_params',{}):rec['sim_params']=self.sim_params[i,k]
+            meta=self.source_metadata.get((i,k))
+            if meta:
+                rec['sourceMetadata']=meta
+                if not rec.get('sku') and meta.get('sku'):rec['sku']=meta['sku']
+                if meta.get('mpn'):rec['identities']=list(dict.fromkeys([meta['mpn'],*rec['identities']]))
             if scope:rec['model_scope']=scope
             parts.append(rec)
             for j,rr in enumerate(roles):
