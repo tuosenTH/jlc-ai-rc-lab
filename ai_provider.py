@@ -36,8 +36,11 @@ def configuration(settings=None):
         raise ValueError('API 仅接受 HTTPS 或本机回环服务，不支持内嵌认证或查询参数')
     if not local and not key:
         raise ValueError('云端 API 需要密钥')
-    if not re.fullmatch(r'[\w.:/-]{1,160}',model) or not re.fullmatch(r'[!-~]{0,4096}',key):
+    if not re.fullmatch(r'(?=.{1,160}$)(?:@[\w.-]+/)?[\w.:/-]+',model) or not re.fullmatch(r'[!-~]{0,4096}',key):
         raise ValueError('模型名或密钥格式无效')
+    if u.hostname=='api.cloudflare.com' and not re.fullmatch(
+            r'/client/v4/accounts/[a-fA-F0-9]{32}/ai/v1(?:/chat/completions)?/?',u.path):
+        raise ValueError('请填写 Cloudflare 账户 ID，使用 /ai/v1 兼容地址，不要填写 /ai/run/…')
     url=base.rstrip('/')
     if not url.endswith('/chat/completions'):url+='/chat/completions'
     return url,model,key

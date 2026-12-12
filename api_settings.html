@@ -26,7 +26,7 @@ button{cursor:pointer;color:#1b54be;font-weight:600}button:disabled{opacity:.55;
 <p>支持 OpenAI 兼容的 Chat Completions 服务。保存后，新打开的诊断页将默认使用此配置。</p>
 <section>
 <form id="settings" autocomplete="off">
-<label>服务商<select id="preset"><option value="custom">自定义兼容服务</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">阿里云百炼 · 北京</option><option value="local">本机 Qwen</option></select></label>
+<label>服务商<select id="preset"><option value="custom">自定义兼容服务</option><option value="cloudflare">Cloudflare Workers AI</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">阿里云百炼 · 北京</option><option value="local">本机 Qwen</option></select></label>
 <label>API 地址 · Base URL<input id="base" required type="url" placeholder="https://你的服务地址/v1" autocomplete="off" spellcheck="false"></label>
 <label>模型名称 · Model ID<input id="model" required maxlength="160" placeholder="填写服务商提供的模型 ID" autocomplete="off" spellcheck="false"></label>
 <label>API Key<input id="key" type="password" placeholder="粘贴 API Key，本机免密服务可留空" autocomplete="new-password" spellcheck="false" maxlength="4096"></label>
@@ -40,7 +40,7 @@ button{cursor:pointer;color:#1b54be;font-weight:600}button:disabled{opacity:.55;
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const presets={custom:['',''],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash'],qwen:['https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',''],local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct']};
+const presets={custom:['',''],cloudflare:['https://api.cloudflare.com/client/v4/accounts/{AccountID}/ai/v1','@cf/deepseek-ai/deepseek-v4.1-flash-1017'],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash'],qwen:['https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',''],local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct']};
 let current={},busy=false;
 function show(s,kind=''){ $('notice').textContent=s;$('notice').dataset.kind=kind }
 function reuse(){return current.has_key&&current.base===$('base').value.trim()&&!$('key').value}
@@ -49,7 +49,7 @@ function hint(){
 }
 function populate(info){
  current=info;$('base').value=info.base||'';$('model').value=info.model||'';$('key').value='';
- $('preset').value=Object.keys(presets).find(k=>presets[k][0]===info.base)||'custom';
+ $('preset').value=info.base?.startsWith('https://api.cloudflare.com/client/v4/accounts/')?'cloudflare':Object.keys(presets).find(k=>presets[k][0]===info.base)||'custom';
  $('share').checked=!!info.share;$('clear').hidden=!info.configured;
  $('state').textContent=info.configured?'已保存 · '+info.model:'尚未配置';hint()
 }
@@ -59,6 +59,7 @@ async function request(op){
  const data={identifier:current.identifier};
  if(op==='test'||op==='save'){
   if(!$('settings').reportValidity())return;
+  if($('base').value.includes('{AccountID}'))return show('请用 Cloudflare 控制台的 32 位账户 ID 替换 {AccountID}，去掉花括号。','error');
   if($('base').value.includes('{WorkspaceId}'))return show('请将 {WorkspaceId} 换成你的百炼业务空间 ID，或直接粘贴控制台提供的地址。','error');
   Object.assign(data,{base:$('base').value.trim(),model:$('model').value.trim(),key:$('key').value.trim(),share:$('share').checked,reuse:!!reuse()})
  }
@@ -80,6 +81,7 @@ async function request(op){
 }
 $('preset').onchange=()=>{
  const [base,model]=presets[$('preset').value];$('base').value=base;$('model').value=model;$('key').value='';hint();
+ if($('preset').value==='cloudflare')return show('将 {AccountID} 替换为 Cloudflare 账户 ID。API Key 填 Workers AI 令牌。预填的 DeepSeek 模型需要付费权限。');
  show($('preset').value==='qwen'?'请将 {WorkspaceId} 换为业务空间 ID，或粘贴控制台提供的完整地址。':'请核对服务地址和模型名称。')
 };
 $('base').oninput=()=>{$('key').value='';hint()};

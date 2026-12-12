@@ -59,6 +59,16 @@ class API(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ai_provider.configuration(dict(base=url,model='foo',key=''))
 
+    def test_cloudflare_workers_ai(self):
+        base='https://api.cloudflare.com/client/v4/accounts/'+'a'*32+'/ai/v1'
+        model='@cf/deepseek-ai/deepseek-v4.1-flash-1017'
+        config=dict(base=base,key='test-only',model=model)
+        self.assertEqual(ai_provider.configuration(config)[:2],(base+'/chat/completions',model))
+        with self.assertRaisesRegex(ValueError,'Cloudflare'):
+            ai_provider.configuration(config|dict(base=base[:-2]+'run/'+model))
+        with self.assertRaises(ValueError):
+            ai_provider.configuration(config|dict(model='@cf/'))
+
     def test_external_plain_http_not_accepted(self):
         with self.assertRaises(ValueError):
             ai_provider.configuration(dict(base='http://example.org',model='m',key='fake'))
