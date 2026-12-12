@@ -61,19 +61,25 @@ def example(key):
     return parse_project((ROOT/'examples'/(file+'.eprj')).read_bytes())
 
 
-def choose_tool(question, provider, kinds):
+def choose_tool(question, provider, kinds, api=None):
     if provider=='rules' or not kinds:
         return dict(called=False,model='本地规则')
     from model_reader import choose
     choices=[TOOLS[k][0] for k in kinds]
     try:
-        answer=choose(question,choices)
+        if provider=='api':
+            from ai_provider import choose as api_choose
+            answer=api_choose(question,choices,api)
+        else:
+            answer=choose(question,choices)
     except (ImportError,OSError,RuntimeError,ValueError) as exc:
+        if provider=='api':
+            raise ValueError(str(exc)) from None
         return dict(called=False,model='本地规则',fallback=f'Qwen 未完成调用，采用规则和拓扑检查（{type(exc).__name__}）')
     selected=answer['selected']
     return dict(called=True,model=answer['model'],revision=answer['revision'],
                 choice=kinds[choices.index(selected)] if selected in choices else None,
-                selected=selected,options=choices,role='从受支持的测量项目中选择优先检查项')
+                selected=selected,options=choices,api=answer.get('api'),role='从受支持的测量项目中选择优先检查项')
 
 
 def select_plans(question, plans, model):
@@ -460,7 +466,25 @@ def laboratory(mode,request,graph):
     fixture=graph is None
     if fixture and request.get('demo')!=mode:
         raise ValueError('示例工程与专项类型不一致')
-    if mode=='dynamic':
+    if mode=='section':
+        from passive_sections import discover,simulate
+        if fixture or graph.get('pcb') or set(params)-{'module','voltage','load_ohm','load_pf'}:
+            raise ValueError('需要已导入的原理图与合法边界条件')
+        module=next((m for m in discover(graph) if m['id']==params.get('module')),None)
+        if not module:raise ValueError('该支路不可用，请刷新并重新检查原理图')
+        params.pop('module')
+        result=simulate(module,**params)
+        label='局部验证 · '+' / '.join(module['refs'])
+        metrics=result['metrics']
+        desc=f"局部末值 {metrics['last_sample_V']:.6g} V，与解析解最大差值 {metrics['max_error_V']:.3g} V。"
+        if metrics['tau_s']:desc+=f" 时间常数 {metrics['tau_s']:.5g} s。"
+        if module['open_pins']:desc+=' 输出端开路假设 '+', '.join(module['open_pins'])+'。'
+        result['name']='隔离无源支路'
+        checks=[dict(kind='section',title=label,status='measured',diagnosis=desc,task=dict(module=module,**params),
+                     scope=[result['scope'],f"原图有 {len(graph.get('issues',[]))} 项预检问题，本次未执行整图仿真。"],
+                     cases=[result],changes=[])]
+        sha=digest(graph)
+    elif mode=='dynamic':
         if not fixture or params:
             raise ValueError('动态基准仅适用于四个固定教学台架')
         checks=dynamic_models.characterize()+[dynamic_models.lujing_recovery()]
@@ -480,9 +504,9 @@ def laboratory(mode,request,graph):
                 provider=dict(called=False,model='指定台架 · ngspice',fallback='按指定工况运行，无需语言模型。'))
 
 
-def run_agent(request,graph=None):
+def run_agent(request,graph=None,api=None):
     mode=request.get('mode')
-    if mode in ('dynamic','multidrop','plane'):
+    if mode in ('dynamic','multidrop','plane','section'):
         return laboratory(mode,request,graph)
     if mode or 'settings' in request:
         raise ValueError('无效的实验模式')
@@ -518,7 +542,10 @@ def run_agent(request,graph=None):
     normalized=norm(question)
     plans=([dict(kind='pcb',title='PCB 供电回路',demo=bool(demo))] if graph.get('pcb') else suggestions(graph))
     kinds=list(dict.fromkeys(p['kind'] for p in plans))
-    model=choose_tool(question,request.get('provider','rules'),kinds)
+    provider=request.get('provider','rules')
+    if provider not in ('rules','local_qwen','api'):
+        raise ValueError('未知的规划方式')
+    model=choose_tool(question,provider,kinds,api)
     report['provider']=model
     plans,report['unmatched']=select_plans(normalized,plans,model)
     if not plans and not graph.get('pcb') and not kinds:
@@ -547,19 +574,24 @@ def run_agent(request,graph=None):
         from model_reader import choose
         findings=[check['diagnosis'] for check in report['checks'] if check['cases']]
         try:
-            review=choose('按用户的要求，选择应该优先说明的仿真结果。'+question,findings)
+            prompt='按用户的要求，选择应该优先说明的仿真结果。'+question
+            if provider=='api':
+                from ai_provider import choose as api_choose
+                review=api_choose(prompt,findings,api)
+            else:
+                review=choose(prompt,findings)
         except (ImportError,RuntimeError,ValueError,OSError):
             warnings.append('模型未完成结果排序，保留全部原始检查结果。')
             return report
         report['review']={'model':review['model'],'revision':review['revision'],'selected':review['selected'],
-                          'options':findings,'role':'从本次求解证据中选择优先说明的结果'}
+                          'options':findings,'api':review.get('api'),'role':'从本次求解证据中选择优先说明的结果'}
     return report
 
 
 if __name__=='__main__':
     try:
         payload=json.load(sys.stdin.buffer)
-        report=run_agent(payload['request'],payload.get('graph'))
+        report=run_agent(payload['request'],payload.get('graph'),payload.get('api'))
         print(json.dumps(report,allow_nan=False))
     except (ValueError,TypeError,KeyError,RuntimeError,OSError,ImportError,ArithmeticError) as exc:
         print(json.dumps({'error':str(exc)}))

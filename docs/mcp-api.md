@@ -1,0 +1,68 @@
+# 从 Codex 操作 RC Lab 和接入模型 API
+
+## 两条入口
+
+- **MCP** 让支持 MCP 的宿主列出允许的工程、检查引脚、配置激励、临时改值、运行 ngspice 和回读波形。无需模型密钥即可调用本地工具。
+- **模型 API** 在已有候选中推荐一个测量或支路，再从实际求解结果中选取优先说明的结论。支持 OpenAI Chat Completions 的非流式消息及单字母选择，未实现 Responses 或 Anthropic Messages 协议。只接受候选中的选项，模型生成的文字不能成为网表或脚本。
+
+## 运行 API
+
+先按 README 配好 Python、ngspice。浏览器打开 `/agent`，选择「模型 API · OpenAI 兼容」。可选择本机 Qwen、由服务端配置、OpenAI、DeepSeek 或填写兼容地址。使用云服务前请检查目标域名与费用。网页密钥只用于当次提交，结束后清空。自填地址不会使用服务端密钥。除本机回环地址外必须使用 HTTPS。
+
+使用「服务端环境变量」时，在启动 RC Lab 前设置 `RC_LAB_API_BASE`、`RC_LAB_API_MODEL` 和 `RC_LAB_API_KEY`。Base 可填服务根路径或完整的 `/chat/completions` 地址。服务端密钥请用本机的环境变量或密钥管理器提供，不写到仓库、聊天或 MCP 命令行。接口说明见 [OpenAI](https://platform.openai.com/docs/api-reference/chat/create) 和 [DeepSeek](https://api-docs.deepseek.com/)。
+
+本地复现本次验证时，在第一个终端启动 Qwen。已有权重时可将 `RC_LAB_READER` 指向包含 model.safetensors 和 revision.txt 的本机目录，跳过下载。
+
+```powershell
+python -m pip install torch transformers requests
+python tools/fetch_model_reader.py
+python -X utf8 qwen_api.py --port 8814
+```
+
+第二个终端运行下列命令。校验工具只在内置 RC 样例中启用模型 API。目录中的工程默认不发给模型。内置适配器实现的是 RC Lab 专用选择任务，不能作为通用对话服务。
+
+```powershell
+$env:RC_LAB_API_BASE = 'http://127.0.0.1:8814/v1'
+$env:RC_LAB_API_MODEL = 'Qwen2.5-0.5B-Instruct'
+python -X utf8 tools/check_mcp.py verification/contest-circuit/fixtures/rc100 --out runs/mcp-demo --api-demo
+python launch_preview.py
+```
+
+[查看实际运行摘要](api-example.json)。预期在 `runs/mcp-demo/regression.json` 的 api_demo 中看到 provider.called 为 true、provider.api 和 review.api 记录、RC 100 nF 改到 160 nF，截止频率约 1591.49 Hz 降至 994.67 Hz。模型为阿里千问 Qwen2.5-0.5B-Instruct，权重版本 `7ae557604adf67be50417f59c2c2f167def9a775`。记录包含问题、选项、结果、耗时与请求响应哈希。推荐和排序由模型执行，拓扑校验、参数解析、搜索及仿真为本地代码。仅验证了本地 API，未验收商业云端账号。云服务的 system_fingerprint 仅为服务返回的版本线索。
+
+## 接入 Codex
+
+在仓库目录执行一次，替换允许读取的路径。该命令会向当前用户的 Codex 注册一个 stdio 服务。已注册时可直接运行 `codex mcp get rc-lab` 检查。若当前会话尚未显示新工具，重新打开 Codex 新会话。
+
+```powershell
+$python = (Get-Command python).Source
+$server = (Resolve-Path .\rc_mcp.py).Path
+$projects = (Resolve-Path 'D:\Projects\Circuits').Path
+codex mcp add rc-lab -- $python -B $server --root $projects
+codex mcp get rc-lab
+```
+
+默认不开放 API。要让 MCP 使用已启动的本地 Qwen 接口，可用以下命令代替上面的注册命令。仅在明确需要远程处理时才为 MCP 配置远程服务。发送内容限于问题、候选检查名或支路位号与网络名、求解结论。数据可能包含设计信息。
+
+```powershell
+codex mcp add rc-lab --env RC_LAB_API_BASE=http://127.0.0.1:8814/v1 --env RC_LAB_API_MODEL=Qwen2.5-0.5B-Instruct -- $python -B $server --root $projects --allow-api
+```
+
+| 工具 | 工作方式 |
+|---|---|
+| rc_catalog | 列出根目录下受支持的文件及演示案例 |
+| rc_open | 传相对文件名或 demo:filter，返回本会话工程编号。多组工程需再传 group 确认图纸组 |
+| rc_inspect、rc_parts | 按位号或网络查引脚、模型缺项和局部候选，可用 offset 翻页 |
+| rc_recommend | 在最多 24 个局部候选中用 local_qwen 或 api 推荐，先筛选用户点名的电阻、电容，再检查模型选项 |
+| rc_section | 指定 module，默认使用 1 V 理想源，可另设 voltage、load_ohm 和 load_pf。返回边界、误差、波形和网表文件 |
+| rc_sweep | 对预检通过的原理图传 input、output、ground 和 ac/dc/tran 分析方式。rc_section 和 rc_sweep 均可用 values 按位号改 R/C，例如 {"C1":"200nF"}，只作用于本次副本 |
+| rc_diagnose | 使用中文问题调用诊断和优化，默认 rules，本地模型可选 local_qwen，授权后可选 api |
+| rc_waveform | 用 run_id、check、case、offset 和 limit 分页读当前会话报告。索引从 0 开始，每次最多 200 点 |
+
+.epro/.epro2 归档通过已安装的嘉立创专业版 CLI 转换临时副本，需要 lceda-pro 在 PATH 中。.eprj2、.eprj3、.eprj 使用原有读取器。板文件支持 .epcb2 和 .kicad_pcb，按指定焊盘检查直流压降。浏览器的原理图导入仍使用原生工程格式，归档转换由 MCP 处理。MCP 默认把报告存到 runs/mcp。工程路径只从指定根目录选择，不提供任意文件读写或执行脚本的工具。
+
+## 真实工程回归
+
+运行 `python -X utf8 tools/check_mcp.py "自己的工程目录" --out runs/local-regression`。把绝对路径写入未跟踪的 work/regression-root.txt 或设置 RC_LAB_TEST_ROOT，随后 `python tools/verify_project.py` 会在通用测试之后增加本机项目回归。只有配置文件方式会读取同目录的 regression-baseline.json。基线按文件内容摘要和图纸组记录预检问题数、已验证支路及整图状态，不向仿真算法提供答案。更换工程版本时须复核变动后另立基线。
+
+报告按导入、整图预检、局部数值对照分别记录。RC 仅模拟单电阻馈入，允许多只接地电容和并联负载；分压做 DC 扫描。不同地不直接合并，不把未识别的芯片当作理想器件。局部输出端外接引脚假设开路，额外负载显式给出。检测到疑似跨同一芯片反馈、未定阻容或不唯一支路时跳过。局部验证不覆盖闭环稳定性、芯片行为、通信或固件。已知整图阻断会如实记录，回归通过只表示相对基线没有退化。

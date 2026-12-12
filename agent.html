@@ -42,7 +42,7 @@ details{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}summar
 pre{padding:12px;background:#f4f7fb;border-radius:7px;white-space:pre-wrap;max-height:320px;overflow:auto;font:13px/1.6 Consolas,monospace}
 ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:8px 2px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
 @media(max-width:850px){.layout{grid-template-columns:1fr}form,section{padding:16px}h1{font-size:22px}nav span{margin-left:9px;padding-left:9px}nav{height:56px}.row{gap:8px}.plot select{width:100%}textarea{min-height:130px}}
-[hidden]{display:none!important}#lab{min-width:0}#lab label{margin-bottom:9px}#lab input{width:100%}#lab input[type=checkbox]{width:auto}#lab textarea{font:13px/1.5 Consolas,monospace;min-height:95px}#lab a{display:block;margin:8px 0}
+[hidden]{display:none!important}#lab{min-width:0}#lab label,#apiPanel label{margin-bottom:9px}#apiPanel{min-width:0}#apiPanel input{width:100%}#lab input{width:100%}#lab input[type=checkbox]{width:auto}#lab textarea{font:13px/1.5 Consolas,monospace;min-height:95px}#lab a{display:block;margin:8px 0}
 </style>
 <header><nav><div><strong>RC LAB</strong><span>仿真助手</span></div><a href="/">返回工作台 ↗</a></nav></header>
 <main>
@@ -54,7 +54,16 @@ ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-colla
 <label id="modeLabel" hidden>检查方式<select id="mode"><option value="">自然语言诊断</option><option value="multidrop">分支与过孔瞬态</option><option value="plane">覆铜多端口直流</option></select></label>
 <div id="lab" hidden></div>
 <label id="askLabel">要检查什么？<textarea id="question" required maxlength="1200" rows="6"></textarea></label>
-<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="local_qwen">本地 Qwen 与拓扑校验</option></select></label>
+<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="local_qwen">本地 Qwen 与拓扑校验</option><option value="api">模型 API · OpenAI 兼容</option></select></label>
+<div id="apiPanel" hidden>
+<label>服务配置<select id="apiPreset"><option value="local">本机 Qwen 接口</option><option value="server">服务端环境变量</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义兼容服务</option></select></label>
+<div id="apiFields">
+<label>API Base URL<input id="apiBase" autocomplete="off" placeholder="https://…/v1"></label>
+<label>模型 ID<input id="apiModel" autocomplete="off"></label>
+<label>API Key<input id="apiKey" type="password" autocomplete="off" placeholder="本机免密服务可留空"></label>
+</div>
+<small>调用会发送本次问题、候选检查名称与求解结论（可能含位号和网络名）。不发送整张原理图。请确认服务地址及计费。密钥仅本次使用，不写入报告。</small>
+</div>
 <button id="run" disabled>开始诊断与复验</button>
 <small>使用本机 ngspice。改值只用于试算，原工程保持不变。需要导入文件时，请从<a href="/">工作台</a>打开工程，再点「AI 诊断」。</small>
 </form>
@@ -70,12 +79,43 @@ const project=new URLSearchParams(location.search).get('project');
 let prompts,context,fixtures,working=false;
 const labs={dynamic:'器件动态基准',multidrop:'分支与过孔瞬态',plane:'覆铜多端口直流'};
 const units={source:'源焊盘',loads_pf:'各接收焊盘负载（pF）',net:'网络',voltage:'电压（V）',source_ohm:'驱动电阻（Ω）',edge_ns:'边沿（ns）',reference_height_mm:'假设参考面距离（mm）',er:'相对介电常数',board_thickness_mm:'双层铜中心间距（mm）',plating_um:'孔壁镀铜（μm）',via_nH:'每孔电感假设（nH）',via_pF:'每孔电容假设（pF）',ideal_reference:'确认使用理想参考面',id:'填充对象 ID',layer:'铜层',pitch_mm:'网格间距（mm）',source_V:'供电（V）',ports:'首端供电，其余端口吸收电流（A），边缘坐标用 mm'};
+function showAPI(){
+ $('apiPanel').hidden=!!labMode()||$('provider').value!=='api';
+ if($('apiPanel').hidden)$('apiKey').value=''
+}
+function preset(){
+ const k=$('apiPreset').value;
+ const [base,model]=({local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct'],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash']})[k]||['',''];
+ $('apiBase').value=base;$('apiModel').value=model;$('apiKey').value='';
+ $('apiFields').hidden=k==='server';intro()
+}
+function apiConfig(){
+ if($('provider').value!=='api'||$('apiPreset').value==='server')return {};
+ return {api:{base:$('apiBase').value.trim(),model:$('apiModel').value.trim(),key:$('apiKey').value.trim()}}
+}
 function labMode(){const key=$('source').value;return key==='project'?$('mode').value:(Object.hasOwn(labs,key)?key:'')}
 function setupLab(){
  const mode=labMode(),box=$('lab'),own=$('source').value==='project';
  $('askLabel').hidden=$('providerLabel').hidden=!!mode;
  $('question').required=!mode;box.hidden=!mode;box.replaceChildren();
  if(!mode)return;
+ if(mode==='section'){
+  $('context').textContent='仅验证所选无源支路。输入为理想源，输出端外部器件开路，按需另加负载。';
+  const select=add(add(box,'label','选择支路'),'select');
+  select.dataset.field='module';select.required=true;
+  for(const m of context.modules)select.add(new Option(m.id+' · '+m.refs.join(' / '),m.id));
+  const desc=add(box,'p',null,'hint');
+  select.onchange=()=>{
+   const m=context.modules[select.selectedIndex];
+   desc.textContent=m.input+' → '+m.output+'，参考地 '+m.ground+'。假设开路的外部引脚 '+(m.open_pins.join('、')||'无');intro()
+  };
+  select.onchange();
+  for(const [k,title,v] of [['voltage','输入幅值（V）','1'],['load_ohm','并联负载（Ω，留空为开路）',''],['load_pf','额外并联电容（pF）','0']]){
+   const input=add(add(box,'label',title),'input');input.type='number';input.step='any';input.value=v;
+   input.dataset.type='number';input.dataset.field=k;input.required=k==='voltage';input.oninput=intro
+  }
+  return
+ }
  $('context').textContent=mode==='dynamic'?'比较四组教学模型的基础与动态响应，自动减半步长复验。':'请核对下方工况。示例使用指定夹具参数，所有量均为输入假设或板文件提取值。';
  if(own){
   $('context').textContent='请按已导入的 PCB 填写，未指定的焊盘及端口不会自动匹配。';
@@ -132,6 +172,11 @@ function intro(){
  report.replaceChildren();const card=add(report,'section');
  const lab=labMode();
  if(lab){
+  if(lab==='section'){
+   add(card,'h2','局部无源支路验证');
+   add(card,'p','电阻分压执行直流扫描，含电容的支路从零初始电压执行阶跃响应。每个采样点都会与解析解核对。','detail');
+   add(card,'p','输出只适用于所选边界条件，未验证外接芯片、反馈或整机工作状态。','note warn');return
+  }
   add(card,'h2',labs[lab]);
   const info={dynamic:['二极管 · 恢复时间、反峰及区间反向电荷','MOS 管 · 栅极上升和漏极下降时间','运放 · 跟随器的大信号压摆率','三极管 · 饱和压降和关断时间','鲁晶 1N4148 · 第一组手册条件拟合，第二组独立复算','在工作台双击相应教学元件可填写自己的参数。'],
   multidrop:['从板文件还原分支、焊盘与过孔。','与相同总负载的理想连线比较，逐端测量上升时间和过冲。','支持双层外层走线。不自动提取真实参考面和相邻线耦合。'],
@@ -150,11 +195,11 @@ function intro(){
 function changeSource(){
  $('run').textContent='开始诊断与复验';
  const key=$('source').value,selected=key==='project';
- $('modeLabel').hidden=!(selected&&context.pcb);
+ $('modeLabel').hidden=!(selected&&(context.pcb||context.modules?.length));
  if(!selected)$('mode').value='';
  $('context').textContent=selected?'使用工作台已导入的工程和已绑定模型，不含尚未保存的临时调值。':'内置示例，可直接运行或修改下方工况。';
  $('question').value=selected?(context.pcb?'检查 PCB 供电走线压降，源端 __，负载端 __，源地 __，负载地 __，电源 __ V，负载 __ A，铜厚 __ μm。':'请诊断当前电路，检查工作状态并给出调整建议。'):(prompts[key]||'');
- setupLab();intro()
+ setupLab();showAPI();intro()
 }
 const fmt=(v,u)=>u==='Ω'&&v>=1000?Number((v/1000).toPrecision(6))+' kΩ':Number(v.toPrecision(6))+' '+u;
 function chart(host,w){
@@ -314,6 +359,7 @@ function render(r){
  const model=r.provider;
  add(top,'p',(r.source||'工作台工程')+' · '+r.checks.length+' 项检查 · '+r.run_id,'detail');
  if(model.called){
+  if(model.api)add(top,'p','API 已调用 · '+model.api.host+' · '+model.api.elapsed_ms+' ms · '+model.api.returned_model,'detail');
   add(top,'p',model.model+' 推荐'+(model.selected?'「'+model.selected+'」':'暂不选择')+'，'+(model.accepted?'与拓扑及检查范围一致。':'未采用，改由拓扑与规则确定检查项。'),'detail');
  }else add(top,'p',model.fallback||(r.status==='blocked'?'工程预检已停止，未调用模型。':'按本地规则和拓扑检查，未调用模型。'),'detail');
  const problems=[...r.blocked,...r.unmatched];
@@ -349,17 +395,21 @@ $('task').onsubmit=async e=>{
  $('run').textContent='正在诊断…';report.replaceChildren();
  const status=add(report,'section');
  add(status,'h2','正在检查工程并运行仿真');
- add(status,'p',mode||$('provider').value==='rules'?'正在核对拓扑和工况。':'本地模型首次加载可能需要一段时间，请保持页面打开。','detail');
+ add(status,'p',!mode&&$('provider').value==='api'?'正在调用已选择的模型接口，随后核对拓扑和仿真结果。':mode||$('provider').value==='rules'?'正在核对拓扑和工况。':'本地模型首次加载可能需要一段时间，请保持页面打开。','detail');
  try{
-  const result=await json('/agent/run',{...(mode?{mode,settings:readLab()}:{question,provider:$('provider').value}),...(key==='project'?{project}:{demo:key})});
+  const result=await json('/agent/run',{...(mode?{mode,settings:readLab()}:{question,provider:$('provider').value,...apiConfig()}),...(key==='project'?{project}:{demo:key})});
   render(result);$('run').textContent='按当前条件重新运行'
  }catch(err){note(err.message);$('run').textContent='重新诊断'}
- finally{controls.forEach(x=>x.disabled=false);working=false}
+ finally{$('apiKey').value='';controls.forEach(x=>x.disabled=false);working=false}
 };
 async function init(){
  const [examples,cap]=await Promise.all([json('/agent/examples'),json('/model-lab/capabilities')]);prompts=examples;
  if(project){
   context=await json('/agent/context',{project});
+  if(!context.pcb){
+   $('mode').replaceChildren(new Option('自然语言诊断',''));
+   if(context.modules.length)$('mode').add(new Option('局部无源支路 · '+context.modules.length+' 组','section'))
+  }
   $('source').add(new Option('工作台 · '+(context.sheet||'已导入工程'),'project'))
  }
  for(const key of Object.keys(prompts))$('source').add(new Option('示例 · '+labels[key],key));
@@ -368,7 +418,10 @@ async function init(){
  fixtures=await json('/agent/fixtures');
  for(const [key,label] of Object.entries(labs))$('source').add(new Option('专项 · '+label,key));
  $('mode').onchange=$('source').onchange=changeSource;
- $('question').oninput=$('provider').onchange=()=>{intro();$('run').textContent='开始诊断与复验'};
+ $('apiPreset').onchange=preset;preset();
+ $('apiBase').oninput=()=>{$('apiKey').value='';intro()};
+ $('apiModel').oninput=intro;
+ $('question').oninput=$('provider').onchange=()=>{showAPI();intro();$('run').textContent='开始诊断与复验'};
  changeSource();$('run').disabled=false
 }
 init().catch(err=>note(err.message));

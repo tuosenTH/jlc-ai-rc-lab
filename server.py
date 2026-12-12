@@ -442,12 +442,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def diagnose(self, raw):
         request=json.loads(raw)
+        api=request.pop('api',None) if isinstance(request,dict) else None
+        if api is not None:
+            from ai_provider import configuration
+            if request.get('provider')!='api' or request.get('mode'):
+                raise ValueError('仅在 API 规划模式下填写服务信息')
+            configuration(api)
         if not isinstance(request,dict) or set(request)-{'question','project','demo','provider','mode','settings'} or any(
                 not isinstance(v,str) for v in request.values()):
             raise ValueError('请提交工程编号或示例、问题和模型选项')
         if bool(request.get('project'))==bool(request.get('demo')):
             raise ValueError('请仅选择一个工程来源')
-        if request.get('provider','rules') not in ('rules','local_qwen'):
+        if request.get('provider','rules') not in ('rules','local_qwen','api'):
             raise ValueError('未知的规划方式')
         with post_lock:
             graph=projects.get(request.get('project'))
@@ -456,12 +462,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/agent/context':
                 if not graph:
                     raise ValueError('缺少工作台工程')
+                from passive_sections import discover
                 return self.json_reply(dict(sheet=graph.get('sheet'),pcb=bool(graph.get('pcb')),
+                                            modules=[] if graph.get('pcb') else discover(graph),
                                             parts=len(graph.get('parts',[])),
                                             fills=graph.get('pcb',{}).get('sheet_fills',[]),
                                             pads=[dict(name=p['ref']+'.'+p['number'],net=p['net'])
                                                   for p in graph.get('pcb',{}).get('pads',[]) if p.get('ref')]))
-            payload=json.dumps(dict(request=request,graph=graph),ensure_ascii=False).encode()
+            payload=json.dumps(dict(request=request,graph=graph,api=api),ensure_ascii=False).encode()
         if not agent_slots.acquire(blocking=False):
             return self.json_reply({'error':'诊断助手正在运行，请稍后再试。'},503)
         try:

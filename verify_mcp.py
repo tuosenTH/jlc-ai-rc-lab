@@ -1,0 +1,110 @@
+"""Protocol, credential isolation, local branches and value parsing."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from http.server import BaseHTTPRequestHandler,HTTPServer
+import json
+import threading
+import unittest
+
+import ai_provider
+from circuit import magnitude
+from passive_sections import discover,simulate
+from simulation_agent import example,run_agent
+from tools.check_mcp import Client,check_baseline
+
+
+class LocalHTTP(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+
+    def do_POST(self):
+        auth=self.headers.get('Authorization')
+        body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.server.received.append((auth,self.path,body))
+        payload=json.dumps(dict(model='fixture',choices=[dict(message=dict(content=self.server.option))])).encode()
+        self.send_response(200)
+        self.send_header('Content-Length',str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+
+class API(unittest.TestCase):
+    def test_http_selection_and_review_without_key_in_result(self):
+        with HTTPServer(('127.0.0.1',0),LocalHTTP) as s:
+            s.received=[];s.option='A'
+            thread=threading.Thread(target=s.serve_forever,daemon=True)
+            thread.start()
+            try:
+                cfg=dict(base=f'http://127.0.0.1:{s.server_port}/v1',model='fixture',key='only-test-value')
+                r=run_agent(dict(demo='filter',provider='api',question='检查RC低通'),api=cfg)
+                self.assertTrue(r['provider']['called'] and r['provider']['accepted'])
+                self.assertEqual(r['review']['api']['option'],'A')
+                self.assertEqual(len(s.received),2)
+                auth,path,body=s.received[0]
+                self.assertEqual(auth,'Bearer only-test-value')
+                self.assertEqual(path,'/v1/chat/completions')
+                self.assertNotIn('graph',str(body))
+                self.assertNotIn(cfg['key'],json.dumps(r))
+                s.option='A and text'
+                with self.assertRaisesRegex(ValueError,'合法选项'):
+                    ai_provider.choose('x',['a'],cfg)
+            finally:
+                s.shutdown()
+                thread.join()
+
+    def test_never_use_environment_key_for_web_host(self):
+        with patch.dict('os.environ',RC_LAB_API_KEY='unrelated'):
+            for url in ['https://api.example.com','http://api.example.com','https://a:b@example.com','http://localhost:8800?x=y']:
+                with self.assertRaises(ValueError):
+                    ai_provider.configuration(dict(base=url,model='foo',key=''))
+
+    def test_external_plain_http_not_accepted(self):
+        with self.assertRaises(ValueError):
+            ai_provider.configuration(dict(base='http://example.org',model='m',key='fake'))
+
+
+class Sections(unittest.TestCase):
+    def test_values(self):
+        for raw,kind,expected in [('4R7','R',4.7),('10R','R',10),('100NF','C',1e-7),('0.1UF','C',1e-7),('2PF','C',2e-12)]:
+            self.assertAlmostEqual(magnitude(raw,kind),expected,places=15)
+        for raw in ['0R','NC','1k/NC','10R12R']:
+            with self.assertRaises(ValueError):magnitude(raw,'R')
+
+    def test_aggregate_and_load(self):
+        g=example('filter')
+        cap=next(p for p in g['parts'] if p['kind']=='C')
+        g['parts'].append(cap|dict(ref='C77',id='other'))
+        m,=discover(g)
+        r=simulate(m,voltage=2,load_ohm=1000)
+        self.assertAlmostEqual(r['metrics']['tau_s'],.0001)
+        self.assertAlmostEqual(r['metrics']['expected_steady_V'],1)
+        self.assertLess(r['metrics']['max_error_V'],1e-4)
+
+    def test_do_not_cut_feedback(self):
+        g=example('filter')
+        g['parts'].append(dict(ref='U1',kind='UNSUPPORTED',nets=['IN','OUT'],pin_numbers=['3','5']))
+        self.assertFalse(discover(g))
+
+    def test_regression_floor(self):
+        self.assertTrue(check_baseline(dict(groups=[]),[dict(sha256='x',group='test')]))
+
+
+class Protocol(unittest.TestCase):
+    def test_process_tools_and_scope(self):
+        with TemporaryDirectory() as folder:
+            client=Client(Path(folder),Path(folder))
+            try:
+                self.assertEqual(len(client.tools),9)
+                with self.assertRaises(RuntimeError):client.call('open',file='../other.eprj')
+                project=client.call('open',file='demo:filter')['project']
+                with self.assertRaises(RuntimeError):client.call('diagnose',project=project,provider='api',question='检查RC')
+                bad=client.call('recommend',project=project,question='检查R404',provider='local_qwen')
+                self.assertFalse(bad['provider']['called'])
+                self.assertIsNone(bad['module'])
+                a=client.call('section',project=project,module='M1',values={'C1':'200nF'})
+                b=client.call('section',project=project,module='M1')
+                self.assertAlmostEqual(a['metrics']['tau_s'],2*b['metrics']['tau_s'])
+                self.assertEqual(len(client.call('waveform',run_id=b['run_id'],limit=3)['rows']),3)
+                with self.assertRaises(RuntimeError):client.call('waveform',run_id='../test')
+                with self.assertRaises(RuntimeError):client.call('section',project=project,module='M1',values={'R1':'0'})
+            finally:client.close()

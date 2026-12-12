@@ -1,0 +1,258 @@
+"""Read-only project control for MCP and repeatable regression. Only named operations."""
+from collections import Counter,OrderedDict
+from hashlib import sha256
+import json
+import math
+import re
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+
+from analysis_plan import suggestions
+from passive_sections import discover,simulate
+from simulation_agent import PROMPTS,example,run_agent
+from run_records import write_record
+
+ROOT=Path(__file__).resolve().parent
+FORMATS={'.eprj','.eprj2','.eprj3','.epro','.epro2','.epcb2','.kicad_pcb'}
+MODES={'input','output','ground','analysis','supply','supply_V','wave','bias','amplitude','hz',
+       'cycles','dc_start','dc_stop','start','stop'}
+
+
+def read_folder(index):
+    from import_eprj3 import import_eprj3
+    folder=index.parent.resolve()
+    files={}
+    size=0
+    for f in sorted(folder.rglob('*')):
+        if f.suffix.lower() not in ('.eprj3','.ecfg','.esch2','.evar') or not f.is_file():continue
+        if not f.resolve().is_relative_to(folder):raise ValueError('工程侧文件超出目录')
+        size+=f.stat().st_size
+        if size>96<<20:raise ValueError('原理图资料超过 96 MiB')
+        files[f.relative_to(folder).as_posix()]=f.read_bytes()
+    fingerprint=sha256(json.dumps({k:sha256(v).hexdigest() for k,v in files.items()},sort_keys=True).encode()).hexdigest()
+    return import_eprj3(files,batch=True),fingerprint
+
+
+def convert(data,suffix):
+    from tools.prepare_projects import cli,CODE
+    if not data.startswith(b'PK'):raise ValueError('缺少原生工程归档标记')
+    with tempfile.TemporaryDirectory(prefix='rc-lab-') as d:
+        f=Path(d)/('source'+suffix)
+        f.write_bytes(data)
+        dest=Path(d)/'converted'
+        dest.mkdir()
+        sid=cli('open','--headless')['sessionId']
+        try:
+            result=cli('invoke','--session',str(sid),'--code',CODE,'--timeout','120000',
+                       '--args',json.dumps(dict(input=str(f),output=str(dest))))
+            indices=list(dest.rglob('*.eprj3'))
+            if result.get('bytes')!=len(data) or len(indices)!=1:raise ValueError('转换结果不完整')
+            return read_folder(indices[0])[0]
+        finally:
+            cli('session','close','--session',str(sid))
+
+
+def import_source(path):
+    ext=path.suffix.lower()
+    if ext=='.eprj3':return read_folder(path)
+    if path.stat().st_size>64<<20:raise ValueError('单个工程文件超过 64 MiB')
+    raw=path.read_bytes()
+    digest=sha256(raw).hexdigest()
+    if ext in ('.epro','.epro2'):obj=convert(raw,ext)
+    elif ext=='.eprj2':
+        from import_eprj2 import import_eprj2
+        obj=import_eprj2(raw)
+    elif ext=='.eprj':
+        from circuit import parse_project
+        obj=parse_project(raw)
+    elif ext in ('.epcb2','.kicad_pcb'):
+        from pcb_import import parse_pcb
+        obj=parse_pcb(raw)
+    else:raise ValueError('不支持此文件类型')
+    return obj,digest
+
+
+def compile_group(obj,group,digest):
+    from import_eprj3 import select_schematic
+    from editor_topology import compile_document
+    from recover_models import restore_verified
+    if 'pages' in obj:
+        if group:obj=select_schematic(obj,group)
+        obj=restore_verified(compile_document(obj,batch=True),saved=False)
+    return obj|dict(source_sha256=digest)
+
+
+def solve(payload):
+    graph=payload['graph']
+    name=payload['action']
+    args=payload['args']
+    changes=[]
+    for ref,value in args.get('values',{}).items():
+        from device_params import validate_value
+        matches=[p for p in graph['parts'] if p['ref']==ref]
+        if len(matches)!=1 or matches[0]['kind'] not in ('R','C'):
+            raise ValueError('改值仅支持唯一且已识别的 R/C 位号')
+        part=matches[0]
+        checked=validate_value(part,value)
+        changes.append(dict(ref=ref,old=part['value'],new=checked))
+        part['value']=checked
+    if name=='recommend':
+        from ai_provider import choose as api_choose
+        from model_reader import choose as local_choose
+        if graph.get('pcb'):raise ValueError('仅支持原理图中的无源支路')
+        candidates=discover(graph)
+        if not candidates:raise ValueError('没有可独立检查的无源网络')
+        refs=set(re.findall(r'(?<![A-Z0-9])[RC][0-9]+(?![A-Z0-9])',args['question'].upper()))
+        if refs:
+            candidates=[m for m in candidates if refs.issubset({s.upper() for s in m['refs']})]
+            if not candidates:
+                return dict(status='needs_input',provider=dict(called=False),module=None,
+                            scope='未找到同时包含指定位号的已验证拓扑，未发送 API 请求。')
+        start=args.get('offset',0)
+        batch=candidates[start:start+24]
+        if not batch:raise ValueError('候选页为空')
+        options=[f"{m['id']} {m['kind']} {' / '.join(m['refs'])} 输入 {m['input']} 输出 {m['output']}" for m in batch]
+        choose=api_choose if args.get('provider')=='api' else local_choose
+        answer=choose(args['question'],options)
+        selected=answer['selected']
+        pick=batch[options.index(selected)] if selected in options else None
+        accepted=bool(pick and refs.issubset({s.upper() for s in pick['refs']}))
+        return dict(status='proposal' if accepted else 'needs_input',question=args['question'],
+                    provider=dict(called=True,options=options,accepted=accepted,**answer),
+                    module=pick if accepted else None,scope='仅推荐候选，尚未运行。请核对输入、参考地和外部开路条件后调用 rc_section。')
+    if name=='diagnose':
+        return run_agent(dict(question=args['question'],provider=args.get('provider','rules')),graph)
+    if name=='section':
+        item=next((m for m in discover(graph) if m['id']==args['module']),None)
+        if item is None:raise ValueError('未找到该模块，请先检查工程')
+        if set(args.get('values',{}))-set(item['refs']):
+            raise ValueError('存在目标支路之外的改值')
+        return simulate(item,**{k:args[k] for k in ('voltage','load_ohm','load_pf') if k in args})|dict(changes=changes)
+    if name=='sweep':
+        from solver import run
+        if graph.get('pcb') or graph.get('issues'):raise ValueError('原理图尚有未解决问题，不能作为完整网表运行')
+        if args['analysis'] not in ('tran','dc','ac'):raise ValueError('未知分析方式')
+        task={k:v for k,v in args.items() if k in MODES}
+        result=run(task|dict(graph=graph))
+        cols=result.get('columns',['frequency_Hz','gain_dB','Vin_real','Vin_imag','Vout_real','Vout_imag'])
+        return dict(status='measured',task=task,changes=changes,metrics=dict(cutoff_Hz=result.get('cutoff')),
+                    waveform=dict(columns=cols,rows=result['samples']),netlist=result['netlist'],log=result['log'])
+    raise ValueError('未定义的仿真操作')
+
+
+class Lab:
+    def __init__(self,folder,output,allow_api=False):
+        self.folder=Path(folder).resolve(strict=True)
+        self.output=Path(output).resolve()
+        self.allow_api=allow_api
+        self.projects=OrderedDict()
+        self.files={}
+        self.runs=OrderedDict()
+        self.cache={}
+
+    def catalog(self):
+        self.files={p.relative_to(self.folder).as_posix():p for p in sorted(self.folder.rglob('*'))
+                    if p.suffix.lower() in FORMATS and p.is_file() and p.resolve().is_relative_to(self.folder)}
+        return dict(files=list(self.files),examples=list(PROMPTS),api_enabled=self.allow_api)
+
+    def call(self,name,args):
+        if name=='catalog':return self.catalog()
+        if name=='open':
+            key=args['file']
+            group=args.get('group')
+            if key.startswith('demo:'):
+                demo=key[5:]
+                graph=example(demo)
+                digest=sha256(json.dumps(graph,sort_keys=True).encode()).hexdigest()
+                graph=graph|dict(source_sha256=digest)
+            else:
+                if key not in self.files:self.catalog()
+                if key not in self.files:raise ValueError('仅接受 catalog 返回的相对文件名')
+                path=self.files[key].resolve(strict=True)
+                if not path.is_relative_to(self.folder) or path.suffix.lower() not in FORMATS:
+                    raise ValueError('工程超出允许范围')
+                stamp=(key,path.stat().st_mtime_ns,path.stat().st_size)
+                if path.suffix.lower() in ('.epro','.epro2') and stamp in self.cache:
+                    obj,digest=self.cache[stamp]
+                    if digest!=sha256(path.read_bytes()).hexdigest():raise ValueError('源文件已修改，请重新载入')
+                else:
+                    obj,digest=import_source(path)
+                    self.cache={stamp:(obj,digest)}
+                if 'pages' in obj and path.suffix.lower()!='.eprj2':
+                    from import_eprj3 import schematic_groups
+                    groups=schematic_groups(obj)
+                    if not group and len(groups)>1:return dict(status='select_group',groups=groups,source_sha256=digest)
+                    group=group or groups[0]['name']
+                elif group:raise ValueError('该文件不需要图纸组参数')
+                graph=compile_group(obj,group,digest)
+            token=secrets.token_hex(8)
+            self.projects[token]=(graph,group)
+            if len(self.projects)>12:self.projects.popitem(last=False)
+            return self.call('inspect',dict(project=token))
+        if name=='waveform':
+            if args['run_id'] not in self.runs:raise ValueError('仅可读取本会话运行的报告')
+            doc=json.loads(self.runs[args['run_id']].read_text('utf8'))
+            if 'checks' in doc:doc=doc['checks'][args.get('check',0)]['cases'][args.get('case',0)]
+            wave=doc['waveform']
+            start=args.get('offset',0)
+            limit=args.get('limit',20)
+            if not 1<=limit<=200 or start<0:raise ValueError('单次读取 1–200 行')
+            return dict(columns=wave['columns'],total=len(wave['rows']),rows=wave['rows'][start:start+limit])
+        if args['project'] not in self.projects:raise ValueError('工程已失效，请重新打开')
+        graph,group=self.projects[args['project']]
+        if name=='inspect':
+            parts=graph['parts']
+            issues=graph.get('issues',[])
+            errors=[e for e in graph.get('erc',[]) if e.get('severity')=='error' and e.get('code')!='unsupported-model']
+            sections=[] if graph.get('pcb') else discover(graph)
+            offset=args.get('offset',0)
+            return dict(project=args['project'],group=group,source_sha256=graph['source_sha256'],
+                        parts=len(parts),kinds=dict(Counter(p['kind'] for p in parts)),
+                        full_precheck='blocked' if issues else 'needs_analysis',
+                        issues=len(issues),first_issues=issues[:6],wiring_errors=errors[:8],
+                        warnings=[e['message'] for e in graph.get('erc',[]) if e.get('severity')=='warning'][:6],
+                        module_count=len(sections),modules=sections[offset:offset+20],
+                        plans=[] if graph.get('pcb') else suggestions(graph)[:6])
+        if name=='parts':
+            offset=args.get('offset',0)
+            selected=[p for p in graph['parts'] if (not args.get('ref') or args['ref']==p['ref'])
+                      and (not args.get('net') or args['net'] in p['nets'])]
+            return dict(count=len(selected),items=[{k:p.get(k) for k in ('id','ref','kind','value','sku','nets','pin_numbers','pin_roles','unresolved')}
+                for p in selected[offset:offset+30]])
+        if args.get('provider')=='api' and not self.allow_api:
+            raise ValueError('本会话没有启用 API，请用 rules 或 local_qwen；API 由启动参数和环境变量配置。')
+        data=dict(action=name,args=args,graph=graph)
+        proc=subprocess.run([sys.executable,'-B',str(ROOT/'lab_control.py'),'--worker'],
+                            input=json.dumps(data).encode(),capture_output=True,timeout=180,cwd=ROOT)
+        if proc.returncode:raise ValueError('独立仿真进程异常')
+        result=json.loads(proc.stdout)
+        if result.get('error'):raise ValueError(result['error'])
+        run=time.strftime('%Y%m%dT%H%M%SZ',time.gmtime())+'-'+secrets.token_hex(6)
+        path=self.output/(run+'.json')
+        result.update(run_id=run,source_sha256=graph['source_sha256'],group=group)
+        write_record(path,result)
+        self.runs[run]=path
+        if len(self.runs)>128:self.runs.popitem(last=False)
+        preview={k:result[k] for k in ('run_id','status','source_sha256','scope','module','metrics','conditions','changes','task','provider','review','unmatched') if k in result}
+        preview['report']=str(path)
+        if 'waveform' in result:
+            w=result['waveform']
+            preview['samples']=len(w['rows'])
+            preview['columns']=w['columns']
+            preview['range']=[min(row[1] for row in w['rows']),max(row[1] for row in w['rows'])]
+        if 'checks' in result:
+            preview['blocked']=result['blocked'][:8]
+            preview['checks']=[dict(title=c['title'],status=c['status'],diagnosis=c['diagnosis'],
+                                    changes=c['changes'],cases=[a['name'] for a in c['cases']]) for c in result['checks']]
+        return preview
+
+
+if __name__=='__main__':
+    try:
+        print(json.dumps(solve(json.load(sys.stdin.buffer)),allow_nan=False))
+    except Exception as e:
+        print(json.dumps(dict(error=str(e)[:500])))
