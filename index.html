@@ -427,6 +427,10 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 .pcb-samples-dialog::backdrop{background:#10233688}
 .pcb-sample-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
 .pcb-sample-fields select:nth-child(n+3){grid-column:1/-1;width:100%}
+#pinCheck{padding:9px 0;border-block:1px solid var(--ed-line,#52646b);margin-top:12px;color:var(--ed-fg,inherit)}
+#pinCheck p{font-size:12px;overflow-wrap:anywhere;line-height:1.6;color:inherit;margin:5px 0}
+#pinCheck p:empty{display:none}
+#pinCheck button{max-width:100%}
 .pcb-sample-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
 
 
@@ -454,6 +458,13 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
  <div id="meterList"></div>
 </div>
 
+<div id="pinCheck" hidden>
+ <button id="comparePcb" type="button">核对 PCB 引脚网络</button>
+ <input type="file" id="compareBoard" hidden accept=".epcb2,.eprj2,.kicad_pcb">
+ <p id="pinCounts" role="status"></p>
+ <div id="pinDifferences" style="max-height:165px;overflow:auto;overflow-wrap:anywhere"></div>
+ <button id="exportPins" type="button" hidden>导出逐脚核对表</button>
+</div>
 <h2 class="parts">元件参数</h2><a class="key" href="/models.csv" download="已验证型号.csv">下载支持型号清单</a><div id="values"></div></aside></div></main>
 <div id="benchDock" role="region" aria-label="虚拟仪器工作台" hidden>
  <div class="bench-head">
@@ -467,6 +478,7 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
  <p id="benchEmpty">选择一台仪器。仪器面板可同时保留，每台有独立设置；测量数据来自同一张图。</p>
 </div>
 
+<script src="/schematic-picker.js"></script>
 <script>
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
 let graph=null,history=[],epoch=0,serial=0,demoTicket=0,activeDemo=null,plotStale=false;
@@ -722,23 +734,26 @@ function simUXPartStart(msg){
 function simUXIssues(){
  if(!graph||graph.pcb)return [];
  const rows=[],seen=new Set,net=(id)=>$(id).value;
- const sourceIssues=graph.issues.map(t=>[String(t),simUXPartStart(String(t))]);
- const flagged=new Set(sourceIssues.map(([,p])=>p));
+ const sourceIssues=new Set(graph.issues);
+ const described=new Set();
  const row=(title,opts={})=>{if(!seen.has(title)){seen.add(title);rows.push({title,...opts})}};
  for(const p of graph.parts){
   if(p.unresolved?.length||p.kind==='UNSUPPORTED'){
    const reason=(p.unresolved||[]).join('；');
-   const noModel=!reason||/模型|不支持|未建模/.test(reason);
-   row(p.ref+' · '+(p.value?p.value+' · ':'')+(noModel?'缺少可用模型':'需要核对器件数据'),{part:p,lab:noModel,block:flagged.has(p),detail:reason});
+   const noModel=p.kind==='UNSUPPORTED'||!reason||/模型|不支持|未建模/.test(reason);
+   const blocked=(p.unresolved||[]).some(message=>sourceIssues.has(message));
+   for(const message of p.unresolved||[])described.add(message);
+   const detail=p.kind==='UNSUPPORTED' ? (p.sku||p.sourceMetadata?.description||'') : reason;
+   row(p.ref+' · '+(p.value?p.value+' · ':'')+(noModel?'缺少可用模型':'需要核对器件数据'),{part:p,lab:noModel,block:blocked,detail});
   }
   if(p.pending_roles?.length&&!p.pending_roles.every(role=>p.mapping?.includes(role))){
    row(p.ref+' · 引脚角色未确认',{part:p,fieldPart:p,detail:'在元件参数里核对引脚功能。'});
   }
  }
  for(const raw of graph.issues){
-  const msg=String(raw),part=simUXPartStart(msg);
-  if(part&&rows.some(r=>r.part===part&&r.block&&r.lab&&/模型|未建模/.test(msg)))continue;
-  row(msg,{part,block:true});
+  if(described.has(raw))continue;
+  const msg=String(raw);
+  row(msg,{part:simUXPartStart(msg),block:true});
  }
  const needed=[['ground','参考地'],['input','输入节点'],['output','输出节点']];
  for(const [id,label] of needed){
@@ -778,6 +793,10 @@ function simUXNode(net){
 function simUXLocate(row){
  const svg=$('schematic'),obj=row.part,pt=row.anchor||simUXNode(row.net)||(obj&&[obj.x,obj.y]);
  if(!pt||!pt.every(Number.isFinite))return;
+ if(obj?.pageId&&editorPaperView&&editorPaperView!==JSON.stringify(obj.instance||[obj.pageId])){
+  editorPaperView=JSON.stringify(obj.instance||[obj.pageId]);
+  drawSheet();
+ }
  if(editorRegionView){editorRegionView='';editorHandoffView=null;drawSheet();}
  const b=svg.viewBox.baseVal;if(!(b.width>0&&b.height>0))return;
  // Center only the drawing. No document scrolling or electrical rewiring.
@@ -898,11 +917,75 @@ function RCSourceCard(part,project){
  return wrap;
 }
 
+let pinReport=null;
+function clearPinReport(){
+ pinReport=null;
+ $('pinCounts').textContent='';
+ $('pinDifferences').replaceChildren();
+ $('exportPins').hidden=true;
+}
+$('comparePcb').onclick=()=>$('compareBoard').click();
+$('compareBoard').onchange=async event=>{
+ const file=event.target.files[0],current=graph;
+ event.target.value='';
+ if(!file||!current||current.pcb)return;
+ clearPinReport();
+ $('comparePcb').disabled=true;
+ $('pinCounts').textContent='正在核对 '+file.name+'…';
+ try{
+  if(file.size>8*1024*1024)throw Error('PCB 最大 8 MiB');
+  const response=await fetch('/compare-pcb',{method:'POST',headers:{'X-RC-Project':current.project},body:file});
+  const report=await response.json();
+  if(graph!==current)return;
+  if(!response.ok)throw Error(report.error);
+  pinReport=report;
+  $('pinCounts').textContent=file.name+' · '+report.matched+' 一致 · '+report.nc+' NC · '+report.review+' 待核对';
+  $('exportPins').hidden=false;
+  const byId=new Map(graph.parts.map(part=>[part.id,part]));
+  const differences=report.rows.filter(row=>!['一致','NC'].includes(row.status));
+  for(const row of differences.slice(0,30)){
+   const item=document.createElement('p'),part=byId.get(row.part);
+   const name=row.ref+'.'+(row.pin||'?');
+   if(part){
+    const locate=document.createElement('button');
+    locate.type='button';locate.textContent=name;
+    locate.onclick=()=>simUXLocate({part:graph.parts.find(p=>p.id===row.part)});
+    item.append(locate);
+   }else item.textContent=name;
+   item.append(document.createTextNode(' '+row.status+' · 原理图 '+(row.schematic||'—')+' / PCB '+(row.pcb.join('、')||'—')));
+   $('pinDifferences').append(item);
+  }
+  if(differences.length>30)$('pinDifferences').append('其余差异见导出表。');
+ }catch(error){if(graph===current)$('pinCounts').textContent=error.message;}
+ finally{$('comparePcb').disabled=false;}
+};
+$('exportPins').onclick=()=>{
+ if(!pinReport)return;
+ function cell(value){
+  const text=String(value);
+  const escaped=/^\s*[=+@-]/.test(text)?"'"+text:text;
+  return '"'+escaped.replaceAll('"','""')+'"';
+ }
+ const rows=[['位号','引脚','原理图网络','PCB 网络','判定'],...pinReport.rows.map(
+  row=>[row.ref,row.pin,row.schematic,row.pcb.join('、'),row.status])];
+ const data='\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='逐脚核对-'+pinReport.pcb_sha256.slice(0,10)+'.csv';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
 async function loadFile(blob,name,updated=null,sample=null){
  const keepMeters=Boolean(updated?.project && updated.project===graph?.project);
+ if(!keepMeters) clearPinReport();
+ $('pinCheck').hidden=true;
+ const edits=new Map();
+ if(keepMeters){
+  for(const input of $('values').querySelectorAll('input[data-part]'))edits.set(input.dataset.part,input.value);
+ }
  meterReset(keepMeters);
  activeDemo=sample;
- const editorEntry=document.querySelector('a.editor-entry');
+ const editorEntry=document.querySelector('a.editor-entry[href^="/editor"]:not([href^="/editor/examples"])');
  if(editorEntry){
    editorEntry.href='/editor';editorEntry.textContent='原理图编辑';
    if(sample?.exampleFile){
@@ -918,7 +1001,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  note.hidden=!sample?.measure;note.textContent=sample?.measure||'';
  $('guideActions').replaceChildren();$('missingGuide').hidden=true;simUX.error='';simUX.focus=null;simUX.graph=null;
  const ticket=++epoch;graph=null;renderMeters();simUXRefresh();history=[];drawPlot();$('schematic').replaceChildren();$('values').replaceChildren();$('deck').textContent='';$('run').disabled=true;$('result').textContent='待运行';for(let k of ['input','output','ground'])$(k).replaceChildren();
- try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;$('title').textContent=g.sheet.startsWith(name+' · ')?g.sheet:name+' / '+g.sheet;
+ try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;$('pinCheck').hidden=!!g.pcb;$('title').textContent=g.schematicGroup?g.sheet+' · '+g.schematicGroup:g.sheet.startsWith(name+' · ')?g.sheet:name+' / '+g.sheet;
  for(const [id,def] of [['input','IN'],['output','OUT'],['ground','GND']]){
  let s=$(id);s.add(new Option('选择节点',''));for(let net of g.nets)s.add(new Option(net,net));s.value=g.nets.includes(def)?def:''}
  const supply=$('supply');supply.replaceChildren(new Option('无',''));g.nets.forEach(n=>supply.add(new Option(n,n)));supply.value=g.nets.includes('VCC')?'VCC':'';
@@ -931,6 +1014,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
  l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';if(!['R','C'].includes(p.kind))inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
+ if(edits.has(p.id)&&!g.boundRefs?.includes(p.ref))inp.value=edits.get(p.id);
  if(p.model_evidence){const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);}
  if(p.unresolved?.length){
    const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);
@@ -943,7 +1027,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  if(kindName&&p.model_scope){const tag=document.createElement('small');tag.textContent=p.model_scope;l.append(tag)}
  if(p.generated){const tag=document.createElement('small');tag.textContent='已绑定候选模型 · '+p.generated.mpn+'。仅供以下范围：'+p.generated.scope;$('values').append(tag)}
  if(p.pending_roles?.length){
-  p.mapping=p.pin_roles.map(role=>p.pending_roles.includes(role)?role:'');
+  p.mapping=p.mapping||p.pin_roles.map(role=>p.pending_roles.includes(role)?role:'');
   p.pin_numbers.forEach((number,i)=>{
    const lab=document.createElement('label'),sel=document.createElement('select');
    lab.textContent=p.ref+' 引脚 '+number+' / '+p.nets[i];sel.add(new Option('按手册指定角色',''));
@@ -954,7 +1038,14 @@ async function loadFile(blob,name,updated=null,sample=null){
  status(g.issues.length?'导入完成 · 请查看画布上方的「仿真就绪检查」':('已导入 '+g.parts.length+' 个元件 · '+g.nets.length+' 个网络'),!!g.issues.length);renderMeters();drawSheet();if(!keepMeters)benchGraphChanged();else benchEvent('graph-update');simUXRefresh();
  }catch(e){if(ticket===epoch){status(e.message,true);$('title').textContent='导入失败'}}}
 window.addEventListener('message',e=>{if(e.origin===location.origin && e.data?.bound?.project===graph?.project && graph){
-   loadFile(null,$('title').textContent.split(' / ')[0],e.data.bound,activeDemo)
+   const settings=Object.fromEntries(sweepFields.map(k=>[k,$(k).value]));
+   const incoming=e.data.bound;
+   const previous=new Map(graph.parts.map(p=>[p.id,p]));
+   for(const p of incoming.parts){
+    const old=previous.get(p.id);
+    if(old?.mapping&&p.pending_roles?.length&&old.pending_roles.join()===p.pending_roles.join())p.mapping=old.mapping;
+   }
+   loadFile(null,$('title').textContent.split(' / ')[0],incoming,{...activeDemo,settings})
  }});
 /* Scoped RC Lab renderer: only called for the six explicitly wired teaching sheets.
    Host dependencies: el(), $(), clearRun(), drawSheet(). All geometry comes from /import. */
@@ -2031,7 +2122,10 @@ async function loadNative(which,payload,label){
  const n=++nativeImportTicket;const initialDemo=++demoTicket;status('正在读取 '+label+' …');
  try{
   const body=which==='eprj3'?await RCEdaNative.folder(payload):payload;
-  const r=await RCEdaNative.post('/import-native-'+which,body);
+  const r=which==='eprj3'
+    ?await importSchematicFolder(RCEdaNative.post,'/import-native-eprj3',body)
+    :await RCEdaNative.post('/import-native-'+which,body);
+  if(r.schematicGroup)label+=' · '+r.schematicGroup;
   if(n!==nativeImportTicket||initialDemo!==demoTicket)return;
   const aliases={input:['IN','VIN','INPUT'],output:['OUT','VOUT','OUTPUT'],ground:['GND','0']};
  const settings=Object.fromEntries(Object.entries(aliases).flatMap(([k,ns])=>{const n=ns.find(v=>r.nets?.includes(v));return n?[[k,n]]:[];}));

@@ -45,7 +45,7 @@ def snapshot(which):
                     if q.suffix.lower() in SIDECARS: put(q)
     return p,files
 
-def inspect_project(which):
+def inspect_project(which, group=None):
     p,files=snapshot(which)
     if p.suffix.lower()!='.eprj3':
         from editor_topology import compile_document
@@ -58,13 +58,24 @@ def inspect_project(which):
         g=compile_document(doc)
         return {'format':p.suffix,'name':p.name,'sha256':digest(files[p.name]),'parts':[{'ref':x['ref'],'value':x['value'],'pins':dict(zip(x['pin_numbers'],x['nets'])),'page':x.get('pageId')} for x in g['parts']],'issues':g.get('issues',[]),'sheets':[{'id':s['id'],'name':s['name']} for s in doc['pages']],'note':'索引以外的板、PCB 信息请用官方 CLI export 查看'}
     idx=json.loads(files[p.name].decode('utf-8-sig'))
-    from import_eprj3 import import_eprj3
+    from import_eprj3 import import_eprj3, schematic_groups, select_schematic
     from editor_topology import compile_document
     doc=import_eprj3({k:v for k,v in files.items() if k.lower().endswith(('.esch2','.eprj3','.evar','.ecfg'))})
+    groups=schematic_groups(doc)
+    if group is None and len(groups)>1:
+        return {'format':p.suffix,'name':doc['name'],'schematicGroups':groups,
+                'note':'请用 --group 指定一个原理图组，再核对网络。'}
+    doc=select_schematic(doc,group if group is not None else groups[0]['name'])
     graph=compile_document(doc)
+    profile=idx.get('profile',{})
     def view(k):
-        return [{'id':uid,'name':v.get('name') or v.get('title') or uid, 'parent':v.get('board') or v.get('schematic_uuid')} for uid,v in (idx['profile'].get(k) or {}).items()]
-    return {'format':p.suffix,'name':doc['name'],'boards':view('boards'),'schematics':view('schematics'),'sheets':view('sheets'),'pcbs':view('pcbs'),
+        return [{'id':uid,'name':v.get('name') or v.get('title') or uid, 'parent':v.get('board') or v.get('schematic_uuid')} for uid,v in (profile.get(k) or {}).items()]
+    ids={page['id'].removeprefix('s_') for page in doc['pages']}
+    sheets=[item for item in view('sheets') if item['id'] in ids]
+    if not sheets:
+        sheets=[{'id':page['id'].removeprefix('s_'),'name':page['name'],'parent':doc['schematicGroup']} for page in doc['pages']]
+    return {'format':p.suffix,'name':doc['name'],'boards':view('boards'),'schematics':view('schematics') or groups,
+            'schematicGroup':doc['schematicGroup'],'sheets':sheets,'pcbs':view('pcbs'),
             'files':{k:digest(v) for k,v in files.items()},'wires':len(graph['wires']),
             'parts':[{'ref':x['ref'],'value':x.get('value',''),'pins':dict(zip(x['pin_numbers'],x['nets'])),'page':x.get('pageId')} for x in graph['parts']],
             'issues':graph.get('issues',[])}
@@ -195,13 +206,19 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);sub=ap.add_subparsers(dest='cmd',required=True)
     for cmd in ('inspect','compare','export'):
         p=sub.add_parser(cmd);p.add_argument('project')
+        if cmd in ('inspect','compare'):p.add_argument('--group',help='指定多组工程中的原理图组名称')
         if cmd=='compare':p.add_argument('protel',type=Path)
         if cmd=='export':
             p.add_argument('--sheet');p.add_argument('--pcb');p.add_argument('--reuse-current',action='store_true',help='仅限同路径的活动 EDA 会话，不激活/切换/关闭任何用户标签')
     a=ap.parse_args()
-    if a.cmd=='inspect':out=inspect_project(a.project)
-    elif a.cmd=='compare':out=parity(inspect_project(a.project)['parts'],protel(a.protel.read_text(encoding='utf-8-sig')))
-    else:out=live(a.project,a.sheet,a.pcb,a.reuse_current)
+    if a.cmd=='export':
+        out=live(a.project,a.sheet,a.pcb,a.reuse_current)
+    else:
+        out=inspect_project(a.project,a.group)
+        if a.cmd=='compare':
+            if 'schematicGroups' in out:
+                raise ValueError('核对网表前请指定 --group，可选组为 '+ '、'.join(g['name'] for g in out['schematicGroups']))
+            out=parity(out['parts'],protel(a.protel.read_text(encoding='utf-8-sig')))
     print(json.dumps(out,ensure_ascii=False,indent=2))
     return int(out.get('match',True) is False or (a.cmd=='export' and not any(x['status']=='exported' for x in out['exports'].values())))
 if __name__=='__main__':

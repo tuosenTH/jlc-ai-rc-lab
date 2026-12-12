@@ -387,5 +387,26 @@ def import_eprj3(files):
             pages+=ps
     d=make_document(index.get('name') or PurePosixPath(path).stem,pages)
     d['sourceFormat']='LCEDA Pro .eprj3'
-    if any(k.endswith('.evar') for k in clean):d['importWarnings'].append('已导入基础原理图，未应用可选装配变体 .evar。')
+    if any(k.endswith('.evar') for k in clean):
+        d['projectWarnings']=['已导入基础原理图，未应用可选装配变体 .evar。']
+        d['importWarnings'].extend(d['projectWarnings'])
     return d
+
+
+def schematic_groups(document):
+    groups = {}
+    for page in document['pages']:
+        groups.setdefault(page['schematicGroup'], []).append(page['name'])
+    return [{'name': name, 'pages': titles} for name, titles in groups.items()]
+
+
+def select_schematic(document, group):
+    """Keep every page of one design together, including its cross-page connections."""
+    pages = [page for page in document['pages'] if page['schematicGroup'] == group]
+    if not pages:
+        raise ValueError('工程内没有选择的原理图组，请重新选择')
+    selected = make_document(document['name'], pages)
+    selected['sourceFormat'] = document['sourceFormat']
+    selected['schematicGroup'] = group
+    selected['importWarnings'].extend(document.get('projectWarnings', []))
+    return selected

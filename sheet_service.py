@@ -1,6 +1,7 @@
 """Source lookup, evidence preview, explicit candidate binding and local test fixtures."""
 import base64
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -102,8 +103,75 @@ def binding_preview(graph, part_id, result):
     except ValueError as exc:
         return {'status':'blocked','reason':str(exc)}
     part=next(p for p in trial['parts'] if p['id']==part_id)
-    return {'status':'needs_pins' if part.get('pending_roles') else 'ready',
-            'ref':part['ref'],'roles':part.get('pending_roles',[])}
+    preview = {'status':'needs_pins' if part.get('pending_roles') else 'ready',
+               'ref':part['ref'], 'roles':part.get('pending_roles',[])}
+    if preview['status']=='ready':
+        matches = matching_parts(graph, part_id, result)
+        if len(matches)>1:
+            preview['batch'] = {
+                'refs':[p['ref'] for p in matches],
+                'revision':batch_revision(graph, matches),
+                'pins':dict(zip(part['pin_numbers'],part['pin_roles'])),
+                'sku':part['sku'],
+                'package':part['sourceMetadata']['package'],
+            }
+    return preview
+
+
+def matching_parts(graph, part_id, result):
+    """Only unbound D/Q instances with the same physical pin mapping can share a card."""
+    spec=result['spec']
+    if spec['kind'] not in ('D','Q') or spec.get('lab_only'):
+        return []
+    target=next((p for p in graph['parts'] if p['id']==part_id),None)
+    if target is None:
+        return []
+
+    def signature(part):
+        meta=part.get('sourceMetadata') or {}
+        if not part.get('unresolved') or part.get('generated') or part.get('pending_roles'):
+            return None
+        if part['kind'] not in ('UNSUPPORTED',spec['kind']):
+            return None
+        identity=(part.get('sku'),meta.get('manufacturer'),meta.get('mpn'),meta.get('package'))
+        if not all(identity) or meta.get('sku')!=identity[0]:
+            return None
+        numbers=part['pin_numbers']
+        roles=part['pin_roles']
+        if len(numbers)!=len(set(numbers)) or not all(numbers) or len(numbers)!=len(roles):
+            return None
+        if sorted(roles)!=sorted(spec['ports']) or len(part['nets'])!=len(roles):
+            return None
+        physical=meta.get('pins',[])
+        if len(physical)!=len(numbers) or any(pin.get('nc') for pin in physical):
+            return None
+        if any(pin.get('number')!=number for pin,number in zip(physical,numbers)):
+            return None
+        if not re.fullmatch(r'C[1-9]\d*',identity[0]):
+            return None
+        return identity,sorted(zip(numbers,roles))
+
+    expected=signature(target)
+    if not expected:
+        return []
+    return [p for p in graph['parts'] if signature(p)==expected]
+
+
+def batch_revision(graph, matches):
+    version=graph.get('simulation_sha256') or graph.get('source_sha256')
+    payload=json.dumps([version,[p['id'] for p in matches]],ensure_ascii=True)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def apply_matching(graph, part_id, result, revision):
+    matches=matching_parts(graph, part_id, result)
+    if len(matches)<2 or revision!=batch_revision(graph,matches):
+        raise ValueError('工程或候选范围已变化，请重新生成绑定预览')
+    updated=copy.deepcopy(graph)
+    for part in matches:
+        _bind(updated,part['id'],result)
+    return updated,[part['ref'] for part in matches]
+
 
 def apply_candidate(graph,part_id,result):
     return _bind(copy.deepcopy(graph),part_id,result)

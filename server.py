@@ -32,7 +32,7 @@ BODY_LIMITS={
     '/contest/parse':200_000, '/contest/run':200_000, '/contest/context':200_000,
     '/editor/device-params':16384, '/editor/stock-samples/run':512,
     '/editor/validate':8*MIB, '/editor/project':8*MIB, '/editor/report':8*MIB,
-    '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB,
+    '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB, '/compare-pcb':8*MIB,
     '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
 }
 
@@ -83,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/schematic-picker.js':
+            return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
         if path=='/whole/status':
             ready=all((ROOT/name).is_file() for name in ('pcb_whole_geometry.py','pcb_whole_solver.py'))
             return self.reply(200,json.dumps({'ready':ready}).encode(),'application/json')
@@ -188,6 +190,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.model_lab(raw)
             if self.path=='/sweep':
                 return self.sweep(raw)
+            if self.path=='/compare-pcb':
+                from pcb_import import parse_pcb
+                from pin_comparison import compare_pins
+                with post_lock:
+                    graph=projects.get(self.headers.get('X-RC-Project'))
+                if not graph or 'pcb' in graph:
+                    raise ValueError('请重新导入要核对的原理图')
+                board=parse_pcb(raw)['pcb']
+                result=compare_pins(graph,board)
+                result['source_sha256']=graph.get('source_sha256')
+                result['pcb_sha256']=hashlib.sha256(raw).hexdigest()
+                return self.json_reply(result)
             if self.path=='/whole/v2-experiment':
                 if json.loads(raw)!={}:raise ValueError('覆铜实验只接受固定板和固定测试工况')
                 from pcb_whole_web import sample, perform
@@ -223,26 +237,10 @@ class Handler(BaseHTTPRequestHandler):
                     active_projects=dict(projects)
                 result=handle(self.path,request,active_projects)
                 return self.reply(200,json.dumps(result,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
+            if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
+                return self.import_schematic(raw)
             with post_lock:
-                if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
-                    from native_eda import import_native
-                    which=self.path[-5:]
-                    doc=import_native(which,raw)
-                    if self.path.startswith('/editor/'):
-                        result={'doc':doc}
-                    else:
-                        from editor_topology import compile_document
-                        from recover_models import restore_verified
-                        graph=restore_verified(compile_document(doc))
-                        graph['editorPageNames']={p['id']:p['name'] for p in doc['pages']}
-                        if len(doc['pages'])==1:
-                            page=doc['pages'][0]
-                            graph['editorDrawing']={k:page.get(k,[]) for k in ('labels','notes','junctions')}
-                        graph['source_sha256']=hashlib.sha256(raw).hexdigest()
-                        key=secrets.token_urlsafe(16);projects[key]=graph
-                        if len(projects)>16:projects.popitem(last=False)
-                        result={'project':key,**graph}
-                elif self.path=='/editor/device-params':
+                if self.path=='/editor/device-params':
                     from device_params import describe,validate_model,validate_value
                     t=json.loads(raw)
                     if not isinstance(t,dict) or not isinstance(t.get('part'),dict):raise ValueError('元件描述无效')
@@ -307,11 +305,20 @@ class Handler(BaseHTTPRequestHandler):
                     item=candidates[json.loads(raw)['candidate']]
                     save_local(item);result={'saved':item['product']['code']}
                 elif self.path=='/model-lab/apply':
-                    from sheet_service import apply_candidate
-                    task=json.loads(raw);key=task['project']
-                    g=apply_candidate(projects[key],task['part'],candidates[task['candidate']])
+                    from sheet_service import apply_candidate, apply_matching
+                    task=json.loads(raw)
+                    key=task['project']
+                    candidate=candidates.get(task['candidate'])
+                    if key not in projects or not candidate:
+                        raise ValueError('工程或候选已过期，请重新导入或生成模型')
+                    if 'batchRevision' in task:
+                        g,refs=apply_matching(projects[key],task['part'],candidate,task['batchRevision'])
+                    else:
+                        g=apply_candidate(projects[key],task['part'],candidate)
+                        refs=[next(p['ref'] for p in g['parts'] if p['id']==task['part'])]
                     g['simulation_sha256']=hashlib.sha256(json.dumps({k:v for k,v in g.items() if k!='simulation_sha256'},sort_keys=True,ensure_ascii=True).encode()).hexdigest()
-                    projects[key]=g;result={'project':key,**g}
+                    projects[key]=g
+                    result={'project':key,**g,'boundRefs':refs}
                 else:
                     return self.send_error(404)
                 self.reply(200,json.dumps(result,ensure_ascii=False).encode(),'application/json')
@@ -321,6 +328,32 @@ class Handler(BaseHTTPRequestHandler):
     def json_reply(self, data, status=200):
         return self.reply(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode('utf8'),
                           'application/json; charset=utf-8')
+
+    def import_schematic(self, raw):
+        from native_eda import import_web_document
+        editor = self.path.startswith('/editor/')
+        doc = import_web_document(self.path[-5:], raw, editor=editor)
+        if 'schematicGroups' in doc:
+            return self.json_reply(doc)
+        if editor:
+            return self.json_reply({'doc': doc})
+        from editor_topology import compile_document
+        from recover_models import restore_verified
+        graph = restore_verified(compile_document(doc))
+        graph['editorPageNames'] = {page['id']:page['name'] for page in doc['pages']}
+        graph['importWarnings'] = doc.get('importWarnings', [])
+        if doc.get('schematicGroup'):
+            graph['schematicGroup'] = doc['schematicGroup']
+        if len(doc['pages']) == 1:
+            page = doc['pages'][0]
+            graph['editorDrawing'] = {k:page.get(k, []) for k in ('labels','notes','junctions')}
+        graph['source_sha256'] = hashlib.sha256(raw).hexdigest()
+        with post_lock:
+            key = secrets.token_urlsafe(16)
+            projects[key] = graph
+            if len(projects)>16:
+                projects.popitem(last=False)
+        return self.json_reply({'project':key, **graph})
 
     def model_lab(self, raw):
         if not model_lab_slots.acquire(blocking=False):

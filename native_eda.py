@@ -6,7 +6,10 @@ import json,re
 MAX_NATIVE=20*1024*1024
 ALLOWED=re.compile(r'\.(?:eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)\Z',re.I)
 def unpack_native(raw):
- rawobj=json.loads(raw)
+ return _unpack_files(json.loads(raw))
+
+
+def _unpack_files(rawobj):
  if not isinstance(rawobj,dict) or set(rawobj)!={'name','files'} or not isinstance(rawobj['files'],dict):
   raise ValueError('必须提交完整的工程文件夹')
  allfiles=rawobj['files'];out={};fold=set();total=0
@@ -37,3 +40,23 @@ def import_native(which,raw):
   return import_eprj2(raw)
  raise ValueError('工程格式无效')
 
+
+def import_web_document(which, raw, *, editor):
+    if which != 'eprj3':
+        return import_native(which, raw)
+    from import_eprj3 import import_eprj3, schematic_groups, select_schematic
+    body = json.loads(raw)
+    if not isinstance(body, dict):
+        raise ValueError('工程请求格式无效')
+    # Older editor clients expect the whole document for editing and archiving.
+    ask = 'schematicGroup' in body or not editor
+    selection = body.pop('schematicGroup', None)
+    document = import_eprj3(_unpack_files(body))
+    if not ask:
+        return document
+    groups = schematic_groups(document)
+    if selection is None:
+        if len(groups) > 1:
+            return {'schematicGroups': groups}
+        selection = groups[0]['name']
+    return select_schematic(document, selection)

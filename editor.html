@@ -338,6 +338,7 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 </style>
 </head>
 <body><header class="ed-head"><div><b>RC LAB</b><strong>原理图编辑器</strong><small>独立编辑副本</small></div><span><a href="/editor/examples">专业样例</a> · <a href="/">返回仿真工作台</a></span></header>
+<script src="/schematic-picker.js"></script>
 <script>
 
 // RC_NAME_POSITION_V1. Presentation-only; no conductor split or connectivity change.
@@ -1539,7 +1540,7 @@ $('eFolder').onchange=async e=>{
  const b=$('eFolderPick');b.disabled=true;note('读取 .eprj3 工程文件夹…');
  try{
   const body=await RCEdaNative.folder(f);
-  const r=await RCEdaNative.post('/editor/import-eprj3',body);
+  const r=await importSchematicFolder(RCEdaNative.post,'/editor/import-eprj3',body);
   if(replace(r.doc,'已导入 .eprj3 图纸 · 原文件未改动')){window.RCExampleRecord=null;cv('fit');if(r.doc.importWarnings?.length)note('已导入 .eprj3；有 '+r.doc.importWarnings.length+' 条导入提示。请运行电气检查。');}
  }catch(e){note(e.message,true);}
  finally{b.disabled=false;}
