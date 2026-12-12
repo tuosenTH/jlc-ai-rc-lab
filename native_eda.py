@@ -4,7 +4,7 @@ import base64,binascii
 import json,re
 
 MAX_NATIVE=20*1024*1024
-ALLOWED=re.compile(r'\.(?:eprj3|esch2|esym2?|edev2?|ecfg|evar|elib2?)\Z',re.I)
+ALLOWED=re.compile(r'\.(?:eprj3|esch2|epcb2|esym2?|edev2?|ecfg|evar|elib2?)\Z',re.I)
 def unpack_native(raw):
  return _unpack_files(json.loads(raw))
 

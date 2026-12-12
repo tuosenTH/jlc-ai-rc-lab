@@ -9,6 +9,15 @@ WRITES={'decide','undo'}
 
 
 def operate(action,g,req,store=None):
+    from astra_reader import configured_profile
+    token=configured_profile.set(req.get('configured') is True)
+    try:
+        return _operate(action,g,req,store)
+    finally:
+        configured_profile.reset(token)
+
+
+def _operate(action,g,req,store):
     if action=='catalog':
         return dict(types=catalog())
     if action=='fixture':
@@ -22,6 +31,12 @@ def operate(action,g,req,store=None):
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
     store=store or Store()
+    if action=='measurement':
+        from .calibration import upload,events
+        report=upload(store,req)
+        if report['meta']['value_unit']=='logic':
+            report['events']=events(store.get('measurement',report['id']))
+        return report
     if action=='firmware':
         from .firmware import install_image
         return install_image(store,req)
@@ -30,11 +45,22 @@ def operate(action,g,req,store=None):
         ctx.update(types=catalog(),sheet=g.get('sheet'),page_names=g.get('editorPageNames',{}))
         return ctx
     original,base=store.snapshot(g)
+    if action in ('plan','step','compare'):
+        from .intent import propose,execute_step,compare_runs
+        return dict(plan=propose,step=execute_step,compare=compare_runs)[action](g,req,store)
     if action=='history':
         return store.inspect(g,req['version'])
     if action=='find':
-        return store.lookup(target(original,req['part']),query=req.get('query',''),
-                            online=req.get('online') is True,refresh=req.get('refresh') is True,ai=req.get('ai') is True)
+        part=target(original,req['part'])
+        args=dict(query=req.get('query',''),online=req.get('online') is True,refresh=req.get('refresh') is True)
+        try:
+            return store.lookup(part,**args,ai=req.get('ai') is True)
+        except (ValueError,OSError,RuntimeError) as e:
+            if req.get('ai') is not True:
+                raise
+            fallback=store.lookup(part,**args,ai=False)
+            fallback['warnings'].append('AI 选择未完成，保留规则提取的来源。'+str(e)[:140])
+            return fallback
     if action=='batch':
         ctx=store.context(g)
         limit=int(req.get('limit',32))
@@ -57,6 +83,7 @@ def operate(action,g,req,store=None):
     if action=='preview':
         return store.preview(g,req)
     if action in WRITES:
+        req={k:v for k,v in req.items() if k!='configured'}
         if req.get('expected')!=source_revision(g):
             raise ValueError('工程发生变化，请刷新盘点后重新审核。')
         if action=='decide':

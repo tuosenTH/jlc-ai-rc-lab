@@ -1,6 +1,7 @@
 """Use Codex's own login to rank a bounded set of text candidates for RC Lab."""
 from hashlib import sha256
 import json
+from contextvars import ContextVar
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +12,7 @@ import time
 MODEL='gpt-6.3-astra'
 EFFORT='low'
 PROVIDER='codex_astra'
+configured_profile=ContextVar('rc_lab_configured_profile',default=False)
 
 
 def executable():
@@ -35,7 +37,7 @@ def decode(proc,labels):
             if 'model_not_found' in error or 'not supported' in error:
                 raise ValueError('当前 Codex 客户端或账号不可用 GPT-6.3-Astra。请核对登录和 CLI 版本。')
             if '401' in error or 'authentication' in error:
-                raise ValueError('Codex 登录已失效，请用 ChatGPT 重新登录。')
+                raise ValueError('Codex 当前请求未通过认证。请核对登录方式，或明确选择本机已配置的提供方。')
             if 'usage_limit' in error or '429' in error:
                 raise ValueError('Codex 额度或频率受限，请稍后再试。')
             raise ValueError('Codex 请求失败，请检查网络、登录和可用额度。')
@@ -57,7 +59,25 @@ def decode(proc,labels):
     return obj['choice'],{k:v for k,v in usage.items() if type(v)==int}
 
 
-def choose(question,options):
+def local_profile_flags():
+    # Use Codex's normal provider selection on explicit request. Never copy, print or serialize provider credentials.
+    import tomllib
+    import re
+    config=Path(os.environ.get('CODEX_HOME',Path.home()/'.codex'))/'config.toml'
+    if not config.is_file():
+        return []
+    settings=tomllib.loads(config.read_text('utf-8-sig'))
+    flags=[]
+    for name in settings.get('mcp_servers',{}):
+        if not re.fullmatch(r'[A-Za-z0-9_-]+',name):
+            raise ValueError('本机存在无法隔离的 MCP 名称，请使用独立登录模式。')
+        flags.extend(['-c',f'mcp_servers.{name}.enabled=false'])
+    return flags
+
+
+def choose(question,options,*,configured=None):
+    if configured is None:
+        configured=configured_profile.get()
     if not isinstance(question,str) or not 1<=len(options)<=25 or not all(isinstance(s,str) for s in options):
         raise ValueError('模型需要文本问题和 1 至 25 项文本候选。')
     path=executable()
@@ -78,7 +98,8 @@ def choose(question,options):
     with tempfile.TemporaryDirectory(prefix='rc-choice-') as folder:
         output=Path(folder)/'choice.schema.json'
         output.write_text(json.dumps(schema),encoding='ascii')
-        args=[path,'exec','--ignore-user-config','--ephemeral','--sandbox','read-only',
+        profile=local_profile_flags() if configured else ['--ignore-user-config']
+        args=[path,'exec',*profile,'--ephemeral','--sandbox','read-only',
               '--skip-git-repo-check','-m',MODEL,'-c',f'model_reasoning_effort="{EFFORT}"',
               '-c','web_search="disabled"','--disable','apps','--disable','plugins',
               '--disable','shell_tool','--disable','memories','--output-schema',str(output),'--json','-']
@@ -90,7 +111,7 @@ def choose(question,options):
         except OSError:
             raise ValueError('Codex 无法启动，请检查 RC_LAB_CODEX 的可执行文件路径。') from None
     letter,usage=decode(proc,labels)
-    receipt=dict(transport='codex exec',requested_model=MODEL,reasoning_effort=EFFORT,
+    receipt=dict(configured_provider=configured,transport='codex exec',requested_model=MODEL,reasoning_effort=EFFORT,
                  elapsed_ms=round((time.monotonic()-start)*1000),option=letter,usage=usage,
                  prompt_sha256=sha256(payload).hexdigest())
     return dict(model=MODEL,revision=MODEL,reasoning_effort=EFFORT,codex=receipt,

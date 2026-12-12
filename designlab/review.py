@@ -79,7 +79,8 @@ class Store:
     def lookup(self,part,**args):
         import time
         ident=identity(part)
-        key=digest([2,ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
+        from astra_reader import configured_profile
+        key=digest([7,configured_profile.get(),ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
         report=None
         saved=self.reusable(part) if not args.get('query') else None
         if not args.get('refresh') and not saved:
@@ -149,8 +150,17 @@ class Store:
         risks=[x for plan in plans.values() for x in plan['problems']]
         warnings=[x for plan in plans.values() for x in plan['warnings']]
         warnings.extend(entry.get('warnings',[]))
+        if kind=='JUMPER':
+            if 'closed' not in req.get('params',{}):
+                risks.append('请手动确认跳线装配状态。不要默认接通未知的电源域。')
+            from chip_sections import rail
+            voltages=[rail(n) for n in p['nets']]
+            if req.get('params',{}).get('closed') and None not in voltages and len(set(voltages))>1:
+                risks.append('跳线两侧存在不同标称电压，请核对电源域，禁止直接接通。')
         if not entry:
             warnings.append('使用类别默认或用户填写的假设。此记录不计入真实型号验证。')
+        if entry.get('identity_conflict') and not str(req.get('resolution','')).strip():
+            risks.append('完整型号与来源冲突，请先注明为何采用该等效版本，或补交已确认的资料。')
         if entry.get('conflicts'):
             warnings.extend(entry['conflicts'])
             if not str(req.get('resolution','')).strip() or not req.get('params'):
@@ -190,6 +200,16 @@ class Store:
         else:
             result=trial(kind,model=model)
             result.pop('model')
+            from .qualification import qualify
+            tests=qualify(model,entry)
+            result['checks']=tests
+            if any(not x['passed'] for x in tests):
+                risks.append('模型在指定工况下偏离已给出的数值或范围。请核对单位、工作点或改用其他资料。')
+                result['passed']=False
+            if any(t.get('criteria',{}).get('independent') and t['passed'] for t in tests):
+                result['qualification']='通过已列出的独立留出点，不外推到其他工况。'
+            elif tests:
+                result['qualification']='已回代指定工作点或等效模型公式。尚无独立型号精度验证。'
         params=model['params']
         sources={k:('用户覆盖' if k in supplied else '特性修订' if k in special else '工作点假设' if k in entry.get('assumed',[]) else entry.get('source','资料')
                     if k in entry.get('params',{}) else '模板假设') for k in params}
@@ -268,6 +288,10 @@ class Store:
                 raise ValueError('模板已升级，需要按新版重新试算。')
             selected=[plan['physical'][plan['mapping'][role]] for role in plan['ports']]
             oldpins=list(p.get('pin_numbers',[]))
+            for ignored in plan.get('ignored',[]):
+                net=plan['physical'][ignored]['net']
+                if net in new.get('nets',[]):
+                    new['nets'].remove(net)
             p['nets']=[r['net'] for r in selected]
             p['pin_roles']=list(plan['ports'])
             p['pin_numbers']=[r['number'] for r in selected]

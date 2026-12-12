@@ -20,14 +20,17 @@ def norm(x):
 
 def identity(part):
     meta=part.get('sourceMetadata') or {}
-    return dict(mpn=norm(meta.get('mpn') or part.get('model_label') or part.get('value')),
+    displayed=norm(part.get('value'))
+    nominal=str(part.get('value') or '').strip() if part.get('kind') in ('R','C','L') or re.fullmatch(r'[0-9.]+[ GMKUNPFΜ]*[ΩFHR]|[0-9.]+[ MKG]*HZ',displayed) else ''
+    return dict(nominal=nominal,mpn=norm(meta.get('mpn') or part.get('model_label') or part.get('value')),
                 manufacturer=norm(meta.get('manufacturer')),package=norm(meta.get('package')),
                 sku=norm(part.get('sku') or meta.get('sku')),revision=norm(meta.get('revision')),
                 pins=[[str(n),norm(r)] for n,r in zip(part.get('pin_numbers',[]),part.get('pin_roles',[]))])
 
 
 def source_revision(graph):
-    return digest([graph.get('source_sha256'),graph.get('sheet'),
+    return digest([graph.get('source_sha256'),graph.get('sheet'),(graph.get('board_evidence') or {}).get('sha256'),
+                   graph.get('review_bindings',{}),graph.get('simulation_sha256'),
                    [[p.get('id'),p['ref'],p.get('value'),identity(p),p['nets']] for p in graph['parts']]])
 
 
@@ -41,6 +44,8 @@ def infer(part):
     mpn=ident['mpn']
     family=family_name(mpn)
     if family in LIB:
+        if LIB[family]['kind']=='ldo' and {norm(r) for r in part.get('pin_roles',[])}&{'EN','CE','ENABLE'}:
+            return 'LDO_EN'
         return {'op':'OP','comparator':'COMP','ldo':'LDO','buck':'BUCK',
                 'rheostat':'POT','monitor':'MONITOR'}.get(LIB[family]['kind'],'MODULE')
     if part['kind'] in TYPES:
@@ -53,6 +58,34 @@ def infer(part):
         if re.search(expr,text):
             return kind
     roles=[norm(r) for r in part.get('pin_roles',[])]
+    values=set(roles)
+    value=str(part.get('value','')).strip()
+    desc=norm((part.get('sourceMetadata') or {}).get('description'))
+    if {'D','G','S'}<=values:
+        return 'PMOS' if 'P沟道' in desc or 'P-CHANNEL' in desc else 'M'
+    if {'B','C','E'}<=values:
+        return 'PNP' if 'PNP' in desc else 'Q'
+    if {'CAP+','CAP-','VOUT'}<=values:
+        return 'PUMP'
+    if 'VOUT' in values and 'VIN' in values and values&{'CE','EN'}:
+        return 'LDO_EN'
+    if {'CHRG','BAT','PROG'}<=values:
+        return 'CHARGE'
+    if {'SW1','SW2','IN','OUT'}<=values:
+        return 'PMIC'
+    if re.fullmatch(r'\d+(?:\.\d+)?\s*[munpμ]?[hH]',value) and len(roles)==2:
+        return 'L'
+    if re.search(r'\d+\s*(?:M|K)?HZ',value,re.I):
+        if len(roles)==2 and '100MHZ' in value.upper() and 'K' in value.upper():
+            return 'BEAD'
+        return 'XTAL' if 'GND' in values or len(roles)==2 else 'OSC'
+    if '喇叭' in text or '扬声器' in text:
+        return 'SPEAKER'
+    if mpn=='SHORT-SYMBOL' or re.fullmatch(r'0+(?:\.0+)?\s*[RrΩ]?',value):
+        return 'JUMPER'
+    if ptype:=next((v for exp,v in ((r'^TC-S|轻触开关','SW'),(r'^W25Q|^CH34|^CH55','INTERFACE'),
+             (r'^(?:PTC|JK-|FUSE)','PTC'),(r'电池接口','CONN'),(r'^(?:AON|AO34)','M')) if re.search(exp,text)),None):
+        return ptype
     if len(roles)==2 and set(roles) in ({'A','K'},{'A','C'}):
         return 'D'
     ref=re.match('[A-Za-z]+',part['ref'])
@@ -172,14 +205,23 @@ def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
             suggested[role]=match[0]
     if channel:
         suggested=channel
-    elif len(physical)==len(roles) and kind in ('R','C','L','BEAD','SW','LOAD','CONN','SPEAKER','NTC','PTC'):
+    elif len(physical)==len(roles) and kind in ('R','C','L','BEAD','SW','LOAD','CONN','SPEAKER','NTC','PTC','JUMPER'):
         suggested=dict(zip(roles,physical))
     mapping=suggested if mapping is None else mapping
     if not isinstance(mapping,dict) or any(not isinstance(v,str) for v in mapping.values()):
         raise ValueError('脚序必须为端口到物理脚号的映射')
     if set(mapping)!=set(roles) or len(set(mapping.values()))!=len(roles):
         problems.append('每个端口均需选择唯一物理脚号。')
-    if not channel and len(physical)!=len(roles):
+    ignored=[]
+    for n,d in physical.items():
+        if not d['nc'] or n in mapping.values() or norm(d['role']) not in ('NC','N/C','NO_CONNECT'):
+            continue
+        if any(d['net'] in q['nets'] and q['id']!=d['id'] for q in graph['parts']) or any(w['net']==d['net'] for w in graph.get('wires',[])):
+            problems.append('标注为 NC 的 '+n+' 脚仍与其他端口或线段连接。')
+        else:
+            ignored.append(n)
+            warnings.append(n+' 脚明确为独立 NC，不加入电气端口。')
+    if not channel and len(physical)-len(ignored)!=len(roles):
         problems.append('模型没有完整覆盖物理封装，请另选匹配模型或保留独立台架。')
     for role,num in mapping.items():
         pin=physical.get(num)
@@ -195,7 +237,7 @@ def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
         warnings.append('暂无独立 PCB 焊盘证据，只能用于原理图试算。')
     if kind in VIRTUAL:
         problems.append('此类台架含虚拟端口，不能直接绑定实际芯片。')
-    return dict(mapping=mapping,suggested=suggested,physical=physical,problems=list(dict.fromkeys(problems)),
+    return dict(mapping=mapping,suggested=suggested,physical=physical,ignored=ignored,problems=list(dict.fromkeys(problems)),
                 warnings=list(dict.fromkeys(warnings)),shared=bool(channel),ports=roles)
 
 

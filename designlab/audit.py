@@ -254,11 +254,24 @@ def explain(graph):
                            reference=m.get('minus_rail'),purpose=detail,theory=theory,
                            unknown=['芯片按系列近似，未核实全部工作范围。',*m.get('omitted',[])],
                            task='stage',level='topology',mode=mode))
+    from .modules import trace_ports
+    from .power import audio_paths
+    from .capture import inputs
+    groups.extend(trace_ports(graph))
+    for m in audio_paths(graph):
+        groups.append(dict(id=m['id'],title='差分输入与音频功放',refs=m['refs'],inputs=[d['input'] for d in m['legs']],
+            outputs=[m['ports']['VOP'],m['ports']['VON']],reference=m['ports']['GND'],purpose='隔直电容去除直流，两支输入电阻决定交流增益。',
+            theory='中频电压增益约为 240 kΩ / Rin，需检查输出摆幅与扬声器负载。',unknown=['开关音频与声学未建模。'],task='audio',level='topology'))
+    for m in inputs(graph):
+        groups.append(dict(id=m['id'],title='八通道逻辑输入采集',refs=[m['header'],m['cpu']]+[d['resistor'] for d in m['channels']],
+            inputs=[ch['outside'] for ch in m['channels']],outputs=[ch['network'] for ch in m['channels']],reference=None,
+            purpose='按连接器脚号追踪至八个 GPIO 输入，串联电阻与总输入电容共同影响边沿。',
+            theory='按已知码型逐位对比端口、固件缓存和主机解码。',unknown=['需要外部时钟、相位、驱动阻抗和输入电容。'],task='capture',level='topology'))
     per_part=[]
     for p in graph['parts']:
         kind=(p.get('review') or {}).get('kind') or infer(p)
-        links=[m['id'] for m in groups if p['ref'] in m['refs'] and
-               (not m['inputs']+m['outputs'] or set(p['nets'])&set(m['inputs']+m['outputs']) or p['kind'] in ('R','C'))]
+        links=[m['id'] for m in groups if (p['id'] in m['ids'] if 'ids' in m else p['ref'] in m['refs'] and
+               (not m['inputs']+m['outputs'] or set(p['nets'])&set(m['inputs']+m['outputs']) or p['kind'] in ('R','C')))]
         desc=PURPOSE.get(kind,'当前仅有端口和类别信息，需核对资料与功能。')
         level='explained' if links else 'partial' if kind in PURPOSE and kind!='MODULE' else 'unknown'
         if not links and p['kind']=='C' and len(p['nets'])==2 and any(rail(n)==0 for n in p['nets']):
@@ -300,6 +313,14 @@ def audit(graph,*,traces=None,assumptions=None):
                 req=1/sum(1/magnitude(x['value'],'R') for x in pull)
                 findings.append(issue('parallel_pull','review',[x['ref'] for x in pull],f'多个上拉并联，等效 {req:.5g} Ω。','核对各电源是否相同并计算低电平电流。',net=pin))
     findings.extend(power_checks(regs))
+    from .consistency import compare
+    conflicts=compare(graph)
+    for row in conflicts:
+        other=row['alternatives'][0]
+        origin='原图实例描述' if row['classification']=='instance' else '关联器件库'
+        findings.append(issue('value_mismatch','high' if row['classification']=='instance' else 'review',[row['ref']],
+            f"图纸标注 {row['nominal']}，{origin}给出 {other['value']}。型号 {row['mpn'] or '待确认'}。",
+            '以作者图纸值作默认试算。核对采购 BOM、封装和实物，库默认值不能代替装配值。',part=row['id'],values=row))
     from .scope_chain import paths,HGSEMI
     for c in paths(graph):
         cmp=c['comparator']
@@ -317,11 +338,22 @@ def audit(graph,*,traces=None,assumptions=None):
     for e in graph.get('erc',[]):
         if e.get('code')=='unsupported-model' or e.get('severity')!='error':
             continue
-        findings.append(issue('erc','high',[e.get('ref') or e.get('objectId','工程')],e.get('message','连接待核对'),
-                              '回到图纸复核驱动方向、装配和工作模式。',part=e.get('objectId')))
+        severity='high'
+        text=e.get('message','连接待核对')
+        fix='回到图纸复核驱动方向、装配和工作模式。'
+        extras={}
+        if e.get('code')=='output-short':
+            from .modules import port_directions
+            net=next((n for n in graph.get('nets',[]) if text.endswith('：'+n)),None)
+            if net:
+                roles=port_directions(graph,net)
+                extras=dict(ports=roles,net=net)
+                if sum(x['direction']=='可能输出' for x in roles)==1 and all(x['direction']!='方向未核实' for x in roles):
+                    fix='脚名只显示一个可能输出，另有受电或无源端。请核实原生属性是否把同名电源标记也当作驱动。保留原 ERC 阻断。'
+        findings.append(issue('erc',severity,[e.get('ref') or e.get('objectId','工程')],text,fix,part=e.get('objectId'),**extras))
     for s in modules['unmatched']:
         findings.append(issue('topology','review',[s.split()[0]],s,'核对正负反馈、共用供电、未装配支路及端口绑定。'))
     findings.sort(key=lambda row:SEVERITY[row['severity']])
-    return dict(**modules,findings=findings,severity=dict(Counter(x['severity'] for x in findings)),regulators=regs,
+    return dict(**modules,findings=findings,value_conflicts=conflicts,severity=dict(Counter(x['severity'] for x in findings)),regulators=regs,
                 status='blocked' if any(x['severity']=='critical' for x in findings) else 'review',
                 scope='覆盖率按原图实例计算。网络名仅作为标称值线索，缺额定值或实测时不推断安全。')

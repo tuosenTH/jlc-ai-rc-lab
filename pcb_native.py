@@ -5,7 +5,7 @@ from math import tan,pi
 import io,json,sqlite3
 from pcb_import import newboard,geometry,label,num,loc,LIMIT
 TYPES={'PCB':set('META LAYER NET PAD_NET ATTR COMPONENT LINE ARC POLY PAD VIA POUR POURED REGION FILL TEARDROP'.split()),
-       'FOOTPRINT':{'META','PAD'},'DEVICE':{'META'}}
+       'FOOTPRINT':{'META','PAD','VIA'},'DEVICE':{'META'}}
 class Atoms:
     def __init__(self,active=None):
         self.active=active;self.tables={};self.total=0
@@ -65,10 +65,15 @@ def board(ds,fmt):
     b['layers']=sorted({lyr(int(json.loads(k)[1])) for k in pcb['LAYER']})
     b['nets']=sorted({label(json.loads(k)[1]) for k in pcb['NET']})
     b['dc_geometry_audited']=True;b['dc_stackup_um']={};b['dc_unmodeled']=[]
+    b['dielectrics']=[]
     for ident,t in pcb['LAYER_PHYS'].items():
         try:
             layer=lyr(int(json.loads(ident)[1]));th=mm(t['thickness'])*1000
             if layer.endswith('.Cu') and th>0:b['dc_stackup_um'][layer]=th
+            if t.get('material') and th>0 and type(t.get('permittivity')) in (int,float):
+                er=num(t['permittivity'])
+                if 1<er<=25:
+                    b['dielectrics'].append(dict(material=label(t['material']),height_mm=th/1000,er=er,layer=layer))
         except (ValueError,KeyError,TypeError,IndexError):pass
     # Unknown records, filled copper, and polylines on copper are not solved as straight traces.
     for (dt,key),doc in ds.items():
@@ -123,14 +128,29 @@ def board(ds,fmt):
         props=device.get('attributes') or {};fid=at.get('Footprint') or props.get('Footprint');foot=ds.get(('FOOTPRINT',fid),{});props={**props,**{k:v for k,v in at.items() if v is not None}}
         ref=label(props.get('Designator') or '@FP'+str(i));v=label(props.get('Value') or props.get('Resistance') or props.get('Capacitance') or props.get('Manufacturer Part') or device.get('title'))
         fprops={'MPN':label(props.get('Manufacturer Part')),'LCSC':label(props.get('Supplier Part'))}
+        value_origin='instance' if any(at.get(k) not in (None,'') for k in ('Value','Resistance','Capacitance','Inductance')) else 'device'
         p=xy(c,'x','y');ang=num(c.get('angle',0));back=c.get('layerId')==2
         fp=label(foot.get('META',{}).get('META',{}).get('title') or props.get('Supplier Footprint') or fid or '')
-        f=dict(ref=ref,value=v,footprint=fp,at=p,angle=ang,layer=lyr(c.get('layerId')),props=fprops,dnp=False,pad_count=0)
+        f=dict(ref=ref,value=v,footprint=fp,at=p,angle=ang,layer=lyr(c.get('layerId')),props=fprops,value_origin=value_origin,dnp=False,pad_count=0)
         b['footprints'].append(f)
         if c.get('pinSwap'):raise ValueError(ref+' 带原生换脚记录，暂不能验证焊盘映射')
         paddefs=foot.get('PAD',{})
         if not foot and byid[cid]:raise ValueError(ref+' 缺少板上引用的封装，未采用猜测坐标')
-        missing=set(byid[cid])-set(paddefs)
+        # Native PAD_NET may bind the vias embedded in a power package's thermal pad.
+        # Keep them separate from external pins and transform their local coordinates.
+        vias=foot.get('VIA',{})
+        missing=set(byid[cid])-set(paddefs)-set(vias)
+        for via_id,via in vias.items():
+            binding=bindings.get((cid,via_id))
+            net=binding[1] if binding else label(via.get('netName'))
+            if binding and binding[0]!=via_id:
+                raise ValueError(ref+' 的封装过孔标识冲突，不能恢复网络')
+            local=xy(via,'centerX','centerY')
+            if back:local[1]=-local[1]
+            ends=[via.get('startLayer',1),via.get('endLayer',2)]
+            if back:ends=[3-i if i in (1,2) else i for i in ends]
+            b['vias'].append(dict(at=loc(p,local,ang),size=mm(via['viaDiameter']),drill=mm(via['holeDiameter']),
+                                  layers=[lyr(n) for n in ends],net=net,component=ref,source_id=via_id))
         if missing:raise ValueError(ref+' 的原生网络指向不存在的焊盘，无法恢复')
         if not paddefs and not byid[cid] and not foot:raise ValueError(ref+' 缺少封装信息，无法判断电气引脚')
         for padid,pad in paddefs.items():

@@ -412,6 +412,9 @@ def import_eprj3(files, *, batch=False):
             pages+=ps
     d=make_document(index.get('name') or PurePosixPath(path).stem,pages)
     d['sourceFormat']='LCEDA Pro .eprj3'
+    if any(k.endswith('.epcb2') for k in clean):
+        from designlab.board_link import board_sources
+        d['_boards']=board_sources(files)
     if any(k.endswith('.evar') for k in clean):
         d['projectWarnings']=['已导入基础原理图，未应用可选装配变体 .evar。']
         d['importWarnings'].extend(d['projectWarnings'])
@@ -433,5 +436,13 @@ def select_schematic(document, group):
     selected = make_document(document['name'], pages)
     selected['sourceFormat'] = document['sourceFormat']
     selected['schematicGroup'] = group
+    if document.get('_boards'):
+        from designlab.board_link import select_board
+        evidence=select_board(document,group)
+        if evidence and 'board' in evidence:
+            selected['_boardConnectivity']=evidence['board']
+            selected['_boardDigest']=evidence['sha256']
+        else:
+            selected['importWarnings'].append(evidence.get('warning','PCB 未能解析。') if evidence else '不能唯一匹配板文件，已保留原理图。')
     selected['importWarnings'].extend(document.get('projectWarnings', []))
     return selected

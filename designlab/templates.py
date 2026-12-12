@@ -133,6 +133,14 @@ for k,t in [('MCU','微控制器端口'),('ASIC','专用芯片端口'),('MODULE'
 VIRTUAL = {'MCU','ASIC','MODULE','INTERFACE','SENSOR','ADC','DAC','MONITOR','CHARGE','PMIC','BUCK'}
 
 
+define('JUMPER','零欧姆跳线与短接片','P N',dict(r=field('闭合电阻','Ω',.01,1e-6,1e5),closed=field('已装为 1','',1,0,1,True)),
+       'Rlink P N {rlink}','src out',load,'压降按给定接触电阻计算。是否装配以及是否允许跨电源域连接需明确确认。')
+
+
+from .extended import register
+register(define,field,V,VIRTUAL)
+
+
 def catalog():
     return {k:{key:v for key,v in spec.items() if key in ('title','fields','ports','scope','analysis')} |
             {'fixture_only':k in VIRTUAL} for k,spec in TYPES.items()}
@@ -162,6 +170,18 @@ def parameters(kind, supplied=None):
 
 
 def derive(kind, p):
+    if kind=='JUMPER':
+        return dict(rlink=p['r'] if p['closed'] else 1e12)
+    if kind=='JFET':
+        return dict(jbeta=p['idss']/p['pinch']**2)
+    if kind=='TIMER':
+        return dict(cosine=math.cos(math.pi*p['duty']))
+    if kind=='SPDT':
+        return dict(sa=p['ron'] if p['side'] else 1e10,sb=p['ron'] if not p['side'] else 1e10)
+    if kind in ('BUFFER','TRISTATE','LEVEL'):
+        return dict(rstate=p['r'] if p['enabled'] else 1e9)
+    if kind in ('FUSE','EFUSE'):
+        return dict(fused=1e9 if p['open'] else p['r'])
     if kind=='POT':
         return dict(upper=max(1e-6,p['r']*(1-p['ratio'])),lower=max(1e-6,p['r']*p['ratio']))
     if kind=='XFMR':
@@ -193,6 +213,24 @@ def compile_model(kind, supplied=None):
     s = TYPES[kind]
     derived = derive(kind,p)
     numbers = {k:format(v,'.15g') for k,v in (p|derived).items()}
+    if kind in ('DFF','COUNTER','SHIFT','DECODER'):
+        states=[]
+        state=0
+        for tick in range(16):
+            b=(int(p['pattern'])>>(tick%8))&1
+            if kind=='DFF':
+                state=b
+            elif kind=='COUNTER':
+                state=tick
+            elif kind=='SHIFT':
+                state=((state<<1)|b)&7
+            else:
+                state=1<<((int(p['pattern'])>>(2*(tick%4)))&3)
+            v=(state>>(0 if kind=='DFF' else int(p['bit'])))&1
+            if states:
+                states.append((tick/p['freq'],states[-1][1]))
+            states.append(((tick+.0001)/p['freq'] if tick else 0,v))
+        numbers['sequence']=' '.join(f'{t:.13g} {v}' for t,v in states)
     body = [line.format(**numbers) for line in s['body']]
     name = 'RCV'+sha256(json.dumps([kind,p,body],sort_keys=True).encode()).hexdigest()[:16]
     lines = ['.subckt '+name+' '+' '.join(s['ports']),*body,'.ends '+name]
@@ -207,7 +245,7 @@ def measure(lines, names, *, end=None, axis='time'):
     rows=[[z.real for z in row] for row in zip(*(raw[k] for k in [axis,*names]))]
     if any(not math.isfinite(v) for r in rows for v in r) or any(a[0]>b[0] for a,b in zip(rows,rows[1:])):
         raise ValueError('采样非有限或时间逆行，停止判定')
-    if end is not None and rows[-1][0]<end*(1-1e-6):
+    if end is not None and rows[-1][0]<end-max(abs(end)*1e-6,1e-12):
         raise ValueError('仿真未到终点，不能给出判定')
     return dict(rows=rows,log=log,netlist='\n'.join(lines))
 
@@ -221,7 +259,7 @@ def trial(kind, supplied=None, *, model=None):
         supply='Vdrive src 0 PULSE(0 5 10n 1n 1n 2m 5m)'
     lines=['RC Lab independent fixture',supply,'Vhigh high 0 5',*s['fixture'],
            'Xdut '+s['pins']+' '+model['name'],*model['lib'],'.temp 25',s['analysis'],'.end']
-    end=5
+    end=5 if tran else float(s['analysis'].split()[3])
     if tran:
         from circuit import magnitude
         end=magnitude(s['analysis'].split()[2],'C')

@@ -71,7 +71,7 @@ def choose_tool(question, provider, kinds, api=None):
             from ai_provider import choose as api_choose
             answer=api_choose(question,choices,api)
         else:
-            answer=choose(question,choices)
+            answer=choose(question,choices,configured=True) if provider=='codex_profile' else choose(question,choices)
     except (ImportError,OSError,RuntimeError,ValueError) as exc:
         if provider=='api':
             raise ValueError(str(exc)) from None
@@ -552,7 +552,7 @@ def run_agent(request,graph=None,api=None):
     plans=([dict(kind='pcb',title='PCB 供电回路',demo=bool(demo))] if graph.get('pcb') else suggestions(graph))
     kinds=list(dict.fromkeys(p['kind'] for p in plans))
     provider=request.get('provider','rules')
-    if provider not in ('rules','codex_astra','api'):
+    if provider not in ('rules','codex_astra','codex_profile','api'):
         raise ValueError('未知的规划方式')
     model=choose_tool(question,provider,kinds,api)
     report['provider']=model
@@ -588,7 +588,7 @@ def run_agent(request,graph=None,api=None):
                 from ai_provider import choose as api_choose
                 review=api_choose(prompt,findings,api)
             else:
-                review=choose(prompt,findings)
+                review=choose(prompt,findings,configured=True) if provider=='codex_profile' else choose(prompt,findings)
         except (ImportError,RuntimeError,ValueError,OSError):
             warnings.append('模型未完成结果排序，保留全部原始检查结果。')
             return report

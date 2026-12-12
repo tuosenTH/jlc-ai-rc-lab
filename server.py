@@ -490,8 +490,8 @@ class Handler(BaseHTTPRequestHandler):
         from recover_models import restore_verified
         graph = restore_verified(compile_document(doc))
         if doc.get('_boardConnectivity'):
-            from designlab.board_link import attach
-            attach(graph,doc['_boardConnectivity'])
+            from designlab.board_link import attach_checked
+            attach_checked(graph,doc['_boardConnectivity'],doc.get('_boardDigest') or source)
         graph['editorPageNames'] = {page['id']:page['name'] for page in doc['pages']}
         graph['importWarnings'] = doc.get('importWarnings', [])
         if doc.get('schematicGroup'):
@@ -566,7 +566,7 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('请提交工程编号或示例、问题和模型选项')
         if bool(request.get('project'))==bool(request.get('demo')):
             raise ValueError('请仅选择一个工程来源')
-        if request.get('provider','rules') not in ('rules','codex_astra','api'):
+        if request.get('provider','rules') not in ('rules','codex_astra','codex_profile','api'):
             raise ValueError('未知的规划方式')
         with post_lock:
             graph=projects.get(request.get('project'))

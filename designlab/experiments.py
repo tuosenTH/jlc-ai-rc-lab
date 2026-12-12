@@ -37,7 +37,35 @@ def tasks(g):
             dict(input_V=1,probe_ohm=1e6,probe_pF=15,initial_V=.25),
             '、'.join(m['refs'])+'。对比理想探头、实际输入阻抗、电容和初始状态。',probes={
                 'input':m['input'],'output':m['output'],'ground':m['ground']})
+    from .consistency import compare
+    if compare(g):
+        add('consistency','原图与关联型号的取值差异',fields=dict(supply_V=3.3,c_pF=12,source_ohm=50),
+            description='对照原图标称、器件描述和 PCB 引用值。相同参数对只做一次独立试验。')
+    from .power import audio_paths
+    from .modules import trace_ports
+    for branch in trace_ports(g):
+        mode=branch['task']
+        if mode in ('bus','led','isolation'):
+            fields={'bus':dict(supply_V=3.3,c_pF=100,ron_ohm=40,rise_ns=1000,sink_mA=3),
+                    'led':dict(input_V=3.3,vf=1.9,drive_ohm=25),
+                    'isolation':dict(input_V=3.3,ron_ohm=.04,load_ohm=10)}[mode]
+            add(mode,'、'.join(branch['refs'][:3])+' · '+branch['title'],branch['id'],fields,branch['purpose'])
+    for a in audio_paths(g):
+        add('audio','音频 · 受控输入与静音',a['id'],dict(hz=1000,amplitude_V=.1,supply_V=3.3,load_ohm=8,
+          source_ohm=10,headroom_V=.2),'保留编解码器输出到功放的阻容连接，计算电阻负载功率。')
+    for channel in g.get('board_evidence',{}).get('channels',[]):
+        add('copper',channel['channel']['network']+' · 原理图与实际铜段',channel['id'],
+            dict(source_ohm=50,c_pF=10,pad_pF=2,rise_ns=2,return_model=['unconfirmed','ideal_plane']),
+            '从板文件读取路径、铜厚和介质。请先明确参考面假设。')
     for m in inspect(g)['modules']:
+        if m['mode']=='regulated_rc':
+            add('supply',m['ref']+' · 供电负载阶跃',m['id'],dict(vin_V=4.2,work_mA=8,peak_mA=18,output_ohm=.05),
+                '空载、静态负载、动态负载共用滤波和稳压条件。')
+        if m['mode']=='buck_program':
+            add('buck',m['ref']+' · 数控电源码值扫描',m['id'],dict(vin_V=12,load_ohm=100),
+                '检查全部数字电位器码值，区分可用范围和裕量不足。')
+            add('switching',m['ref']+' · 行为、平均与开关模型',m['id'],dict(vin_V=12,code=64,load_A=.5,
+                after_A=.8,dcr_ohm=.12,esr_ohm=.05),'原图滤波器、同一负载跃变与按周期复核。')
         if m['mode']=='gpio':
             continue
         add('stage',m['ref']+' · '+TITLES[m['mode']],m['id'],{},'使用现有系列行为台架。保留原图可核对的外围。')
@@ -58,6 +86,8 @@ def tasks(g):
         samples=128,replay_index=-1,correlation=0,r_ohm=3300,c_pF=100,supply_V=3.3,ron_ohm=40,temp_C=25,
         r_pct=5,c_pct=20,r_ppm=100,c_ppm=300,rise_ns=300,sink_mA=3,low_V=.4),category='fixture',
         description='固定随机种子，逐个保留超限与阻断样本，按最差上升时间、灌电流和低电平选阻值。样本编号从 0 开始，−1 自动重放首个超限样本。')
+    add('calibrate','实测 CSV · RC 放电拟合与留出验证',fields=dict(r_ohm=220,rmse_V=.05,align_s=0),category='calibration',
+        description='拟合与验收须提供不同的测量记录。保留原始采样和未经对齐的误差。支持另读逻辑事件。')
     add('fault','反接、漏装与过载对照',fields=dict(input_V=3.3,load_ohm=1000),category='fixture',
         description='独立二极管与 RC 台架，检测最早超过 50 mV 的偏差。')
     add('vendor','TL072 三种模型对照',category='fixture',description='首次运行从 TI 下载原厂模型至本机。±15 V 跟随器共用直流、交流台架。')
@@ -90,6 +120,28 @@ def run(g,key,params=None,*,current=None,store=None):
         if mode=='chain':
             return scope_chain.test_chain(chain,params,approved)
         return scope_chain.intervention(chain,params,approved)
+    if mode=='consistency':
+        from .consistency import compare_cases
+        return compare_cases(g,params)
+    if mode in ('bus','led','isolation'):
+        from .modules import trace_ports,i2c_bench,led,isolation
+        branch=select(trace_ports(g),item)
+        if branch['task']!=mode:
+            raise ValueError('请在当前图纸中选择已确认的支路。')
+        return {'bus':i2c_bench,'led':led,'isolation':isolation}[mode](branch,params)
+    if mode in ('supply','buck','switching','audio'):
+        from .power import radio_power,buck_scan,buck_transient,audio,audio_paths
+        if mode=='audio':
+            return audio(select(audio_paths(g),item),params)
+        m=select(inspect(g)['modules'],item)
+        if mode=='supply' and m['mode']=='regulated_rc':
+            return radio_power(m,params)
+        if m['mode']=='buck_program' and mode in ('buck','switching'):
+            return buck_scan(m,params) if mode=='buck' else buck_transient(g,m,params)
+        raise ValueError('所选电路与试验台架不符。')
+    if mode=='copper':
+        from .interconnect import interconnect
+        return interconnect(select(g.get('board_evidence',{}).get('channels',[]),item),params)
     if mode=='probe' and not set(params)-PASSIVE:
         return probe_bench(select(discover(g),item),params)
     if mode=='stage' and not params:
@@ -109,6 +161,12 @@ def run(g,key,params=None,*,current=None,store=None):
     if mode=='protocol':
         from .protocol import frame
         return frame(params)
+    if mode=='calibrate' and store:
+        from .calibration import calibrate
+        a=store.get('measurement',params.get('fit'))
+        b=store.get('measurement',params.get('validation'))
+        extra=store.get('measurement',params['extra']) if params.get('extra') else None
+        return calibrate(a,b,params,extra)
     if mode=='statistics':
         from .statistics import analyze
         return analyze(params)
@@ -198,6 +256,8 @@ def operate(action,g,req,store):
     original,base=store.snapshot(g)
     if action=='audit':
         result=audit(original)
+        result['board']=original.get('board_evidence',{}).get('totals')
+        result['quarantine']=original.get('quarantine')
         if g.get('review_bindings'):
             current=audit(g)
             # Preserve original limits and add findings introduced by the reviewed work copy.

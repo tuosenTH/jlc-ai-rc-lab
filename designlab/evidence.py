@@ -13,7 +13,7 @@ from .templates import TYPES,parameters
 
 SCALE={'':1,'k':1e3,'K':1e3,'M':1e6,'G':1e9,'m':1e-3,'u':1e-6,'n':1e-9,'p':1e-12,'f':1e-15,'meg':1e6}
 NUMBER=r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?'
-REMIDIES=['上传资料','填写参数','选择替代件']
+REMEDIES=['上传资料','填写参数','选择替代件']
 FAMILY={'op':'OP','comparator':'COMP','ldo':'LDO','buck':'BUCK','monitor':'MONITOR','rheostat':'POT'}
 LABELS={
     'gbw':r'gain.bandwidth|\bgb[wp]\b|增益带宽', 'slew':r'slew rate|压摆率|转换速率',
@@ -25,6 +25,7 @@ LABELS={
     'l':r'inductance|电感值', 'esr':r'\besr\b|等效串联电阻', 'dcr':r'\bdcr\b|直流电阻',
     'freq':r'频率|frequency','bits':r'分辨率|resolution','offset':r'input offset voltage|输入失调电压',
     'rout':r'output resistance|输出内阻|输出电阻','iq':r'quiescent current|静态电流',
+    'pinch':r'夹断电压|pinch.off','idss':r'零偏漏极电流|IDSS','coil':r'线圈电阻|coil resistance',
     'bv':r'breakdown voltage|反向击穿电压','cold':r'初始态阻值|冷态电阻',
 }
 
@@ -77,8 +78,14 @@ def extract(kind, lines, *, ai=False):
                 tag=('max' if re.search(r'\bmax\b|最大|上限',txt,re.I) else
                      'min' if re.search(r'\bmin\b|最小|下限',txt,re.I) else
                      'typ' if re.search(r'\btyp\b|典型',txt,re.I) else 'unclassified')
+                mode='shutdown' if re.search(r'shutdown|standby|sleep|关断|休眠|待机',txt,re.I) else 'unspecified'
+                before=tail[:token.start()]
+                extra_columns=bool(re.search(r'(?<![\w.])'+NUMBER+r'\s{2,}(?:'+NUMBER+r'\s{2,})?$',before))
+                design_example=kind in ('BUCK','BOOST','PMIC','CHARGE') and key=='target' and bool(re.search(
+                      r'reference design|application|design example|typical circuit|nominal output|example|应用|典型电路|设计示例',txt,re.I))
                 row=dict(key=key,value=v,unit=f['unit'],page=page,line=line,quote=txt,token=token[1],
-                         column=tag,ambiguous=len(candidates)>1)
+                         column=tag,mode=mode,application_example=design_example,
+                         ambiguous=len(candidates)>1 or extra_columns)
                 if len(hits.setdefault(key,[]))<12:
                     hits[key].append(row)
     selected={};receipts=[];conflicts=[]
@@ -87,6 +94,12 @@ def extract(kind, lines, *, ai=False):
             conflicts.append(key+' 有多个数值或工况，选择适用列并复核原文。')
             continue
         row=choices[0]
+        if any(c['mode']=='shutdown' for c in choices):
+            conflicts.append(key+' 含关断、待机或休眠工况，未用作正常工作值。')
+            continue
+        if any(c['application_example'] for c in choices):
+            conflicts.append(key+' 来自应用示例，需核对实际反馈网络和工况。')
+            continue
         if row['column'] in ('min','max'):
             conflicts.append(key+' 只有极限值，未作为典型值自动代入。')
             continue
@@ -122,6 +135,10 @@ def read_input(data, kind, mpn, *, ai=False):
         info=dict(sha256=sha256(raw).hexdigest(),bytes=len(raw),type=ext)
         files.append(info)
         if raw.startswith(b'%PDF-'):
+            from .qualification import checked_pdf
+            refined=checked_pdf(raw,mpn,kind)
+            if refined is not None and not text.strip():
+                return refined|dict(files=files,preview=refined['verified_rows'])
             import fitz
             with fitz.open(stream=raw,filetype='pdf') as pdf:
                 if pdf.needs_pass:
@@ -206,10 +223,37 @@ def source_entry(p,kind):
         result['warnings']=['只取得一个正向工作点，串联电阻和理想因子属于假设。低电流、反向漏电及开关速度须另行验证。']
     if 'PNP' in str(attrs) and kind=='Q':
         kind='PNP'
-    if kind=='COMP' and '开集' in str(attrs):
-        fields.update(open=1)
+    if kind=='COMP':
+        mode=str(attrs.get('输出类型',''))
+        if any(s in mode for s in ('开集','开漏','推挽')):
+            fields.update(open=int('推挽' not in mode))
     if kind=='M' and 'P沟道' in str(attrs):
         kind='PMOS'
+    if kind in ('M','PMOS'):
+        pair=next((str(v) for k,v in attrs.items() if '导通电阻' in k and '@' in str(v)),None)
+        if pair:
+            try:
+                v_r,v_g=pair.split('@',1)
+                ron=numeric(v_r,'Ω')
+                gs=abs(numeric(v_g,'V'))
+                if ron<=0 or gs<=0:
+                    raise ValueError()
+                fields.update(rd=ron*.5,vth=gs*.25,kp=2/(ron*.75*gs))
+                result['assumed']=['rd','vth','kp']
+                result['fit_point']=dict(ron_ohm=ron,gate_V=gs)
+                result['warnings']=['在给定栅压下用小信号沟道电阻拟合。阈值、跨导及串联电阻的分配是工作假设，不能推出开关损耗。']
+            except ValueError:
+                result['conflicts'].append('不能确定 RDS(on) 对应的栅压与单位。')
+    if kind=='SW':
+        desc=str(attrs.get('电路结构',''))
+        if '常开' in desc or '常闭' in desc:
+            fields['closed']=int('常闭' in desc)
+    if kind=='LOGIC':
+        result['logic_family']=attrs.get('系列')
+        result['warnings']=['系列名只能识别功能，不能给出输入门限或传播延迟。']
+    if kind=='CONN':
+        result['connector_pins']=attrs.get('总PIN位数')
+        result['warnings']=['总针数仅作为连接依据，接触电阻需另行确认。']
     if p.get('code') in ('C111205','C2836082'):
         result['conflicts'].append('已有该料号的独立手册反例，不能仅凭商城单点采用。请上传同料号手册并复核。')
     return result|dict(source='商城规格',sku=p.get('code'),mpn=p.get('mpn'),manufacturer=p.get('brand'),
@@ -268,14 +312,19 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
     family=family_name(mpn)
     if family in LIB:
         p=LIB[family]
-        entries.append(dict(source='带来源的系列行为模板',mpn=family,kind=FAMILY[p['kind']],params=library_fields(family),
+        k='LDO_EN' if p['kind']=='ldo' and infer(part)=='LDO_EN' else FAMILY[p['kind']]
+        entries.append(dict(source='带来源的系列行为模板',mpn=family,kind=k,params=library_fields(family),
                             url=p['source'],family_only=True,sha256=digest(p),
                             warnings=['需核对厂家、完整订货号与工作范围。输出余量和导通电阻是模板假设。']))
         event('本机芯片索引','family',family+'，用于初步估算')
     else:
         event('本机芯片索引','miss','未找到对应的芯片行为模型。')
+    from .sources import package_matches,supported_pdfs,fetch_official,structured_read
+    links=package_matches(mpn,'' if q else ident['manufacturer'])
+    if links:
+        event('原厂包索引','hit',f'命中 {len(links)} 个厂商条目。仅登记来源，不把目录命中算作模型已验证。')
     network_failed=False
-    if family in TI_PARTS:
+    if family in TI_PARTS and (not ident['manufacturer'] or q or re.match(r'^(?:TI\b|TI\(|TEXAS INSTRUMENTS|德州仪器)',ident['manufacturer'])):
         url=TI_PARTS[family][0]
         if online:
             try:
@@ -313,6 +362,10 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
         kind=p.get('kind') or product_family(p) or infer(part)
         if kind=='BAT':
             kind='SPEAKER'
+        if kind=='LDO' and infer(part)=='LDO_EN' and not q:
+            kind='LDO_EN'
+        if kind=='DCDC':
+            kind='BOOST' if 'boost' in str(p.get('attrs',{})).lower() else 'BUCK'
         if kind not in TYPES:
             kind=infer(part)
         if norm(p['mpn'])!=mpn or sku and p['code']!=sku:
@@ -350,6 +403,28 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
                 event('公开手册','restricted' if '403' in str(e) else 'network',str(e)[:230])
         else:
             event('公开手册','miss','没有可直接复核的公开 PDF，用户可补交原件。')
+    if online and not q and not any(e.get('source')=='公开手册' and e.get('matched') and e.get('params') for e in entries):
+        for url in supported_pdfs(ident):
+            try:
+                raw=fetch_official(url)
+                kind=entries[0]['kind'] if entries else infer(part)
+                proof=structured_read(raw,ident,kind)
+                if not proof:
+                    proof=read_input(dict(file=base64.b64encode(raw).decode(),name='official.pdf'),kind,mpn,ai=ai)
+                    proof.update(source='原厂公开手册',mpn=mpn,sha256=sha256(raw).hexdigest())
+                    proof['family_only']=not proof['matched']
+                proof['url']=url
+                entries.append(proof)
+                event('原厂手册','family' if proof.get('family_only') else 'hit',url)
+            except Exception as exc:
+                network_failed=True
+                event('原厂手册','restricted' if '403' in str(exc) else 'network',str(exc)[:185])
+    for entry in entries:
+        if any(logitem['state']=='conflict' for logitem in log):
+            entry.setdefault('warnings',[]).append('本图纸料号存在型号差异，此候选仅供等效试算。')
+            entry['identity_conflict']=True
+        if entry.get('conflicts'):
+            warnings.extend(x for x in entry['conflicts'] if x not in warnings)
     if ai and len(entries)>0:
         from astra_reader import choose
         options=[f"{i+1}. {e['source']} {e.get('mpn') or ''} {e['kind']} {e.get('params',{})}" for i,e in enumerate(entries[:25])]
@@ -358,15 +433,16 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
             i=int(receipt['selected'].split('.')[0])-1
             entries[i]['ai_selection']=receipt
             entries.insert(0,entries.pop(i))
-    state=('conflict' if warnings else 'found' if any(not e.get('family_only') for e in entries) else
+    state=('conflict' if warnings else 'unavailable' if entries and not any(e.get('params') or e.get('vendor') for e in entries) else
+           'found' if any(not e.get('family_only') and (e.get('params') or e.get('vendor')) for e in entries) else
            'family' if entries else 'network' if network_failed else 'not_found' if online else 'offline')
     if not entries or state in ('family','conflict'):
         gaps.append('需核对完整型号、物理脚序和当前工况的关键参数。')
     if not entries or not any(e.get('params') or e.get('vendor') for e in entries):
         gaps.append('缺少可直接建立模型的数值，无法验证该器件对应的功能。')
-    return dict(status=state,query=dict(mpn=mpn,sku=sku),original=ident,entries=entries,log=log,gaps=gaps,
+    return dict(status=state,query=dict(mpn=mpn,sku=sku),original=ident,manufacturer_links=links,entries=entries,log=log,gaps=gaps,
                 impact='影响 '+part['ref']+' 及相连网络 '+'、'.join(part['nets'][:12]),warnings=warnings,
-                remedies=REMIDIES,online=online)
+                remedies=REMEDIES,online=online)
 
 
 def feature(text, *, ai=False):

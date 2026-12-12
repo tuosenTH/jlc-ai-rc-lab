@@ -54,8 +54,8 @@ ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-colla
 <label id="modeLabel" hidden>检查方式<select id="mode"><option value="">自然语言诊断</option><option value="multidrop">分支与过孔瞬态</option><option value="plane">覆铜多端口直流</option></select></label>
 <div id="lab" hidden></div>
 <label id="askLabel">要检查什么？<textarea id="question" required maxlength="1200" rows="6"></textarea></label>
-<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="codex_astra">GPT-6.3-Astra · 轻度（Codex）</option><option value="api">模型 API · OpenAI 兼容</option></select></label>
-<small id="astraNote" hidden>使用已登录的 Codex，消耗账号额度。问题、候选名称和求解摘要将发给模型。无需 API Key。</small>
+<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="codex_astra">GPT-6.3-Astra · 轻度（独立登录）</option><option value="codex_profile">GPT-6.3-Astra · 轻度（本机配置）</option><option value="api">模型 API · OpenAI 兼容</option></select></label>
+<small id="astraNote" hidden>问题、候选名称和求解摘要会发给所选 Codex 提供方，可能消耗额度。本机配置沿用 Codex 已设定的服务，无需在此填写密钥。</small>
 <div id="apiPanel" hidden>
 <label>服务配置<select id="apiPreset"><option value="server">服务端环境变量</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义兼容服务</option></select></label>
 <div id="apiFields">
@@ -81,7 +81,7 @@ let prompts,context,fixtures,working=false,savedId='';
 const labs={chip:'芯片模型台架',mcu:'RP2040 固件执行',joint:'单片机与模拟电路联调',dynamic:'器件动态基准',multidrop:'分支与过孔瞬态',plane:'覆铜多端口直流'};
 const units={source:'源焊盘',loads_pf:'各接收焊盘负载（pF）',net:'网络',voltage:'电压（V）',source_ohm:'驱动电阻（Ω）',edge_ns:'边沿（ns）',reference_height_mm:'假设参考面距离（mm）',er:'相对介电常数',board_thickness_mm:'双层铜中心间距（mm）',plating_um:'孔壁镀铜（μm）',via_nH:'每孔电感假设（nH）',via_pF:'每孔电容假设（pF）',ideal_reference:'确认使用理想参考面',id:'填充对象 ID',layer:'铜层',pitch_mm:'网格间距（mm）',source_V:'供电（V）',ports:'首端供电，其余端口吸收电流（A），边缘坐标用 mm'};
 function showAPI(){
- $('astraNote').hidden=!!labMode()||$('provider').value!=='codex_astra';
+ $('astraNote').hidden=!!labMode()||!['codex_astra','codex_profile'].includes($('provider').value);
  $('apiPanel').hidden=!!labMode()||$('provider').value!=='api';
  if($('apiPanel').hidden)$('apiKey').value=''
 }

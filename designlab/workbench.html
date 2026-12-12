@@ -27,7 +27,7 @@
     <div class="segments" id="filters"><button data-filter="missing" aria-pressed="true">待处理</button><button data-filter="reviewed">已审核</button><button data-filter="all">全部</button></div>
   </div>
   <div id="parts" aria-label="工程元件"></div>
-  <div class="asideFoot"><span id="indexed"></span><a href="/" target="_blank">打开原理图工作台 ↗</a></div>
+  <div class="asideFoot"><span id="indexed"></span><button id="batchSearch">为缺失型号查公开资料</button><span id="batchStatus" aria-live="polite"></span><a href="/" target="_blank">打开原理图工作台 ↗</a></div>
 </aside>
 <article id="review">
  <div class="lead">
@@ -67,6 +67,7 @@
    </section>
    <details id="aiOptions"><summary>AI 辅助与发送范围</summary>
     <label class="check"><input type="checkbox" id="ai">使用 GPT-6.3-Astra 轻度协助选择</label>
+    <label>Codex 服务<select id="profile"><option value="configured">本机已配置的提供方</option><option value="default">独立登录模式</option></select></label>
     <p>勾选后，查找会发送型号和候选参数摘要，提取会发送最多 25 条候选原文，特性分析会发送输入的描述。未勾选时仅运行规则。</p>
    </details>
    <div id="evidence"></div>
@@ -99,6 +100,13 @@
 <article id="experiments" hidden></article>
 <article id="history" hidden></article>
 </main>
+<dialog id="batchDialog">
+ <h2>逐组检索公开资料</h2>
+ <p>以缺失器件的完整型号、公开 C 料号和已核对的厂商手册链接检索。不会向商城发送工程、位号、私有附件或密钥。同型号同脚序只检索一次。</p>
+ <p id="batchCount"></p>
+ <label class="check"><input type="checkbox" id="batchAI">同时用 Astra 轻度优选资料。只发送器件型号、候选参数和公开手册片段，可能消耗模型额度。</label>
+ <form method="dialog" class="row"><button value="cancel">取消</button><button class="primary" value="ok">开始检索</button></form>
+</dialog>
 <dialog id="confirm">
  <h2>确认应用到仿真副本</h2><p id="confirmMessage"></p>
  <form method="dialog" class="row"><button value="cancel">返回核对</button><button value="ok" class="primary">确认绑定</button></form>

@@ -34,7 +34,19 @@ def read_folder(index):
         if size>96<<20:raise ValueError('原理图资料超过 96 MiB')
         files[f.relative_to(folder).as_posix()]=f.read_bytes()
     fingerprint=sha256(json.dumps({k:sha256(v).hexdigest() for k,v in files.items()},sort_keys=True).encode()).hexdigest()
-    return import_eprj3(files,batch=True),fingerprint
+    doc=import_eprj3(files,batch=True)
+    boards={}
+    for p in sorted(folder.rglob('*.epcb2')):
+        if not p.is_file() or not p.resolve().is_relative_to(folder) or p.stat().st_size>8<<20:
+            continue
+        if len(boards)>=8 or sum(map(len,boards.values()))+p.stat().st_size>32<<20:
+            doc.setdefault('projectWarnings',[]).append('板文件总量超出可选核对范围，需单独核对。')
+            break
+        boards[p.relative_to(folder).as_posix()]=p.read_bytes()
+    if boards:
+        from designlab.board_link import board_sources
+        doc['_boards']=board_sources(boards)
+    return doc,fingerprint
 
 
 def convert(data,suffix):
@@ -83,10 +95,11 @@ def compile_group(obj,group,digest):
     if 'pages' in obj:
         if group:obj=select_schematic(obj,group)
         board = obj.get('_boardConnectivity')
+        board_sha = obj.get('_boardDigest') or digest
         obj=restore_verified(compile_document(obj,batch=True),saved=False)
         if board:
-            from designlab.board_link import attach
-            attach(obj,board)
+            from designlab.board_link import attach_checked
+            attach_checked(obj,board,board_sha)
     return obj|dict(source_sha256=digest)
 
 
@@ -142,7 +155,7 @@ def solve(payload):
                       metrics=result['result']['case']['metrics'],scope='仅生成试算草稿，请用户在网页中确认版本和作用范围。')
         if action=='run':
             spec=next((t for t in tasks(graph) if t['key']==args['key']),None)
-            if not spec or spec['mode'] in ('vendor','firmware','original','gd32'):
+            if not spec or spec['mode'] in ('vendor','firmware','original','gd32','calibrate'):
                 raise ValueError('任务不可用，联网下载请从网页执行')
             if set(values)-spec['fields'].keys():
                 raise ValueError('未知工况参数')
