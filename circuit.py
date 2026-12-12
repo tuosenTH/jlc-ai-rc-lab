@@ -15,6 +15,9 @@ MODEL_ROLES = {
 }
 # Fixed educational models; none represents a specific manufacturer MPN.
 EDUCATIONAL_MODELS={
+    'GENERIC-SI-DIODE':('D','D',('A','K'),'教学硅二极管：用于整流和开断示例，无具体厂商型号或反向恢复数据。'),
+    'GENERIC-NPN-1':('Q','NPN',('C','B','E'),'教学硅 NPN：用于放大、截止和饱和示例，无具体厂商型号。'),
+    'GENERIC-PNP-1':('Q','PNP',('C','B','E'),'教学硅 PNP：用于共射放大示例，无具体厂商型号。'),
     'GENERIC-OPAMP-1':('U','OPAMP',('POS','NEG','VP','VN','OUT'),
         '教学通用运放：单电源、单极点、约 1 MHz GBW，输出近电源轨限幅；不代表原厂模型。'),
     'GENERIC-COMP-1':('U','COMP',('POS','NEG','VP','VN','OUT'),
@@ -36,18 +39,37 @@ def model_kind(name):
     kind=model_roles(name)
     return 'D' if kind==('A','K') else 'Q' if kind==('C','B','E') else None
 
+def model_card_path(name):
+    return _catalog_file.parent/(name+'.lib')
+
+
+def model_available(name):
+    return (name in EDUCATIONAL_MODELS or bool(CATALOG.get(name, {}).get('card'))
+            or name in MODEL_ROLES and model_card_path(name).is_file())
+
+
 PIN_ROLE = {'ANODE':'A','CATHODE':'K','COLLECTOR':'C','BASE':'B','EMITTER':'E',
             'DRAIN':'D','GATE':'G','SOURCE':'S','BULK':'B','BODY':'B',
             'IN+':'POS','IN-':'NEG','V+':'VP','V-':'VN','VCC':'VP','VEE':'VN','VDD':'VP','VSS':'VN',
             'NONINV':'POS','INV':'NEG','OUTPUT':'OUT'}
 
-def records(raw):
+MAX_RECORD_BYTES = 8_000_000
+MAX_PROJECT_RECORD_BYTES = 64 * 1024 * 1024
+
+
+def records(raw, *, charge=None):
+    if not isinstance(raw,str):
+        raise ValueError('工程记录格式无效')
     if raw.startswith('base64'):
         with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(raw[6:], validate=True))) as stream:
-            data = stream.read(8_000_001)
-        if len(data) > 8_000_000:
-            raise ValueError('图纸数据过大')
+            data = stream.read(MAX_RECORD_BYTES+1)
+        size=len(data)
+        if size>MAX_RECORD_BYTES:raise ValueError('图纸记录数据过大')
         raw = data.decode('utf-8-sig')
+    else:
+        size=len(raw.encode('utf8'))
+    if size>MAX_RECORD_BYTES:raise ValueError('图纸记录数据过大')
+    if charge:charge(size)
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 def attributes(rows):
@@ -59,7 +81,12 @@ def attributes(rows):
 
 def magnitude(value, kind):
     text = str(value).strip().replace('μ','u').replace('µ','u').replace(' ','')
-    suffix = r'(?:Ω|[Oo]hm[s]?)?' if kind == 'R' else r'[Ff]?'
+    # Accept common EDA engineering notations without treating NC/DNP as a value.
+    if kind=='C':
+        text=re.sub(r'([UNP])(?=[fF]?$)',lambda m:m[1].lower(),text)
+    if kind=='R':
+        text=re.sub(r'^(\d+)[Rr](\d+)(?:Ω)?$',r'\1.\2',text)
+    suffix = r'(?:Ω|[Rr]|[Oo]hm[s]?)?' if kind == 'R' else r'[Ff]?'
     m = re.fullmatch(r'(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?(meg|[GgMkKmunpf]?)'+suffix,text)
     if not m:
         raise ValueError('无法识别元件值 '+str(value))
@@ -97,13 +124,30 @@ def parse_project(data):
         db.deserialize(data)
         db.execute('pragma trusted_schema=off')
         db.execute('pragma query_only=on')
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,32*1024*1024)
+        sql_steps=25000
+        remaining=MAX_PROJECT_RECORD_BYTES
+
+        def progress():
+            nonlocal sql_steps
+            sql_steps-=1
+            return sql_steps<=0
+
+        def charge(size):
+            nonlocal remaining
+            remaining-=size
+            if remaining<0:raise ValueError('工程图纸及符号解压总量超限')
+
+        db.set_progress_handler(progress,1000)
+        db.set_authorizer(lambda action,*_: sqlite3.SQLITE_OK
+                          if action in (sqlite3.SQLITE_SELECT,sqlite3.SQLITE_READ) else sqlite3.SQLITE_DENY)
         tables=dict(db.execute("select name,type from sqlite_schema"))
         if any(tables.get(n)!='table' for n in ('documents','components','attributes')):
             raise ValueError('文件缺少 V2 工程数据表')
         docs=db.execute('select display_title,dataStr from documents where docType=1 limit 2').fetchall()
         if len(docs)!=1:
             raise ValueError('首版支持单张原理图，请提供单页工程')
-        rows=records(docs[0][1]); attrs=attributes(rows)
+        rows=records(docs[0][1],charge=charge); attrs=attributes(rows)
         if not rows or rows[0][:2]!=['DOCTYPE','SCH']:
             raise ValueError('无法识别 V2 图页记录')
         links=Connections(); wires=[]; named=defaultdict(list); power_named=defaultdict(list); parts=[]; issues=[]
@@ -129,7 +173,7 @@ def parse_project(data):
             sid=info.get('Symbol')
             if sid not in cache:
                 entry=db.execute('select docType,dataStr from components where uuid=?',(sid,)).fetchone()
-                cache[sid]=(entry[0],records(entry[1])) if entry else (0,[])
+                cache[sid]=(entry[0],records(entry[1],charge=charge)) if entry else (0,[])
             dtype,sym=cache[sid]
             if dtype==20:
                 continue
@@ -172,8 +216,13 @@ def parse_project(data):
                     order=[roles.index(r) for r in required]
                     pinlist=[pinlist[i] for i in order];numbers=[numbers[i] for i in order]
                     roles=list(required);val=model
+                if model and not model_available(model):
+                    issues.append(f'{ref} 已识别 {model}，当前安装缺少对应仿真模型')
             elif kind not in ('R','C') or len(pinlist)!=2 or not re.fullmatch(r'[RC]\d+[A-Za-z]?',ref,re.I):
                 kind='?';issues.append(ref+' 缺少已支持的二端元件模型')
+            else:
+                try:magnitude(val,kind)
+                except ValueError:issues.append(ref+' 缺少可识别的标称值')
             generic=EDUCATIONAL_MODELS.get(val) if model_kind(val)==kind else None
             model_type=generic[1] if generic else CATALOG.get(val,{}).get('type','')
             parts.append(dict(id=inst[1],ref=ref,kind=kind,value=val,pins=pinlist,pin_numbers=numbers,pin_roles=roles,pending_roles=pending_roles,model_type=model_type,x=inst[3],y=inst[4]))

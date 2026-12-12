@@ -1,0 +1,30 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"FOOTPRINT","uuid":"DCPADS","client":"SELF_TEST"}|
+{"type":"META","ticket":2}||{"title":"Two SMD copper terminals"}|
+{"type":"PAD","ticket":3,"id":"PAD1"}||{"layerId":1,"num":"1","centerX":0,"centerY":0.0,"defaultPad":{"padType":"RECT","width":59.05511811023622,"height":59.05511811023622},"padAngle":0}|
+{"type":"PAD","ticket":4,"id":"PAD2"}||{"layerId":1,"num":"2","centerX":0,"centerY":-236.2204724409449,"defaultPad":{"padType":"RECT","width":59.05511811023622,"height":59.05511811023622},"padAngle":0}|
+{"type":"DOCHEAD","ticket":5}||{"docType":"PCB","uuid":"DCPATH","client":"SELF_TEST"}|
+{"type":"META","ticket":6}||{"title":"RC Lab synthetic sheet - explicit edge ports"}|
+{"type":"LAYER","ticket":7,"id":"[\"LAYER\",1]"}||{"layerId":1}|
+{"type":"LAYER_PHYS","ticket":8,"id":"[\"LAYER_PHYS\",1]"}||{"thickness":1.377952755905512,"material":"Copper"}|
+{"type":"LAYER","ticket":9,"id":"[\"LAYER\",2]"}||{"layerId":2}|
+{"type":"LAYER_PHYS","ticket":10,"id":"[\"LAYER_PHYS\",2]"}||{"thickness":1.377952755905512,"material":"Copper"}|
+{"type":"NET","ticket":11,"id":"[\"NET\",\"VCC\"]"}||{}|
+{"type":"NET","ticket":12,"id":"[\"NET\",\"GND\"]"}||{}|
+{"type":"COMPONENT","ticket":13,"id":"J1"}||{"layerId":1,"x":787.4015748031496,"y":-1574.8031496062993,"angle":0}|
+{"type":"ATTR","ticket":14,"id":"J1Designator"}||{"parentId":"J1","key":"Designator","value":"J1"}|
+{"type":"ATTR","ticket":15,"id":"J1Footprint"}||{"parentId":"J1","key":"Footprint","value":"DCPADS"}|
+{"type":"ATTR","ticket":16,"id":"J1Value"}||{"parentId":"J1","key":"Value","value":"DC_PORT"}|
+{"type":"PAD_NET","ticket":17,"id":"[\"PAD_NET\",\"J1\",\"1\",\"PAD1\"]"}||{"padNet":"VCC"}|
+{"type":"PAD_NET","ticket":18,"id":"[\"PAD_NET\",\"J1\",\"2\",\"PAD2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":19,"id":"J2"}||{"layerId":1,"x":3149.6062992125985,"y":-1574.8031496062993,"angle":0}|
+{"type":"ATTR","ticket":20,"id":"J2Designator"}||{"parentId":"J2","key":"Designator","value":"J2"}|
+{"type":"ATTR","ticket":21,"id":"J2Footprint"}||{"parentId":"J2","key":"Footprint","value":"DCPADS"}|
+{"type":"ATTR","ticket":22,"id":"J2Value"}||{"parentId":"J2","key":"Value","value":"DC_PORT"}|
+{"type":"PAD_NET","ticket":23,"id":"[\"PAD_NET\",\"J2\",\"1\",\"PAD1\"]"}||{"padNet":"VCC"}|
+{"type":"PAD_NET","ticket":24,"id":"[\"PAD_NET\",\"J2\",\"2\",\"PAD2\"]"}||{"padNet":"GND"}|
+{"type":"LINE","ticket":31,"id":"EDGE0"}||{"startX":590.5511811023622,"startY":-1377.9527559055118,"endX":3346.456692913386,"endY":-1377.9527559055118,"layerId":11,"width":1.9685039370078743}|
+{"type":"LINE","ticket":32,"id":"EDGE1"}||{"startX":3346.456692913386,"startY":-1377.9527559055118,"endX":3346.456692913386,"endY":-2047.2440944881891,"layerId":11,"width":1.9685039370078743}|
+{"type":"LINE","ticket":33,"id":"EDGE2"}||{"startX":3346.456692913386,"startY":-2047.2440944881891,"endX":590.5511811023622,"endY":-2047.2440944881891,"layerId":11,"width":1.9685039370078743}|
+{"type":"LINE","ticket":34,"id":"EDGE3"}||{"startX":590.5511811023622,"startY":-2047.2440944881891,"endX":590.5511811023622,"endY":-1377.9527559055118,"layerId":11,"width":1.9685039370078743}|
+{"type":"POUR","ticket":108,"id":"plane1"}||{"netName":"VCC","layerId":1,"path":[[787.4015748031496,-1377.9527559055118,"L",1574.8031496062993,-1377.9527559055118,1574.8031496062993,-1771.6535433070867,787.4015748031496,-1771.6535433070867,787.4015748031496,-1377.9527559055118]]}|
+{"type":"POURED","ticket":109,"id":"[\"POURED\",\"plane1\"]"}||{"pourFill":[{"strokeWidth":0,"fill":true,"path":[[787.4015748031496,-1377.9527559055118,"L",1574.8031496062993,-1377.9527559055118,1574.8031496062993,-1771.6535433070867,787.4015748031496,-1771.6535433070867,787.4015748031496,-1377.9527559055118]]}]}|

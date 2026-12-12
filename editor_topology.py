@@ -9,12 +9,12 @@ import re
 import sys
 
 try:
-    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles
+    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles, model_available
 except ModuleNotFoundError as e:
     if e.name != "circuit" or not (Path(__file__).resolve().parents[2]/"circuit.py").is_file():
         raise
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles
+    from circuit import CATALOG, EDUCATIONAL_MODELS, PIN_ROLE, magnitude, model_kind, model_roles, model_available
 
 SCALE = 100000
 # Resource budgets are on the *expanded* design, not only on the stored templates.
@@ -65,14 +65,33 @@ class UF:
         return a
     def union(self,a,b): self.p[self.find(b)]=self.find(a)
 
-def compile_document(doc):
+def wire_index(lines):
+    """Index axis-aligned conductors on their exact fixed-point ordinate."""
+    horizontal,vertical=defaultdict(list),defaultdict(list)
+    diagonal=[]
+    for index,(_,a,b) in enumerate(lines):
+        if a[1]==b[1]:
+            horizontal[a[1]].append(index)
+        elif a[0]==b[0]:
+            vertical[a[0]].append(index)
+        else:
+            diagonal.append(index)
+    def candidates(point):
+        return horizontal.get(point[1],[])+vertical.get(point[0],[])+diagonal
+    return candidates
+
+
+def compile_document(doc, *, batch=False):
     if not isinstance(doc,dict) or doc.get('format')!='rc-lab-editor' or type(doc.get('version')) is not int or doc['version']!=1:
         raise ValueError("不支持的原理图格式或版本")
-    return Compiler(doc).finish()
+    compiler=Compiler(doc)
+    compiler.object_limit=MAX_OBJECTS*(5 if batch else 1)
+    return compiler.finish()
 
 def erc(doc): return compile_document(doc)['erc']
 
 class Compiler:
+    object_limit=MAX_OBJECTS
     def __init__(self,doc):
         self.name=text(doc.get('name','未命名工程'),'工程名',160,True) or '未命名工程'
         ps=rows(doc.get('pages'),'pages',128)
@@ -98,7 +117,7 @@ class Compiler:
 
     def take(self,n):
         self.count+=n
-        if self.count>MAX_OBJECTS: raise ValueError("展开后的元件、引脚与导线数量超出范围")
+        if self.count>self.object_limit: raise ValueError("展开后的元件、引脚与导线数量超出范围")
 
     def walk(self,pid,trail,ancestor,top):
         if len(self.inst)>=MAX_INST: raise ValueError("层次图纸展开数量超出范围")
@@ -155,9 +174,20 @@ class Compiler:
             if not set(nc)<=nums:
                 self.report('warning','unknown-nc','未连接标记指向不存在的引脚','删除失效的 NC 标记。',i,pos,r,k)
             refkey=(None if top else i,r.casefold())
-            if refkey in self.refs:
-                self.report('error','duplicate-ref','位号重复：'+r,'为同一设计层级内的每个元件分配唯一位号。',i,pos,r,k)
-            self.refs[refkey]=(i,k)
+            props=part.get('props') or {}
+            unit=props.get('sourcePartId')
+            package=(props.get('deviceId'),props.get('symbolId'),props.get('sku'))
+            prior=self.refs.setdefault(refkey,[])
+            if prior:
+                # Keep model blocking in place. A shared physical ref does not bind a chip.
+                split=(part.get('kind')=='UNSUPPORTED' and all(package) and unit and nums and
+                       all(pkg==package and prev and prev!=unit and previous and nums.isdisjoint(previous)
+                           and typ=='UNSUPPORTED' for pkg,prev,previous,typ in prior))
+                if split:
+                    self.report('warning','split-package',r+' 为多单元器件，分单元核对引脚。','需确认共用电源及完整封装模型。',i,pos,r,k)
+                else:
+                    self.report('error','duplicate-ref','位号重复：'+r,'为同一设计层级内的每个元件分配唯一位号。',i,pos,r,k)
+            prior.append((package,unit,nums,part.get('kind')))
             st=part.get('sheetId');kind=text(part.get('kind','?'),'元件类型',32).upper()
             if kind=='X' and st:
                 st=text(st,'子图纸 ID');links.append((k,r,st,pinrows,pos))
@@ -166,11 +196,14 @@ class Compiler:
         # A geometric contact exists at a conductor endpoint, T, pin touching a single
         # trace, or explicit junction. A floating label at an unmarked X cannot
         # disambiguate either trace; report it rather than implicitly shorting both.
-        self.tests+=len(pts)*len(lines)
-        if self.tests>MAX_TESTS:raise ValueError('图纸过于密集，请分开编辑或减少重复布线')
+        candidates=wire_index(lines)
         jobs=defaultdict(list)
         for p in pts:
-            self.uf.find((i,p));hits=[idx for idx,(_,a,b) in enumerate(lines) if on(p,a,b)]
+            indices=candidates(p)
+            self.tests+=len(indices)
+            if self.tests>MAX_TESTS:raise ValueError('图纸过于密集，请分开编辑或减少重复布线')
+            self.uf.find((i,p))
+            hits=sorted(idx for idx in indices if on(p,lines[idx][1],lines[idx][2]))
             if len(hits)>1 and p not in endpoints and p not in junc:
                 _,a,b=lines[hits[0]]
                 if any(not (b[0]-a[0])*(q[1]-u[1])==(b[1]-a[1])*(q[0]-u[0]) for _,u,q in (lines[t] for t in hits[1:])):
@@ -259,6 +292,8 @@ class Compiler:
             if model_kind(value)!=kind:
                 err('unsupported-model',r+' 缺少受支持的模型：'+(value or '未指定'),'选择与器件类型、引脚角色匹配的内置模型。')
             else:
+                if not model_available(value):
+                    err('model-unavailable',f'{r} 已识别 {value}，当前安装缺少对应仿真模型','安装该型号模型或在建模实验室生成有明确适用范围的候选。')
                 need=list(model_roles(value))
                 if sorted(roles)!=sorted(need):
                     err('model-pin-mismatch',r+' 的引脚与模型角色不符','核对引脚数量和角色：'+', '.join(need))

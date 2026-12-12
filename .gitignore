@@ -1,6 +1,7 @@
 # Local runs, user inputs, downloaded models and development backups
 /runs/
 /work/
+/firmware/node_modules/
 /generated_models/
 /models/
 /datasheet_lab/

@@ -44,7 +44,7 @@ def number(v):
 @lru_cache(maxsize=512)
 def native_fields(model,kind):
  src=CATALOG.get(model,{}).get('card')
- if src is None and kind=='M':
+ if src is None and kind in ('D','Q','M'):
   from solver import TEACHING_DECKS
   src=TEACHING_DECKS.get(model,('',[]))[1]
  if not src:return {}
@@ -70,7 +70,13 @@ def spec(part):
    d=pr.get(k,x[4])
    if d is not None:merged[k]=(*x[:4],d)
   return BASIC.get(impl),merged,r
- if kind in ('D','Q','M'):return None,native_fields(model,kind),None
+ if kind in ('D','Q','M','U'):
+  from circuit import EDUCATIONAL_MODELS
+  from dynamic_models import FIELDS
+  if model in EDUCATIONAL_MODELS and EDUCATIONAL_MODELS[model][0]==kind and model!='GENERIC-COMP-1':
+   fields=native_fields(model,kind) if kind!='U' else {}
+   return None,fields|FIELDS[kind],None
+  if kind!='U':return None,native_fields(model,kind),None
  return basic,{},None
 def validate_model(part,payload):
  if payload is None:return {}
@@ -81,6 +87,8 @@ def validate_model(part,payload):
   name,unit,lo,hi,_=fields[k];v=number(v)
   if not lo<=v<=hi:raise ValueError(f'{name} 需在 {lo:g} 到 {hi:g} {unit} 之间')
   out[k]=v
+ if part.get('kind')=='M' and out.get('crss',0)>min(out.get('ciss',0),out.get('coss',0)):
+  raise ValueError('Crss 不得超过 Ciss 或 Coss，请同时填写三项电容')
  if r and out:
   d={k:v[4] for k,v in fields.items()}|out;k=r['implementation']
   if k in ('mosn','mosp') and (d['vr']<=d['vt'] or d['cr']>min(d['ci'],d['co'])):raise ValueError('参考栅压应大于阈值，Crss 不能超过 Ciss 或 Coss')

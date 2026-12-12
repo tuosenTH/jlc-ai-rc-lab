@@ -1,24 +1,31 @@
-"""Fetch only the exact manuals cited by the independent PDF regressions."""
-import hashlib,json
+"""Retrieve the two reviewed manuals for the optional PDF regression."""
+import hashlib
+import sys
 from pathlib import Path
-import fitz
-import requests
-root=Path(__file__).resolve().parents[1];lab=root/'datasheet_lab'
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from pdf_fit import REVIEWED
+from pdf_sources import fetch_public_pdf
+from sheet_service import snapshots
+
+
 def fetch():
-    jobs={}
-    for filename in ['手册交叉检验.json','BJT饱和压降留出检验.json']:
-        for row in json.loads((lab/filename).read_text('utf8')):
-            jobs[row['code']]=(row.get('pdf') or row.get('source'),row['sha256'])
-    d=root/'work/datasheets/pdf';d.mkdir(parents=True,exist_ok=True)
-    for code,(url,digest) in jobs.items():
-        pdf=d/(code+'.pdf')
-        if pdf.exists() and hashlib.sha256(pdf.read_bytes()).hexdigest()==digest:raw=pdf.read_bytes()
-        else:
-            r=requests.get(url,timeout=(10,40));r.raise_for_status();raw=r.content
-            if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('手册版本已变化，请复核 '+code)
-            pdf.write_bytes(raw)
-        with fitz.open(stream=raw,filetype='pdf') as doc:
-            pages=[page.get_text(sort=True) for page in doc]
-        pdf.with_suffix('.json').write_text(json.dumps(pages,ensure_ascii=False),'utf8')
-    print('PDF references:',len(jobs))
-if __name__=='__main__':fetch()
+    folder = ROOT / 'work' / 'datasheets' / 'pdf'
+    folder.mkdir(parents=True, exist_ok=True)
+    products = {row['code']: row for row in snapshots()}
+    for code, (_, digest) in REVIEWED.items():
+        path = folder / (code + '.pdf')
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            continue
+        blob = fetch_public_pdf(products[code])
+        if hashlib.sha256(blob).hexdigest() != digest:
+            raise ValueError('手册版本已变化，请复核 ' + code)
+        temporary = path.with_suffix('.tmp')
+        temporary.write_bytes(blob)
+        temporary.replace(path)
+    print('PDF references:', len(REVIEWED))
+
+
+if __name__ == '__main__':
+    fetch()

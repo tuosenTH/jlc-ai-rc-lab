@@ -1,0 +1,72 @@
+[
+  {
+    "name": "EasyEDA-tinySpeak_2026-02-18",
+    "file": "EasyEDA-tinySpeak_2026-02-18.epro",
+    "url": "https://raw.githubusercontent.com/Mister-Industries/tinySpeak/4dba0a654fdb775a6c74c80f21bbda8ea8c441c7/Hardware/Electronics/EasyEDA-tinySpeak_2026-02-18.epro",
+    "sha256": "9788c30a3a87f0d70d6ffb679c8c9b803cdadf8259d98de4fd9fda346eb3ceea",
+    "group": "hardware"
+  },
+  {
+    "name": "ESP32S31",
+    "file": "ESP32S31.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/ESP32S31-epro2/ESP32S31.epro2",
+    "sha256": "a1b8f97d45df3d1e02ac7ecd9a5b26818fab769bd959124ca10ba30e89469bf0",
+    "group": "hardware"
+  },
+  {
+    "name": "fatar-github",
+    "file": "fatar-github.epro",
+    "url": "https://raw.githubusercontent.com/fablab-bergamo/fatar-pcb-replacement/0a9165d7a07226537c2f66e5c67f072436ac04a0/pcb/fatar-replacement-v7.epro",
+    "sha256": "70c7233132caef8e8884b15a64b57f67dec43d071f34bb4a1376261f1ab92ff6",
+    "group": "hardware"
+  },
+  {
+    "name": "full-objects",
+    "file": "full-objects.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/full-objects-epro2/full-objects.epro2",
+    "sha256": "b4436365f23a8cace6bd234b1582004766b69759daeeb746d456698b0cdde1b2",
+    "group": "format"
+  },
+  {
+    "name": "H610",
+    "file": "H610.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/H610-epro2/H610.epro2",
+    "sha256": "9e5b74b4ae9e12de50f8d07f519e7a6c41dc35ae4b25f7d8efbd209c149ca58e",
+    "group": "hardware"
+  },
+  {
+    "name": "RA6E2",
+    "file": "RA6E2.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/RA6E2-epro2/RA6E2.epro2",
+    "sha256": "39a1686a90edd94721611e83df0093a6602e044b36200cbd5a6432c14d9734b5",
+    "group": "hardware"
+  },
+  {
+    "name": "ReuseBlock_A3967",
+    "file": "ReuseBlock_A3967.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/ReuseBlock_A3967-epro2/ReuseBlock_A3967.epro2",
+    "sha256": "c17291c2339b76c68653508a104dee4cc3390d3f54e9e43d57467e22272110c0",
+    "group": "hardware"
+  },
+  {
+    "name": "viewer_fulltest",
+    "file": "viewer_fulltest.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/viewer_fulltest-epro2/viewer_fulltest.epro2",
+    "sha256": "3dca9157a9cefefe30f4177a07c9e85ab83104eaf7dfb5d6626c64d8bcd6b68e",
+    "group": "format"
+  },
+  {
+    "name": "wavie-v0.2",
+    "file": "wavie-v0.2.epro",
+    "url": "https://raw.githubusercontent.com/reefmetrics/wavie-hardware/6843124dc4d632fc8eee696fdf18c30010082fae/pcb/wavie-v0.2.epro",
+    "sha256": "ad969988ed8d9199ee51d2977af33ce74e5ad66ec07e724f2c67cc6270cd0969",
+    "group": "hardware"
+  },
+  {
+    "name": "X86-PC",
+    "file": "X86-PC.epro2",
+    "url": "https://raw.githubusercontent.com/easyeda/easyeda-viewer/6afb7258e8e46bd636240e8113a48a883f9488f8/samples/X86-PC/X86-PC.epro2",
+    "sha256": "681e68be6bbf7481f51f278252bdd9301d85144e83c66b526a92e9695af5e066",
+    "group": "hardware"
+  }
+]

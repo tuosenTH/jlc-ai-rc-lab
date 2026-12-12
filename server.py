@@ -1,6 +1,5 @@
 """Local RC schematic viewer and analysis service; runs each solver in a fresh process."""
 import argparse
-import base64
 import csv
 import hashlib
 import io
@@ -14,6 +13,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+from run_records import write_record
 from circuit import parse_project,CATALOG
 
 ROOT=Path(__file__).resolve().parent
@@ -22,6 +22,46 @@ pcb_sources=OrderedDict()  # In-memory raw uploads for the native reader; not re
 candidates=OrderedDict()
 # Preserve serialized project/model mutations while pages load independently.
 post_lock=threading.Lock()
+model_lab_slots=threading.BoundedSemaphore(2)
+sweep_slots=threading.BoundedSemaphore(2)
+agent_slots=threading.BoundedSemaphore(1)
+archive_slot=threading.BoundedSemaphore(1)
+converted_documents=OrderedDict()
+
+MIB=1024*1024
+BODY_LIMITS={
+    '/agent/run':16384, '/agent/context':2048,
+    '/whole/v2-experiment':1000, '/whole/sample':1000,
+    '/whole/context':200_000, '/whole/audit':200_000, '/whole/run':200_000,
+    '/contest/parse':200_000, '/contest/run':200_000, '/contest/context':200_000,
+    '/editor/device-params':16384, '/editor/stock-samples/run':512,
+    '/editor/validate':8*MIB, '/editor/project':8*MIB, '/editor/report':8*MIB,
+    '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB, '/compare-pcb':8*MIB,
+    '/trace/context':2048, '/analysis-plan':2048, '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
+}
+
+
+class LocalServer(ThreadingHTTPServer):
+    def __init__(self, address, handler):
+        super().__init__(address,handler)
+        self.slots=threading.BoundedSemaphore(24)
+
+    def process_request(self, request, address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request,address)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request,address)
+        finally:
+            self.slots.release()
+
 
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
@@ -36,10 +76,37 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control','no-store')
         self.end_headers();self.wfile.write(data)
 
+    def local_host(self):
+        host=self.headers.get('Host','')
+        return host in ('localhost','127.0.0.1',
+                        f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}')
+
     def do_GET(self):
+        if not self.local_host():
+            return self.send_error(400,'Invalid local host')
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/schematic-picker.js':
+            return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
+        if path=='/api-settings':
+            return self.reply(200,(ROOT/'api_settings.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/agent':
+            return self.reply(200,(ROOT/'agent.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/agent/fixtures':
+            from pcb_multi import SIGNAL,SHEET
+            from mixed_lab import LIB,DEFAULT,BUFFERS
+            return self.json_reply(dict(multidrop=SIGNAL,plane=SHEET,dynamic={},chip=LIB,joint=DEFAULT,buffers=BUFFERS))
+        if path in ('/agent/multidrop.epcb2','/agent/plane-port.epcb2'):
+            return self.reply(200,(ROOT/'verification'/'contest-pcb'/path.split('/')[-1]).read_bytes(),'application/octet-stream')
+        if path=='/agent/examples':
+            from simulation_agent import PROMPTS
+            return self.json_reply(PROMPTS)
+        if path=='/trace':
+            return self.reply(200,(ROOT/'trace.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/trace/before.epcb2','/trace/after.epcb2','/trace/i2c-test.epcb2'):
+            sample=ROOT/'verification'/'contest-pcb'/path.rsplit('/',1)[1]
+            return self.reply(200,sample.read_bytes(),'application/octet-stream')
         if path=='/whole/status':
             ready=all((ROOT/name).is_file() for name in ('pcb_whole_geometry.py','pcb_whole_solver.py'))
             return self.reply(200,json.dumps({'ready':ready}).encode(),'application/json')
@@ -96,11 +163,14 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/model-lab':
             return self.reply(200,(ROOT/'model_lab.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/model-lab/capabilities':
-            import importlib.util,os
-            folder=Path(os.environ.get('RC_LAB_READER',str(ROOT/'work/model-reader')))
-            reader=all((folder/name).is_file() for name in ('model.safetensors','revision.txt','config.json')) and all(importlib.util.find_spec(x) for x in ('torch','transformers'))
+            import importlib.util
+            from public_model_archive import ROOT as archive_root
+            from astra_reader import executable,MODEL,EFFORT
+            reader=executable()
             capabilities={
-                'reader_available':bool(reader),
+                'reader_available':bool(reader),'reader_model':MODEL,'reasoning_effort':EFFORT,
+                'manual_available':importlib.util.find_spec('fitz') is not None,
+                'archive_available':(archive_root/'status-9054.csv').is_file(),
                 'modelling_available':all(importlib.util.find_spec(x) for x in ('requests','bs4','fitz')),
                 'report_available':(ROOT/'datasheet_lab'/'170款逐项验证.csv').is_file(),
             }
@@ -131,19 +201,68 @@ class Handler(BaseHTTPRequestHandler):
         try:
             origin=self.headers.get('Origin')
             if origin and urlsplit(origin).netloc!=self.headers.get('Host'):raise ValueError('请求来源无效')
-            if self.headers.get('Host','').split(':')[0] not in ('localhost','127.0.0.1'):raise ValueError('仅支持本地请求')
+            if not self.local_host():raise ValueError('仅支持本地请求')
             size=int(self.headers.get('Content-Length',0))
-            if not 0<size<=32*1024*1024:raise ValueError('输入为空或超过 32 MB')
-            if self.path=='/import-pcb' and size>8*1024*1024:raise ValueError('PCB 输入最大 8 MiB')
+            if size<=0:raise ValueError('请求正文为空')
+            if self.path.startswith('/api-settings/') and size>16384:
+                raise ValueError('配置内容过长')
+            if size>BODY_LIMITS.get(self.path,32*MIB):
+                return self.reply(413,b'{"error":"Request body exceeds the size limit."}','application/json')
             raw=self.rfile.read(size)
+            if len(raw)!=size:raise ValueError('请求正文不完整')
+            if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
+                return self.model_lab(raw)
+            if self.path.startswith('/api-settings/'):
+                from api_settings import action
+                if self.headers.get('X-RC-Lab')!='settings' or self.headers.get_content_type()!='application/json':
+                    raise ValueError('请从本机设置页提交')
+                return self.json_reply(action(self.path.removeprefix('/api-settings/'),json.loads(raw)))
+            if self.path in ('/agent/run','/agent/context'):
+                return self.diagnose(raw)
+            if self.path=='/sweep':
+                return self.sweep(raw)
+            if self.path=='/trace/context':
+                from pcb_trace import routes
+                request=json.loads(raw)
+                with post_lock:
+                    graph=projects.get(request['project'])
+                if not graph or 'pcb' not in graph:
+                    raise ValueError('请重新导入 PCB')
+                board=graph['pcb']
+                info={'routes':routes(board),'copper':board.get('dc_stackup_um',{}),
+                      'sha':graph['source_sha256'],'format':board['format']}
+                if request.get('schematic'):
+                    try:
+                        info['match']=self.rc_match(request['schematic'],board)
+                    except ValueError as exc:
+                        info['mismatch']=str(exc)
+                return self.json_reply(info)
+            if self.path=='/analysis-plan':
+                from analysis_plan import suggestions
+                with post_lock:
+                    graph=projects.get(json.loads(raw)['project'])
+                if not graph:
+                    raise ValueError('工程已过期，请重新导入')
+                return self.json_reply({'plans':suggestions(graph)})
+            if self.path=='/compare-pcb':
+                from pcb_import import parse_pcb
+                from pin_comparison import compare_pins
+                with post_lock:
+                    graph=projects.get(self.headers.get('X-RC-Project'))
+                if not graph or 'pcb' in graph:
+                    raise ValueError('请重新导入要核对的原理图')
+                board=parse_pcb(raw)['pcb']
+                result=compare_pins(graph,board)
+                result['source_sha256']=graph.get('source_sha256')
+                result['pcb_sha256']=hashlib.sha256(raw).hexdigest()
+                return self.json_reply(result)
             if self.path=='/whole/v2-experiment':
-                if size>1000 or json.loads(raw)!={}:raise ValueError('覆铜实验只接受固定板和固定测试工况')
+                if json.loads(raw)!={}:raise ValueError('覆铜实验只接受固定板和固定测试工况')
                 from pcb_whole_web import sample, perform
                 graph,_=sample('audio-v2')
                 body=perform(graph,{},experimental_v2=True)
                 return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             if self.path=='/whole/sample':
-                if size>1000:raise ValueError('样例选择无效')
                 from pcb_whole_web import sample, project_info, sample_path
                 graph,source=sample(json.loads(raw).get('id'))
                 with post_lock:
@@ -154,7 +273,6 @@ class Handler(BaseHTTPRequestHandler):
                 body={'project':key,'info':project_info(graph),'source':source}
                 return self.reply(200,json.dumps(body,ensure_ascii=False).encode(),'application/json; charset=utf-8')
             if self.path in ('/whole/context','/whole/audit','/whole/run'):
-                if size>200_000:raise ValueError('整板工况文件超过限制')
                 from pcb_whole_web import project_info, perform
                 request=json.loads(raw)
                 if not isinstance(request,dict) or not isinstance(request.get('project'),str):
@@ -167,35 +285,21 @@ class Handler(BaseHTTPRequestHandler):
                 else:body=perform(project,request.get('task',{}),request.get('options',{}),audit_only=self.path=='/whole/audit',board_raw=board_raw)
                 return self.reply(200,json.dumps(body,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
             if self.path in ('/contest/parse','/contest/run','/contest/context'):
-                if size>200_000: raise ValueError('Test task exceeds the size limit.')
                 from contest_assistant import handle
                 request=json.loads(raw)
                 with post_lock:
                     active_projects=dict(projects)
                 result=handle(self.path,request,active_projects)
                 return self.reply(200,json.dumps(result,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
+            if self.path in ('/import-archive/epro','/import-archive/epro2','/import-archive/group'):
+                if self.headers.get('X-RC-Lab')!='archive':
+                    raise ValueError('请在工作台选择工程归档')
+                return self.import_archive(raw)
+            if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
+                return self.import_schematic(raw)
             with post_lock:
-                if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
-                    from native_eda import import_native
-                    which=self.path[-5:]
-                    doc=import_native(which,raw)
-                    if self.path.startswith('/editor/'):
-                        result={'doc':doc}
-                    else:
-                        from editor_topology import compile_document
-                        from recover_models import restore_verified
-                        graph=restore_verified(compile_document(doc))
-                        graph['editorPageNames']={p['id']:p['name'] for p in doc['pages']}
-                        if len(doc['pages'])==1:
-                            page=doc['pages'][0]
-                            graph['editorDrawing']={k:page.get(k,[]) for k in ('labels','notes','junctions')}
-                        graph['source_sha256']=hashlib.sha256(raw).hexdigest()
-                        key=secrets.token_urlsafe(16);projects[key]=graph
-                        if len(projects)>16:projects.popitem(last=False)
-                        result={'project':key,**graph}
-                elif self.path=='/editor/device-params':
+                if self.path=='/editor/device-params':
                     from device_params import describe,validate_model,validate_value
-                    if len(raw)>16384:raise ValueError('元件参数请求超过限制')
                     t=json.loads(raw)
                     if not isinstance(t,dict) or not isinstance(t.get('part'),dict):raise ValueError('元件描述无效')
                     part=t['part']
@@ -205,7 +309,6 @@ class Handler(BaseHTTPRequestHandler):
                         if 'basic' in t:result['basic']=validate_value(part,t['basic'])
                     else:raise ValueError('参数请求操作无效')
                 elif self.path=='/editor/stock-samples/run':
-                    if len(raw)>512:raise ValueError('只接受料号和工况编号')
                     sample=json.loads(raw)
                     if not isinstance(sample,dict) or set(sample)!={'sku','case'}:raise ValueError('只接受料号和工况编号')
                     proc=subprocess.run([sys.executable,str(ROOT/'stock_samples.py')],input=raw,capture_output=True,cwd=ROOT,timeout=12)
@@ -213,8 +316,6 @@ class Handler(BaseHTTPRequestHandler):
                     result=json.loads(proc.stdout)
                     if 'error' in result:raise ValueError(result['error'])
                 elif self.path in ('/editor/validate','/editor/project','/editor/report','/editor/import-spice','/editor/import-eprj'):
-                    if len(raw)>8*1024*1024:
-                        raise ValueError('原理图编辑输入最大 8 MB')
                     path=self.path
                     if path=='/editor/import-eprj':
                         from editor_interop import import_eprj
@@ -257,68 +358,233 @@ class Handler(BaseHTTPRequestHandler):
                     key=secrets.token_urlsafe(16);projects[key]=graph
                     if len(projects)>16:projects.popitem(last=False)
                     result={'project':key,**graph}
-                elif self.path=='/model-lab/source':
-                    from link_model_assistant import load_product,public_fields
-                    task=json.loads(raw);query=task.get('query')
-                    p,origin=load_product(query)
-                    result={k:p[k] for k in ('code','mpn','brand','category','url','pdf') if k in p}
-                    result.update(attributes=public_fields(p), source_status=origin)
-                elif self.path=='/model-lab/build':
-                    from link_model_assistant import run_query
-                    task=json.loads(raw)
-                    if not isinstance(task,dict) or set(task)-{'query','ai','linked_pdf','pdf_data','project','part'}:
-                        raise ValueError('模型请求包含无效字段')
-                    pdf=None
-                    if task.get('pdf_data'):
-                        pdf=base64.b64decode(task['pdf_data'],validate=True)
-                        if len(pdf)>16*1024*1024 or not pdf.startswith(b'%PDF-'):
-                            raise ValueError('请选择 16 MB 以内的 PDF 文件。')
-                    result=run_query(task.get('query'),ai=task.get('ai') is True,wants=bool(task.get('linked_pdf') or pdf),pdf=pdf)
-                    if result['status']=='model_ready':
-                        token=secrets.token_urlsafe(16);candidates[token]=result
-                        if len(candidates)>32:candidates.popitem(last=False)
-                        result=result|{'candidate':token}
-                        if task.get('project') and task.get('part'):
-                            from sheet_service import binding_preview
-                            result['binding_preview']=binding_preview(projects.get(task['project']),task['part'],result)
                 elif self.path=='/model-lab/save':
                     from sheet_service import save_local
                     item=candidates[json.loads(raw)['candidate']]
                     save_local(item);result={'saved':item['product']['code']}
                 elif self.path=='/model-lab/apply':
-                    from sheet_service import apply_candidate
-                    task=json.loads(raw);key=task['project']
-                    g=apply_candidate(projects[key],task['part'],candidates[task['candidate']])
-                    projects[key]=g;result={'project':key,**g}
-                elif self.path=='/sweep':
+                    from sheet_service import apply_candidate, apply_matching
                     task=json.loads(raw)
-                    task['graph']=projects[task.pop('project')]
-                    if 'pcb' in task['graph']:
-                        if task['graph'].get('issues'):
-                            raise ValueError('；'.join(task['graph']['issues'][:12]))
-                        # SPICE only sees the trusted logical graph. Copper geometry is never interpreted.
-                        task['graph']={k:v for k,v in task['graph'].items() if k!='pcb'}
-                    worker=subprocess.run([sys.executable,str(ROOT/'solver.py')],input=json.dumps(task),capture_output=True,text=True,timeout=25)
-                    if worker.returncode:raise ValueError('ngspice 进程异常终止')
-                    result=json.loads(worker.stdout)
-                    if 'error' in result:raise ValueError(result['error'])
-                    run_id=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(4)
-                    result['run_id']=run_id
-                    folder=ROOT/'runs'
-                    folder.mkdir(exist_ok=True)
-                    evidence={'task':task,'result':result,'columns':result.get('columns',['Hz','gain_dB','Vin_real','Vin_imag','Vout_real','Vout_imag'])}
-                    (folder/(run_id+'.json')).write_text(json.dumps(evidence,ensure_ascii=False),encoding='utf8')
+                    key=task['project']
+                    candidate=candidates.get(task['candidate'])
+                    if key not in projects or not candidate:
+                        raise ValueError('工程或候选已过期，请重新导入或生成模型')
+                    if 'batchRevision' in task:
+                        g,refs=apply_matching(projects[key],task['part'],candidate,task['batchRevision'])
+                    else:
+                        g=apply_candidate(projects[key],task['part'],candidate)
+                        refs=[next(p['ref'] for p in g['parts'] if p['id']==task['part'])]
+                    g['simulation_sha256']=hashlib.sha256(json.dumps({k:v for k,v in g.items() if k!='simulation_sha256'},sort_keys=True,ensure_ascii=True).encode()).hexdigest()
+                    projects[key]=g
+                    result={'project':key,**g,'boundRefs':refs}
                 else:
                     return self.send_error(404)
                 self.reply(200,json.dumps(result,ensure_ascii=False).encode(),'application/json')
         except Exception as exc:
             self.reply(400,json.dumps({'error':str(exc)},ensure_ascii=False).encode(),'application/json')
 
+    def json_reply(self, data, status=200):
+        return self.reply(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode('utf8'),
+                          'application/json; charset=utf-8')
+
+    def import_archive(self,raw):
+        from import_eprj3 import schematic_groups,select_schematic
+        from lab_control import convert
+        if self.path.endswith('/group'):
+            request=json.loads(raw)
+            with post_lock:
+                stored=converted_documents.pop(request['ticket'],None)
+            if not stored:raise ValueError('图纸选择已失效，请重新导入归档')
+            doc,source=stored
+            chosen=request['schematicGroup']
+        else:
+            if not archive_slot.acquire(blocking=False):
+                raise ValueError('嘉立创正在转换另一份归档，请稍候')
+            try:
+                doc=convert(raw,'.'+self.path.rsplit('/',1)[1])
+            except FileNotFoundError:
+                raise ValueError('导入 .epro/.epro2 需要安装嘉立创 EDA 专业版并将 lceda-pro 加入 PATH') from None
+            finally:
+                archive_slot.release()
+            source=hashlib.sha256(raw).hexdigest()
+            groups=schematic_groups(doc)
+            if len(groups)>1:
+                ticket=secrets.token_urlsafe(16)
+                with post_lock:
+                    converted_documents[ticket]=(doc,source)
+                    if len(converted_documents)>2:converted_documents.popitem(last=False)
+                return self.json_reply(dict(schematicGroups=groups,ticket=ticket))
+            chosen=groups[0]['name']
+        return self.use_schematic(select_schematic(doc,chosen),source)
+
+    def import_schematic(self, raw):
+        from native_eda import import_web_document
+        editor = self.path.startswith('/editor/')
+        doc = import_web_document(self.path[-5:], raw, editor=editor)
+        if 'schematicGroups' in doc:
+            return self.json_reply(doc)
+        if editor:
+            return self.json_reply({'doc': doc})
+        return self.use_schematic(doc,hashlib.sha256(raw).hexdigest())
+
+    def use_schematic(self,doc,source):
+        from editor_topology import compile_document
+        from recover_models import restore_verified
+        graph = restore_verified(compile_document(doc))
+        graph['editorPageNames'] = {page['id']:page['name'] for page in doc['pages']}
+        graph['importWarnings'] = doc.get('importWarnings', [])
+        if doc.get('schematicGroup'):
+            graph['schematicGroup'] = doc['schematicGroup']
+        if len(doc['pages']) == 1:
+            page = doc['pages'][0]
+            graph['editorDrawing'] = {k:page.get(k, []) for k in ('labels','notes','junctions')}
+        graph['source_sha256'] = source
+        with post_lock:
+            key = secrets.token_urlsafe(16)
+            projects[key] = graph
+            if len(projects)>16:
+                projects.popitem(last=False)
+        return self.json_reply({'project':key, **graph})
+
+    def model_lab(self, raw):
+        if not model_lab_slots.acquire(blocking=False):
+            return self.json_reply({'error':'建模实验室正在处理其他请求，请稍后重试。'},503)
+        try:
+            operation=self.path.rsplit('/',1)[-1]
+            worker=subprocess.run([sys.executable,'-B',str(ROOT/'model_lab_worker.py'),operation],
+                                  input=raw,capture_output=True,cwd=ROOT,timeout=240)
+        except subprocess.TimeoutExpired:
+            return self.json_reply({'error':'建模计算超时，请重试或使用本地资料。'},504)
+        finally:
+            model_lab_slots.release()
+        if worker.returncode or not worker.stdout:
+            return self.json_reply({'error':'建模进程未正常完成。'},502)
+        result=json.loads(worker.stdout)
+        if 'worker_error' in result:
+            raise ValueError(result['worker_error'])
+        if operation in ('build','reuse') and result['status']=='model_ready':
+            task=json.loads(raw)
+            with post_lock:
+                if not result['spec'].get('lab_only'):
+                    token=secrets.token_urlsafe(16)
+                    candidates[token]=result
+                    if len(candidates)>32:candidates.popitem(last=False)
+                    result=result|{'candidate':token}
+                graph=projects.get(task.get('project')) if isinstance(task.get('project'),str) else None
+            if task.get('project') and task.get('part'):
+                from sheet_service import binding_preview
+                result['binding_preview']=binding_preview(graph,task['part'],result)
+        return self.json_reply(result)
+
+    def rc_match(self, key, board):
+        from pcb_trace import match_rc
+        if key=='demo:i2c':
+            from contest_circuit import load_fixture, digest
+            fixture=load_fixture('i2c')
+            graph=fixture['graph']|{'source_sha256':digest(fixture['source_files'])}
+        else:
+            with post_lock:
+                graph=projects.get(key)
+            if graph is None:
+                raise ValueError('原理图会话已过期，请重新导入')
+        return match_rc(graph,board)
+
+    def diagnose(self, raw):
+        request=json.loads(raw)
+        api=request.pop('api',None) if isinstance(request,dict) else None
+        if api is not None:
+            from ai_provider import configuration
+            if request.get('provider')!='api' or request.get('mode'):
+                raise ValueError('仅在 API 规划模式下填写服务信息')
+            if isinstance(api,dict) and set(api)=={'saved'} and isinstance(api['saved'],str):
+                from api_settings import active
+                api=active(identifier=api['saved'])
+            configuration(api)
+        if not isinstance(request,dict) or set(request)-{'question','project','demo','provider','mode','settings'} or any(
+                not isinstance(v,str) for v in request.values()):
+            raise ValueError('请提交工程编号或示例、问题和模型选项')
+        if bool(request.get('project'))==bool(request.get('demo')):
+            raise ValueError('请仅选择一个工程来源')
+        if request.get('provider','rules') not in ('rules','codex_astra','api'):
+            raise ValueError('未知的规划方式')
+        with post_lock:
+            graph=projects.get(request.get('project'))
+            if request.get('project') and not graph:
+                raise ValueError('工程已失效，请在工作台重新导入。')
+            if self.path=='/agent/context':
+                if not graph:
+                    raise ValueError('缺少工作台工程')
+                from passive_sections import discover
+                from mixed_lab import brief
+                return self.json_reply(dict(sheet=graph.get('sheet'),pcb=bool(graph.get('pcb')),
+                                            modules=[] if graph.get('pcb') else discover(graph),chips=brief(graph),
+                                            parts=len(graph.get('parts',[])),
+                                            fills=graph.get('pcb',{}).get('sheet_fills',[]),
+                                            pads=[dict(name=p['ref']+'.'+p['number'],net=p['net'])
+                                                  for p in graph.get('pcb',{}).get('pads',[]) if p.get('ref')]))
+            payload=json.dumps(dict(request=request,graph=graph,api=api),ensure_ascii=False).encode()
+        if not agent_slots.acquire(blocking=False):
+            return self.json_reply({'error':'诊断助手正在运行，请稍后再试。'},503)
+        try:
+            worker=subprocess.run([sys.executable,'-B',str(ROOT/'simulation_agent.py')],
+                                  input=payload,capture_output=True,cwd=ROOT,timeout=180)
+        except subprocess.TimeoutExpired:
+            return self.json_reply({'error':'本次诊断超时，请缩小检查范围或选择规则模式。'},504)
+        finally:
+            agent_slots.release()
+        if worker.returncode:
+            raise ValueError('诊断进程异常，请核对仿真环境。')
+        result=json.loads(worker.stdout)
+        if 'error' in result:
+            raise ValueError(result['error'])
+        result['run_id']=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+secrets.token_hex(4)
+        write_record(ROOT/'runs'/'agent'/(result['run_id']+'.json'),result)
+        return self.json_reply(result)
+
+    def sweep(self, raw):
+        task=json.loads(raw)
+        with post_lock:
+            graph=projects[task.pop('project')]
+        if task.get('analysis')=='pcb_trace':
+            schematic=task.pop('schematic',None)
+            if 'pcb' not in graph or set(task)!={'analysis','trace'}:
+                raise ValueError('走线分析需要已导入的 PCB 和明确工况')
+            graph={'pcb':graph['pcb'],'source_sha256':graph['source_sha256']}
+            if schematic:
+                match=self.rc_match(schematic,graph['pcb'])
+                if any(task['trace'].get(k)!=match[k] for k in ('source','load','net')):
+                    raise ValueError('原理图端点与本轮 PCB 所选路径不一致')
+                match['modified']=any(task['trace'].get(k)!=match[k] for k in ('resistance_ohm','load_pf'))
+                graph['matched_rc']=match
+        elif 'pcb' in graph:
+            if graph.get('issues'):
+                raise ValueError('；'.join(graph['issues'][:12]))
+            graph={key:value for key,value in graph.items() if key!='pcb'}
+        task['graph']=graph
+        if not sweep_slots.acquire(blocking=False):
+            return self.json_reply({'error':'仿真工作台正在求解，请稍后重试。'},503)
+        try:
+            worker=subprocess.run([sys.executable,str(ROOT/'solver.py')],input=json.dumps(task),
+                                  capture_output=True,text=True,encoding='utf8',timeout=25)
+        except subprocess.TimeoutExpired:
+            return self.json_reply({'error':'ngspice 求解超时。'},504)
+        finally:
+            sweep_slots.release()
+        if worker.returncode:raise ValueError('ngspice 进程异常终止')
+        result=json.loads(worker.stdout)
+        if 'error' in result:raise ValueError(result['error'])
+        run_id=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(4)
+        result['run_id']=run_id
+        evidence={'task':task,'result':result,
+                  'columns':result.get('columns',['Hz','gain_dB','Vin_real','Vin_imag','Vout_real','Vout_imag'])}
+        write_record(ROOT/'runs'/(run_id+'.json'),evidence)
+        return self.json_reply(result)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8767)
     args=parser.parse_args()
-    server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    server=LocalServer(('127.0.0.1',args.port),Handler)
     print(f'RC Lab: http://127.0.0.1:{args.port}',flush=True)
     server.serve_forever()
-

@@ -7,12 +7,15 @@ import os
 import re
 import sys
 from pathlib import Path
-from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind
+from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind, model_card_path
 from instrument_sources import build_sources
 
 # Constant decks. No netlist elements or code come from the project; an exact lookup
 # selects the model and user node names have already been translated to ASCII IDs.
 TEACHING_DECKS={
+    'GENERIC-SI-DIODE':('TEACH_D',('.model TEACH_D D (IS=1e-14 N=1 RS=1)',)),
+    'GENERIC-NPN-1':('TEACH_NPN',('.model TEACH_NPN NPN (IS=1e-14 BF=180 BR=5 VAF=80)',)),
+    'GENERIC-PNP-1':('TEACH_PNP',('.model TEACH_PNP PNP (IS=1e-14 BF=180 BR=5 VAF=80)',)),
     'GENERIC-OPAMP-1':('TEACH_OP1',(
         '.subckt TEACH_OP1 pos neg vp vn out',
         '* Single-pole A0=1e5, fp=10 Hz, GBW about 1 MHz. Behavioral output, not power draw.',
@@ -254,6 +257,12 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,d
 
 def run(task, *, build_ac_only=False):
     graph=task['graph']
+    if task.get('analysis')=='pcb_trace':
+        from pcb_trace import execute
+        return execute(graph,task['trace'])
+    if 'matrix' in task:
+        from analysis_plan import simulate_matrix
+        return simulate_matrix(task)
     if 'bench_d' in task:
         from d_faults import run_d
         return run_d(task,graph)
@@ -414,14 +423,30 @@ def run(task, *, build_ac_only=False):
             model=p['value']
             generated=p.get('generated')
             if not generated and model_kind(model)!=kind: raise ValueError('模型未验证 '+model)
-            variant=(model,tuple(sorted(overrides.items()))) if overrides else model
+            if generated:
+                source=generated['native']
+            elif model in TEACHING_DECKS:
+                source=TEACHING_DECKS[model][1]
+            elif CATALOG.get(model, {}).get('card'):
+                source=CATALOG[model]['card']
+            else:
+                try:
+                    source=model_card_path(model).read_text('latin1').splitlines()
+                except FileNotFoundError:
+                    raise ValueError(f'{p["ref"]} 已识别 {model}，当前安装缺少对应仿真模型') from None
+            variant=(model,tuple(source),tuple(sorted(overrides.items())))
             if variant not in models:
-                source=generated['native'] if generated else (CATALOG[model]['card'] if model in CATALOG else (Path(__file__).parent/'models'/(model+'.lib')).read_text('latin1').splitlines())
                 card=[line for line in source if line.lower().split()[:1]==['.model'] or line.startswith('+')]
+                if not card or not card[0].lower().startswith('.model '):
+                    raise ValueError(f'{p["ref"]} 的模型卡格式无效')
                 # Separate instances of differently sourced models with the same vendor identifier.
                 identifier='DEV'+str(len(models)+1)
                 card[0]='.model '+identifier+' '+card[0].split(None,2)[2]
-                models[variant]=amend_card(card,overrides)
+                if model in TEACHING_DECKS and overrides:
+                    from dynamic_models import enhanced
+                    models[variant],_=enhanced(model,identifier,overrides)
+                else:
+                    models[variant]=amend_card(card,overrides)
                 named_parameters[variant]=identifier
             parameters=named_parameters[variant]
             for param in ([] if kind=='D' else ['ic','ib']):
@@ -433,11 +458,9 @@ def run(task, *, build_ac_only=False):
             if len(pins)!=len(EDUCATIONAL_MODELS[model][2]):
                 raise ValueError(p['ref']+' 引脚数量与教学模型不匹配')
             name,card=TEACHING_DECKS[model]
-            if overrides and kind=='M':
-                name='MOSINST'+str(i+1)
-                ch=list(card)
-                ch[0]=re.sub(r'(?i)^([.]model)\s+\S+',lambda m:m[1]+' '+name,ch[0],count=1)
-                models[name]=amend_card(ch,overrides)
+            if overrides:
+                name=('MOSINST' if kind=='M' else 'OPINST')+str(i+1)
+                # Stamp capacitances after the current sensors have been inserted.
             else: models[model]=card
             if kind=='U':
                 # This first powered workflow intentionally has one explicit positive source.
@@ -450,6 +473,13 @@ def run(task, *, build_ac_only=False):
                 parameters=name+' W=10u L=10u'
         elif kind=='Z':
             parameters=None
+        elif kind=='CONTACT':
+            from contact_models import contact_deck
+            setting=str(task.get('values',{}).get(p['id'],p['model_setting']))
+            ports,body=contact_deck(p,setting,mode,p.get('sequence'))
+            spice_id='X'+str(i+1)
+            parameters='RC_CONTACT_'+str(i+1)
+            models[parameters]=['.subckt '+parameters+' '+' '.join(ports),*body,'.ends '+parameters]
         elif kind=='X' and p.get('generated'):
             generated=p['generated']
             parameters=generated['name'];models[parameters]=generated['subckt']
@@ -471,12 +501,22 @@ def run(task, *, build_ac_only=False):
             spice_pins[j]=terminal_node
             if implicit:currents.append((p['ref']+'.ID',sense+'#branch'))
             if meter_key in probes:probes[meter_key]=sense+'#branch'
+        if overrides and kind in ('U','M'):
+            from dynamic_models import enhanced
+            models[name],caps=enhanced(model,name,overrides,spice_pins)
+            lines.extend(caps)
         if kind=='Z':
             from stock_devices import stamp
             lines.extend(stamp(p,i+1,spice_pins,str(task.get('values',{}).get(p['id'],p.get('model_setting',''))),mode))
         else:
             lines.append(' '.join([spice_id,*spice_pins,parameters]))
-        for n in pins:neighbours[n].update(pins)
+        if kind=='CONTACT' and p.get('contact')=='dual':
+            for pair in ('12','34'):
+                a,b=[pins[p['pin_numbers'].index(n)] for n in pair]
+                neighbours[a].add(b)
+                neighbours[b].add(a)
+        else:
+            for n in pins:neighbours[n].update(pins)
     for card in models.values():lines.extend(card)
     if mode!='ac' and currents:
         lines.append('.save all '+' '.join(v for _,v in currents))

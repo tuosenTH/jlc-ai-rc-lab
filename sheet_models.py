@@ -20,7 +20,11 @@ def quantity(raw,unit):
     v=float(m[1])*SCALE[m[2]]
     if not math.isfinite(v):raise ValueError('无效值')
     return v
-def family(p):return next((k for k,(_,cats) in FAMILIES.items() if p['category'] in cats.split('|')),None)
+def family(p):
+    # A PDF template identifies a family, not a specific technology or package.
+    if p.get('manual_only'):
+        return next((k for k,(name,_) in FAMILIES.items() if p['category']==name),None)
+    return next((k for k,(_,cats) in FAMILIES.items() if p['category'] in cats.split('|')),None)
 
 def design(p):
     k=family(p);a=p['attrs'];evidence={}
@@ -29,7 +33,7 @@ def design(p):
         if key is None:raise ValueError('缺少 '+' / '.join(keys))
         evidence[key]=a[key];return a[key]
     def q(key,unit):return quantity(field(key),unit)
-    if not re.fullmatch(r'C\d+',p['code']):raise ValueError('立创料号无效')
+    if not re.fullmatch(r'(?:C\d+|PDF_[A-F0-9]{16})',p['code']):raise ValueError('模型来源标识无效')
     name='DS_'+p['code'];ports='P N';vectors=['out'];op='.op';measure='last';native=None
     test=['Itest 0 out 1u','X1 out 0 '+name]
     if k in ('R','BAT','PTC'):

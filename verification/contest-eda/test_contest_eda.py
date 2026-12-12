@@ -41,6 +41,41 @@ class Cases(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'esch2'):inspect_project(p)
             (Path(t)/'second.eprj3').write_bytes(p.read_bytes())
             with self.assertRaisesRegex(ValueError,'恰有一个'):snapshot(t)
+    def test_legacy_folder_manifest(self):
+        from import_eprj3 import import_eprj3
+        cfg=b'{"type":"DOCHEAD","ticket":1}||{"docType":"SCH","uuid":"left"}|\n'
+        sheet=b'{"type":"DOCHEAD","ticket":2}||{"docType":"SCH_PAGE","uuid":"page01"}|\n'
+        files={'Legacy.eprj3':b'{"format":"folder","name":"Legacy","config":"legacy records"}',
+               'sch/Left/Left.ecfg':cfg,'sch/Left/First.esch2':sheet}
+        imported=import_eprj3(files)
+        self.assertEqual(imported['pages'][0]['id'],'s_page01')
+        self.assertEqual(imported['pages'][0]['schematicGroup'],'Left')
+        files['sch/Left/Second.esch2']=sheet
+        with self.assertRaisesRegex(ValueError,'重复'):
+            import_eprj3(files)
+
+    def test_group_selection_precedes_compilation(self):
+        import base64
+        from native_eda import import_web_document
+        files={'multi.eprj3':b'{"format":"folder","config":"native"}'}
+        for group in ('Left','Right'):
+            files[f'sch/{group}/{group}.ecfg']=b'{"type":"DOCHEAD"}||{"docType":"SCH","uuid":"group"}|'
+            for page in ('A','B'):
+                head=json.dumps({'docType':'SCH_PAGE','uuid':group+page})
+                files[f'sch/{group}/{page}.esch2']=('{"type":"DOCHEAD"}||'+head+'|').encode()
+        body={'name':'multi','files':{k:base64.b64encode(v).decode() for k,v in files.items()}}
+        def request(**kw):
+            return json.dumps(body|kw).encode()
+        choices=import_web_document('eprj3',request(),editor=False)
+        self.assertEqual([g['name'] for g in choices['schematicGroups']],['Left','Right'])
+        self.assertEqual(len(import_web_document('eprj3',request(),editor=True)['pages']),4)
+        for mode in (True,False):
+            doc=import_web_document('eprj3',request(schematicGroup='Right'),editor=mode)
+            self.assertEqual([p['id'] for p in doc['pages']],['s_RightA','s_RightB'])
+            self.assertEqual(doc['rootPageId'],'s_RightA')
+        with self.assertRaisesRegex(ValueError,'重新选择'):
+            import_web_document('eprj3',request(schematicGroup='missing'),editor=False)
+
     def test_live_blocker_and_active_tab_guard(self):
         from unittest.mock import patch
         from contest_eda import collect,live

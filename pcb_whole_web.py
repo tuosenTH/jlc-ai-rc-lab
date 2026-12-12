@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from run_records import write_record
 import base64, json, re, subprocess, sys, secrets, threading
 
 ROOT=Path(__file__).resolve().parent
@@ -63,10 +64,7 @@ def perform(project, task, options=None, *, audit_only=False, experimental_v2=Fa
     if audit_only:return result
     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(6)
     result['run_id']=run
-    RUNS.mkdir(parents=True,exist_ok=True)
-    f=RUNS/(run+'.json')
-    payload=json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf8')
-    with f.open('xb') as out:out.write(payload)
+    write_record(RUNS/(run+'.json'),result)
     return result
 
 def record(run):
@@ -123,4 +121,3 @@ if __name__=='__main__':
         sys.stdout.buffer.write(json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf8'))
     except (ValueError,TypeError,KeyError) as e:
         sys.stdout.buffer.write(json.dumps({'status':'blocked','issues':[{'detail':str(e)}]},ensure_ascii=False).encode('utf8'))
-

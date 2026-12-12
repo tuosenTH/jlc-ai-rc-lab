@@ -22,8 +22,8 @@ def library_symbol(kind):
 def generate(name,model):
     path=ROOT/'examples'/(name+'.eprj')
     build(path)
-    diode=model=='1N4148W'
-    pnp=model=='MMBT3906'
+    diode=model=='GENERIC-SI-DIODE'
+    pnp=model=='GENERIC-PNP-1'
     if diode:
         parts=[('D1',model,105,200,0),('R1','1k',200,145,90)]
         wires={'IN':[[45,200,85,200]],'OUT':[[125,200,200,200,200,165],[200,200,250,200]],'GND':[[200,125,200,100]]}
@@ -53,5 +53,5 @@ def generate(name,model):
     db.close()
 
 if __name__=='__main__':
-    for pair in [('Diode-rectifier','1N4148W'),('BJT-common-emitter','MMBT3904'),('BJT-PNP','MMBT3906')]:
+    for pair in [('Diode-rectifier','GENERIC-SI-DIODE'),('BJT-common-emitter','GENERIC-NPN-1'),('BJT-PNP','GENERIC-PNP-1')]:
         generate(*pair)

@@ -1,0 +1,73 @@
+{
+  "run_id": "20261212T154322Z-f275594f",
+  "demo": "bjt",
+  "question": "检查 Q1 共射放大器的截止和饱和，优化基极电阻并复验。供电 5 V，输入偏置 3.3 V，正弦峰值 30 mV，频率 1 kHz。",
+  "provider": {
+    "called": true,
+    "model": "gpt-6.3-astra",
+    "revision": "gpt-6.3-astra",
+    "choice": "bjt",
+    "codex": {
+      "transport": "codex exec",
+      "requested_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "elapsed_ms": 7083,
+      "option": "A",
+      "usage": {
+        "input_tokens": 16737,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 0
+      },
+      "prompt_sha256": "9057f300201a42b48de3b8bb0a0a6a2566b3e3d0c61d735b21eb64a6158ca603"
+    },
+    "reasoning_effort": "low",
+    "selected": "三极管共射级工作区与偏置",
+    "options": [
+      "三极管共射级工作区与偏置"
+    ],
+    "api": null,
+    "role": "从受支持的测量项目中选择优先检查项",
+    "accepted": true
+  },
+  "review": {
+    "model": "gpt-6.3-astra",
+    "revision": "gpt-6.3-astra",
+    "selected": "Q1 在 OUT 检出饱和，极性归一后的最低 VCE 为 0.096 V。 核对基极驱动和 R1。 同工况复验全周期处于放大区，输出 2.042–2.106 V，峰峰值增益 1.06。",
+    "codex": {
+      "transport": "codex exec",
+      "requested_model": "gpt-6.3-astra",
+      "reasoning_effort": "low",
+      "elapsed_ms": 8901,
+      "option": "A",
+      "usage": {
+        "input_tokens": 16815,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 0
+      },
+      "prompt_sha256": "617de9c9a5585bed87d3bfb2a30be46d07ace06ae087f34c05bff4936d74686b"
+    },
+    "reasoning_effort": "low",
+    "options": [
+      "Q1 在 OUT 检出饱和，极性归一后的最低 VCE 为 0.096 V。 核对基极驱动和 R1。 同工况复验全周期处于放大区，输出 2.042–2.106 V，峰峰值增益 1.06。"
+    ],
+    "api": null,
+    "role": "从本次求解证据中选择优先说明的结果"
+  },
+  "status": "completed",
+  "command": "python tools/check_agent.py 8771 --astra",
+  "cli": "codex-cli 0.177.1",
+  "expected": "Q1 进入饱和，调整 R1 后复验在放大区",
+  "diagnosis": "Q1 在 OUT 检出饱和，极性归一后的最低 VCE 为 0.096 V。 核对基极驱动和 R1。 同工况复验全周期处于放大区，输出 2.042–2.106 V，峰峰值增益 1.06。",
+  "changes": [
+    {
+      "ref": "R1",
+      "old": 100000,
+      "new": 330000,
+      "unit": "Ω"
+    }
+  ]
+}

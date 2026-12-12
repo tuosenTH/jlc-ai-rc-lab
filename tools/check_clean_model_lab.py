@@ -41,6 +41,15 @@ with sync_playwright() as playwright:
     assert result["status"] == "model_ready" and result["check"]["passed"], result
     assert abs(result["check"]["actual"] - 0.385) < 0.001
     expect(page.locator("#save")).to_be_enabled()
+    if (ROOT / 'model-library/catalog-audit/status-9054.csv').is_file():
+        page.locator('#q').fill('C844901')
+        with page.expect_response('**/model-lab/build') as archived:
+            page.locator('#build').click()
+        model=archived.value.json()
+        assert model['check']['points']==1 and model['spec']['archived'] and 'candidate' not in model
+        expect(page.locator('#saveDeck')).to_be_enabled()
+        expect(page.locator('#persist')).to_be_disabled()
+        print('C844901: archived deck completed; download available.')
     assert not errors, errors
     print(f"C7428000: {result['check']['actual']:.6f} V; report HTTP {report.status}; full library: {has_library}.")
     browser.close()

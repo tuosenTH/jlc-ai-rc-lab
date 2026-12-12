@@ -41,8 +41,8 @@ class Atoms:
             if not isinstance(ident,str) or not 0<len(ident)<1024:raise ValueError('无效嘉立创板对象 ID')
             old=doc.get((t,ident));key=(ticket,client)
             if old and (old[0]>ticket or old[0]==ticket and old[1]<client):continue
-            # Do not retain or decode polygon-fill/teardrop geometry; report counts explicitly.
-            obj=None if v in (b'',b'""',b'null') else {} if t.startswith('DC_UNKNOWN:') or t in ('POUR','POURED','REGION','FILL','TEARDROP') else json.loads(v)
+            # Keep bounded fill data for the independent sheet solver. Other paths still block pours.
+            obj=None if v in (b'',b'""',b'null') else {} if t.startswith('DC_UNKNOWN:') or t in ('REGION','FILL','TEARDROP') or (t in ('POUR','POURED') and len(v)>262144) else json.loads(v)
             if obj is not None and not isinstance(obj,dict):raise ValueError('嘉立创板记录正文无效')
             doc[t,ident]=(ticket,client,obj)
     def current(self):
@@ -74,7 +74,31 @@ def board(ds,fmt):
     for (dt,key),doc in ds.items():
         if dt in ('PCB','FOOTPRINT'):
             b['dc_unmodeled'].extend(k for k,r in doc.items() if k.startswith('DC_UNKNOWN:') and r)
-    if pcb['POURED']:b['dc_unmodeled'].append('POURED')
+    if pcb['POURED']:
+        b['dc_unmodeled'].append('POURED')
+        b['sheet_fills']=[]
+        for token,record in pcb['POURED'].items():
+            try:
+                tag,key=json.loads(token)
+                pour=pcb['POUR'][key]
+                fill,=record['pourFill']
+                path,=fill['path']
+                if (tag!='POURED' or fill.get('fill') is not True or fill.get('strokeWidth')!=0 or
+                    len(path)>520 or not all(x=='L' or type(x) in (int,float) for x in path)):
+                    continue
+                if not isinstance(path,list) or path[:1]==['L'] or path[-1:] == ['L']:
+                    continue
+                pts=[]
+                for i,v in enumerate(path):
+                    if v=='L':
+                        if len(pts)%2 or path[i-1]=='L':
+                            raise ValueError('invalid fill edge')
+                    else:pts.append(v)
+                if len(pts)%2 or len(pts)<8:continue
+                ring=[[mm(x),-mm(y)] for x,y in zip(pts[::2],pts[1::2])]
+                b['sheet_fills'].append(dict(id=key,net=label(pour['netName']),layer=lyr(pour['layerId']),outer_mm=ring))
+            except (KeyError,TypeError,ValueError,IndexError,AttributeError):
+                continue
     if any(lyr(z.get('layerId')).endswith('.Cu') for z in pcb['POLY'].values()):b['dc_unmodeled'].append('POLY copper')
     b['dc_unmodeled']=sorted(set(b['dc_unmodeled']))
     a=defaultdict(dict)

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>走线寄生仿真 · RC Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#203653}
+header{display:flex;align-items:center;gap:24px;padding:10px 4vw;background:#2057ad;color:#fff}header a{color:white}
+main{max-width:1360px;margin:22px auto;padding:0 3vw}h1{font-size:24px;margin:0 0 14px}h2{font-size:16px;margin:0 0 9px}
+.layout{display:grid;grid-template-columns:318px minmax(0,1fr);gap:16px;align-items:start}aside,section{background:#fff;border:1px solid #d5e0ed;border-radius:8px;padding:18px;min-width:0}
+label{display:block;color:#354f70;font-size:13px}input,select,button{font:inherit;border-radius:5px;border:1px solid #b5c7df;padding:7px 9px;background:white;color:#1d3e69;min-width:0;max-width:100%}
+input:not([type=checkbox]),select{display:block;width:100%;margin:3px 0 9px}input[type=checkbox]{accent-color:#2057ad}
+button{cursor:pointer}button:hover{background:#ebf2fa}button:disabled{opacity:.48;cursor:default}
+.primary{background:#2057ad;color:white;width:100%;margin-top:10px;border-color:#2057ad}.primary:hover{background:#174889}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}button,input,select{touch-action:manipulation}
+#boardName,#status,small{font-size:13px;color:#4e6583;overflow-wrap:anywhere}#status{margin:8px 0}#status.error{color:#a5392c}
+#boardName{margin:10px 0}#choose{margin-bottom:8px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+hr{border:0;border-top:1px solid #e0e8f1;margin:14px 0}canvas{width:100%;height:290px;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;font-size:13px}th,td{border-bottom:1px solid #e2e9f1;padding:8px}th{background:#f2f6fb;color:#425b7a}th:first-child,td:first-child{text-align:left}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.metrics div{padding:10px;background:#f3f7fb;border-radius:6px}.metrics b{display:block;font-size:19px}
+#resultTitle{margin:0;flex:1}.tablebox{overflow:auto}#note{color:#425b7a;margin:12px 0 0}#chartSummary{margin:0 0 12px;font-size:15px}
+details{margin:14px 0}summary{cursor:pointer;color:#2157a3}#identity{font-family:Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}main{margin:14px auto}canvas{height:245px}aside,section{padding:14px}}
+</style></head>
+<body><header><strong>RC LAB</strong><a href="/">仿真工作台</a><a href="/pcb-whole">整板直流</a></header>
+<main><h1>走线寄生仿真</h1>
+<div class="layout"><aside>
+<h2>PCB 与测试路径</h2>
+<button id="choose" type="button">导入 PCB 文件</button>
+<input id="file" type="file" accept=".epcb2,.eprj2,.kicad_pcb" hidden style="display:none">
+<div class="row"><button id="before">样例 · 0.25 mm</button><button id="after">样例 · 0.50 mm</button></div>
+<button id="pair" type="button" style="margin:9px 0 0;width:100%">I²C 原理图与 PCB 配对样例</button>
+<p id="boardName">支持嘉立创 .epcb2、.eprj2 和 KiCad .kicad_pcb</p>
+<form id="conditions">
+<label>网络<select id="net" required></select></label>
+<label>驱动端 → 接收端<select id="path" required></select></label>
+<p id="pairInfo" role="status" style="font-size:13px;color:#395678"></p>
+<hr><h2>外层微带线假设</h2>
+<div class="two"><label>参考面间距 / mm<input id="height" type="number" min=".025" max="5" step="any" value="0.2" required></label>
+<label>相对介电常数<input id="er" type="number" min="1.1" max="15" step="any" value="4.2" required></label></div>
+<label>铜厚 / μm<input id="copper" type="number" step="any" min="1" max="200" placeholder="留空读取板文件"></label>
+<label><input id="reference" type="checkbox" required> 本次按连续参考面估算</label>
+<hr><h2>阶跃测试工况</h2>
+<label>常用工况<select id="preset"><option value="pull">上拉释放 · 30%–70%</option><option value="fast">推挽快沿 · 过冲</option></select></label>
+<div class="two">
+<label>驱动电压 / V<input id="voltage" type="number" value="3.3" min=".1" max="48" step="any" required></label>
+<label>激励上升时间 / ns<input id="edge" type="number" value="1" min=".1" max="100000" step="any" required></label>
+<label>串联电阻 / Ω<input id="resistance" type="number" value="4700" min="1" max="1000000" step="any" required></label>
+<label>负载电容 / pF<input id="load" type="number" value="100" min=".1" max="1000000" step="any" required></label>
+</div>
+<label>上升时间上限 / ns（可选）<input id="limit" type="number" min=".01" max="1000000000" value="300" step="any"></label>
+<button class="primary" id="simulate" type="submit" disabled>运行布线前后对比</button>
+</form></aside>
+<section>
+<div class="row"><h2 id="resultTitle">接收端电压</h2><button id="csv" disabled>导出波形 CSV</button><button id="json" disabled>下载复验 JSON</button></div>
+<p id="status" role="status">选择 PCB 或样例，核对板层条件后运行。</p>
+<div id="results" hidden>
+<div class="metrics" id="metrics"></div>
+<canvas id="plot" role="img" aria-label="理想连线与含走线寄生参数的接收端电压"></canvas>
+<div id="chartSummary"></div>
+<div class="tablebox"><table><thead><tr><th>接收端</th><th>上升时间 / ns</th><th>峰值 / V</th><th>过冲</th><th>上升时间判定</th></tr></thead><tbody id="measures"></tbody></table></div>
+<details><summary>查看逐段几何与模型参数</summary>
+<div class="tablebox"><table><thead><tr><th>源段序号</th><th>层</th><th>长度 mm</th><th>宽度 mm</th><th>铜厚 μm</th><th>阻抗 Ω</th><th>R mΩ</th><th>L nH</th><th>C pF</th></tr></thead><tbody id="segments"></tbody></table></div>
+<p id="identity"></p></details>
+</div>
+<p id="note">两组电路共用激励、串联电阻和负载电容。按单路径外层微带线估算分段 RLC。参考面连续性由用户确认，暂未计入邻线耦合、焊盘寄生和频变损耗。</p>
+</section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let project='',routes=[],result=null,version=0,matched=null,schematic='';
+function message(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+function clear(){
+ version++;result=null;$('results').hidden=true;$('csv').disabled=$('json').disabled=true;
+ $('simulate').disabled=!project||!routes.length;
+ $('resultTitle').textContent='接收端电压';
+ message(project?'检查路径、激励和参考面假设后运行。':'请选择 PCB 文件。');
+}
+async function post(url,data){
+ const res=await fetch(url,{method:'POST',body:data instanceof Blob?data:JSON.stringify(data)});
+ const reply=await res.json();
+ if(!res.ok)throw Error(reply.error||'服务未完成请求');
+ return reply;
+}
+function setPath(){
+ const route=routes[Number($('net').value)];
+ $('path').replaceChildren();
+ if(route)for(const [i,src] of route.pads.entries()){
+  $('path').add(new Option(src+' → '+route.pads[1-i],String(i)));
+ }
+}
+async function load(label,source,origin=''){
+ project='';routes=[];matched=null;schematic=origin;clear();
+ $('pairInfo').textContent='';
+ const ticket=version;
+ $('conditions').querySelectorAll('input,select').forEach(el=>el.disabled=true);
+ $('boardName').textContent=label;
+ $('net').replaceChildren(); setPath();
+ $('reference').checked=false;$('copper').value='';
+ message('读取铜段与焊盘…');
+ try{
+  const key=await source();
+  if(ticket!==version)return;
+  const context=await post('/trace/context',{project:key,schematic});
+  if(ticket!==version)return;
+  project=key;routes=context.routes;
+  for(const [i,row] of routes.entries())$('net').add(new Option(row.net,String(i)));
+  const defaultRoute=routes.findIndex(r=>/^(SDA|SCL|VCC|OUT)$/i.test(r.net));
+  if(defaultRoute>=0)$('net').value=String(defaultRoute);
+  if(context.match){
+   matched=context.match;
+   $('net').value=String(routes.findIndex(r=>r.net===matched.net));
+   $('preset').value='pull';$('preset').onchange();
+   $('resistance').value=matched.resistance_ohm;
+   $('load').value=matched.load_pf;
+   $('pairInfo').textContent='已核对 4 个引脚，带入原理图标称值 '+fmt(matched.resistance_ohm)+' Ω、'+fmt(matched.load_pf)+' pF。';
+  }else if(context.mismatch){
+   $('pairInfo').textContent=context.mismatch+'。当前使用独立测试工况。';
+  }
+  setPath();
+  if(matched)$('path').value=String(routes[Number($('net').value)].pads.indexOf(matched.source));
+  const copper=Object.entries(context.copper).map(([layer,t])=>layer+' '+Number(t.toPrecision(5))+' μm');
+  $('boardName').textContent=label+' · '+(copper.join('，')||'请填写铜厚');
+  $('simulate').disabled=!routes.length;
+  message(routes.length?'选择网络并核对参考面假设。':'没有找到由两个贴片焊盘组成的候选路径。',!routes.length);
+ }catch(e){if(ticket===version)message(e.message,true)}
+ finally{if(ticket===version)$('conditions').querySelectorAll('input,select').forEach(el=>el.disabled=false)}
+}
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+ const f=$('file').files[0];$('file').value='';
+ if(f)load(f.name,async()=>(await post('/import-pcb',f)).project,params.get('schematic'));
+};
+$('pair').onclick=()=>load('SDA · 合成测试板 · 60 mm',async()=>{
+ const file=await fetch('/trace/i2c-test.epcb2');
+ if(!file.ok)throw Error('没有找到配对样例');
+ return (await post('/import-pcb',await file.blob())).project;
+},'demo:i2c');
+for(const id of ['before','after'])$(id).onclick=()=>load($(id).textContent+' · 60 mm 测试线',async()=>{
+ const res=await fetch('/trace/'+id+'.epcb2');
+ if(!res.ok)throw Error('样例读取失败');
+ return (await post('/import-pcb',await res.blob())).project;
+});
+$('conditions').oninput=clear;
+$('net').onchange=setPath;
+$('preset').onchange=()=>{
+ const fast=$('preset').value==='fast';
+ $('edge').value=fast?'2':'1';$('resistance').value=fast?'33':'4700';
+ $('load').value=fast?'10':'100';$('limit').value=fast?'':'300';
+};
+function row(table,values){
+ const tr=document.createElement('tr');
+ for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td)}
+ $(table).append(tr);
+}
+const fmt=x=>Number(x.toPrecision(5)).toString();
+function draw(){
+ if(!result)return;
+ const canvas=$('plot'),ctx=canvas.getContext('2d'),scale=window.devicePixelRatio||1;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);
+ const data=result.samples,stop=data.at(-1)[0],top=43,bottom=h-38;
+ const min=data.reduce((lowest,row)=>Math.min(lowest,row[3]),0),max=Math.max(result.settings.voltage,result.routed.peak_V)*1.06;
+ const x=t=>48+(w-69)*t/stop,y=v=>bottom-(bottom-top)*(v-min)/(max-min);
+ ctx.font='12px system-ui';
+ for(let i=0;i<=4;i++){
+  const v=min+(max-min)*i/4,t=i*stop/4;
+  ctx.strokeStyle='#e1e8f1';ctx.beginPath();ctx.moveTo(48,y(v));ctx.lineTo(w-21,y(v));ctx.stroke();
+  ctx.fillStyle='#546783';ctx.textAlign='right';ctx.fillText(v.toFixed(2),42,y(v)+4);
+  ctx.textAlign='center';ctx.fillText(fmt(t*(stop>=1e-6?1e6:1e9)),x(t),bottom+16);
+ }
+ ctx.fillText(stop>=1e-6?'时间 / μs':'时间 / ns',w/2,h-3);
+ ctx.textAlign='left';ctx.fillText('V',10,22);
+ for(const [col,color,text,left] of [[2,'#2962b6','理想连线',49],[3,'#b6541c','含走线 RLC',154]]){
+  ctx.fillStyle=color;ctx.fillText(text,left,22);
+  ctx.lineWidth=2.2;ctx.strokeStyle=color;ctx.setLineDash(col===2?[6,4]:[]);
+  ctx.beginPath();for(const p of data)ctx.lineTo(x(p[0]),y(p[col]));ctx.stroke();
+ }
+}
+function render(r){
+ $('results').hidden=false;$('csv').disabled=$('json').disabled=false;
+ $('resultTitle').textContent=r.settings.net+' · '+r.settings.source+' → '+r.settings.load;
+ $('metrics').replaceChildren();
+ const sum=r.total;
+ for(const [name,value,unit] of [['走线长度',sum.length_mm,'mm'],['串联电阻',sum.resistance_ohm*1000,'mΩ'],['串联电感',sum.inductance_H*1e9,'nH'],['对地电容',sum.capacitance_F*1e12,'pF']]){
+  const cell=document.createElement('div'),b=document.createElement('b');
+  b.textContent=fmt(value)+' '+unit;cell.append(name,b);$('metrics').append(cell);
+ }
+ $('measures').replaceChildren();
+ for(const [title,stats] of [['理想连线',r.ideal],['布线后',r.routed]]){
+  row('measures',[title,fmt(stats.rise_ns),fmt(stats.peak_V),fmt(stats.overshoot_pct)+'%',
+    stats.within_limit===undefined?'未设上限':stats.within_limit?'达标':'超限']);
+ }
+ $('segments').replaceChildren();
+ for(const s of r.segments)row('segments',[s.source_index+1,s.layer,...[s.length_mm,s.width_mm,s.copper_um,s.z0_ohm,s.resistance_ohm*1000,s.inductance_H*1e9,s.capacitance_F*1e12].map(fmt)]);
+ $('identity').textContent='PCB SHA-256 · '+r.source_sha256;
+ if(matched)$('pairInfo').textContent=r.schematic?
+  '4 个引脚已匹配 · '+(r.schematic.modified?'使用修改后的 R/C 测试值':'使用原理图标称 R/C'):'驱动方向已修改，使用独立测试工况。';
+ $('chartSummary').textContent='30%–70% 上升时间变化 '+(r.delta_ns>=0?'+':'')+fmt(r.delta_ns)+' ns，估计单程传播延迟 '+fmt(sum.delay_s*1e9)+' ns。';
+ message('ngspice 已完成 · '+r.segments.length+' 个原始铜段 · '+r.samples.length+' 个时间点');
+ draw();
+}
+$('conditions').onsubmit=async event=>{
+ event.preventDefault();
+ if(!project||!routes.length)return;
+ clear();const ticket=version;
+ const route=routes[Number($('net').value)],i=Number($('path').value);
+ const value=id=>$(id).value===''?null:Number($(id).value);
+ const trace={net:route.net,source:route.pads[i],load:route.pads[1-i],height_mm:value('height'),
+   er:value('er'),reference_plane:$('reference').checked,copper_um:value('copper'),
+   voltage:value('voltage'),edge_ns:value('edge'),resistance_ohm:value('resistance'),load_pf:value('load'),limit_ns:value('limit')};
+ $('simulate').disabled=true;message('正在按铜段建模并求解…');
+ try{
+  const pairing=matched&&trace.source===matched.source&&trace.load===matched.load&&trace.net===matched.net;
+  const r=await post('/sweep',{project,analysis:'pcb_trace',trace,schematic:pairing?schematic:null});
+  if(ticket===version){result=r;render(r)}
+ }catch(e){if(ticket===version)message(e.message,true)}
+ finally{if(ticket===version)$('simulate').disabled=false}
+};
+function save(type){
+ if(!result)return;
+ const contents=type==='json'?JSON.stringify(result,null,2):[result.columns,...result.samples].map(row=>row.join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([contents],{type:type==='json'?'application/json':'text/csv'}));
+ const a=document.createElement('a');a.href=url;a.download='RC-Lab-'+result.run_id+'.'+type;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+$('json').onclick=()=>save('json');$('csv').onclick=()=>save('csv');
+window.addEventListener('resize',draw);
+const initial=params.get('project');
+if(params.has('schematic'))$('pairInfo').textContent='导入对应 PCB 后，可核对单级 RC 或 I²C 上拉的四个引脚。';
+if(initial)load('工作台已导入的板卡',async()=>initial);
+</script></body></html>

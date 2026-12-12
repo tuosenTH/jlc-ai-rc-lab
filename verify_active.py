@@ -3,7 +3,7 @@ import math
 import unittest
 from pathlib import Path
 
-from circuit import CATALOG,parse_project
+from circuit import CATALOG,model_available,parse_project
 from solver import run
 import sqlite3
 from circuit import records
@@ -50,8 +50,17 @@ class Devices(unittest.TestCase):
         self.assertEqual(bjt['pin_numbers'],['3','1','2'])
         self.assertEqual(bjt['nets'],['OUT','BASE','GND'])
     def test_model_inventory(self):
-        self.assertTrue({'1N4148','1N4148W','1N4007','2N3904','2N3906','MMBT3904','MMBT3906','BAT54'}<=CATALOG.keys())
+        for model in ('GENERIC-SI-DIODE','GENERIC-NPN-1','GENERIC-PNP-1'):
+            self.assertTrue(model_available(model),model)
         self.assertTrue(all(len(v['dc_endpoints_V'])==2 and len(v['sha256'])==64 for v in CATALOG.values()))
+    def test_missing_model_is_reported_at_import(self):
+        from unittest.mock import patch
+        with patch('circuit.model_available',return_value=False):
+            g=parse_project((ROOT/'examples/Diode-rectifier.eprj').read_bytes())
+        diode=next(p for p in g['parts'] if p['kind']=='D')
+        self.assertEqual(diode['value'],'GENERIC-SI-DIODE')
+        self.assertIn('缺少对应仿真模型',diode['unresolved'][0])
+
     def test_numeric_pin_mapping(self):
         db=sqlite3.connect(':memory:')
         db.deserialize((ROOT/'examples/BJT-common-emitter.eprj').read_bytes())

@@ -212,23 +212,59 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 :root[data-rc-theme=eda] .eda-workbench .rph summary{background:transparent;color:var(--ed-accent)}
 :root[data-rc-theme=eda] .eda-workbench .rph .rph-error{color:#a13931}
 
+.eda-app .eda-content :is(#manualPanel,#batchPanel,#evidenceDetails,#deckDetails) summary{color:var(--ed-accent);padding:6px 0}
+.eda-app .eda-content #next,.eda-app .eda-content #name{color:var(--ed-fg)}
+.eda-app .eda-content #out[data-mode=ok] #verdict{color:#167046}
+.eda-app .eda-content #out[data-mode=bad] #verdict{color:#a63530}
+.eda-app .eda-content #batchPanel{margin:12px 0;padding:10px;border:1px solid var(--ed-line);border-radius:5px}
+.eda-app .eda-content #batchPanel label{margin:0;color:var(--ed-fg)}
+.eda-app .eda-content #batchPanel details{margin:5px 0 0;padding:0 8px}
+.eda-app .eda-content #batchRefs{max-height:9em;overflow:auto}
+.eda-app .eda-content #manualPanel{padding:0 10px 10px}
+.eda-app .eda-content #manualPanel button{margin:5px 0}
+.eda-app .eda-content #manualPanel :is(select,input){max-width:100%}
 </style>
 </head><body><header><a href="/">RC LAB</a>　/　资料建模实验室</header><main>
 <h1>嘉立创元件建模助手</h1><p class="lead" id="context">粘贴商品详情链接。读取可访问的商品资料，并用 ngspice 验证有足够证据的行为；不清楚的部分会列出缺项。</p>
 <div class="grid"><section><h2>器件与证据</h2>
 <label for="sample">已采集的立创商城样品</label><select id="sample"><option value="">选择型号…</option></select>
 <label for="q">立创 C 料号、已收录型号或商城商品页</label><input id="q" placeholder="例：item.szlcsc.com/123456.html 或 C7428000" autocomplete="off" maxlength="800">
-<label><input id="ai" type="checkbox" disabled> 用本机 AI 选择原文证据</label><small id="aiNote">正在检查本机阅读模型…</small>
+<label><input id="ai" type="checkbox" disabled> 用 GPT-6.3-Astra 轻度选择原文证据</label><small id="aiNote">正在检查 Codex…</small>
 <label><input id="pdf" type="checkbox"> 读取数据手册（如果可访问）</label>
 <small>可检索手册会定位型号和章节；二极管和三极管的特定表格支持参数拟合。扫描版、缺页或无法访问的附件会单独标记。</small>
 <label for="upload">本地 PDF（可选，最多 16 MB）</label><input id="upload" type="file" accept=".pdf">
 <button id="findSource" type="button" disabled>查找器件资料</button><div id="resolved-source" aria-live="polite"></div><button class="primary" id="build" disabled>生成候选模型并运行 ngspice</button>
+<details id="manualPanel" hidden>
+<summary>只有数据手册？用本地 PDF 建模</summary>
+<label for="manualMPN">手册中的完整厂家型号</label><input id="manualMPN" maxlength="80" autocomplete="off">
+<label for="manualKind">器件类型</label>
+<select id="manualKind">
+<option value="D">二极管 · 正向静态</option><option value="Q">BJT · 正向增益</option>
+<option value="R">电阻 · 标称值</option><option value="C">电容 · 标称值</option>
+<option value="L">电感 · 标称值</option><option value="M">MOSFET · 导通电阻台架</option>
+<option value="OP">运放 · 单极点增益带宽台架</option>
+</select>
+<button id="manualScan" type="button">读取上方选中的 PDF</button>
+<button id="manualReuse" type="button">运行已保存的手册模型</button>
+<p id="manualStatus" role="status" aria-live="polite"></p>
+<div id="manualFields" hidden></div>
+<div id="manualReview" hidden>
+<label for="manualMeaning">这组参数在手册中的列类型</label>
+<select id="manualMeaning"><option value="">请选择</option><option>标称值</option><option>典型值</option><option>最大值</option><option>最小值</option></select>
+<label><input id="manualConfirm" type="checkbox"> 我已核对型号、参数列、单位和工况，并确认这组数据属于同一器件。</label>
+<button id="manualBuild" type="button" class="primary" disabled>按已确认参数生成并仿真</button>
+</div>
+</details>
 <div class="progress" id="progress" hidden></div><p role="status" aria-live="polite" id="state">准备中</p><p id="dependencyNote" hidden>建模需要资料读取依赖。在终端运行 <code>python -m pip install requests beautifulsoup4 PyMuPDF</code> 后重启服务。</p><a id="resultsDownload" href="/model-lab/results.csv" download="170款逐项验证.csv" hidden>下载 170 款单项测试记录</a>
 </section><div><section id="out" aria-labelledby="verdict"><div id="name" class="meta">候选模型</div>
 <h2 id="verdict">尚未生成</h2><p id="overview">运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。</p>
 <p id="next">下一步：确认料号后生成并运行。</p><button id="reviewPdf" hidden>改用 PDF 核对</button>
 <div id="evidence"></div><div class="links"><a id="source" hidden target="_blank" rel="noopener">商城参数原文</a><a id="manual" hidden target="_blank" rel="noopener">数据手册</a></div>
 <details id="evidenceDetails" hidden><summary>查看证据、模型假设与阅读记录</summary><div id="details"></div></details>
+<div id="batchPanel" hidden>
+<label><input type="checkbox" id="batchBind"> <span id="batchLabel"></span></label>
+<details><summary>核对引脚和位号</summary><p id="batchPins"></p><p id="batchRefs" style="overflow-wrap:anywhere"></p></details>
+</div>
 <div class="actions" style="margin-top:15px"><button id="bind" class="primary" disabled hidden>绑定到原理图</button><button id="persist" disabled>保存到本机候选库</button><button id="save" disabled>下载 SPICE 模型</button><button id="saveDeck" disabled>下载台架 .cir</button><button id="saveEvidence" disabled>下载取证 JSON</button></div>
 </section><section><details style="margin:0" id="deckDetails"><summary>查看生成的 SPICE 子电路</summary><pre id="net">等待运行</pre></details></section></div></div></main>
 <script>
@@ -236,11 +272,14 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const project=params.get('project'),part=params.get('part'),formIds=['q','sample','pdf','ai','upload'];
 let record=null, busy=false, reader=false, ready=false, applied=false;
+let manualRecord=null,manualControls=[];
 async function post(path,obj){const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});const json=await res.json();if(!res.ok)throw Error(json.error||'本地服务未完成请求');return json}
 function line(parent,title,txt){let h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=txt;$(parent).append(h,p)}
 function verdict(mode,title,summary,next){$('out').dataset.mode=mode;$('verdict').textContent=title;$('overview').textContent=summary;$('next').textContent='下一步：'+next}
-function controls(){for(const id of formIds)$(id).disabled=busy||(id==='ai'&&!reader);$('build').disabled=busy||!ready||!$('q').value.trim();$('progress').hidden=!busy;$('out').setAttribute('aria-busy',String(busy))}
-function reset(){record=null;applied=false;$('bind').hidden=true;$('bind').disabled=true;$('save').disabled=$('persist').disabled=$('saveDeck').disabled=$('saveEvidence').disabled=true;$('details').replaceChildren();$('evidence').replaceChildren();$('net').textContent='等待运行';$('name').textContent='候选模型';$('evidenceDetails').hidden=true;$('evidenceDetails').open=false;$('deckDetails').open=false;$('source').hidden=$('manual').hidden=$('reviewPdf').hidden=true;$('state').textContent='等待运行';verdict('idle','尚未生成','运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。','确认料号后生成并运行。');controls()}
+function controls(){for(const id of formIds)$(id).disabled=busy||(id==='ai'&&!reader);$('build').disabled=busy||!ready||!$('q').value.trim();$('progress').hidden=!busy;$('out').setAttribute('aria-busy',String(busy));updateManualControls()}
+function reset(){record=null;applied=false;
+ $('batchPanel').hidden=true;$('batchBind').checked=false;$('batchBind').disabled=false;
+ $('bind').textContent='绑定到原理图';$('bind').hidden=true;$('bind').disabled=true;$('save').disabled=$('persist').disabled=$('saveDeck').disabled=$('saveEvidence').disabled=true;$('details').replaceChildren();$('evidence').replaceChildren();$('net').textContent='等待运行';$('name').textContent='候选模型';$('evidenceDetails').hidden=true;$('evidenceDetails').open=false;$('deckDetails').open=false;$('source').hidden=$('manual').hidden=$('reviewPdf').hidden=true;$('state').textContent='等待运行';verdict('idle','尚未生成','运行后，这里会显示测了什么、证据来自哪里，以及能否用于当前原理图。','确认料号后生成并运行。');controls()}
 const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 function showSource(label,url){const v=safeUrl(url);if(!v)return;const a=document.createElement('a');a.href=v;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;$('resolved-source').append(a,document.createTextNode('　'));}
 showSource('打开图纸关联的资料',params.get('datasheet'));
@@ -272,7 +311,7 @@ function show(r){
     verdict('warn',labels[r.status]||'没有生成可运行模型',r.reason||'有部分证据未核对。',(r.needed||[]).join('；')||'确认来源及器件规格。');
     $('state').textContent='未生成可绑定的模型，不用默认值冒充。';return;
    }
-   const assurance={nominal:'标称值等效模型',approximate:'功能近似',bundled_approximation:'同料号本地模型（既有功能近似）',documented_static:'同料号静态行为',datasheet_checked:'通过手册留出点'};
+   const assurance={manual_parameter_check:'手册所选参数的模型一致性检查',nominal:'标称值等效模型',approximate:'功能近似',bundled_approximation:'同料号本地模型（既有功能近似）',documented_static:'同料号静态行为',datasheet_checked:'通过手册留出点'};
    line('evidence','模型范围',assurance[s.assurance]||'候选模型');
    if(s.stock_tests)line('evidence','台架复核',s.stock_tests.map(x=>x.label).join(' ｜ '));
    if(s.stock_map)line('evidence','模型端口的对应焊盘编号',s.stock_map.map((x,i)=>s.ports[i]+' → '+x.id+' ('+x.role+')').join(' ｜ '));
@@ -281,31 +320,43 @@ function show(r){
   let status,next;
   if(s.conflict){status='资料冲突 · 不能绑定';next='核对下方冲突说明，使用匹配的 PDF 重新生成。';$('reviewPdf').hidden=false}
   else if(!c.passed){status='单项测试未通过 · 不能绑定';next='核对料号、单位和工况，再重新生成。'}
+  else if(s.archived){status='归档候选模型 · 台架已运行';next='可下载模型和配套台架，核对其适用条件。'}
   else if(pre?.status==='ready'){status='单项已测 · 可绑定当前元件';next='绑定到 '+(pre.ref||'原理图')+'，再回工作台运行电路。'}
   else if(pre?.status==='needs_pins'){status='单项已测 · 绑定后需核对引脚';next='先绑定，再按手册指定 '+pre.roles.join(' / ')+' 引脚后运行。'}
   else if(pre){status='单项已测 · 暂不能绑定当前元件';next=pre.reason+'。可在本页查看单项结果，或回到原理图核对器件。'}
-  else {status='单项已测 · 独立测试台';next='可保存或下载候选模型；若要用于已有工程，请从原理图中缺模型的元件进入。'}
-  verdict(!eligible?'bad':(!pre||pre.status==='ready'?'ok':'warn'),status,held?'本次用未参与拟合的手册点检查一个工况，不代表整颗器件的精度。':'本次只检查下列指标；通过不等于所有工况、实物或整板精度已验证。',next);
+  else {status='单项已测 · 独立测试台';next=p.manual_only?(s.lab_only?'可下载该台架模型和取证记录。':'可保存候选模型、下载台架和取证记录。已有工程可从缺模型元件进入。'):'可保存或下载候选模型；若要用于已有工程，请从原理图中缺模型的元件进入。'}
+  verdict(!eligible?'bad':(!pre||pre.status==='ready'?'ok':'warn'),status,held?'本次用未参与拟合的手册点检查一个工况，不代表整颗器件的精度。':s.manual_evidence?'使用已确认的手册参数，检查候选模型能否复现指定工况。':'本次只检查下列指标；通过不等于所有工况、实物或整板精度已验证。',next);
   if(s.conflict)line('evidence','为什么被阻止',s.conflict);
-  line('evidence','本次测了什么',s.metric+' ｜ '+(held?'手册上限 ':'参考值 ')+fmt(s.expected)+' ｜ 仿真值 '+fmt(c.actual));
-  line('evidence','证据范围',held?'手册独立留出点（只核验上述工况）':s.pdf_evidence?'用手册参数拟合后检查，不是独立实测。':'按商城资料建立的单项台架，未以独立手册点或实物核验。');
+  if(s.archived){
+   line('evidence','本次复跑','ngspice 返回 '+c.points+' 行数据。下方测量项和数值来自归档记录。');
+  }else line('evidence','本次测了什么',s.metric+' ｜ '+(held?'手册上限 ':'参考值 ')+fmt(s.expected)+' ｜ 仿真值 '+fmt(c.actual));
+  if(s.manual_evidence)line('evidence','证据范围','按所选手册参数生成，并在列出的工况复跑。');
+  else if(!s.archived)line('evidence','证据范围',held?'手册独立留出点（只核验上述工况）':s.pdf_evidence?'用手册参数拟合后检查，不是独立实测。':'按商城资料建立的单项台架，未以独立手册点或实物核验。');
   line('evidence','适用条件',s.scope);
   if(s.handbook_notice)line('evidence','手册核对方式',s.handbook_notice);
   for(const [id,url] of [['source',p.url],['manual',p.pdf]])if(url){$(id).href=url;$(id).hidden=false}
   $('evidenceDetails').hidden=false;
-  line('details','商城原文字段',Object.entries(s.evidence||{}).map(x=>x.join(' = ')).join(' ｜ '));
-  if(s.pdf_evidence)line('details','手册原文',s.pdf_evidence.map(e=>'第 '+e.page+' 页 · '+e.role+'：'+e.quote).join(' ｜ '));
+  line('details',s.manual_evidence?'手册建模参数':s.archived?'归档测量记录':'商城原文字段',Object.entries(s.evidence||{}).map(x=>x.join(' = ')).join(' ｜ '));
+  if(s.manual_evidence)line('details','手册原文',s.manual_evidence.map(e=>'第 '+e.page+' 页 · '+e.field+' · '+e.value+' · '+e.quote).join(' ｜ '));
+  if(s.pdf_evidence)line('details','手册原文',s.pdf_evidence.map(e=>'第 '+e.page+' 页 · '+e.role+'：'+[e.table_header,e.quote].filter(Boolean).join(' / ')).join(' ｜ '));
   if(rd?.pdf_reading)line('details','AI 在手册中的定位',rd.pdf_reading.selected||'证据不足，使用已核对的表格行');
   line('details','阅读方式',[rd?.model,rd?.selected,rd?.decision].filter(Boolean).join(' ｜ '));
   $('net').textContent=s.lib.join('\n');$('persist').disabled=!eligible||!!s.lab_only;$('save').disabled=!eligible;$('saveDeck').disabled=!eligible||!s.deck?.length;
   $('bind').hidden=!(project&&part);$('bind').disabled=!(eligible&&['ready','needs_pins'].includes(pre?.status));
+  if(pre?.batch&&eligible){
+   const batch=pre.batch;
+   $('batchPanel').hidden=false;
+   $('batchLabel').textContent='同时绑定 '+batch.refs.length+' 个同料号、同封装、同引脚的缺模型元件（含 '+pre.ref+'）';
+   $('batchPins').textContent=[batch.sku,batch.package,...Object.entries(batch.pins).map(([pin,role])=>'脚 '+pin+' → '+role)].join(' · ');
+   $('batchRefs').textContent=batch.refs.join('、');
+  }
   $('state').textContent=eligible?'本机单项求解完成。':'本机检查完成，未开放保存和绑定。';
 }
 async function build(){
  if(busy||!ready||!$('q').value.trim())return;reset();busy=true;controls();$('state').textContent='正在读取资料并运行本机 ngspice…';verdict('idle','正在检查','读取原文、生成候选模型并核对本次测试。','请等待检查完成。');
  try{const file=$('upload').files[0],task={query:$('q').value.trim(),ai:reader&&$('ai').checked,linked_pdf:$('pdf').checked};
   if(project&&part){task.project=project;task.part=part}
-  if(file&&task.linked_pdf){if(file.size>16000000)throw Error('PDF 超过 16 MB');task.pdf_data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(Error('本地 PDF 读取失败'));fr.onload=()=>ok(fr.result.split(',')[1]);fr.readAsDataURL(file)})}
+  if(file&&task.linked_pdf)task.pdf_data=await encodePdf(file);
   const r=await post('/model-lab/build',task);record=r;show(r);
  }catch(e){record=null;$('state').textContent='本次未生成可用结果。';verdict('bad','未完成 · 不能绑定',e.message,'保留了你的输入。核对料号或证据后重新运行；PDF 读取失败可改用本地可检索的正确型号手册。')}
  finally{busy=false;controls()}}
@@ -313,13 +364,123 @@ $('save').onclick=()=>{if(!record||$('save').disabled)return;const {product:p,sp
 function getDownload(content,name,mime='text/plain'){const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
  $('saveDeck').onclick=()=>{const r=record;if(!r||$('saveDeck').disabled)return;getDownload(r.spec.deck.join('\n')+'\n',r.spec.name+'_test.cir')};
  $('saveEvidence').onclick=()=>{const r=record;if(!r?.product)return; getDownload(JSON.stringify(r,null,2),r.product.code+'_evidence.json','application/json')};
- $('persist').onclick=async()=>{const r=record;if(!r||$('persist').disabled)return;$('persist').disabled=true;try{const reply=await post('/model-lab/save',{candidate:r.candidate});if(record===r)$('state').textContent='已保存 '+reply.saved+'；仅同料号且封装检查通过时可复用。'}catch(e){if(record===r){$('state').textContent='保存失败：'+e.message;$('persist').disabled=false}}};
-$('bind').onclick=async()=>{const r=record;if(!r||applied||$('bind').disabled)return;$('bind').disabled=true;try{const g=await post('/model-lab/apply',{project,part,candidate:r.candidate});if(record!==r)return;applied=true;window.opener?.postMessage({bound:g},location.origin);$('state').textContent='已绑定到本次仿真副本。';
- const pins=r.binding_preview.status==='needs_pins';verdict('ok','已绑定本次仿真副本','原 .eprj 文件未被修改。',pins?'回原理图确认引脚，再运行仿真。':'回到原理图，点击运行仿真查看波形。');
- }catch(e){if(record===r){$('state').textContent='未绑定。';verdict('bad','未能绑定当前元件',e.message,'回工作台检查当前工程；如已重新导入，请从新的元件入口重试。')}}};
+ $('persist').onclick=async()=>{const r=record;if(!r||$('persist').disabled)return;$('persist').disabled=true;try{const reply=await post('/model-lab/save',{candidate:r.candidate});if(record===r)$('state').textContent='已保存 '+reply.saved+(r.product.manual_only?'，可按手册型号或模型编号重新加载。':'；仅同料号且封装检查通过时可复用。')}catch(e){if(record===r){$('state').textContent='保存失败：'+e.message;$('persist').disabled=false}}};
+$('batchBind').onchange=()=>{
+ const count=record?.binding_preview?.batch?.refs.length;
+ $('bind').textContent=$('batchBind').checked?'绑定 '+count+' 个元件':'绑定到原理图';
+};
+$('bind').onclick=async()=>{
+ const r=record;
+ if(!r||applied||$('bind').disabled)return;
+ const task={project,part,candidate:r.candidate};
+ if($('batchBind').checked)task.batchRevision=r.binding_preview.batch.revision;
+ $('bind').disabled=true;
+ $('batchBind').disabled=true;
+ try{
+  const g=await post('/model-lab/apply',task);
+  if(record!==r)return;
+  applied=true;
+  window.opener?.postMessage({bound:g},location.origin);
+  const count=g.boundRefs.length;
+  $('state').textContent='已将模型绑定到 '+count+' 个元件。';
+  const pins=r.binding_preview.status==='needs_pins';
+  verdict('ok','已绑定本次仿真副本',count+' 个元件已更新。',pins?'回原理图确认引脚，再运行仿真。':'回到原理图查看剩余检查项或运行仿真。');
+ }catch(e){
+  if(record===r){
+   $('bind').disabled=false;$('batchBind').disabled=false;
+   $('state').textContent='未绑定。';
+   verdict('bad','未能绑定当前元件',e.message,'请重新核对当前图纸和候选模型。');
+  }
+ }
+};
+function encodePdf(file){
+ if(!file)throw Error('请选择本地 PDF');
+ if(file.size>16000000)throw Error('PDF 超过 16 MB');
+ return new Promise((resolve,reject)=>{
+  const input=new FileReader();
+  input.onerror=()=>reject(Error('本地 PDF 读取失败'));
+  input.onload=()=>resolve(input.result.split(',')[1]);
+  input.readAsDataURL(file);
+ });
+}
+function updateManualControls(){
+ for(const id of ['manualMPN','manualKind','manualMeaning','manualConfirm'])$(id).disabled=busy;
+ $('manualScan').disabled=busy||!$('upload').files.length||!$('manualMPN').value.trim();
+ $('manualReuse').disabled=busy||!$('manualMPN').value.trim();
+ for(const f of manualControls){f.row.disabled=busy;f.value.disabled=busy||!f.row.value}
+ $('manualBuild').disabled=busy||!manualRecord||!$('manualMeaning').value||
+   !$('manualConfirm').checked||manualControls.some(f=>!f.row.value||!f.value.value);
+}
+function forgetManual(){
+ manualRecord=null;manualControls=[];
+ $('manualFields').replaceChildren();$('manualFields').hidden=true;$('manualReview').hidden=true;
+ $('manualConfirm').checked=false;$('manualMeaning').value='';$('manualStatus').textContent='';
+ updateManualControls();
+}
+function showManualChoices(data){
+ manualRecord=data;
+ const note=data.reader?.error?' Astra 未完成推荐，原文仍可选择。':data.reader?.called?' AI 推荐了 '+data.reader.suggested+' 行，请逐项核对。':'';
+ $('manualStatus').textContent='已在第 '+data.identity_pages.join('、')+' 页找到型号。请选择每个参数的原文行和值。'+note;
+ $('manualFields').hidden=false;$('manualReview').hidden=false;
+ for(const field of data.fields){
+  const row=document.createElement('select'),value=document.createElement('select');
+  row.id='manual-row-'+field.key;value.id='manual-value-'+field.key;
+  const title=document.createElement('label'),valueLabel=document.createElement('label');
+  title.htmlFor=row.id;title.textContent=field.label+' · 证据原文';
+  valueLabel.htmlFor=value.id;valueLabel.textContent=field.label+' · 数值';
+  row.add(new Option(field.rows.length?'选择原文行…':'未找到含对应单位的原文',''));
+  for(const item of field.rows)row.add(new Option('第 '+item.id.split(':')[0]+' 页 · '+item.quote,item.id));
+  function values(){
+   value.replaceChildren(new Option('选择该行中的值…',''));
+   const selected=field.rows.find(item=>item.id===row.value);
+   if(selected)for(const item of selected.values)value.add(new Option(item,item));
+   if(selected?.values.length===1)value.value=selected.values[0];
+   updateManualControls();
+  }
+  row.onchange=values;value.onchange=updateManualControls;
+  $('manualFields').append(title,row,valueLabel,value);
+  manualControls.push({key:field.key,row,value});
+  if(field.suggested)row.value=field.suggested;
+  values();
+ }
+}
+$('manualMPN').oninput=forgetManual;$('manualKind').onchange=forgetManual;
+$('manualMeaning').onchange=updateManualControls;$('manualConfirm').onchange=updateManualControls;
+$('manualScan').onclick=async()=>{
+ forgetManual();busy=true;controls();$('manualStatus').textContent='正在定位 PDF 原文…';
+ try{
+  const manual={mpn:$('manualMPN').value.trim(),kind:$('manualKind').value};
+  const pdf_data=await encodePdf($('upload').files[0]);
+  showManualChoices(await post('/model-lab/manual',{manual,pdf_data,ai:reader&&$('ai').checked}));
+ }catch(e){$('manualStatus').textContent=e.message;}
+ finally{busy=false;controls();}
+};
+$('manualReuse').onclick=async()=>{
+ reset();busy=true;controls();$('manualStatus').textContent='正在复跑已保存模型…';
+ try{
+  const task={query:$('manualMPN').value.trim()};
+  if(project&&part)Object.assign(task,{project,part});
+  record=await post('/model-lab/reuse',task);show(record);
+  $('manualStatus').textContent='已读取 '+record.product.code;
+ }catch(e){$('manualStatus').textContent=e.message;}
+ finally{busy=false;controls();}
+};
+$('manualBuild').onclick=async()=>{
+ reset();busy=true;controls();$('state').textContent='正在用已确认的手册参数运行 ngspice…';
+ try{
+  const fields=Object.fromEntries(manualControls.map(f=>[f.key,{id:f.row.value,value:f.value.value}]));
+  const manual={mpn:manualRecord.mpn,kind:manualRecord.kind,pdf_sha256:manualRecord.pdf_sha256,
+                confirmed:$('manualConfirm').checked,meaning:$('manualMeaning').value,fields};
+  const pdf_data=await encodePdf($('upload').files[0]);
+  const task={manual,pdf_data};
+  if(project&&part)Object.assign(task,{project,part});
+  record=await post('/model-lab/build',task);show(record);
+ }catch(e){$('state').textContent=e.message;verdict('bad','手册模型未生成',e.message,'检查所选证据和参数。');}
+ finally{busy=false;controls();}
+};
 $('build').onclick=build;$('sample').onchange=()=>{$('q').value=$('sample').value;reset()};
 $('q').oninput=()=>{$('sample').value=$('q').value.trim().toUpperCase();reset()};
-$('ai').onchange=reset;$('pdf').onchange=reset;$('upload').onchange=()=>{if($('upload').files.length)$('pdf').checked=true;reset()};
+$('ai').onchange=reset;$('pdf').onchange=reset;$('upload').onchange=()=>{if($('upload').files.length)$('pdf').checked=true;forgetManual();reset()};
 $('reviewPdf').onclick=()=>{$('pdf').checked=true;reset();$('state').textContent='已选择核对手册。请确认表头与温度，可上传本地 PDF，然后重新生成。';$('pdf').focus()};
 (async()=>{try{
  const [inventory,cap]=await Promise.all([fetch('/model-lab/samples'),fetch('/model-lab/capabilities')]);if(!inventory.ok||!cap.ok)throw Error('无法读取本机资料目录');
@@ -328,10 +489,14 @@ $('reviewPdf').onclick=()=>{$('pdf').checked=true;reset();$('state').textContent
  reader=capabilities.modelling_available&&capabilities.reader_available;$('ai').checked=false;
  $('resultsDownload').hidden=!capabilities.report_available;
  $('dependencyNote').hidden=capabilities.modelling_available;
- $('aiNote').textContent=reader?'默认按商品原文字段建模；可另选本地 AI 协助读证据。':'当前副本未配置本机 AI 阅读器。将用原文字段规则建模，不会调用 AI。';
+ $('manualPanel').hidden=!capabilities.manual_available;
+ $('manualMPN').value=params.get('mpn')||'';
+ const partKind=params.get('kind');
+ if(partKind&&[...$('manualKind').options].some(o=>o.value===partKind))$('manualKind').value=partKind;
+ $('aiNote').textContent=reader?'勾选后通过已登录的 Codex 发送型号、参数候选或手册候选原文行，消耗账号额度。':'未检测到 Codex。将用原文字段规则建模，不会调用 AI。';
  $('q').value=params.get('query')||$('q').value.trim()||(project?'':'C7428000');$('sample').value=$('q').value;
  if(project&&part)$('context').textContent='来自原理图'+(params.get('ref')?' · '+params.get('ref'):'')+'。先取证并单项求解；通过绑定检查后，再回原理图运行。';
- ready=capabilities.modelling_available;$('findSource').disabled=!ready;reset();
+ ready=capabilities.modelling_available||capabilities.archive_available;$('findSource').disabled=!ready;reset();
  }catch(e){$('state').textContent='无法加载：'+e.message+'。请刷新，或重新启动本机服务。'}})();
 </script>
 <script id="rc-eda-shell-v3">

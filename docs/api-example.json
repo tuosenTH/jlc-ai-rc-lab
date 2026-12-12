@@ -1,0 +1,78 @@
+{
+  "run_id": "20261212T143637Z-2bce668e48cf",
+  "provider": {
+    "called": true,
+    "model": "Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "choice": "filter",
+    "selected": "RC 滤波与截止频率",
+    "options": [
+      "RC 滤波与截止频率"
+    ],
+    "api": {
+      "transport": "chat/completions",
+      "host": "127.0.0.1",
+      "requested_model": "Qwen2.5-0.5B-Instruct",
+      "returned_model": "Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "elapsed_ms": 476,
+      "request_sha256": "f003b266d9f9fda6b44c7084c2c7464f793b80bc5072f091d0186fe016824485",
+      "response_sha256": "c185108c039191a2dc5262940d7c88654a974cfc1365d967965ec2de366be217",
+      "option": "A",
+      "question": "检查 RC 低通，目标截止频率 900 到 1100 Hz",
+      "options": [
+        "RC 滤波与截止频率"
+      ]
+    },
+    "role": "从受支持的测量项目中选择优先检查项",
+    "accepted": true
+  },
+  "review": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "selected": "标称截止频率 1591.49 Hz，目标 900–1100 Hz。 E24 选容后复验 994.67 Hz。",
+    "options": [
+      "标称截止频率 1591.49 Hz，目标 900–1100 Hz。 E24 选容后复验 994.67 Hz。"
+    ],
+    "api": {
+      "transport": "chat/completions",
+      "host": "127.0.0.1",
+      "requested_model": "Qwen2.5-0.5B-Instruct",
+      "returned_model": "Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "elapsed_ms": 632,
+      "request_sha256": "276182636cf1c4325ba483d2cc761cc916ac2a173bb60850537b1c3dbe270b16",
+      "response_sha256": "180c382c66e7f20b12677d3fe2ecf82dc72d9e6fa3a37d7501ed0617084f14c0",
+      "option": "A",
+      "question": "按用户的要求，选择应该优先说明的仿真结果。检查 RC 低通，目标截止频率 900 到 1100 Hz",
+      "options": [
+        "标称截止频率 1591.49 Hz，目标 900–1100 Hz。 E24 选容后复验 994.67 Hz。"
+      ]
+    },
+    "role": "从本次求解证据中选择优先说明的结果"
+  },
+  "checks": [
+    {
+      "title": "RC 低通 · OUT",
+      "status": "adjusted_and_verified",
+      "diagnosis": "标称截止频率 1591.49 Hz，目标 900–1100 Hz。 E24 选容后复验 994.67 Hz。",
+      "changes": [
+        {
+          "ref": "C1",
+          "old": 100.00000000000001,
+          "new": 160.0,
+          "unit": "nF"
+        }
+      ],
+      "cases": [
+        "改前 · 标称扫频",
+        "改后 · 标称扫频"
+      ]
+    }
+  ],
+  "source_sha256": "48161ddee1acd6781b8f672bb87543c0d8e78dd1d27196dea43d035fe7c3a3e4",
+  "status": "completed",
+  "run_command": "python -X utf8 tools/check_mcp.py verification/contest-circuit/fixtures/rc100 --out runs/mcp-demo --api-demo",
+  "expected": "RC 900–1100 Hz，标称 100 nF 改为 160 nF，复验 994.67 Hz 左右。",
+  "note": "本地 Qwen 通过 Chat Completions 接入。只验证此模型版本及本地接口。调用端点由环境变量设置。"
+}
