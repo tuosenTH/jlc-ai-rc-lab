@@ -24,9 +24,11 @@ candidates=OrderedDict()
 post_lock=threading.Lock()
 model_lab_slots=threading.BoundedSemaphore(2)
 sweep_slots=threading.BoundedSemaphore(2)
+agent_slots=threading.BoundedSemaphore(1)
 
 MIB=1024*1024
 BODY_LIMITS={
+    '/agent/run':16384, '/agent/context':2048,
     '/whole/v2-experiment':1000, '/whole/sample':1000,
     '/whole/context':200_000, '/whole/audit':200_000, '/whole/run':200_000,
     '/contest/parse':200_000, '/contest/run':200_000, '/contest/context':200_000,
@@ -85,6 +87,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/schematic-picker.js':
             return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
+        if path=='/agent':
+            return self.reply(200,(ROOT/'agent.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/agent/examples':
+            from simulation_agent import PROMPTS
+            return self.json_reply(PROMPTS)
         if path=='/trace':
             return self.reply(200,(ROOT/'trace.html').read_bytes(),'text/html; charset=utf-8')
         if path in ('/trace/before.epcb2','/trace/after.epcb2','/trace/i2c-test.epcb2'):
@@ -193,6 +200,8 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path in ('/agent/run','/agent/context'):
+                return self.diagnose(raw)
             if self.path=='/sweep':
                 return self.sweep(raw)
             if self.path=='/trace/context':
@@ -425,6 +434,43 @@ class Handler(BaseHTTPRequestHandler):
             if graph is None:
                 raise ValueError('原理图会话已过期，请重新导入')
         return match_rc(graph,board)
+
+    def diagnose(self, raw):
+        request=json.loads(raw)
+        if not isinstance(request,dict) or set(request)-{'question','project','demo','provider'} or any(
+                not isinstance(v,str) for v in request.values()):
+            raise ValueError('请提交工程编号或示例、问题和模型选项')
+        if bool(request.get('project'))==bool(request.get('demo')):
+            raise ValueError('请仅选择一个工程来源')
+        if request.get('provider','rules') not in ('rules','local_qwen'):
+            raise ValueError('未知的规划方式')
+        with post_lock:
+            graph=projects.get(request.get('project'))
+            if request.get('project') and not graph:
+                raise ValueError('工程已失效，请在工作台重新导入。')
+            if self.path=='/agent/context':
+                if not graph:
+                    raise ValueError('缺少工作台工程')
+                return self.json_reply(dict(sheet=graph.get('sheet'),pcb=bool(graph.get('pcb')),
+                                            parts=len(graph.get('parts',[]))))
+            payload=json.dumps(dict(request=request,graph=graph),ensure_ascii=False).encode()
+        if not agent_slots.acquire(blocking=False):
+            return self.json_reply({'error':'诊断助手正在运行，请稍后再试。'},503)
+        try:
+            worker=subprocess.run([sys.executable,'-B',str(ROOT/'simulation_agent.py')],
+                                  input=payload,capture_output=True,cwd=ROOT,timeout=180)
+        except subprocess.TimeoutExpired:
+            return self.json_reply({'error':'本次诊断超时，请缩小检查范围或选择规则模式。'},504)
+        finally:
+            agent_slots.release()
+        if worker.returncode:
+            raise ValueError('诊断进程异常，请核对仿真环境。')
+        result=json.loads(worker.stdout)
+        if 'error' in result:
+            raise ValueError(result['error'])
+        result['run_id']=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+secrets.token_hex(4)
+        write_record(ROOT/'runs'/'agent'/(result['run_id']+'.json'),result)
+        return self.json_reply(result)
 
     def sweep(self, raw):
         task=json.loads(raw)

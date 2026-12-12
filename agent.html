@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 诊断与复验 · RC Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162944;--dim:#526881;--blue:#1d59cb;--line:#dbe3ee;--green:#007669;--warn:#965212}
+body{margin:0;color:var(--ink);background:#f3f6fb;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{max-width:1390px;margin:auto;padding:0 4vw}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:62px}a{text-decoration:none;color:var(--blue)}nav strong{font:700 18px Consolas,monospace;color:var(--blue);letter-spacing:.5px}
+nav span{border-left:1px solid var(--line);margin-left:18px;padding-left:18px}
+main{padding-bottom:44px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:.4px;margin:24px 0 16px}h2{font-size:17px}h3{font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);align-items:start;gap:20px}
+section,form{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+form{display:grid;gap:14px}label{display:grid;gap:6px;font-weight:600}
+input,button,select,textarea{font:inherit;color:inherit;font-weight:400;max-width:100%;min-width:0;border:1px solid #cbd7e7;background:white;border-radius:8px;padding:9px 11px}
+button,select,summary{cursor:pointer}button{font-weight:600;color:var(--blue);padding:7px 13px}
+button:hover{background:#eff5ff}button:disabled{cursor:wait;opacity:.65}
+#run{padding:12px;border:none;color:white;background:var(--blue);font-size:15px}
+#run:hover{background:#144bbb}textarea{width:100%;resize:vertical;min-height:152px;line-height:1.75}
+select:focus,textarea:focus,button:focus-visible{outline:2px solid #759cef;outline-offset:2px}
+small,.hint,.detail,summary{font-weight:400;font-size:13px;color:var(--dim)}
+#report{min-width:0;display:grid;gap:14px;overflow-wrap:anywhere}
+.badge{font-size:13px;color:var(--blue);background:#eef4ff;border-radius:6px;padding:3px 9px;font-weight:600}
+.good{color:var(--green);background:#e4f6f2}.warn{background:#fff4e2;color:var(--warn)}
+.note{margin-top:10px;padding:10px 14px;border-radius:7px}
+.steps{display:grid;gap:0;margin-top:18px}
+.steps div{padding:17px 0;border-top:1px solid var(--line);display:flex;gap:17px;align-items:start}
+.steps b{font:600 17px Consolas;color:var(--blue);padding-top:3px}
+.steps strong{display:block;margin-bottom:4px}
+.detail{margin-top:9px}
+.conclusion{font-size:15px;line-height:1.8;margin:14px 0}
+.change{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:#eff8f6;padding:12px 15px;border-radius:8px;margin:6px 0}
+.change b{color:var(--green)}.change strong{margin-right:auto}
+.plot{margin:19px 0 10px;border-top:1px solid var(--line);padding-top:15px}
+.plot select{font-size:13px;padding:6px 8px}
+svg{display:block;width:100%;height:auto;margin:8px 0;color:var(--dim);font-family:Consolas,monospace}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}summary{color:#345786}
+pre{padding:12px;background:#f4f7fb;border-radius:7px;white-space:pre-wrap;max-height:320px;overflow:auto;font:13px/1.6 Consolas,monospace}
+ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:8px 2px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+@media(max-width:850px){.layout{grid-template-columns:1fr}form,section{padding:16px}h1{font-size:22px}nav span{margin-left:9px;padding-left:9px}nav{height:56px}.row{gap:8px}.plot select{width:100%}textarea{min-height:130px}}
+</style>
+<header><nav><div><strong>RC LAB</strong><span>仿真助手</span></div><a href="/">返回工作台 ↗</a></nav></header>
+<main>
+<h1>AI 诊断与复验</h1>
+<div class="layout">
+<form id="task">
+<label>工程来源<select id="source"></select></label>
+<p class="hint" id="context"></p>
+<label>要检查什么？<textarea id="question" required maxlength="1200" rows="6"></textarea></label>
+<label>规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="local_qwen">本地 Qwen 与拓扑校验</option></select></label>
+<button id="run" disabled>开始诊断与复验</button>
+<small>使用本机 ngspice。改值只用于试算，原工程保持不变。需要导入文件时，请从<a href="/">工作台</a>打开工程，再点「AI 诊断」。</small>
+</form>
+<div id="report" aria-live="polite"></div>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), report=$('report');
+const labels={i2c:'I²C 上拉',filter:'RC 低通',divider:'带载分压',bjt:'三极管共射放大',rectifier:'二极管整流',pcb:'PCB 供电压降'};
+const states={completed:'已完成求解',partial:'部分完成',blocked:'需先处理工程问题',needs_input:'请补充条件',measured:'已测算',attention:'需关注',within_limits:'满足当前条件',adjusted_and_verified:'调整后复验通过',no_e24_candidate:'未找到合适的 E24 参数',needs_sink_evidence:'缺少灌电流依据',timing_only:'仅验证时序',original_passes:'原参数达标',invalid:'工况不适用',solver_failed:'求解失败',no_feasible_interval:'可行范围为空',no_safe_candidate:'未找到满足时序与灌电流的候选',no_feasible_candidate:'暂无可行候选'};
+const project=new URLSearchParams(location.search).get('project');
+let prompts,context,working=false;
+function add(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=text;
+ if(cls)el.className=cls;
+ parent.append(el);return el
+}
+function download(name,body,type){
+ const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+function action(row,title,fn){const b=add(row,'button',title);b.type='button';b.onclick=fn}
+function more(parent,title,body){
+ const box=add(parent,'details');add(box,'summary',title);
+ add(box,'pre',typeof body==='string'?body:JSON.stringify(body,null,2));return box
+}
+function note(message){report.replaceChildren();add(report,'section',message,'warn')}
+async function json(path,body){
+ const response=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'本地服务未响应');return data
+}
+function intro(){
+ report.replaceChildren();const card=add(report,'section');
+ add(card,'h2','本次将检查哪些内容');
+ const list=add(card,'div',null,'steps');
+ for(const [i,item] of [
+  ['核对连接与测点','从网络、器件和引脚确定能做的检查。遇到缺模型、引脚待定或工况不全时，列出需要补充的内容。'],
+  ['定位影响指标的参数','按给定条件运行仿真，查看电压、截止频率、上升时间或器件工作区。'],
+  ['对照改前与改后','对支持调参的电路试算候选值，再用相同条件复验。可下载结果、波形数据和网表。']
+ ].entries()){const r=add(list,'div');add(r,'b','0'+(i+1));const p=add(r,'p');add(p,'strong',item[0]);add(p,'small',item[1])}
+}
+function changeSource(){
+ $('run').textContent='开始诊断与复验';
+ const key=$('source').value,selected=key==='project';
+ $('context').textContent=selected?'使用工作台已导入的工程和已绑定模型，不含尚未保存的临时调值。':'内置示例，可直接运行或修改下方工况。';
+ $('question').value=selected?(context.pcb?'检查 PCB 供电走线压降，源端 __，负载端 __，源地 __，负载地 __，电源 __ V，负载 __ A，铜厚 __ μm。':'请诊断当前电路，检查工作状态并给出调整建议。'):prompts[key];
+ intro()
+}
+const fmt=(v,u)=>u==='Ω'&&v>=1000?Number((v/1000).toPrecision(6))+' kΩ':Number(v.toPrecision(6))+' '+u;
+function chart(host,w){
+ host.replaceChildren();
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 680 238');svg.setAttribute('role','img');svg.setAttribute('aria-label',w.columns.join(' / '));host.append(svg);
+ function draw(tag,attrs,t){
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(t!=null)el.textContent=t;svg.append(el)
+ }
+ const rows=w.rows,log=/Hz/i.test(w.columns[0])&&rows.every(r=>r[0]>0);
+ const x=rows.map(r=>log?Math.log10(r[0]):r[0]),y=rows.map(r=>r[1]);
+ let left=Math.min(...x),right=Math.max(...x),low=Math.min(...y),high=Math.max(...y);
+ if(right===left){right+=.5;left-=.5}
+ const pad=(high-low)*.07||.1;low-=pad;high+=pad;
+ const xx=v=>83+560*(v-left)/(right-left),yy=v=>192-158*(v-low)/(high-low);
+ const tick=n=>Number(n.toPrecision(4)).toString();
+ function label(a,b,t,anchor='middle'){draw('text',{x:a,y:b,'text-anchor':anchor,fill:'currentColor','font-size':12},t)}
+ label(83,17,w.columns[1],'start');label(643,17,w.columns[0]+(log?' (log)':''),'end');
+ for(let i=0;i<5;i++){
+  const a=left+i*(right-left)/4,b=low+i*(high-low)/4;
+  draw('path',{d:'M83 '+yy(b)+' H643 M'+xx(a)+' 34 V192',stroke:'#dfe7f0',fill:'none'});
+  label(74,yy(b)+4,tick(b),'end');label(xx(a),214,tick(log?10**a:a))
+ }
+ draw('polyline',{points:x.map((v,i)=>xx(v)+','+yy(y[i])).join(' '),stroke:'#1b62d5','stroke-width':2.15,fill:'none'});
+ if(rows.length<12)x.forEach((v,i)=>draw('circle',{cx:xx(v),cy:yy(y[i]),r:3,fill:'#1b62d5'}))
+}
+function evidence(parent,c,id){
+ const box=add(parent,'div',null,'plot');
+ if(c.kind==='pcb'){
+  const table=add(box,'table'),head=add(table,'tr');
+  for(const t of ['布线','正端压降','回流抬升','负载电压'])add(head,'th',t);
+  for(const a of c.cases){
+   const row=add(table,'tr'),m=a.metrics;
+   add(row,'td',a.name);
+   for(const v of [m.supply_drop_v,m.return_rise_v,m.local_supply_v])add(row,'td',v==null?'—':v.toFixed(4)+' V')
+  }
+ }
+ const row=add(box,'div',null,'row');add(row,'h3',c.kind==='pcb'?'直流证据':'仿真波形');
+ const sel=add(row,'select');sel.setAttribute('aria-label','查看仿真工况');
+ c.cases.forEach((a,i)=>sel.add(new Option(a.name,i)));
+ const content=add(box,'div');
+ function select(){
+  const a=c.cases[sel.value],w=a.waveform,key=id+'-'+sel.value;
+  content.replaceChildren();
+  if(a.probes){
+   const picker=add(content,'select');
+   picker.setAttribute('aria-label','测量通道');
+   a.probes.columns.forEach((name,i)=>{if(i)picker.add(new Option(name,i))});
+   picker.value='2';
+   const plot=add(content,'div');
+   picker.onchange=()=>chart(plot,{columns:[w.columns[0],a.probes.columns[picker.value]],rows:a.probes.rows.map(r=>[r[0],r[picker.value]])});
+   picker.onchange()
+  }else if(w&&w.rows.length)chart(add(content,'div'),w);
+  if(a.metrics?.rise_ns!=null)add(content,'p','30% 至 70% 上升时间 '+a.metrics.rise_ns.toFixed(2)+' ns。各工况释放时刻不同，请对照上升时间。','hint');
+  if(a.metrics?.gain_pp!=null)add(content,'p',a.metrics.region+' · 峰峰值增益 '+a.metrics.gain_pp.toFixed(3)+' · 采样点数 '+a.metrics.total_samples,'hint');
+  const controls=add(content,'div',null,'row');controls.style.marginTop='10px';
+  const csv=a.probes||w;
+  if(csv)action(controls,'下载 CSV',()=>download(key+'.csv','\ufeff'+[csv.columns,...csv.rows].map(r=>r.join(',')).join('\r\n'),'text/csv'));
+  if(a.netlist)action(controls,'下载网表',()=>download(key+'.cir',a.netlist,'text/plain'));
+  if(a.metrics)more(content,'测量值与工况',{...a.metrics,parameters:a.parameters,segments:a.segments});
+  if(a.nodes)more(content,'网络及位号映射',{网络到网表节点:a.nodes,网表编号到位号:c.spice_refs});
+  if(a.log)more(content,'求解日志',a.log)
+ }
+ sel.onchange=select;select()
+}
+function exportReport(r){
+ const page=document.implementation.createHTMLDocument('RC Lab · '+r.run_id);
+ page.documentElement.lang='zh-CN';
+ const meta=add(page.head,'meta');meta.setAttribute('charset','utf-8');
+ page.head.append(document.querySelector('meta[name=viewport]').cloneNode(),document.querySelector('style').cloneNode());
+ add(page.head,'style','main{max-width:1080px}section{margin-bottom:16px}article{border-top:1px solid var(--line);padding:15px 0;break-inside:avoid}svg{max-width:760px;margin:auto} @media print{body{background:white}details{display:none}}');
+ const root=add(page.body,'main');
+ add(root,'h1','RC LAB · 诊断与复验');
+ const summary=add(root,'section');
+ add(summary,'h2',(r.source||'工作台工程')+' · '+states[r.status]);
+ add(summary,'p',r.question,'conclusion');
+ add(summary,'p',r.run_id+' · '+(r.provider.model||'未调用模型'),'hint');
+ for(const msg of [...r.blocked,...r.unmatched,...r.warnings])add(summary,'p',msg,'note warn');
+ more(summary,'工程与模型记录',{source_sha256:r.source_sha256,graph_sha256:r.graph_sha256,provider:r.provider,review:r.review});
+ for(const c of r.checks){
+  const card=add(root,'section');
+  add(card,'h2',c.title+' · '+(states[c.status]||c.status));
+  add(card,'p',c.diagnosis,'conclusion');
+  for(const x of c.changes)add(card,'p',x.ref+'　'+fmt(x.old,x.unit)+' → '+fmt(x.new,x.unit),'change');
+  const list=add(card,'ul',null,'detail');for(const s of c.scope||[])add(list,'li',s);
+  if(c.task||c.parsed)more(card,'工况与参数来源',{task:c.task,parsed:c.parsed,provenance:c.provenance});
+  for(const a of c.cases){
+   const item=add(card,'article');add(item,'h3',a.name);
+   if(a.waveform?.rows.length)chart(add(item,'div'),a.waveform);
+   if(c.kind==='pcb'){
+    const m=a.metrics;
+    add(item,'p','正端压降 '+(m.supply_drop_v*1000).toFixed(2)+' mV'+(m.local_supply_v==null?'':'，负载电压 '+m.local_supply_v.toFixed(4)+' V。'));
+   }
+   if(a.metrics)more(item,'测量值',{...a.metrics,parameters:a.parameters});
+   if(a.nodes)more(item,'网络及位号映射',{网络到网表节点:a.nodes,网表编号到位号:c.spice_refs});
+   if(a.netlist)more(item,'仿真网表',a.netlist);
+  }
+ }
+ download(r.run_id+'.html','<!doctype html>\n'+page.documentElement.outerHTML,'text/html;charset=UTF-8')
+}
+function render(r){
+ report.replaceChildren();const top=add(report,'section'),row=add(top,'div',null,'row');
+ add(row,'h2',states[r.status]||r.status);
+ const exports=add(row,'div',null,'row');
+ action(exports,'离线报告 HTML',()=>exportReport(r));
+ action(exports,'下载完整报告 JSON',()=>download(r.run_id+'.json',JSON.stringify(r,null,2),'application/json'));
+ const model=r.provider;
+ add(top,'p',(r.source||'工作台工程')+' · '+r.checks.length+' 项检查 · '+r.run_id,'detail');
+ if(model.called){
+  add(top,'p',model.model+' 推荐'+(model.selected?'「'+model.selected+'」':'暂不选择')+'，'+(model.accepted?'与拓扑及检查范围一致。':'未采用，改由拓扑与规则确定检查项。'),'detail');
+ }else add(top,'p',model.fallback||(r.status==='blocked'?'工程预检已停止，未调用模型。':'按本地规则和拓扑检查，未调用模型。'),'detail');
+ const problems=[...r.blocked,...r.unmatched];
+ for(const msg of problems.slice(0,4))add(top,'p',msg,'note warn');
+ if(problems.length>4)more(top,'其余 '+(problems.length-4)+' 条检查问题',problems.slice(4).join('\n'));
+ if(r.warnings.length)more(top,'检查提示（'+r.warnings.length+'）',r.warnings.join('\n'));
+ more(top,'规划记录与工程指纹',{question:r.question,provider:model,review:r.review,graph_sha256:r.graph_sha256,source_sha256:r.source_sha256});
+ const checks=r.checks.map((c,i)=>({c,i}));
+ if(r.review?.selected)checks.sort((a,b)=>Number(b.c.diagnosis===r.review.selected)-Number(a.c.diagnosis===r.review.selected));
+ for(const {c,i} of checks){
+  const card=add(report,'section'),h=add(card,'div',null,'row');add(h,'h2',c.title);
+  const ok=['within_limits','adjusted_and_verified','original_passes'].includes(c.status);
+  add(h,'span',states[c.status]||c.status,'badge '+(ok?'good':c.status==='measured'?'':'warn'));
+  add(card,'p',c.diagnosis,'conclusion');
+  for(const x of c.changes){
+   const line=add(card,'div',null,'change');add(line,'strong',x.ref);
+   add(line,'span',fmt(x.old,x.unit)+' →');add(line,'b',fmt(x.new,x.unit))
+  }
+  if(c.cases.length)evidence(card,c,r.run_id+'-'+i);
+  if(c.scope?.length){
+   const list=add(card,'ul',null,'detail');for(const s of c.scope)add(list,'li',s)
+  }
+  if(c.task||c.parsed)more(card,'检查条件与参数来源',{prompt:c.prompt,task:c.task,provenance:c.provenance,parsed:c.parsed});
+  if(c.search)more(card,'候选电阻试算（'+c.search.length+'）',c.search)
+ }
+}
+$('task').onsubmit=async e=>{
+ e.preventDefault();if(working)return;
+ const key=$('source').value,question=$('question').value.trim();
+ if(!question)return note('请填写需要检查的问题。');
+ working=true;const controls=[...$('task').elements];controls.forEach(x=>x.disabled=true);
+ $('run').textContent='正在诊断…';report.replaceChildren();
+ const status=add(report,'section');
+ add(status,'h2','正在检查工程并运行仿真');
+ add(status,'p',$('provider').value==='rules'?'正在核对拓扑和工况。':'本地模型首次加载可能需要一段时间，请保持页面打开。','detail');
+ try{
+  const result=await json('/agent/run',{question,provider:$('provider').value,...(key==='project'?{project}:{demo:key})});
+  render(result);$('run').textContent='按当前条件重新运行'
+ }catch(err){note(err.message);$('run').textContent='重新诊断'}
+ finally{controls.forEach(x=>x.disabled=false);working=false}
+};
+async function init(){
+ const [examples,cap]=await Promise.all([json('/agent/examples'),json('/model-lab/capabilities')]);prompts=examples;
+ if(project){
+  context=await json('/agent/context',{project});
+  $('source').add(new Option('工作台 · '+(context.sheet||'已导入工程'),'project'))
+ }
+ for(const key of Object.keys(prompts))$('source').add(new Option('示例 · '+labels[key],key));
+ if(cap.reader_available)$('provider').value='local_qwen';
+ else $('provider').options[1].disabled=true;
+ $('source').onchange=changeSource;
+ $('question').oninput=$('provider').onchange=()=>{intro();$('run').textContent='开始诊断与复验'};
+ changeSource();$('run').disabled=false
+}
+init().catch(err=>note(err.message));
+</script>
+</html>
