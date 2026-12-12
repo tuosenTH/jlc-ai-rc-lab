@@ -104,6 +104,11 @@ def solve(payload):
     if args.get('provider')=='api':
         from api_settings import active
         api=active(mcp=True)
+    if name=='experiment':
+        from mixed_lab import operate
+        mode=args['mode']
+        obj=operate(mode,{k:v for k,v in args.items() if k not in ('mode','project')},graph)
+        return dict(status=obj['status'],checks=[obj],blocked=[],metrics=obj['cases'][0]['metrics'],scope=obj['scope'])
     if name=='recommend':
         if args.get('provider','codex_astra') not in ('codex_astra','api'):
             raise ValueError('请刷新 MCP 工具列表后选用 codex_astra 或 api')
@@ -168,7 +173,9 @@ class Lab:
         return dict(files=list(self.files),examples=list(PROMPTS),api_enabled=self.allow_api)
 
     def call(self,name,args):
-        if name=='catalog':return self.catalog()
+        if name=='catalog':
+            from chip_models import LIB
+            return self.catalog()|dict(chip_models=list(LIB))
         if name=='open':
             key=args['file']
             group=args.get('group')
@@ -205,18 +212,24 @@ class Lab:
             if args['run_id'] not in self.runs:raise ValueError('仅可读取本会话运行的报告')
             doc=json.loads(self.runs[args['run_id']].read_text('utf8'))
             if 'checks' in doc:doc=doc['checks'][args.get('check',0)]['cases'][args.get('case',0)]
+            if 'waveform' not in doc:raise ValueError('该工况只有直流工作点，请查看 metrics')
             wave=doc['waveform']
             start=args.get('offset',0)
             limit=args.get('limit',20)
             if not 1<=limit<=200 or start<0:raise ValueError('单次读取 1–200 行')
             return dict(columns=wave['columns'],total=len(wave['rows']),rows=wave['rows'][start:start+limit])
-        if args['project'] not in self.projects:raise ValueError('工程已失效，请重新打开')
-        graph,group=self.projects[args['project']]
+        if name=='experiment' and 'project' not in args:
+            graph,group=None,None
+        else:
+            if args['project'] not in self.projects:raise ValueError('工程已失效，请重新打开')
+            graph,group=self.projects[args['project']]
         if name=='inspect':
             parts=graph['parts']
             issues=graph.get('issues',[])
             errors=[e for e in graph.get('erc',[]) if e.get('severity')=='error' and e.get('code')!='unsupported-model']
+            from mixed_lab import brief
             sections=[] if graph.get('pcb') else discover(graph)
+            chips=brief(graph)
             offset=args.get('offset',0)
             return dict(project=args['project'],group=group,source_sha256=graph['source_sha256'],
                         parts=len(parts),kinds=dict(Counter(p['kind'] for p in parts)),
@@ -224,6 +237,8 @@ class Lab:
                         issues=len(issues),first_issues=issues[:6],wiring_errors=errors[:8],
                         warnings=[e['message'] for e in graph.get('erc',[]) if e.get('severity')=='warning'][:6],
                         module_count=len(sections),modules=sections[offset:offset+20],
+                        chip_count=len(chips['modules']),chips=chips['modules'][offset:offset+20],
+                        unmatched_chips=chips['unmatched'][:10],
                         plans=[] if graph.get('pcb') else suggestions(graph)[:6])
         if name=='parts':
             offset=args.get('offset',0)
@@ -241,7 +256,7 @@ class Lab:
         if result.get('error'):raise ValueError(result['error'])
         run=time.strftime('%Y%m%dT%H%M%SZ',time.gmtime())+'-'+secrets.token_hex(6)
         path=self.output/(run+'.json')
-        result.update(run_id=run,source_sha256=graph['source_sha256'],group=group)
+        result.update(run_id=run,source_sha256=(graph or {}).get('source_sha256'),group=group)
         write_record(path,result)
         self.runs[run]=path
         if len(self.runs)>128:self.runs.popitem(last=False)

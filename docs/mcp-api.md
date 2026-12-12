@@ -81,9 +81,10 @@ codex mcp add rc-lab --env RC_LAB_API_BASE=http://127.0.0.1:8814/v1 --env RC_LAB
 | rc_section | 指定 module，默认使用 1 V 理想源，可另设 voltage、load_ohm 和 load_pf。返回边界、误差、波形和网表文件 |
 | rc_sweep | 对预检通过的原理图传 input、output、ground 和 ac/dc/tran 分析方式。rc_section 和 rc_sweep 均可用 values 按位号改 R/C，例如 {"C1":"200nF"}，只作用于本次副本 |
 | rc_diagnose | 使用中文问题调用诊断和优化，默认 codex_astra，可选 rules，另行授权后可选 api |
+| rc_experiment | 对独立芯片、工程有源支路、RP2040 测试固件或混合回路仿真，详见[模型与联合仿真](mixed-simulation.md) |
 | rc_waveform | 用 run_id、check、case、offset 和 limit 分页读当前会话报告。索引从 0 开始，每次最多 200 点 |
 
-.epro/.epro2 归档通过已安装的嘉立创专业版 CLI 转换临时副本，需要 lceda-pro 在 PATH 中。.eprj2、.eprj3、.eprj 使用原有读取器。板文件支持 .epcb2 和 .kicad_pcb，按指定焊盘检查直流压降。浏览器的原理图导入仍使用原生工程格式，归档转换由 MCP 处理。MCP 默认把报告存到 runs/mcp。工程路径只从指定根目录选择，不提供任意文件读写或执行脚本的工具。
+.epro/.epro2 归档通过已安装的嘉立创专业版 CLI 转换临时副本，需要 lceda-pro 在 PATH 中。.eprj2、.eprj3、.eprj 使用原有读取器。板文件支持 .epcb2 和 .kicad_pcb，按指定焊盘检查直流压降。浏览器工作台也可以通过本机嘉立创 CLI 导入 .epro 和 .epro2 归档。MCP 默认把报告存到 runs/mcp。工程路径只从指定根目录选择，不提供任意文件读写或执行脚本的工具。
 
 ## 真实工程回归
 

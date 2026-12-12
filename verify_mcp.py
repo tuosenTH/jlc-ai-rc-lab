@@ -105,7 +105,7 @@ class Protocol(unittest.TestCase):
         with TemporaryDirectory() as folder:
             client=Client(Path(folder),Path(folder))
             try:
-                self.assertEqual(len(client.tools),9)
+                self.assertIn('rc_experiment',{t['name'] for t in client.tools})
                 with self.assertRaises(RuntimeError):client.call('open',file='../other.eprj')
                 project=client.call('open',file='demo:filter')['project']
                 with self.assertRaises(RuntimeError):client.call('diagnose',project=project,provider='api',question='检查RC')

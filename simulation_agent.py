@@ -469,7 +469,12 @@ def laboratory(mode,request,graph):
     fixture=graph is None
     if fixture and request.get('demo')!=mode:
         raise ValueError('示例工程与专项类型不一致')
-    if mode=='section':
+    from mixed_lab import MODES,TITLES,operate
+    if mode in MODES:
+        checks=[operate(mode,params,graph)]
+        label=TITLES[mode]+' · '+checks[0]['title']
+        sha=digest(graph if graph is not None else checks[0]['task'])
+    elif mode=='section':
         from passive_sections import discover,simulate
         if fixture or graph.get('pcb') or set(params)-{'module','voltage','load_ohm','load_pf'}:
             raise ValueError('需要已导入的原理图与合法边界条件')
@@ -504,12 +509,13 @@ def laboratory(mode,request,graph):
     return dict(schema='rc-lab-diagnosis/1',question=label,source=label,graph_sha256=sha,
                 source_sha256=(graph or {}).get('source_sha256'),demo=mode if fixture else None,
                 checks=checks,blocked=[],unmatched=[],warnings=[],status='completed',
-                provider=dict(called=False,model='指定台架 · ngspice',fallback='按指定工况运行，无需语言模型。'))
+                provider=dict(called=False,model='RP2040 固件执行' if mode=='mcu' else '指定台架 · ngspice',fallback='按指定工况运行，无需语言模型。'))
 
 
 def run_agent(request,graph=None,api=None):
     mode=request.get('mode')
-    if mode in ('dynamic','multidrop','plane','section'):
+    from mixed_lab import MODES
+    if mode in ('dynamic','multidrop','plane','section',*MODES):
         return laboratory(mode,request,graph)
     if mode or 'settings' in request:
         raise ValueError('无效的实验模式')

@@ -25,6 +25,8 @@ post_lock=threading.Lock()
 model_lab_slots=threading.BoundedSemaphore(2)
 sweep_slots=threading.BoundedSemaphore(2)
 agent_slots=threading.BoundedSemaphore(1)
+archive_slot=threading.BoundedSemaphore(1)
+converted_documents=OrderedDict()
 
 MIB=1024*1024
 BODY_LIMITS={
@@ -93,7 +95,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(ROOT/'agent.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/agent/fixtures':
             from pcb_multi import SIGNAL,SHEET
-            return self.json_reply(dict(multidrop=SIGNAL,plane=SHEET,dynamic={}))
+            from mixed_lab import LIB,DEFAULT,BUFFERS
+            return self.json_reply(dict(multidrop=SIGNAL,plane=SHEET,dynamic={},chip=LIB,joint=DEFAULT,buffers=BUFFERS))
         if path in ('/agent/multidrop.epcb2','/agent/plane-port.epcb2'):
             return self.reply(200,(ROOT/'verification'/'contest-pcb'/path.split('/')[-1]).read_bytes(),'application/octet-stream')
         if path=='/agent/examples':
@@ -288,6 +291,10 @@ class Handler(BaseHTTPRequestHandler):
                     active_projects=dict(projects)
                 result=handle(self.path,request,active_projects)
                 return self.reply(200,json.dumps(result,ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
+            if self.path in ('/import-archive/epro','/import-archive/epro2','/import-archive/group'):
+                if self.headers.get('X-RC-Lab')!='archive':
+                    raise ValueError('请在工作台选择工程归档')
+                return self.import_archive(raw)
             if self.path in ('/editor/import-eprj2','/editor/import-eprj3','/import-native-eprj2','/import-native-eprj3'):
                 return self.import_schematic(raw)
             with post_lock:
@@ -380,6 +387,36 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode('utf8'),
                           'application/json; charset=utf-8')
 
+    def import_archive(self,raw):
+        from import_eprj3 import schematic_groups,select_schematic
+        from lab_control import convert
+        if self.path.endswith('/group'):
+            request=json.loads(raw)
+            with post_lock:
+                stored=converted_documents.pop(request['ticket'],None)
+            if not stored:raise ValueError('图纸选择已失效，请重新导入归档')
+            doc,source=stored
+            chosen=request['schematicGroup']
+        else:
+            if not archive_slot.acquire(blocking=False):
+                raise ValueError('嘉立创正在转换另一份归档，请稍候')
+            try:
+                doc=convert(raw,'.'+self.path.rsplit('/',1)[1])
+            except FileNotFoundError:
+                raise ValueError('导入 .epro/.epro2 需要安装嘉立创 EDA 专业版并将 lceda-pro 加入 PATH') from None
+            finally:
+                archive_slot.release()
+            source=hashlib.sha256(raw).hexdigest()
+            groups=schematic_groups(doc)
+            if len(groups)>1:
+                ticket=secrets.token_urlsafe(16)
+                with post_lock:
+                    converted_documents[ticket]=(doc,source)
+                    if len(converted_documents)>2:converted_documents.popitem(last=False)
+                return self.json_reply(dict(schematicGroups=groups,ticket=ticket))
+            chosen=groups[0]['name']
+        return self.use_schematic(select_schematic(doc,chosen),source)
+
     def import_schematic(self, raw):
         from native_eda import import_web_document
         editor = self.path.startswith('/editor/')
@@ -388,6 +425,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_reply(doc)
         if editor:
             return self.json_reply({'doc': doc})
+        return self.use_schematic(doc,hashlib.sha256(raw).hexdigest())
+
+    def use_schematic(self,doc,source):
         from editor_topology import compile_document
         from recover_models import restore_verified
         graph = restore_verified(compile_document(doc))
@@ -398,7 +438,7 @@ class Handler(BaseHTTPRequestHandler):
         if len(doc['pages']) == 1:
             page = doc['pages'][0]
             graph['editorDrawing'] = {k:page.get(k, []) for k in ('labels','notes','junctions')}
-        graph['source_sha256'] = hashlib.sha256(raw).hexdigest()
+        graph['source_sha256'] = source
         with post_lock:
             key = secrets.token_urlsafe(16)
             projects[key] = graph
@@ -475,8 +515,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not graph:
                     raise ValueError('缺少工作台工程')
                 from passive_sections import discover
+                from mixed_lab import brief
                 return self.json_reply(dict(sheet=graph.get('sheet'),pcb=bool(graph.get('pcb')),
-                                            modules=[] if graph.get('pcb') else discover(graph),
+                                            modules=[] if graph.get('pcb') else discover(graph),chips=brief(graph),
                                             parts=len(graph.get('parts',[])),
                                             fills=graph.get('pcb',{}).get('sheet_fills',[]),
                                             pads=[dict(name=p['ref']+'.'+p['number'],net=p['net'])
