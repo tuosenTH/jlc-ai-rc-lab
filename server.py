@@ -33,7 +33,7 @@ BODY_LIMITS={
     '/editor/device-params':16384, '/editor/stock-samples/run':512,
     '/editor/validate':8*MIB, '/editor/project':8*MIB, '/editor/report':8*MIB,
     '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB, '/compare-pcb':8*MIB,
-    '/analysis-plan':2048, '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
+    '/trace/context':2048, '/analysis-plan':2048, '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
 }
 
 
@@ -85,6 +85,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/schematic-picker.js':
             return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
+        if path=='/trace':
+            return self.reply(200,(ROOT/'trace.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/trace/before.epcb2','/trace/after.epcb2','/trace/i2c-test.epcb2'):
+            sample=ROOT/'verification'/'contest-pcb'/path.rsplit('/',1)[1]
+            return self.reply(200,sample.read_bytes(),'application/octet-stream')
         if path=='/whole/status':
             ready=all((ROOT/name).is_file() for name in ('pcb_whole_geometry.py','pcb_whole_solver.py'))
             return self.reply(200,json.dumps({'ready':ready}).encode(),'application/json')
@@ -190,6 +195,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.model_lab(raw)
             if self.path=='/sweep':
                 return self.sweep(raw)
+            if self.path=='/trace/context':
+                from pcb_trace import routes
+                request=json.loads(raw)
+                with post_lock:
+                    graph=projects.get(request['project'])
+                if not graph or 'pcb' not in graph:
+                    raise ValueError('请重新导入 PCB')
+                board=graph['pcb']
+                info={'routes':routes(board),'copper':board.get('dc_stackup_um',{}),
+                      'sha':graph['source_sha256'],'format':board['format']}
+                if request.get('schematic'):
+                    try:
+                        info['match']=self.rc_match(request['schematic'],board)
+                    except ValueError as exc:
+                        info['mismatch']=str(exc)
+                return self.json_reply(info)
             if self.path=='/analysis-plan':
                 from analysis_plan import suggestions
                 with post_lock:
@@ -392,11 +413,35 @@ class Handler(BaseHTTPRequestHandler):
                 result['binding_preview']=binding_preview(graph,task['part'],result)
         return self.json_reply(result)
 
+    def rc_match(self, key, board):
+        from pcb_trace import match_rc
+        if key=='demo:i2c':
+            from contest_circuit import load_fixture, digest
+            fixture=load_fixture('i2c')
+            graph=fixture['graph']|{'source_sha256':digest(fixture['source_files'])}
+        else:
+            with post_lock:
+                graph=projects.get(key)
+            if graph is None:
+                raise ValueError('原理图会话已过期，请重新导入')
+        return match_rc(graph,board)
+
     def sweep(self, raw):
         task=json.loads(raw)
         with post_lock:
             graph=projects[task.pop('project')]
-        if 'pcb' in graph:
+        if task.get('analysis')=='pcb_trace':
+            schematic=task.pop('schematic',None)
+            if 'pcb' not in graph or set(task)!={'analysis','trace'}:
+                raise ValueError('走线分析需要已导入的 PCB 和明确工况')
+            graph={'pcb':graph['pcb'],'source_sha256':graph['source_sha256']}
+            if schematic:
+                match=self.rc_match(schematic,graph['pcb'])
+                if any(task['trace'].get(k)!=match[k] for k in ('source','load','net')):
+                    raise ValueError('原理图端点与本轮 PCB 所选路径不一致')
+                match['modified']=any(task['trace'].get(k)!=match[k] for k in ('resistance_ohm','load_pf'))
+                graph['matched_rc']=match
+        elif 'pcb' in graph:
             if graph.get('issues'):
                 raise ValueError('；'.join(graph['issues'][:12]))
             graph={key:value for key,value in graph.items() if key!='pcb'}

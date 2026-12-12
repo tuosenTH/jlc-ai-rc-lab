@@ -257,6 +257,9 @@ def meter_values(meters,mode,nodes,supply,using_generic_u,probes,vectors,lines,d
 
 def run(task, *, build_ac_only=False):
     graph=task['graph']
+    if task.get('analysis')=='pcb_trace':
+        from pcb_trace import execute
+        return execute(graph,task['trace'])
     if 'matrix' in task:
         from analysis_plan import simulate_matrix
         return simulate_matrix(task)

@@ -62,6 +62,8 @@ def suggestions(graph):
     def offer(kind,title,drive,output,detail,**settings):
         if drive==ground or output==ground or drive==output or len(plans)>=32:
             return
+        if settings.get('supply') in (ground,drive,output):
+            return
         plans.append(dict(kind=kind,title=title,detail=detail,
                           settings=dict(input=drive,output=output,ground=ground,**settings)))
 
@@ -100,7 +102,7 @@ def suggestions(graph):
         if part['kind'] not in ('Q','U','M') or part.get('pending_roles'):
             continue
         leads=dict(zip(part['pin_roles'],part['nets']))
-        if part['kind']=='U' and leads.get('VN')==ground and {'POS','VP','OUT'}<=leads.keys():
+        if part['kind']=='U' and leads.get('VN')==ground and {'POS','VP','OUT'}<=leads.keys() and leads['VP']!=ground:
             offer('opamp','运放或比较器 · '+part['ref'],leads['POS'],leads['OUT'],
                   '按同相输入、输出和电源引脚建议，确认供电及共模范围。',analysis='tran',supply=leads['VP'],
                   supply_V=5,bias=2.5,amplitude=.1,wave='sin',hz=1000,cycles=3)
@@ -125,7 +127,8 @@ def suggestions(graph):
                 offer('bjt','共射放大 · '+part['ref'],drive,collector,'从基极电阻、集电极负载和发射极识别，先核对偏置。',
                       supply=supply,supply_V=5,analysis='tran',bias=1 if emitter==ground else 4,
                       amplitude=.03,hz=1000,cycles=3,wave='sin')
-    return plans
+    # Prefer active stages to incidental bias dividers on the same sheet.
+    return sorted(plans,key=lambda plan:plan['kind']=='divider')
 
 
 def simulate_matrix(task):
