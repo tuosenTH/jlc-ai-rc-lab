@@ -5,9 +5,17 @@
 - **MCP** 让支持 MCP 的宿主列出允许的工程、检查引脚、配置激励、临时改值、运行 ngspice 和回读波形。无需模型密钥即可调用本地工具。
 - **模型 API** 在已有候选中推荐一个测量或支路，再从实际求解结果中选取优先说明的结论。支持 OpenAI Chat Completions 的非流式消息及单字母选择，未实现 Responses 或 Anthropic Messages 协议。只接受候选中的选项，模型生成的文字不能成为网表或脚本。
 
+## 直接配置
+
+启动后从工作台点「API 设置」或打开 [本机配置页](http://127.0.0.1:8771/api-settings)，端口按实际启动参数调整。选择服务商或自定义兼容服务，填写 Base URL、模型 ID 和 API Key。「测试连接」发送固定选择题，不上传工程。测试与保存互相独立，连接成功不代表已保存。
+
+「保存配置」使用 Windows 当前用户 DPAPI 加密后写入 `%LOCALAPPDATA%\RC-Lab\api.bin`，网页只显示地址、模型以及是否已保存密钥。重新打开或刷新诊断页即可使用。保持地址不变时，留空沿用已保存的密钥。改变服务地址需重新填写密钥。可点「清除配置」移除本机文件，不影响环境变量或服务商账户。
+
+默认只用于网页。勾选「同时用于 Codex」并保存后，启用了 `--allow-api` 的 MCP 进程在下一次指定 `provider=api` 时优先读取此设置，未勾选时沿用原来的环境变量。仅在自行确认服务商和费用后启用共享。服务地址中不要填写密钥。
+
 ## 运行 API
 
-先按 README 配好 Python、ngspice。浏览器打开 `/agent`，选择「模型 API · OpenAI 兼容」。可选择本机 Qwen、由服务端配置、OpenAI、DeepSeek 或填写兼容地址。使用云服务前请检查目标域名与费用。网页密钥只用于当次提交，结束后清空。自填地址不会使用服务端密钥。除本机回环地址外必须使用 HTTPS。
+先按 README 配好 Python、ngspice。浏览器打开 `/agent`，选择「模型 API · OpenAI 兼容」。可选择本机 Qwen、由服务端配置、OpenAI、DeepSeek 或填写兼容地址。使用云服务前请检查目标域名与费用。诊断页直接输入的临时密钥只用于当次提交，结束后清空。自填地址不会使用服务端密钥。除本机回环地址外必须使用 HTTPS。
 
 使用「服务端环境变量」时，在启动 RC Lab 前设置 `RC_LAB_API_BASE`、`RC_LAB_API_MODEL` 和 `RC_LAB_API_KEY`。Base 可填服务根路径或完整的 `/chat/completions` 地址。服务端密钥请用本机的环境变量或密钥管理器提供，不写到仓库、聊天或 MCP 命令行。接口说明见 [OpenAI](https://platform.openai.com/docs/api-reference/chat/create) 和 [DeepSeek](https://api-docs.deepseek.com/)。
 

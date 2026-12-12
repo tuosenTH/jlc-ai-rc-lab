@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import json
+import sys
 import threading
 import unittest
 
@@ -108,3 +109,24 @@ class Protocol(unittest.TestCase):
                 with self.assertRaises(RuntimeError):client.call('waveform',run_id='../test')
                 with self.assertRaises(RuntimeError):client.call('section',project=project,module='M1',values={'R1':'0'})
             finally:client.close()
+
+@unittest.skipUnless(sys.platform=='win32','Windows current-user settings')
+class SavedSettings(unittest.TestCase):
+    def test_local_profile_and_opt_in(self):
+        from api_settings import action,active,path
+        with TemporaryDirectory() as folder,patch.dict('os.environ',LOCALAPPDATA=folder):
+            data=dict(base='https://example.org/v1',model='demo',key='fake-test-key')
+            saved=action('save',data)
+            self.assertNotIn(data['key'],json.dumps(saved))
+            self.assertNotIn(data['key'].encode(),path().read_bytes())
+            self.assertIsNone(active(mcp=True))
+            self.assertEqual(active(identifier=saved['identifier']),data)
+            edit=dict(data,identifier=saved['identifier'],reuse=True,key='',share=True)
+            with self.assertRaises(ValueError):
+                action('save',dict(edit,base='https://example.com/v1'))
+            updated=action('save',edit)
+            self.assertEqual(active(mcp=True),data)
+            with self.assertRaises(ValueError):
+                active(identifier=saved['identifier'])
+            self.assertFalse(action('clear',updated)['configured'])
+            self.assertFalse(path().exists())

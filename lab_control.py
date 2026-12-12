@@ -100,6 +100,10 @@ def solve(payload):
         checked=validate_value(part,value)
         changes.append(dict(ref=ref,old=part['value'],new=checked))
         part['value']=checked
+    api=None
+    if args.get('provider')=='api':
+        from api_settings import active
+        api=active(mcp=True)
     if name=='recommend':
         from ai_provider import choose as api_choose
         from model_reader import choose as local_choose
@@ -116,8 +120,10 @@ def solve(payload):
         batch=candidates[start:start+24]
         if not batch:raise ValueError('候选页为空')
         options=[f"{m['id']} {m['kind']} {' / '.join(m['refs'])} 输入 {m['input']} 输出 {m['output']}" for m in batch]
-        choose=api_choose if args.get('provider')=='api' else local_choose
-        answer=choose(args['question'],options)
+        if args.get('provider')=='api':
+            answer=api_choose(args['question'],options,api)
+        else:
+            answer=local_choose(args['question'],options)
         selected=answer['selected']
         pick=batch[options.index(selected)] if selected in options else None
         accepted=bool(pick and refs.issubset({s.upper() for s in pick['refs']}))
@@ -125,7 +131,7 @@ def solve(payload):
                     provider=dict(called=True,options=options,accepted=accepted,**answer),
                     module=pick if accepted else None,scope='仅推荐候选，尚未运行。请核对输入、参考地和外部开路条件后调用 rc_section。')
     if name=='diagnose':
-        return run_agent(dict(question=args['question'],provider=args.get('provider','rules')),graph)
+        return run_agent(dict(question=args['question'],provider=args.get('provider','rules')),graph,api)
     if name=='section':
         item=next((m for m in discover(graph) if m['id']==args['module']),None)
         if item is None:raise ValueError('未找到该模块，请先检查工程')

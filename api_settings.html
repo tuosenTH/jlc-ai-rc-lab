@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API 设置 · RC Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#172d49;background:#f4f7fb}
+nav{display:flex;align-items:center;justify-content:space-between;padding:15px 5vw;background:white;border-bottom:1px solid #dce4ee}
+a{color:#1b54be;text-decoration:none}nav strong{font:700 18px Consolas;color:#205aca}
+main{max-width:680px;margin:clamp(16px,4vh,42px) auto;padding:0 16px 30px}
+h1{margin:0;font-size:26px}p{margin:5px 0 17px}small,p{font-size:13px;color:#546b86}
+section{background:white;border:1px solid #d8e3ef;border-radius:16px;padding:clamp(16px,4vw,28px);box-shadow:0 4px 12px #12345605}
+label{display:block;font-weight:600;margin-bottom:14px}input,select,button{border:1px solid #bdcce0;border-radius:8px;font:inherit;color:inherit;background:white;padding:9px 12px}
+input:not([type=checkbox]),select{width:100%;display:block;margin-top:5px;font-weight:400;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid #83aefc;outline-offset:2px}input[type=checkbox]{accent-color:#1f58c9}
+button{cursor:pointer;color:#1b54be;font-weight:600}button:disabled{opacity:.55;cursor:wait}
+#save{color:white;background:#1b56c8;border-color:#1b56c8}#clear{margin-left:auto;color:#a52a30;border-color:transparent}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#state{font-size:13px;color:#516781}
+#notice{padding:10px 12px;font-size:14px;border-radius:8px;color:#224778;background:#eef4fc;margin:14px 0 0;overflow-wrap:anywhere}
+#notice[data-kind=ok]{color:#016550;background:#e2f6f0}#notice[data-kind=error]{color:#9e301d;background:#fff0e9}
+.check{font-weight:400;font-size:14px}#help{display:block;margin:10px 0}footer{padding-top:15px;font-size:14px;display:flex;justify-content:space-between}
+</style>
+<nav><strong>RC LAB</strong><a href="/agent">返回 AI 诊断 ↗</a></nav>
+<main>
+<div class="row"><h1>配置模型 API</h1><span id="state"></span></div>
+<p>支持 OpenAI 兼容的 Chat Completions 服务。保存后，新打开的诊断页将默认使用此配置。</p>
+<section>
+<form id="settings" autocomplete="off">
+<label>服务商<select id="preset"><option value="custom">自定义兼容服务</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">阿里云百炼 · 北京</option><option value="local">本机 Qwen</option></select></label>
+<label>API 地址 · Base URL<input id="base" required type="url" placeholder="https://你的服务地址/v1" autocomplete="off" spellcheck="false"></label>
+<label>模型名称 · Model ID<input id="model" required maxlength="160" placeholder="填写服务商提供的模型 ID" autocomplete="off" spellcheck="false"></label>
+<label>API Key<input id="key" type="password" placeholder="粘贴 API Key，本机免密服务可留空" autocomplete="new-password" spellcheck="false" maxlength="4096"></label>
+<label class="check"><input id="share" type="checkbox"> 同时用于 Codex 的 RC Lab MCP 调用</label>
+<small id="help">密钥由 Windows 当前用户加密保存在本机，不写入项目或报告。测试会向上方地址发送一道固定选择题，服务商可能计费。诊断会发送问题、候选项和测量结论，可能含位号和网络名。</small>
+<div class="row"><button id="test" type="button">测试连接</button><button id="save" type="submit">保存配置</button><button id="clear" type="button" hidden>清除配置</button></div>
+<div id="notice" role="status" aria-live="polite">正在读取本机配置…</div>
+</form>
+</section>
+<footer><a href="/">仿真工作台</a><a href="/agent">进入 AI 诊断 →</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const presets={custom:['',''],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash'],qwen:['https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',''],local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct']};
+let current={},busy=false;
+function show(s,kind=''){ $('notice').textContent=s;$('notice').dataset.kind=kind }
+function reuse(){return current.has_key&&current.base===$('base').value.trim()&&!$('key').value}
+function hint(){
+ $('key').placeholder=reuse()?'留空沿用此地址的已保存密钥':'粘贴 API Key，本机免密服务可留空'
+}
+function populate(info){
+ current=info;$('base').value=info.base||'';$('model').value=info.model||'';$('key').value='';
+ $('preset').value=Object.keys(presets).find(k=>presets[k][0]===info.base)||'custom';
+ $('share').checked=!!info.share;$('clear').hidden=!info.configured;
+ $('state').textContent=info.configured?'已保存 · '+info.model:'尚未配置';hint()
+}
+async function request(op){
+ if(busy)return;
+ if(op==='clear'&&!confirm('确认清除本机保存的 RC Lab API 地址、模型和密钥？'))return;
+ const data={identifier:current.identifier};
+ if(op==='test'||op==='save'){
+  if(!$('settings').reportValidity())return;
+  if($('base').value.includes('{WorkspaceId}'))return show('请将 {WorkspaceId} 换成你的百炼业务空间 ID，或直接粘贴控制台提供的地址。','error');
+  Object.assign(data,{base:$('base').value.trim(),model:$('model').value.trim(),key:$('key').value.trim(),share:$('share').checked,reuse:!!reuse()})
+ }
+ busy=true;const controls=Array.from($('settings').elements);controls.forEach(el=>el.disabled=true);
+ show(op==='test'?'正在验证模型调用，请稍候…':'正在更新…');
+ try{
+  const res=await fetch('/api-settings/'+op,{method:'POST',headers:{'X-RC-Lab':'settings','Content-Type':'application/json'},body:JSON.stringify(data)});
+  const info=await res.json();if(!res.ok)throw Error(info.error||'配置操作失败');
+  if(op==='test'){
+   const detail=info.model+' · '+info.elapsed_ms+' ms';
+   show(info.correct?'连接成功，模型正确回答了测试题。'+detail:'接口已连通，但模型未选中正确项。'+detail,info.correct?'ok':'');
+  }else{
+   populate(info);
+   if(op==='save')show('已加密保存。打开或刷新 AI 诊断页即可使用。'+(info.share?'MCP 的 API 模式将使用此配置。':''),'ok');
+   else show(info.configured?'本机已保存配置。点击测试连接可重新验证。':'选择服务商或粘贴兼容地址，填写模型名称和密钥。')
+  }
+ }catch(e){show(e.message,'error')}
+ finally{busy=false;controls.forEach(el=>el.disabled=false)}
+}
+$('preset').onchange=()=>{
+ const [base,model]=presets[$('preset').value];$('base').value=base;$('model').value=model;$('key').value='';hint();
+ show($('preset').value==='qwen'?'请将 {WorkspaceId} 换为业务空间 ID，或粘贴控制台提供的完整地址。':'请核对服务地址和模型名称。')
+};
+$('base').oninput=()=>{$('key').value='';hint()};
+$('settings').oninput=()=>show('有待保存的改动。');
+$('test').onclick=()=>request('test');$('clear').onclick=()=>request('clear');
+$('settings').onsubmit=e=>{e.preventDefault();request('save')};
+request('status')
+</script></html>

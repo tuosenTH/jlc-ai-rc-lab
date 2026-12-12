@@ -44,7 +44,7 @@ ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-colla
 @media(max-width:850px){.layout{grid-template-columns:1fr}form,section{padding:16px}h1{font-size:22px}nav span{margin-left:9px;padding-left:9px}nav{height:56px}.row{gap:8px}.plot select{width:100%}textarea{min-height:130px}}
 [hidden]{display:none!important}#lab{min-width:0}#lab label,#apiPanel label{margin-bottom:9px}#apiPanel{min-width:0}#apiPanel input{width:100%}#lab input{width:100%}#lab input[type=checkbox]{width:auto}#lab textarea{font:13px/1.5 Consolas,monospace;min-height:95px}#lab a{display:block;margin:8px 0}
 </style>
-<header><nav><div><strong>RC LAB</strong><span>仿真助手</span></div><a href="/">返回工作台 ↗</a></nav></header>
+<header><nav><div><strong>RC LAB</strong><span>仿真助手</span></div><div><a href="/api-settings" target="_blank" rel="noopener">API 设置</a>　<a href="/">返回工作台 ↗</a></div></nav></header>
 <main>
 <h1>AI 诊断与复验</h1>
 <div class="layout">
@@ -62,7 +62,7 @@ ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-colla
 <label>模型 ID<input id="apiModel" autocomplete="off"></label>
 <label>API Key<input id="apiKey" type="password" autocomplete="off" placeholder="本机免密服务可留空"></label>
 </div>
-<small>调用会发送本次问题、候选检查名称与求解结论（可能含位号和网络名）。不发送整张原理图。请确认服务地址及计费。密钥仅本次使用，不写入报告。</small>
+<small>调用会发送本次问题、候选检查名称与求解结论（可能含位号和网络名）。不发送整张原理图。请确认服务地址及计费。临时密钥仅本次使用。需要保留请打开上方「API 设置」。</small>
 </div>
 <button id="run" disabled>开始诊断与复验</button>
 <small>使用本机 ngspice。改值只用于试算，原工程保持不变。需要导入文件时，请从<a href="/">工作台</a>打开工程，再点「AI 诊断」。</small>
@@ -76,7 +76,7 @@ const $=id=>document.getElementById(id), report=$('report');
 const labels={i2c:'I²C 上拉',filter:'RC 低通',divider:'带载分压',bjt:'三极管共射放大',rectifier:'二极管整流',pcb:'PCB 供电压降'};
 const states={completed:'已完成求解',partial:'部分完成',blocked:'需先处理工程问题',needs_input:'请补充条件',measured:'已测算',attention:'需关注',within_limits:'满足当前条件',adjusted_and_verified:'调整后复验通过',no_e24_candidate:'未找到合适的 E24 参数',needs_sink_evidence:'缺少灌电流依据',timing_only:'仅验证时序',original_passes:'原参数达标',invalid:'工况不适用',solver_failed:'求解失败',no_feasible_interval:'可行范围为空',no_safe_candidate:'未找到满足时序与灌电流的候选',no_feasible_candidate:'暂无可行候选'};
 const project=new URLSearchParams(location.search).get('project');
-let prompts,context,fixtures,working=false;
+let prompts,context,fixtures,working=false,savedId='';
 const labs={dynamic:'器件动态基准',multidrop:'分支与过孔瞬态',plane:'覆铜多端口直流'};
 const units={source:'源焊盘',loads_pf:'各接收焊盘负载（pF）',net:'网络',voltage:'电压（V）',source_ohm:'驱动电阻（Ω）',edge_ns:'边沿（ns）',reference_height_mm:'假设参考面距离（mm）',er:'相对介电常数',board_thickness_mm:'双层铜中心间距（mm）',plating_um:'孔壁镀铜（μm）',via_nH:'每孔电感假设（nH）',via_pF:'每孔电容假设（pF）',ideal_reference:'确认使用理想参考面',id:'填充对象 ID',layer:'铜层',pitch_mm:'网格间距（mm）',source_V:'供电（V）',ports:'首端供电，其余端口吸收电流（A），边缘坐标用 mm'};
 function showAPI(){
@@ -87,10 +87,11 @@ function preset(){
  const k=$('apiPreset').value;
  const [base,model]=({local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct'],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash']})[k]||['',''];
  $('apiBase').value=base;$('apiModel').value=model;$('apiKey').value='';
- $('apiFields').hidden=k==='server';intro()
+ $('apiFields').hidden=k==='server'||k==='saved';intro()
 }
 function apiConfig(){
  if($('provider').value!=='api'||$('apiPreset').value==='server')return {};
+ if($('apiPreset').value==='saved')return {api:{saved:savedId}};
  return {api:{base:$('apiBase').value.trim(),model:$('apiModel').value.trim(),key:$('apiKey').value.trim()}}
 }
 function labMode(){const key=$('source').value;return key==='project'?$('mode').value:(Object.hasOwn(labs,key)?key:'')}
@@ -418,7 +419,19 @@ async function init(){
  fixtures=await json('/agent/fixtures');
  for(const [key,label] of Object.entries(labs))$('source').add(new Option('专项 · '+label,key));
  $('mode').onchange=$('source').onchange=changeSource;
- $('apiPreset').onchange=preset;preset();
+ $('apiPreset').onchange=preset;
+ try{
+  const res=await fetch('/api-settings/status',{method:'POST',headers:{'Content-Type':'application/json','X-RC-Lab':'settings'},body:'{}'});
+  const cfg=await res.json();
+  if(cfg.configured){
+   savedId=cfg.identifier;
+   $('apiPreset').add(new Option('已保存 · '+cfg.model,'saved'),0);
+   $('apiPreset').value='saved';
+   $('provider').value='api';
+   $('apiPanel').querySelector('small').textContent='已保存的服务为 '+new URL(cfg.base).host+'。调用时发送问题、候选和测量结论，不发送整图。设置修改后请刷新。'
+  }
+ }catch{}
+ preset();
  $('apiBase').oninput=()=>{$('apiKey').value='';intro()};
  $('apiModel').oninput=intro;
  $('question').oninput=$('provider').onchange=()=>{showAPI();intro();$('run').textContent='开始诊断与复验'};

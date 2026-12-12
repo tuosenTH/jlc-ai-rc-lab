@@ -87,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/schematic-picker.js':
             return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
+        if path=='/api-settings':
+            return self.reply(200,(ROOT/'api_settings.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/agent':
             return self.reply(200,(ROOT/'agent.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/agent/fixtures':
@@ -199,12 +201,19 @@ class Handler(BaseHTTPRequestHandler):
             if not self.local_host():raise ValueError('仅支持本地请求')
             size=int(self.headers.get('Content-Length',0))
             if size<=0:raise ValueError('请求正文为空')
+            if self.path.startswith('/api-settings/') and size>16384:
+                raise ValueError('配置内容过长')
             if size>BODY_LIMITS.get(self.path,32*MIB):
                 return self.reply(413,b'{"error":"Request body exceeds the size limit."}','application/json')
             raw=self.rfile.read(size)
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path.startswith('/api-settings/'):
+                from api_settings import action
+                if self.headers.get('X-RC-Lab')!='settings' or self.headers.get_content_type()!='application/json':
+                    raise ValueError('请从本机设置页提交')
+                return self.json_reply(action(self.path.removeprefix('/api-settings/'),json.loads(raw)))
             if self.path in ('/agent/run','/agent/context'):
                 return self.diagnose(raw)
             if self.path=='/sweep':
@@ -447,6 +456,9 @@ class Handler(BaseHTTPRequestHandler):
             from ai_provider import configuration
             if request.get('provider')!='api' or request.get('mode'):
                 raise ValueError('仅在 API 规划模式下填写服务信息')
+            if isinstance(api,dict) and set(api)=={'saved'} and isinstance(api['saved'],str):
+                from api_settings import active
+                api=active(identifier=api['saved'])
             configuration(api)
         if not isinstance(request,dict) or set(request)-{'question','project','demo','provider','mode','settings'} or any(
                 not isinstance(v,str) for v in request.values()):
