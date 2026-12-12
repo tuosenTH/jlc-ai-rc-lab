@@ -26,6 +26,7 @@ model_lab_slots=threading.BoundedSemaphore(2)
 sweep_slots=threading.BoundedSemaphore(2)
 agent_slots=threading.BoundedSemaphore(1)
 archive_slot=threading.BoundedSemaphore(1)
+design_slots=threading.BoundedSemaphore(3)
 converted_documents=OrderedDict()
 
 MIB=1024*1024
@@ -87,6 +88,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/design','/design.js','/design.css'):
+            name,mime={'/design':('workbench.html','text/html'),'/design.js':('workbench.js','text/javascript'),
+                       '/design.css':('workbench.css','text/css')}[path]
+            return self.reply(200,(ROOT/'designlab'/name).read_bytes(),mime+'; charset=utf-8')
         if path=='/schematic-picker.js':
             return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
         if path=='/api-settings':
@@ -212,6 +217,8 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path.startswith('/design/'):
+                return self.design(raw)
             if self.path.startswith('/api-settings/'):
                 from api_settings import action
                 if self.headers.get('X-RC-Lab')!='settings' or self.headers.get_content_type()!='application/json':
@@ -383,6 +390,51 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             self.reply(400,json.dumps({'error':str(exc)},ensure_ascii=False).encode(),'application/json')
 
+    def design(self,raw):
+        from designlab.api import WRITES
+        if self.headers.get('X-RC-Lab')!='design' or self.headers.get_content_type()!='application/json':
+            raise ValueError('请使用本机设计验证页')
+        action=self.path.removeprefix('/design/')
+        req=json.loads(raw)
+        key=req.get('project')
+        if action in WRITES and self.headers.get('X-RC-Review')!='confirm':
+            raise ValueError('请在模型预览页确认本次操作。')
+        if action=='demo':
+            sample=ROOT/'examples'/'Datasheet-rectifier.eprj'
+            graph=parse_project(sample.read_bytes())
+            graph['source_sha256']=hashlib.sha256(sample.read_bytes()).hexdigest()
+            with post_lock:
+                key=secrets.token_urlsafe(16)
+                projects[key]=graph
+                if len(projects)>16:projects.popitem(last=False)
+            return self.json_reply(dict(project=key))
+        if not design_slots.acquire(timeout=6):
+            return self.json_reply({'error':'设计验证任务较多，请稍后重试。'},503)
+        try:
+            def send(graph):
+                data=json.dumps(dict(action=action,request=req,graph=graph),ensure_ascii=False).encode()
+                worker=subprocess.run([sys.executable,'-B','-m','designlab.api'],input=data,
+                           capture_output=True,cwd=ROOT,timeout=210)
+                if worker.returncode or not worker.stdout:
+                    raise ValueError('仿真进程意外结束，原工程未改动。请检查模型及求解器。')
+                result=json.loads(worker.stdout)
+                if 'error' in result:
+                    raise ValueError(result['error'])
+                return result
+            if action in WRITES:
+                with post_lock:
+                    graph=projects.get(key)
+                    result=send(graph)
+                    projects[key]=result.pop('graph')
+                    result['bound']={'project':key,**projects[key]}
+            else:
+                with post_lock:
+                    graph=projects.get(key)
+                result=send(graph)
+            return self.json_reply(result)
+        finally:
+            design_slots.release()
+
     def json_reply(self, data, status=200):
         return self.reply(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode('utf8'),
                           'application/json; charset=utf-8')
@@ -431,6 +483,9 @@ class Handler(BaseHTTPRequestHandler):
         from editor_topology import compile_document
         from recover_models import restore_verified
         graph = restore_verified(compile_document(doc))
+        if doc.get('_boardConnectivity'):
+            from designlab.board_link import attach
+            attach(graph,doc['_boardConnectivity'])
         graph['editorPageNames'] = {page['id']:page['name'] for page in doc['pages']}
         graph['importWarnings'] = doc.get('importWarnings', [])
         if doc.get('schematicGroup'):

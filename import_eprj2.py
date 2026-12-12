@@ -274,5 +274,13 @@ def unpack_eprj2(data: bytes):
 def import_eprj2(data: bytes) -> dict:
     from import_eprj3 import convert_esch2, make_document
     name, atoms = unpack_eprj2(data)
-    return make_document(name, convert_esch2(atoms, name=name, default_y_direction='down'))
+    doc = make_document(name, convert_esch2(atoms, name=name, default_y_direction='down'))
+    # The schematic remains authoritative. An optional board supplies separate evidence.
+    from pcb_native import from_database
+    from designlab.board_link import compact
+    try:
+        doc['_boardConnectivity'] = compact(from_database(data))
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError, OSError) as exc:
+        doc.setdefault('importWarnings', []).append('PCB 交叉核对未完成。'+str(exc)[:180])
+    return doc
 

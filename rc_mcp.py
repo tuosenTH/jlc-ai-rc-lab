@@ -12,6 +12,10 @@ INDEX={'type':'integer','minimum':0}
 PROJECT={'project':STR}
 VALUES={'type':'object','maxProperties':20,'additionalProperties':STR,'description':'只在本次仿真副本中按 R/C 位号改值，例如 {"R1":"4.7k","C1":"100nF"}'}
 TOOLS={
+ 'design':('只读设计验证。overview 查看功能与风险，find 本机检索，preview 提交草稿，run 运行指定局部任务。没有批准、回滚或写入个人库权限。',
+           PROJECT|{'action':{'type':'string','enum':['overview','find','preview','run']},'part':STR,'key':STR,
+                    'kind':STR,'feature':STR,'query':STR,'evidence':STR,'params':VALUES,'offset':INDEX},
+           ['project','action']),
  'catalog':('列出允许目录的嘉立创工程、PCB 文件和内置示例。',{},[]),
  'open':('读取 catalog 中的相对文件名，或 demo:filter 等内置案例。epro/epro2 用嘉立创 CLI 转换临时副本。多组时先返回组名。',
          {'file':STR,'group':STR},['file']),

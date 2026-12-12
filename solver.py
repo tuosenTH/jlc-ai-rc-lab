@@ -56,6 +56,21 @@ def solve_deck(lines,names):
     lib.ngGet_Vec_Info.argtypes=[c.c_char_p]
     lib.ngGet_Vec_Info.restype=c.POINTER(Vector)
     if lib.ngSpice_Init(message,None,None,None,None,None,None): raise ValueError('ngspice 初始化失败')
+    # KiCad ships SPICE2 polynomial controlled sources as a separate code model.
+    # Load only the companion module from the installed solver, never from an upload.
+    if any(re.search(r"\bpoly\s*\(", line, re.I) for line in lines):
+        choices = (path.parent.parent/'lib/ngspice/spice2poly.cm', path.parent/'spice2poly.cm')
+        module = next((p for p in choices if p.is_file()), None)
+        if module is None:
+            raise ValueError('模型需要 ngspice 的 spice2poly.cm，请安装配套的 XSPICE 组件')
+        local = str(module)
+        if ' ' in local and os.name == 'nt':
+            buf = c.create_unicode_buffer(32768)
+            if c.windll.kernel32.GetShortPathNameW(local, buf, len(buf)):
+                local = buf.value
+        command = 'codemodel '+Path(local).as_posix()
+        if lib.ngSpice_Command(command.encode()) or any('stderr error' in s.lower() for s in logs):
+            raise ValueError('无法加载与当前 ngspice 匹配的 spice2poly.cm')
     deck=(c.c_char_p*(len(lines)+1))(*(line.encode('ascii') for line in lines),None)
     if lib.ngSpice_Circ(deck) or lib.ngSpice_Command(b'run'): raise ValueError('求解失败：'+' '.join(logs[-4:]))
     if any('singular matrix' in s.lower() or 'aborted' in s.lower() or 'stderr error' in s.lower() for s in logs):raise ValueError('求解器异常：'+' '.join(logs[-8:]))
@@ -542,6 +557,16 @@ def run(task, *, build_ac_only=False):
         return {'netlist':'\n'.join(lines),'nodes':nodes}
     vectors,logs=solve_deck(lines,set(names))
     vector=vectors.__getitem__
+    axis_values=vector(axis_vector)
+    if (len(axis_values)<2 or any(not math.isfinite(z.real) or not math.isfinite(z.imag)
+           for series in vectors.values() for z in series)
+           or any(len(series)!=len(axis_values) for series in vectors.values())
+           or any(x.real>y.real for x,y in zip(axis_values,axis_values[1:]))):
+        raise ValueError('原始采样数量、顺序或数值异常，停止判定')
+    if mode=='tran' and axis_values[-1].real<duration*(1-1e-6):
+        raise ValueError('瞬态求解未到终点，停止判定')
+    if mode=='dc' and abs(axis_values[-1].real-high)>max(1e-10,abs(high-low)*1e-5):
+        raise ValueError('直流扫描未到终点，停止判定')
     def append_meters(result):
         if 'meters' in task:
             result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),

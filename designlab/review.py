@@ -1,0 +1,321 @@
+"""Content-addressed review records. Approval is a separate, local human action."""
+import copy
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from . import evidence
+from .inventory import digest,identity,inventory,matches,pin_plan,source_revision,target,infer,norm
+from .templates import TYPES,compile_model,trial
+
+
+class Store:
+    def __init__(self,folder=None):
+        if folder is None:
+            from sheet_service import saved_dir
+            folder=saved_dir()/'review'
+        self.folder=Path(folder)
+        self.folder.mkdir(parents=True,exist_ok=True)
+        self.path=self.folder/'history.sqlite3'
+        with closing(self.connect()) as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS objects (id TEXT PRIMARY KEY, kind TEXT NOT NULL, body TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, design TEXT, version TEXT,
+                        action TEXT, scope TEXT, created TEXT, actor TEXT, details TEXT);
+                CREATE INDEX IF NOT EXISTS by_design ON events(design, id);
+                CREATE TABLE IF NOT EXISTS library (identity TEXT PRIMARY KEY, version TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS search (identity TEXT PRIMARY KEY, created REAL, report TEXT NOT NULL);
+            """)
+
+    def connect(self):
+        return sqlite3.connect(self.path,timeout=10)
+
+    def put(self,kind,data):
+        key=digest([kind,data])
+        with closing(self.connect()) as db,db:
+            db.execute('INSERT OR IGNORE INTO objects VALUES (?,?,?)',
+                       [key,kind,json.dumps(data,ensure_ascii=False,allow_nan=False)])
+        return key
+
+    def get(self,kind,key):
+        if not isinstance(key,str):
+            raise ValueError('请选择已经生成的记录')
+        with closing(self.connect()) as db:
+            row=db.execute('SELECT body FROM objects WHERE id=? AND kind=?',[key,kind]).fetchone()
+        if not row:
+            raise ValueError('未找到该版本，请重新试算')
+        data=json.loads(row[0])
+        if digest([kind,data])!=key:
+            raise ValueError('记录指纹不一致，禁止复用')
+        return data
+
+    def record(self,design,version,action,scope,details=None,actor='本机用户'):
+        with closing(self.connect()) as db,db:
+            db.execute('INSERT INTO events(design,version,action,scope,created,actor,details) VALUES (?,?,?,?,?,?,?)',
+                       [design,version,action,json.dumps(scope),evidence.now(),actor,json.dumps(details or {})])
+
+    def history(self,design,limit=100):
+        with closing(self.connect()) as db:
+            rows=db.execute('SELECT id,version,action,scope,created,actor,details FROM events WHERE design=? ORDER BY id DESC LIMIT ?',
+                            [design,limit]).fetchall()
+        return [dict(id=n,version=v,action=a,scope=json.loads(scope),time=t,actor=actor,details=json.loads(d))
+                for n,v,a,scope,t,actor,d in rows]
+
+    def reusable(self,part):
+        ident=identity(part)
+        if not all(ident[k] for k in ('manufacturer','mpn','package','pins')):
+            return None
+        with closing(self.connect()) as db:
+            row=db.execute('SELECT version FROM library WHERE identity=?',[digest(ident)]).fetchone()
+        if row:
+            draft=self.get('version',row[0])
+            if draft['identity']!=ident:
+                return None
+            return dict(source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
+                        prior=row[0],warnings=['复用需要本工程重新试算及签核。'],evidence=draft['evidence'],
+                        mapping=draft['plans'][draft['ids'][0]]['mapping'],feature=draft['feature'])
+
+    def lookup(self,part,**args):
+        import time
+        ident=identity(part)
+        key=digest([2,ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
+        report=None
+        saved=self.reusable(part) if not args.get('query') else None
+        if not args.get('refresh') and not saved:
+            with closing(self.connect()) as db:
+                row=db.execute('SELECT report FROM search WHERE identity=? AND created>?',[key,time.time()-86400]).fetchone()
+            if row:
+                report=json.loads(row[0])
+                report['cached']=True
+        if report is None:
+            report=evidence.resolve(part,saved=saved,**args)
+            if not saved and not any(x['state'] in ('network','restricted') for x in report['log']):
+                with closing(self.connect()) as db,db:
+                    db.execute('INSERT OR REPLACE INTO search VALUES (?,?,?)',[key,time.time(),json.dumps(report)])
+        report['impact']='影响 '+part['ref']+' 及相连网络 '+'、'.join(part['nets'][:12])
+        for item in report['entries']:
+            item['id']=self.put('evidence',dict(identity=ident,entry=item,query=report['query'],replacement=bool(args.get('query'))))
+        return report
+
+    def upload(self,part,kind,payload,ai=False):
+        ident=identity(part)
+        doc=evidence.read_input(payload,kind,ident['mpn'],ai=ai)
+        doc['id']=self.put('evidence',dict(identity=ident,entry=doc,replacement=False))
+        return doc
+
+    def snapshot(self,g):
+        if g.get('review_original'):
+            original=self.get('design',g['review_original'])
+            if original.get('source_sha256')!=g.get('source_sha256'):
+                raise ValueError('工程来源已变化，请重新导入')
+            return original,g['review_original']
+        return g,self.put('design',g)
+
+    def preview(self,g,req):
+        original,base=self.snapshot(g)
+        p=target(original,req['part'])
+        ids=req.get('ids') or [p['id']]
+        if not isinstance(ids,list) or p['id'] not in ids or len(set(ids))!=len(ids):
+            raise ValueError('请确认本次审核的实例列表')
+        same=[v['id'] for v in matches(original,p)]
+        if set(ids)-set(same):
+            raise ValueError('批量范围含不同型号、封装、脚序或状态的实例')
+        ids=[p['id']]+sorted(i for i in ids if i!=p['id'])
+        kind=req.get('kind') or infer(p)
+        if kind not in TYPES:
+            raise ValueError('请选择支持的器件类型')
+        source=None
+        eid=req.get('evidence')
+        entry={}
+        replacement=''
+        if eid:
+            source=self.get('evidence',eid)
+            if source['identity']!=identity(p):
+                raise ValueError('资料不属于当前型号、封装和引脚版本')
+            entry=source['entry']
+            if entry['kind']!=kind:
+                raise ValueError('资料与模型类型不同，请选择相同类别或重新提取')
+            if source.get('replacement'):
+                replacement=entry.get('mpn') or source['query'].get('mpn')
+                if not replacement:
+                    raise ValueError('请确认替代器件完整型号')
+        if req.get('replacement'):
+            replacement=norm(req['replacement'])
+            if len(replacement)>100:
+                raise ValueError('替代型号过长')
+        feature=evidence.feature(req.get('feature',''),ai=req.get('ai') is True)
+        plans={i:pin_plan(original,i,kind,req.get('mapping'),replacement=replacement) for i in ids}
+        risks=[x for plan in plans.values() for x in plan['problems']]
+        warnings=[x for plan in plans.values() for x in plan['warnings']]
+        warnings.extend(entry.get('warnings',[]))
+        if not entry:
+            warnings.append('使用类别默认或用户填写的假设。此记录不计入真实型号验证。')
+        if entry.get('conflicts'):
+            warnings.extend(entry['conflicts'])
+            if not str(req.get('resolution','')).strip() or not req.get('params'):
+                risks.append('来源有冲突，请填写核对依据和覆盖参数，再重测。')
+        if entry.get('sku') in ('C111205','C2836082') and entry.get('conflicts'):
+            risks.append('已知手册反例尚未解决，请改用带独立验证的手册模型。')
+        if replacement:
+            warnings.append('仅在仿真副本中替代。需另核实实物封装、脚距、供电、散热、时序和外围要求。')
+        if feature['text']:
+            if feature['key'] in ('internal','bypass','ambiguous','adjustable') and kind in ('LDO','LDO_EN','BUCK','PMIC','REF'):
+                risks.append('尚无允许外供的证据，不能创建可对外供电的稳压输出。')
+            if feature['key']=='external':
+                if kind not in ('LDO','LDO_EN','BUCK'):
+                    risks.append('需要明确外供端口和稳压器结构，请选择相应的稳压模板。')
+                elif not {'target','limit'}<=set(entry.get('params',{}))|set(req.get('params',{})):
+                    risks.append('外供稳压必须明确输出电压、最大负载及对应引脚。')
+            if feature['key']=='unsupported':
+                warnings.append('该特性尚未实现，未改变模型结构。')
+        values=entry.get('params',{}).copy()
+        special=feature['changes'] if feature['suggested_kind']==kind else {}
+        supplied=req.get('params',{})
+        if not isinstance(supplied,dict):
+            raise ValueError('参数表格式无效')
+        if any(k in values and values[k]!=v for k,v in special.items()):
+            warnings.append('用户特性与原始资料冲突，保留原资料并按修改后的版本试算。')
+        values.update(special)
+        values.update(supplied)
+        model=compile_model(kind,values)
+        if entry.get('vendor') or (entry.get('spice') or {}).get('executable'):
+            from .vendor import comparison,fetch,original as vendor_model
+            if supplied:
+                raise ValueError('原厂模型按原件保存。请切换到等效模板后编辑参数。')
+            raw=fetch('TL072')
+            model=vendor_model(raw)
+            compare=comparison(raw)
+            result=dict(case=compare['cases'][-1],comparison=compare,passed=True,qualification=compare['scope'])
+        else:
+            result=trial(kind,model=model)
+            result.pop('model')
+        params=model['params']
+        sources={k:('用户覆盖' if k in supplied else '特性修订' if k in special else '工作点假设' if k in entry.get('assumed',[]) else entry.get('source','资料')
+                    if k in entry.get('params',{}) else '模板假设') for k in params}
+        bench=self.put('bench',dict(model=model['name'],kind=kind,analysis=TYPES[kind]['analysis'],
+                                    fixture=result['case']['netlist'],scope=model['scope']))
+        run=self.put('run',dict(bench=bench,result=result,solver=[s for s in result['case']['log'] if 'ngspice-' in s]))
+        draft=dict(design=base,previous=g.get('review_bindings',{}),ids=ids,identity=identity(p),
+                   plans=plans,kind=kind,params=params,feature=feature,sources=sources,model=model,
+                   blocked=list(dict.fromkeys(risks)),warnings=list(dict.fromkeys(warnings)),bench=bench,run=run,
+                   replacement=replacement,evidence=eid,resolution=str(req.get('resolution',''))[:1000],
+                   current=source_revision(g),refs=[target(original,i)['ref'] for i in ids])
+        version=self.put('version',draft)
+        self.record(base,version,'preview',ids,dict(kind=kind,refs=draft['refs']),actor='独立台架')
+        return dict(version=version,draft=draft,result=result,entry=entry,available=same,
+                    status='blocked' if risks else 'awaiting_review')
+
+    def inspect(self,g,version):
+        _,base=self.snapshot(g)
+        d=self.get('version',version)
+        if d['design']!=base:
+            raise ValueError('该版本属于另一工程')
+        proof=self.get('evidence',d['evidence'])['entry'] if d.get('evidence') else {}
+        return dict(version=version,draft=d,entry=proof,result=self.get('run',d['run'])['result'],
+                    status='historical',bench=self.get('bench',d['bench']))
+
+    def decide(self,g,req):
+        original,base=self.snapshot(g)
+        version=req['version']
+        draft=self.get('version',version)
+        ids=draft['ids']
+        if draft['design']!=base or req.get('ids')!=ids or draft['current']!=source_revision(g) or draft['previous']!=g.get('review_bindings',{}):
+            raise ValueError('原图、版本或作用范围已变化，请重新试算并审核。')
+        if set(req)-{'project','version','ids','decision','ack','save','actor','expected','note'}:
+            raise ValueError('确认时不得夹带参数或脚序改动，请重新试算。')
+        action=req.get('decision')
+        if action not in ('approve','reject','defer'):
+            raise ValueError('请选择审核操作')
+        with closing(self.connect()) as db:
+            row=db.execute('SELECT action FROM events WHERE design=? AND version=? ORDER BY id DESC LIMIT 1',
+                           [base,version]).fetchone()
+        if not row or row[0]!='preview':
+            raise ValueError('该版本已处理，请重新预览。')
+        actor=str(req.get('actor') or '本机用户')[:60]
+        if action!='approve':
+            self.record(base,version,action,ids,dict(reason=str(req.get('note',''))[:600]),actor)
+            return g
+        if req.get('ack')!=version or draft['blocked'] or not self.get('run',draft['run'])['result']['passed']:
+            raise ValueError('缺少对应版本的本人确认或候选仍有阻断项。')
+        current=dict(g.get('review_bindings',{}))
+        current.update(dict.fromkeys(ids,version))
+        new=self.materialize(original,base,current)
+        saved=bool(req.get('save'))
+        if saved:
+            ident=draft['identity']
+            if not all(ident[k] for k in ('manufacturer','mpn','package','pins')) or draft['replacement'] or draft['model'].get('vendor'):
+                raise ValueError('只有身份完整、非替代的可编辑模型可加入个人库。可单独绑定本工程。')
+            with closing(self.connect()) as db,db:
+                db.execute('INSERT OR REPLACE INTO library VALUES (?,?)',[digest(ident),version])
+        self.record(base,version,'approve',ids,dict(refs=draft['refs'],library=saved,bindings=current),actor)
+        return new
+
+    def materialize(self,original,base,bindings):
+        new=copy.deepcopy(original)
+        changed=set()
+        versions={}
+        for pid,version in bindings.items():
+            if version not in versions:
+                versions[version]=self.get('version',version)
+            d=versions[version]
+            if pid not in d['ids'] or d['design']!=base or d['blocked']:
+                raise ValueError('模型签核与作用范围不一致')
+            p=target(new,pid)
+            plan=d['plans'][pid]
+            model=d['model']
+            if not model.get('vendor') and compile_model(d['kind'],d['params'])!=model:
+                raise ValueError('模板已升级，需要按新版重新试算。')
+            selected=[plan['physical'][plan['mapping'][role]] for role in plan['ports']]
+            oldpins=list(p.get('pin_numbers',[]))
+            p['nets']=[r['net'] for r in selected]
+            p['pin_roles']=list(plan['ports'])
+            p['pin_numbers']=[r['number'] for r in selected]
+            p['pins']=[r['position'] or [p.get('x',0),p.get('y',0)] for r in selected]
+            p['pending_roles']=[]
+            p['kind']='X'
+            p['model_type']='SUBCKT'
+            p['review']=dict(version=version,source_ids=[r['id'] for r in selected],oldpins=oldpins,
+                             kind=d['kind'],replacement=d['replacement'],params=d['params'],feature=d['feature'])
+            p['generated']=dict(name=model['name'],subckt=model['lib'],native=[],scope=model['scope'],
+                                sku=p.get('sku'),mpn=d['replacement'] or d['identity']['mpn'],
+                                evidence_sha256=d['evidence'] or version,evidence=d['sources'],url='',pdf='')
+            p['model_evidence']=dict(source='本机审核版本 '+version[:12],scope=model['scope'],grade='用户确认的试算模型')
+            removed=set(p.get('unresolved',[]))
+            changed.update(removed)
+            p['unresolved']=[]
+            new['erc']=[e for e in new.get('erc',[]) if not (e.get('objectId')==p.get('editorId',pid)
+                        and e.get('code')=='unsupported-model' and e.get('message') in removed)]
+        remaining={m for p in new['parts'] for m in p.get('unresolved',[])}
+        new['issues']=[m for m in new.get('issues',[]) if m not in changed or m in remaining]
+        new.update(review_original=base,review_bindings=bindings)
+        new['simulation_sha256']=digest([base,bindings])
+        return new
+
+    def undo(self,g,version):
+        original,base=self.snapshot(g)
+        draft=self.get('version',version)
+        bindings=dict(g.get('review_bindings',{}))
+        if draft['design']!=base or not all(bindings.get(pid)==version for pid in draft['ids']):
+            raise ValueError('仅能撤销当前仍在使用的完整版本，请先撤销后续修改。')
+        for pid in draft['ids']:
+            old=draft['previous'].get(pid)
+            if old:
+                bindings[pid]=old
+            else:
+                del bindings[pid]
+        new=self.materialize(original,base,bindings) if bindings else copy.deepcopy(original)
+        self.record(base,version,'rollback',draft['ids'],dict(bindings=bindings))
+        return new
+
+    def context(self,g):
+        original,base=self.snapshot(g)
+        report=inventory(original)
+        report['current']=source_revision(g)
+        report['bindings']=g.get('review_bindings',{})
+        report['history']=self.history(base)
+        report['missing_current']=sum(1 for ids in report['groups'] for pid in ids if pid not in report['bindings'])
+        for row in report['instances']:
+            if row['id'] in report['bindings']:
+                row['state']='reviewed'
+        return report

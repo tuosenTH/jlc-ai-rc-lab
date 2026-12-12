@@ -1,0 +1,397 @@
+"""Model search with explicit provenance, bounded public requests and typed extraction."""
+import base64
+from datetime import datetime,timezone
+from functools import lru_cache
+from hashlib import sha256
+import json
+import math
+import re
+
+from chip_models import LIB
+from .inventory import identity,infer,family_name,norm,digest
+from .templates import TYPES,parameters
+
+SCALE={'':1,'k':1e3,'K':1e3,'M':1e6,'G':1e9,'m':1e-3,'u':1e-6,'n':1e-9,'p':1e-12,'f':1e-15,'meg':1e6}
+NUMBER=r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?'
+REMIDIES=['上传资料','填写参数','选择替代件']
+FAMILY={'op':'OP','comparator':'COMP','ldo':'LDO','buck':'BUCK','monitor':'MONITOR','rheostat':'POT'}
+LABELS={
+    'gbw':r'gain.bandwidth|\bgb[wp]\b|增益带宽', 'slew':r'slew rate|压摆率|转换速率',
+    'vf':r'forward voltage|正向压降|\bv\s*f\b', 'current':r'forward current|正向电流|\bi\s*f\b',
+    'beta':r'\bhfe\b|直流电流增益|电流放大倍数|B值', 'vaf':r'early voltage|厄利电压',
+    'vth':r'vgs\(th\)|栅源开启|阈值电压', 'target':r'output voltage|输出电压|稳压输出|\bvout\b',
+    'drop':r'dropout|压差', 'limit':r'current limit|限流|最大输出电流',
+    'r':r'\bresistance\b|阻值|电阻值|标称阻抗|^阻抗', 'c':r'\bcapacitance\b|容值|电容量',
+    'l':r'inductance|电感值', 'esr':r'\besr\b|等效串联电阻', 'dcr':r'\bdcr\b|直流电阻',
+    'freq':r'频率|frequency','bits':r'分辨率|resolution','offset':r'input offset voltage|输入失调电压',
+    'rout':r'output resistance|输出内阻|输出电阻','iq':r'quiescent current|静态电流',
+    'bv':r'breakdown voltage|反向击穿电压','cold':r'初始态阻值|冷态电阻',
+}
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def unit_text(s):
+    return str(s).replace('μ','u').replace('µ','u').replace('−','-').replace('Ω','Ω').replace('℃','°C')
+
+
+def numeric(s,unit):
+    s=unit_text(s).strip()
+    unit=unit_text(unit)
+    suffix={'Ω':r'(?:Ω|[Oo]hms?)','V/us':r'V\s*/\s*us','bit':r'(?:bits?|位)?'}.get(unit,re.escape(unit))
+    m=re.fullmatch(r'('+NUMBER+r')\s*(meg|[GMKkmunpf]?)\s*'+suffix,s)
+    if not m:
+        raise ValueError('数值或单位不匹配 '+s[:60])
+    n=float(m[1])*SCALE[m[2]]
+    if not math.isfinite(n):
+        raise ValueError('数值不是有限数')
+    return n
+
+
+def extract(kind, lines, *, ai=False):
+    fields=TYPES[kind]['fields']
+    hits={}
+    for page,line,txt in lines:
+        txt=unit_text(txt)[:560]
+        for key,f in fields.items():
+            label=LABELS.get(key,re.escape(f['label']))
+            m=re.search(label,txt,re.I)
+            if not m:
+                continue
+            unit=unit_text(f['unit'])
+            tail=txt[m.end():].lstrip(' \t=:：()（）')
+            suffix={'Ω':r'(?:Ω|[Oo]hms?)','V/us':r'V\s*/\s*us','bit':r'(?:bits?|位)?'}.get(unit,re.escape(unit))
+            pattern=r'(?<![.\w])('+NUMBER+r'\s*(?:meg|[GMKkmunpf]?)\s*'+suffix+r')(?![a-zA-Z/])'
+            # No guessed columns. An unlabelled vendor table stays a review item.
+            candidates=list(re.finditer(pattern,tail))
+            if key=='vf' and not candidates:
+                candidates=list(re.finditer(pattern,txt))
+            for token in candidates[:4]:
+                try:
+                    v=numeric(token[1],unit)
+                    parameters(kind,{key:v})
+                except ValueError:
+                    continue
+                tag=('max' if re.search(r'\bmax\b|最大|上限',txt,re.I) else
+                     'min' if re.search(r'\bmin\b|最小|下限',txt,re.I) else
+                     'typ' if re.search(r'\btyp\b|典型',txt,re.I) else 'unclassified')
+                row=dict(key=key,value=v,unit=f['unit'],page=page,line=line,quote=txt,token=token[1],
+                         column=tag,ambiguous=len(candidates)>1)
+                if len(hits.setdefault(key,[]))<12:
+                    hits[key].append(row)
+    selected={};receipts=[];conflicts=[]
+    for key,choices in hits.items():
+        if len({r['value'] for r in choices})>1 or any(r['ambiguous'] for r in choices):
+            conflicts.append(key+' 有多个数值或工况，选择适用列并复核原文。')
+            continue
+        row=choices[0]
+        if row['column'] in ('min','max'):
+            conflicts.append(key+' 只有极限值，未作为典型值自动代入。')
+            continue
+        selected[key]=row['value']
+    if ai and hits:
+        from astra_reader import choose
+        rows=[r for options in hits.values() for r in options][:25]
+        receipt=choose('选出最能直接支持'+TYPES[kind]['title']+'建模且工况最明确的一条原文。不要推断未写明的值。',
+                       [f"{i+1}. {r['key']} {r['quote'][:210]}" for i,r in enumerate(rows)])
+        if receipt.get('selected'):
+            i=int(receipt['selected'].split('.')[0])-1
+            receipt['suggested']=rows[i]
+        receipts.append(receipt)
+    return dict(params=selected,rows=hits,conflicts=conflicts,ai=receipts)
+
+
+def text_lines(text,page=1):
+    return [(page,i,line.strip()) for i,line in enumerate(text.splitlines(),1) if line.strip()]
+
+
+def read_input(data, kind, mpn, *, ai=False):
+    from .vendor import preflight
+    text=str(data.get('text',''))
+    if len(text)>120000:
+        raise ValueError('粘贴材料最多 12 万字')
+    rows=text_lines(text)
+    files=[];warnings=[];spice=None
+    if data.get('file'):
+        raw=base64.b64decode(data['file'],validate=True)
+        if len(raw)>16<<20:
+            raise ValueError('单份资料上限 16 MiB')
+        ext=str(data.get('name','')).lower().split('.')[-1]
+        info=dict(sha256=sha256(raw).hexdigest(),bytes=len(raw),type=ext)
+        files.append(info)
+        if raw.startswith(b'%PDF-'):
+            import fitz
+            with fitz.open(stream=raw,filetype='pdf') as pdf:
+                if pdf.needs_pass:
+                    raise ValueError('手册需要密码，请先提供可读取的版本。')
+                info['pages']=len(pdf)
+                for n in range(min(60,len(pdf))):
+                    content=pdf[n].get_text(sort=True)[:65000]
+                    if not content.strip() and n<3:
+                        try:
+                            from .ocr import read_image
+                            content=read_image(pdf[n].get_pixmap(dpi=145).tobytes('png'))
+                            warnings.append('扫描件 OCR 结果须复核小数点、正负号和单位。')
+                        except ValueError as exc:
+                            warnings.append(str(exc))
+                    rows.extend(text_lines(content,n+1))
+                if len(pdf)>60:
+                    warnings.append('只提取前 60 页，后续规格页可单独提供。')
+        elif ext in ('lib','mod','cir','sp','sub','301'):
+            spice=preflight(raw)
+            if spice.get('unsupported'):
+                warnings.append('原网表未接入。请检查依赖和方言，或改用等效模板。')
+        elif ext in ('jpg','jpeg','png','bmp'):
+            from .ocr import read_image
+            rows.extend(text_lines(read_image(raw)))
+            warnings.append('图片使用本机 OCR，数字和单位需逐项确认。')
+        elif ext in ('csv','md','txt','tsv'):
+            rows.extend(text_lines(raw.decode('utf-8-sig')))
+        else:
+            raise ValueError('支持 PDF、PNG、JPG、文字表格和 SPICE 模型文件')
+    if not rows and spice is None:
+        raise ValueError('未读到可识别资料，请补交文字版规格或选择手填参数。')
+    matched=bool(mpn and any(re.search(r'(?<![A-Z0-9_.+-])'+re.escape(norm(mpn))+r'(?![A-Z0-9_.+-])',
+                                        norm(t)) for _,_,t in rows))
+    if not matched and not (spice and spice.get('executable') and family_name(mpn)=='TL072'):
+        warnings.append('未检出完整型号，材料只能作为待确认的等效参考。')
+    result=extract(kind,rows,ai=ai)
+    if spice:
+        if spice.get('kind')==kind:
+            result['params'].update(spice.get('params',{}))
+        elif spice.get('kind'):
+            result['conflicts'].append('模型类型与选中类型不同，请重新核查。')
+    return result|dict(files=files,text_sha256=sha256(text.encode()).hexdigest(),spice=spice,
+                       warnings=list(dict.fromkeys(warnings)),matched=matched,kind=kind,
+                       source='用户资料',preview=[dict(page=n,line=i,quote=t[:240]) for n,i,t in rows[:10]])
+
+
+def library_fields(family):
+    p=LIB[family]
+    if p['kind']=='op':
+        return dict(gbw=p['gbw_MHz']*1e6,slew=p['slew_V_us'],lo=p['assumed_margin_V'][0],hi=p['assumed_margin_V'][1])
+    if p['kind']=='comparator':
+        return dict(open=1,ron=p['assumed_ron_ohm'])
+    if p['kind']=='ldo':
+        return dict(target=p['target_V'],drop=p['drop_V'])
+    if p['kind']=='buck' and 'target_V' in p:
+        return dict(target=p['target_V'])
+    if p['kind']=='rheostat':
+        return dict(r=p['end_ohm'],rw=p['wiper_ohm'])
+    return {}
+
+
+def source_entry(p,kind):
+    attrs=p.get('attrs',{})
+    result=extract(kind,[(1,i,f'{k} = {v}') for i,(k,v) in enumerate(attrs.items(),1)])
+    fields=result['params']
+    if kind=='D':
+        for k,v in attrs.items():
+            if '正向压降' in k and '@' in v:
+                x,y=v.split('@',1)
+                try:
+                    fields.update(vf=numeric(x,'V'),current=numeric(y,'A'))
+                except ValueError:
+                    result['conflicts'].append('无法配对正向压降与工作电流')
+    if kind=='D' and fields.get('current',0)>0 and fields.get('vf',0)>0:
+        # Allocate at most 10% of the observed voltage to the unmeasured series term.
+        # It is a starting prior, never a second observation or a guaranteed limit.
+        guess=dict(rs=min(.2,.1*fields['vf']/fields['current']))
+        if '肖特基' in str(p.get('category')) or fields['vf']<.5:
+            guess['n']=1.15
+        fields.update(guess)
+        result['assumed']=list(guess)
+        result['warnings']=['只取得一个正向工作点，串联电阻和理想因子属于假设。低电流、反向漏电及开关速度须另行验证。']
+    if 'PNP' in str(attrs) and kind=='Q':
+        kind='PNP'
+    if kind=='COMP' and '开集' in str(attrs):
+        fields.update(open=1)
+    if kind=='M' and 'P沟道' in str(attrs):
+        kind='PMOS'
+    if p.get('code') in ('C111205','C2836082'):
+        result['conflicts'].append('已有该料号的独立手册反例，不能仅凭商城单点采用。请上传同料号手册并复核。')
+    return result|dict(source='商城规格',sku=p.get('code'),mpn=p.get('mpn'),manufacturer=p.get('brand'),
+                       package=p.get('package'),url=p.get('url'),pdf=p.get('pdf'),kind=kind,sha256=p.get('sha256'))
+
+@lru_cache(maxsize=1)
+def indices():
+    from sheet_service import snapshots
+    from public_model_archive import archive_index
+    from sheet_models import family
+    records={}
+    for code,row in archive_index().items():
+        try:
+            attrs={k:v.get('normalized') or v.get('source_value') for k,v in json.loads(row['used_parameters']).items()}
+        except (ValueError,TypeError,AttributeError):
+            attrs={}
+        records[code]=dict(code=code,mpn=row['model'],package=row['package'],brand=row['brand'],
+             url=row['product_url'],pdf=row['datasheet'],sha256=row['detail_sha256'],attrs=attrs,kind=row['model_family'])
+    for p in snapshots():
+        records[p['code']]=dict(p,kind=family(p))
+    by_name={}
+    for record in records.values():
+        by_name.setdefault(norm(record['mpn']),[]).append(record)
+    return records,by_name
+
+
+def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False):
+    from .vendor import fetch,preflight,TI_PARTS
+    ident=identity(part)
+    original=ident['mpn']
+    q=norm(query)
+    if q and not re.fullmatch(r'[A-Z0-9][A-Z0-9_./+() -]{0,90}',q):
+        raise ValueError('替代件请使用完整型号或公开 C 料号')
+    sku=(q if re.fullmatch(r'C\d+',q) else '') if q else ident['sku']
+    if not re.fullmatch(r'C[1-9]\d{1,10}',sku):
+        sku=''
+    mpn=(q if not sku else '') if q else original
+    records,by_name=indices()
+    entries=[];log=[];gaps=[];warnings=[]
+    def event(where,state,detail):
+        log.append(dict(source=where,state=state,detail=detail,time=now()))
+    if saved and not q:
+        entries.append(saved)
+        event('个人审核库','hit','型号、封装、脚号与功能一致，需在本工程重新确认。')
+    else:
+        event('个人审核库','miss','未复用已批准版本')
+    if sku in records:
+        hits=[records[sku]]
+    else:
+        hits=by_name.get(mpn,[])
+    if not mpn and len(hits)==1:
+        mpn=norm(hits[0]['mpn'])
+    if len(hits)>1:
+        warnings.append('同型号有多个品牌或封装，须按 C 料号选择。')
+        event('本机型号索引','ambiguous','、'.join(x['code'] for x in hits[:12]))
+    family=family_name(mpn)
+    if family in LIB:
+        p=LIB[family]
+        entries.append(dict(source='带来源的系列行为模板',mpn=family,kind=FAMILY[p['kind']],params=library_fields(family),
+                            url=p['source'],family_only=True,sha256=digest(p),
+                            warnings=['需核对厂家、完整订货号与工作范围。输出余量和导通电阻是模板假设。']))
+        event('本机芯片索引','family',family+'，用于初步估算')
+    else:
+        event('本机芯片索引','miss','未找到对应的芯片行为模型。')
+    network_failed=False
+    if family in TI_PARTS:
+        url=TI_PARTS[family][0]
+        if online:
+            try:
+                check=preflight(fetch(family,refresh))
+                event('TI 原厂模型','hit',url)
+                entries.append(dict(source='TI 原厂 SPICE',url=url,mpn=family,kind='OP',vendor=family,
+                                    params={},sha256=check['sha256'],preflight=check,family_only=True))
+            except Exception as e:
+                network_failed=True
+                event('TI 原厂模型','network',str(e)[:200])
+        else:
+            event('TI 原厂模型','offline',url+'，联网检索关闭。')
+    if online and sku and (not hits or refresh):
+        from shop_evidence import fetch_by_code
+        try:
+            p=fetch_by_code(sku)
+            if p['code']!=sku:
+                raise ValueError('返回的 C 料号不符')
+            if not mpn:
+                mpn=norm(p['mpn'])
+            hits=[p]
+            event('嘉立创商城','hit',p['url'])
+        except Exception as e:
+            import requests
+            network_failed=True
+            state='restricted' if isinstance(e,requests.HTTPError) and e.response is not None and e.response.status_code in (401,403) else 'network'
+            if isinstance(e,ValueError):
+                state='unconfirmed'
+            event('嘉立创商城',state,'未取得可核对的商品参数。'+str(e)[:180])
+    elif not online:
+        event('公开资料','offline','本次只查本机。联网时只按公开料号、已核对的厂商目录或手册链接查询。')
+    if len(hits)==1:
+        p=hits[0]
+        from sheet_models import family as product_family
+        kind=p.get('kind') or product_family(p) or infer(part)
+        if kind=='BAT':
+            kind='SPEAKER'
+        if kind not in TYPES:
+            kind=infer(part)
+        if norm(p['mpn'])!=mpn or sku and p['code']!=sku:
+            warnings.append('工程型号、料号与商品条目冲突，请核查版本。')
+            event('型号核对','conflict',str(p.get('mpn')))
+        else:
+            found=source_entry(p,kind)
+            if not q and ident['package'] and p.get('package') and norm(p['package'])!=ident['package']:
+                found.setdefault('warnings',[]).append('封装名称不一致，须复核脚距、尺寸和引脚。')
+            entries.append(found)
+            warnings.extend(found['conflicts'])
+            event('商品参数','hit',p['code']+' · '+p['mpn'])
+    elif not hits:
+        event('商城参数索引','miss','未取得匹配的公开条目。')
+    if online:
+        from pdf_sources import fetch_public_pdf,HOSTS
+        from urllib.parse import urlsplit
+        old=(part.get('sourceMetadata') or {}).get('datasheetUrl') if not q else None
+        pdf=(hits[0].get('pdf') if len(hits)==1 else None) or old or ''
+        u=urlsplit(pdf)
+        # Do not follow arbitrary project URLs or send document names to search providers.
+        if (u.hostname in HOSTS and not u.query and not u.fragment and
+                re.fullmatch(r'/[A-Za-z0-9_./%-]{5,300}\.pdf',u.path,re.I)):
+            try:
+                raw=fetch_public_pdf({'pdf':pdf})
+                kind=entries[0]['kind'] if entries else infer(part)
+                proof=read_input(dict(file=base64.b64encode(raw).decode(),name='source.pdf'),kind,mpn,ai=ai)
+                proof.update(source='公开手册',url=pdf,mpn=mpn,sha256=sha256(raw).hexdigest())
+                if not proof['matched']:
+                    proof['family_only']=True
+                entries.append(proof)
+                event('公开手册','hit' if proof['matched'] else 'family',pdf)
+            except Exception as e:
+                network_failed=True
+                event('公开手册','restricted' if '403' in str(e) else 'network',str(e)[:230])
+        else:
+            event('公开手册','miss','没有可直接复核的公开 PDF，用户可补交原件。')
+    if ai and len(entries)>0:
+        from astra_reader import choose
+        options=[f"{i+1}. {e['source']} {e.get('mpn') or ''} {e['kind']} {e.get('params',{})}" for i,e in enumerate(entries[:25])]
+        receipt=choose('为 '+mpn+' 提出一个可解释的等效模型候选。优先匹配身份和参数来源。',options)
+        if receipt.get('selected'):
+            i=int(receipt['selected'].split('.')[0])-1
+            entries[i]['ai_selection']=receipt
+            entries.insert(0,entries.pop(i))
+    state=('conflict' if warnings else 'found' if any(not e.get('family_only') for e in entries) else
+           'family' if entries else 'network' if network_failed else 'not_found' if online else 'offline')
+    if not entries or state in ('family','conflict'):
+        gaps.append('需核对完整型号、物理脚序和当前工况的关键参数。')
+    if not entries or not any(e.get('params') or e.get('vendor') for e in entries):
+        gaps.append('缺少可直接建立模型的数值，无法验证该器件对应的功能。')
+    return dict(status=state,query=dict(mpn=mpn,sku=sku),original=ident,entries=entries,log=log,gaps=gaps,
+                impact='影响 '+part['ref']+' 及相连网络 '+'、'.join(part['nets'][:12]),warnings=warnings,
+                remedies=REMIDIES,online=online)
+
+
+def feature(text, *, ai=False):
+    text=str(text).strip()
+    if len(text)>900:
+        raise ValueError('特殊性质请限制在 900 字内')
+    options={'internal':'仅内部内核供电，不创建外供端口','bypass':'端口仅供去耦，不可作为外部电源',
+             'external':'固定稳压输出可外供','adjustable':'可调稳压或旁路模式，需反馈和模式信息',
+             'ambiguous':'不能确认是否允许外供','open':'开漏或开集电极输出','push':'推挽输出',
+             'enable':'具有使能或关断泄放','unsupported':'尚无明确模型特性'}
+    rules=[('bypass',r'仅.*去耦|只.*电容|仅.*旁路电容'),('internal',r'仅.*(内核|内部)|只供.*(自己|芯片)|不能外供|不可外供|不对外|仅供内用'),
+           ('adjustable',r'可调稳压|旁路模式'),('external',r'外供|对外.*(供电|输出)|外部负载|对外可用'),
+           ('ambiguous',r'稳压|LDO'),('open',r'开漏|开集|open.drain'),('push',r'推挽|push.pull'),('enable',r'使能|泄放|放电')]
+    key=next((k for k,pat in rules if re.search(pat,text,re.I)),'unsupported')
+    receipt=None
+    if ai and text:
+        from astra_reader import choose
+        receipt=choose('仅根据这段用户特性描述分类，不足时选择不能确认。'+text,list(options.values()))
+        proposed=next((k for k,v in options.items() if v==receipt.get('selected')),None)
+        if proposed and key=='unsupported':
+            key=proposed if proposed!='external' else 'ambiguous'
+    questions={'external':['外供引脚号','额定输出电压','允许外供电流'],
+               'ambiguous':['稳压是否允许对外供电','对应引脚','最大负载'],
+               'bypass':['去耦引脚','允许电容范围'],'adjustable':['反馈关系','使能或寄存器配置'],
+               'internal':['内核供电条件'],'enable':['使能极性','关断泄放电阻']}.get(key,[])
+    return dict(key=key,title=options[key],questions=questions,ai=receipt,text=text,
+                suggested_kind={'external':'LDO','open':'COMP','push':'COMP','enable':'LDO_EN'}.get(key),
+                changes={'open':{'open':1},'push':{'open':0}}.get(key,{}))

@@ -82,7 +82,11 @@ def compile_group(obj,group,digest):
     from recover_models import restore_verified
     if 'pages' in obj:
         if group:obj=select_schematic(obj,group)
+        board = obj.get('_boardConnectivity')
         obj=restore_verified(compile_document(obj,batch=True),saved=False)
+        if board:
+            from designlab.board_link import attach
+            attach(obj,board)
     return obj|dict(source_sha256=digest)
 
 
@@ -109,6 +113,46 @@ def solve(payload):
         mode=args['mode']
         obj=operate(mode,{k:v for k,v in args.items() if k not in ('mode','project')},graph)
         return dict(status=obj['status'],checks=[obj],blocked=[],metrics=obj['cases'][0]['metrics'],scope=obj['scope'])
+    if name=='design':
+        from designlab.experiments import tasks,run
+        from designlab.inventory import inventory
+        from designlab.audit import audit
+        from designlab.api import operate
+        if graph.get('pcb'):
+            raise ValueError('设计验证仅接收原理图')
+        action=args['action']
+        if action=='overview':
+            report=audit(graph)
+            start=args.get('offset',0)
+            return dict(status='review',scope=report['scope'],metrics=dict(coverage=report['coverage'],
+                        severity=report['severity'],parts=inventory(graph)['counts']),
+                        task=dict(tasks=tasks(graph)[start:start+24],findings=report['findings'][start:start+12],
+                                  modules=report['groups'][start:start+12]))
+        if action=='find':
+            result=operate('find',graph,dict(part=args['part'],query=args.get('query',''),online=False))
+            return dict(status=result['status'],task=result,scope='仅检索本机库，未绑定。')
+        values=args.get('params',{})
+        if action=='preview':
+            params={k:float(v) for k,v in values.items()}
+            result=operate('preview',graph,dict(part=args['part'],kind=args.get('kind'),
+                      evidence=args.get('evidence'),params=params,feature=args.get('feature','')))
+            d=result['draft']
+            return dict(status=result['status'],task=dict(version=result['version'],refs=d['refs'],
+                      mapping=d['plans'],parameters=d['params'],blocked=d['blocked'],warnings=d['warnings']),
+                      metrics=result['result']['case']['metrics'],scope='仅生成试算草稿，请用户在网页中确认版本和作用范围。')
+        if action=='run':
+            spec=next((t for t in tasks(graph) if t['key']==args['key']),None)
+            if not spec or spec['mode']=='vendor':
+                raise ValueError('任务不可用，联网下载请从网页执行')
+            if set(values)-spec['fields'].keys():
+                raise ValueError('未知工况参数')
+            params={k:(v if isinstance(spec['fields'][k],list) else float(v)) for k,v in values.items()}
+            result=run(graph,args['key'],params)
+            return dict(status=result['status'],scope=result.get('scope',[]),task=dict(key=args['key'],params=params),
+                        metrics=dict(conclusions=result.get('checks',[]),probe_delta_V=result.get('probe_delta_V')),
+                        checks=[dict(title=result['title'],diagnosis=result['diagnosis'],status=result['status'],
+                                     changes=[],cases=result.get('cases',[]))],blocked=[])
+        raise ValueError('只读工具不接受该操作')
     if name=='recommend':
         if args.get('provider','codex_astra') not in ('codex_astra','api'):
             raise ValueError('请刷新 MCP 工具列表后选用 codex_astra 或 api')
