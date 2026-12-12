@@ -53,7 +53,7 @@ def run_group(client,name,p):
         modules.extend(client.call('inspect',project=project,offset=i)['modules'])
     if modules:
         row['terminals']=client.call('parts',project=project,net=modules[0]['output'])
-    diagnostic=client.call('diagnose',project=project,question='检查当前电路的工作状态')
+    diagnostic=client.call('diagnose',project=project,provider='rules',question='检查当前电路的工作状态')
     row['full']=diagnostic
     for module in modules:
         try:

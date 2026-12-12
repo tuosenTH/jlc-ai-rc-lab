@@ -21,11 +21,11 @@ TOOLS={
           PROJECT|{'ref':STR,'net':STR,'offset':INDEX},['project']),
  'section':('提取指定 module 的无源支路，在理想电源和外部引脚开路假设下验证。默认 1 V，可加并联负载 Ω 和 pF。结果不代表整图。',
             PROJECT|{'values':VALUES,'module':STR,'voltage':NUM,'load_ohm':NUM,'load_pf':NUM},['project','module']),
- 'recommend':('用本机 Qwen 或已授权 API 从可隔离的无源支路中推荐检查对象，不会执行改值或仿真。每页最多 24 项。',
-              PROJECT|{'question':STR,'provider':{'type':'string','enum':['local_qwen','api']},'offset':INDEX},
-              ['project','question','provider']),
- 'diagnose':('中文诊断和自动复验，默认本地规则。api 会发送问题及候选项和仿真结论，需启动时授权。仅读取工程副本。',
-             PROJECT|{'question':STR,'provider':{'type':'string','enum':['rules','local_qwen','api']}},['project','question']),
+ 'recommend':('用 GPT-6.3-Astra 轻度或已授权 API 从可隔离的无源支路中推荐检查对象，不会执行改值或仿真。每页最多 24 项。',
+              PROJECT|{'question':STR,'provider':{'type':'string','enum':['codex_astra','api']},'offset':INDEX},
+              ['project','question']),
+ 'diagnose':('中文诊断和自动复验，默认通过 Codex 使用 GPT-6.3-Astra 轻度，向模型发送问题和候选摘要。rules 仅本地。api 会发送问题及候选项和仿真结论，需启动时授权。仅读取工程副本。',
+             PROJECT|{'question':STR,'provider':{'type':'string','enum':['rules','codex_astra','api']}},['project','question']),
  'sweep':('对通过预检的原理图执行 AC/DC/瞬态。节点名来自 parts。频率 Hz，电压 V，wave 为 sin 或 pulse。',
           PROJECT|{'values':VALUES,'analysis':{'type':'string','enum':['ac','dc','tran']},'input':STR,'output':STR,'ground':STR,
                    'supply':STR,'wave':{'type':'string','enum':['sin','pulse']},
@@ -54,6 +54,8 @@ def call(lab,name,args):
         elif type(v) not in (float,int) or not math.isfinite(v) or (
             field['type']=='integer' and (type(v)!=int or not field['minimum']<=v<=field.get('maximum',1000000))):
             raise ValueError('无效的数字参数 '+k)
+    if key in ('diagnose','recommend') and 'provider' not in args:
+        args=dict(args,provider='codex_astra')
     return lab.call(key,args)
 
 

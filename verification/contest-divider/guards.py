@@ -5,7 +5,8 @@ from contest_divider_closure import execute,graph,demo_files,QUESTION
 from contest_intent import parse
 from contest_circuit import execute as sweep
 context=dict(project_id='external',refs=['R1','R2'],nets=['VDD','OUT','GND'],resistor_pairs=[{'ref':'R1','nets':['VDD','OUT']},{'ref':'R2','nets':['OUT','GND']}])
-p=parse(QUESTION,context,provider='local_qwen')
+assert parse(QUESTION,context,provider='local_qwen')['status']!='ready'
+p=parse(QUESTION,context,provider='rules')
 assert p['status']=='ready' and p['provider']['called'] is False,p
 assert p['task']['targets']==dict(supply_net='VDD',output_net='OUT',ground_net='GND',top_ref='R1',bottom_ref='R2'),p
 assert p['task']['parameters']['divider_load_range_ohm']==[10000,100000]

@@ -30,10 +30,10 @@ button{cursor:pointer;color:#1b54be;font-weight:600}button:disabled{opacity:.55;
 <nav><strong>RC LAB</strong><a href="/agent">返回 AI 诊断 ↗</a></nav>
 <main>
 <div class="row"><h1>配置模型 API</h1><span id="state"></span></div>
-<p>支持 OpenAI 兼容的 Chat Completions 服务。保存后，新打开的诊断页将默认使用此配置。</p>
+<p>支持 OpenAI 兼容的 Chat Completions 服务。默认使用 GPT-6.3-Astra 轻度模式。需要改用 API 时，请在诊断页的规划方式中选择模型 API。</p>
 <section>
 <form id="settings" autocomplete="off">
-<label>服务商<select id="preset"><option value="custom">自定义兼容服务</option><option value="cloudflare">Cloudflare Workers AI</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">阿里云百炼 · 北京</option><option value="local">本机 Qwen</option></select></label>
+<label>服务商<select id="preset"><option value="custom">自定义兼容服务</option><option value="cloudflare">Cloudflare Workers AI</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="qwen">阿里云百炼 · 北京</option><option value="local">旧版本机接口（可选）</option></select></label>
 <label>API 地址 · Base URL<input id="base" required type="url" placeholder="https://你的服务地址/v1" autocomplete="off" spellcheck="false"></label>
 <label>API Key<input id="key" type="password" placeholder="粘贴 API Key，本机免密服务可留空" autocomplete="new-password" spellcheck="false" maxlength="4096"></label>
 <div class="row model-head">
@@ -141,7 +141,7 @@ async function request(op){
    show(info.correct?'连接成功，模型正确回答了测试题。'+detail:'接口已连通，但模型未选中正确项。'+detail,info.correct?'ok':'');
   }else{
    populate(info);
-   if(op==='save')show('已加密保存。打开或刷新 AI 诊断页即可使用。'+(info.share?'MCP 的 API 模式将使用此配置。':''),'ok');
+   if(op==='save')show('已加密保存。在 AI 诊断页选择模型 API 即可使用。'+(info.share?'MCP 的 API 模式将使用此配置。':''),'ok');
    else show(info.configured?'本机已保存配置。点击测试连接可重新验证。':'填写 Base URL 和 API Key 后，点击「获取模型列表」。')
   }
  }catch(e){show(e.message+(op==='models'?' 也可点「手动填写」。':''),'error')}

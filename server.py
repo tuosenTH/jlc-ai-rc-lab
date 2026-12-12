@@ -160,12 +160,12 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/model-lab':
             return self.reply(200,(ROOT/'model_lab.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/model-lab/capabilities':
-            import importlib.util,os
+            import importlib.util
             from public_model_archive import ROOT as archive_root
-            folder=Path(os.environ.get('RC_LAB_READER',str(ROOT/'work/model-reader')))
-            reader=all((folder/name).is_file() for name in ('model.safetensors','revision.txt','config.json')) and all(importlib.util.find_spec(x) for x in ('torch','transformers'))
+            from astra_reader import executable,MODEL,EFFORT
+            reader=executable()
             capabilities={
-                'reader_available':bool(reader),
+                'reader_available':bool(reader),'reader_model':MODEL,'reasoning_effort':EFFORT,
                 'manual_available':importlib.util.find_spec('fitz') is not None,
                 'archive_available':(archive_root/'status-9054.csv').is_file(),
                 'modelling_available':all(importlib.util.find_spec(x) for x in ('requests','bs4','fitz')),
@@ -412,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             operation=self.path.rsplit('/',1)[-1]
             worker=subprocess.run([sys.executable,'-B',str(ROOT/'model_lab_worker.py'),operation],
-                                  input=raw,capture_output=True,cwd=ROOT,timeout=90)
+                                  input=raw,capture_output=True,cwd=ROOT,timeout=240)
         except subprocess.TimeoutExpired:
             return self.json_reply({'error':'建模计算超时，请重试或使用本地资料。'},504)
         finally:
@@ -465,7 +465,7 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('请提交工程编号或示例、问题和模型选项')
         if bool(request.get('project'))==bool(request.get('demo')):
             raise ValueError('请仅选择一个工程来源')
-        if request.get('provider','rules') not in ('rules','local_qwen','api'):
+        if request.get('provider','rules') not in ('rules','codex_astra','api'):
             raise ValueError('未知的规划方式')
         with post_lock:
             graph=projects.get(request.get('project'))

@@ -54,9 +54,10 @@ ul{margin:8px 0;padding-left:20px}table{width:100%;text-align:right;border-colla
 <label id="modeLabel" hidden>检查方式<select id="mode"><option value="">自然语言诊断</option><option value="multidrop">分支与过孔瞬态</option><option value="plane">覆铜多端口直流</option></select></label>
 <div id="lab" hidden></div>
 <label id="askLabel">要检查什么？<textarea id="question" required maxlength="1200" rows="6"></textarea></label>
-<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="local_qwen">本地 Qwen 与拓扑校验</option><option value="api">模型 API · OpenAI 兼容</option></select></label>
+<label id="providerLabel">规划方式<select id="provider"><option value="rules">本地规则与拓扑</option><option value="codex_astra">GPT-6.3-Astra · 轻度（Codex）</option><option value="api">模型 API · OpenAI 兼容</option></select></label>
+<small id="astraNote" hidden>使用已登录的 Codex，消耗账号额度。问题、候选名称和求解摘要将发给模型。无需 API Key。</small>
 <div id="apiPanel" hidden>
-<label>服务配置<select id="apiPreset"><option value="local">本机 Qwen 接口</option><option value="server">服务端环境变量</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义兼容服务</option></select></label>
+<label>服务配置<select id="apiPreset"><option value="server">服务端环境变量</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="custom">自定义兼容服务</option></select></label>
 <div id="apiFields">
 <label>API Base URL<input id="apiBase" autocomplete="off" placeholder="https://…/v1"></label>
 <label>模型 ID<input id="apiModel" autocomplete="off"></label>
@@ -80,12 +81,13 @@ let prompts,context,fixtures,working=false,savedId='';
 const labs={dynamic:'器件动态基准',multidrop:'分支与过孔瞬态',plane:'覆铜多端口直流'};
 const units={source:'源焊盘',loads_pf:'各接收焊盘负载（pF）',net:'网络',voltage:'电压（V）',source_ohm:'驱动电阻（Ω）',edge_ns:'边沿（ns）',reference_height_mm:'假设参考面距离（mm）',er:'相对介电常数',board_thickness_mm:'双层铜中心间距（mm）',plating_um:'孔壁镀铜（μm）',via_nH:'每孔电感假设（nH）',via_pF:'每孔电容假设（pF）',ideal_reference:'确认使用理想参考面',id:'填充对象 ID',layer:'铜层',pitch_mm:'网格间距（mm）',source_V:'供电（V）',ports:'首端供电，其余端口吸收电流（A），边缘坐标用 mm'};
 function showAPI(){
+ $('astraNote').hidden=!!labMode()||$('provider').value!=='codex_astra';
  $('apiPanel').hidden=!!labMode()||$('provider').value!=='api';
  if($('apiPanel').hidden)$('apiKey').value=''
 }
 function preset(){
  const k=$('apiPreset').value;
- const [base,model]=({local:['http://127.0.0.1:8814/v1','Qwen2.5-0.5B-Instruct'],openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash']})[k]||['',''];
+ const [base,model]=({openai:['https://api.openai.com/v1',''],deepseek:['https://api.deepseek.com','deepseek-flash']})[k]||['',''];
  $('apiBase').value=base;$('apiModel').value=model;$('apiKey').value='';
  $('apiFields').hidden=k==='server'||k==='saved';intro()
 }
@@ -361,7 +363,7 @@ function render(r){
  add(top,'p',(r.source||'工作台工程')+' · '+r.checks.length+' 项检查 · '+r.run_id,'detail');
  if(model.called){
   if(model.api)add(top,'p','API 已调用 · '+model.api.host+' · '+model.api.elapsed_ms+' ms · '+model.api.returned_model,'detail');
-  add(top,'p',model.model+' 推荐'+(model.selected?'「'+model.selected+'」':'暂不选择')+'，'+(model.accepted?'与拓扑及检查范围一致。':'未采用，改由拓扑与规则确定检查项。'),'detail');
+  add(top,'p',model.model+(model.codex?' · 轻度（low）':'')+' 推荐'+(model.selected?'「'+model.selected+'」':'暂不选择')+'，'+(model.accepted?'与拓扑及检查范围一致。':'未采用，改由拓扑与规则确定检查项。'),'detail');
  }else add(top,'p',model.fallback||(r.status==='blocked'?'工程预检已停止，未调用模型。':'按本地规则和拓扑检查，未调用模型。'),'detail');
  const problems=[...r.blocked,...r.unmatched];
  for(const msg of problems.slice(0,4))add(top,'p',msg,'note warn');
@@ -396,7 +398,7 @@ $('task').onsubmit=async e=>{
  $('run').textContent='正在诊断…';report.replaceChildren();
  const status=add(report,'section');
  add(status,'h2','正在检查工程并运行仿真');
- add(status,'p',!mode&&$('provider').value==='api'?'正在调用已选择的模型接口，随后核对拓扑和仿真结果。':mode||$('provider').value==='rules'?'正在核对拓扑和工况。':'本地模型首次加载可能需要一段时间，请保持页面打开。','detail');
+ add(status,'p',!mode&&$('provider').value==='api'?'正在调用已选择的模型接口，随后核对拓扑和仿真结果。':mode||$('provider').value==='rules'?'正在核对拓扑和工况。':'正在通过 Codex 调用 GPT-6.3-Astra（轻度），请保持页面打开。','detail');
  try{
   const result=await json('/agent/run',{...(mode?{mode,settings:readLab()}:{question,provider:$('provider').value,...apiConfig()}),...(key==='project'?{project}:{demo:key})});
   render(result);$('run').textContent='按当前条件重新运行'
@@ -414,7 +416,7 @@ async function init(){
   $('source').add(new Option('工作台 · '+(context.sheet||'已导入工程'),'project'))
  }
  for(const key of Object.keys(prompts))$('source').add(new Option('示例 · '+labels[key],key));
- if(cap.reader_available)$('provider').value='local_qwen';
+ if(cap.reader_available)$('provider').value='codex_astra';
  else $('provider').options[1].disabled=true;
  fixtures=await json('/agent/fixtures');
  for(const [key,label] of Object.entries(labs))$('source').add(new Option('专项 · '+label,key));
@@ -427,7 +429,7 @@ async function init(){
    savedId=cfg.identifier;
    $('apiPreset').add(new Option('已保存 · '+cfg.model,'saved'),0);
    $('apiPreset').value='saved';
-   $('provider').value='api';
+   // A saved API is available on request. Codex remains the default.
    $('apiPanel').querySelector('small').textContent='已保存的服务为 '+new URL(cfg.base).host+'。调用时发送问题、候选和测量结论，不发送整图。设置修改后请刷新。'
   }
  }catch{}

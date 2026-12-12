@@ -1,17 +1,18 @@
-"""Exercise the local model on each preserved public product snapshot."""
-import json,sys,time
+"""Opt-in Astra evaluation on public product snapshots. Each query consumes Codex quota."""
+import json,sys,argparse
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from model_reader import evidence_build
-from sheet_models import design,evaluate
-lab=ROOT/'datasheet_lab'
+from sheet_models import evaluate
 if __name__=='__main__':
-    for _ in range(240):
-        if (ROOT/'work/model-reader/revision.txt').is_file():break
-        time.sleep(3)
-    products=json.loads((lab/'sources.json').read_text('utf8'))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--limit',type=int,default=1,choices=range(1,171),metavar='1..170')
+    args=parser.parse_args()
+    lab=ROOT/'runs'/'astra-catalog'
+    lab.mkdir(parents=True,exist_ok=True)
+    products=json.loads((ROOT/'datasheet_lab'/'sources.json').read_text('utf8'))
     output=[]
-    for i,p in enumerate(products):
+    for i,p in enumerate(products[:args.limit]):
         s,review=evidence_build(p);r=evaluate(s)
         output.append(dict(code=p['code'],mpn=p['mpn'],**review,ngspice=r['passed']))
         if i%10==9:print(i+1,sum(x['accepted'] for x in output),flush=True)

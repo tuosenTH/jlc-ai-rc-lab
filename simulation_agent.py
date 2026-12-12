@@ -75,10 +75,13 @@ def choose_tool(question, provider, kinds, api=None):
     except (ImportError,OSError,RuntimeError,ValueError) as exc:
         if provider=='api':
             raise ValueError(str(exc)) from None
-        return dict(called=False,model='本地规则',fallback=f'Qwen 未完成调用，采用规则和拓扑检查（{type(exc).__name__}）')
+        detail=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        return dict(called=False,model='本地规则',requested_model='gpt-6.3-astra',reasoning_effort='low',
+                    fallback=f'Astra 未完成调用，已改用规则和拓扑检查。{detail}')
     selected=answer['selected']
     return dict(called=True,model=answer['model'],revision=answer['revision'],
                 choice=kinds[choices.index(selected)] if selected in choices else None,
+                codex=answer.get('codex'),reasoning_effort=answer.get('reasoning_effort'),
                 selected=selected,options=choices,api=answer.get('api'),role='从受支持的测量项目中选择优先检查项')
 
 
@@ -543,7 +546,7 @@ def run_agent(request,graph=None,api=None):
     plans=([dict(kind='pcb',title='PCB 供电回路',demo=bool(demo))] if graph.get('pcb') else suggestions(graph))
     kinds=list(dict.fromkeys(p['kind'] for p in plans))
     provider=request.get('provider','rules')
-    if provider not in ('rules','local_qwen','api'):
+    if provider not in ('rules','codex_astra','api'):
         raise ValueError('未知的规划方式')
     model=choose_tool(question,provider,kinds,api)
     report['provider']=model
@@ -584,6 +587,7 @@ def run_agent(request,graph=None,api=None):
             warnings.append('模型未完成结果排序，保留全部原始检查结果。')
             return report
         report['review']={'model':review['model'],'revision':review['revision'],'selected':review['selected'],
+                          'codex':review.get('codex'),'reasoning_effort':review.get('reasoning_effort'),
                           'options':findings,'api':review.get('api'),'role':'从本次求解证据中选择优先说明的结果'}
     return report
 

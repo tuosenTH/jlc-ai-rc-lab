@@ -7,7 +7,35 @@ from pathlib import Path
 import time
 import uuid
 
-from model_reader import choose,engine
+# Optional stand-alone compatibility server. Never imported by the default reader.
+import functools
+ROOT=Path(__file__).resolve().parent
+
+@functools.lru_cache(maxsize=1)
+def engine():
+    import torch
+    from transformers import AutoModelForCausalLM,AutoTokenizer
+    folder=Path(os.getenv('RC_LAB_READER',str(ROOT/'work/model-reader')))
+    if not (folder/'model.safetensors').is_file():raise ValueError('本地阅读模型缺失，请先运行 python tools/fetch_model_reader.py')
+    torch.set_num_threads(min(6,os.cpu_count() or 2))
+    tok=AutoTokenizer.from_pretrained(folder,local_files_only=True)
+    net=AutoModelForCausalLM.from_pretrained(folder,local_files_only=True,dtype=torch.float32).eval()
+    return tok,net,folder
+
+def choose(question,options):
+    import torch
+    if not 1<=len(options)<=25:raise ValueError('证据选项数量异常')
+    tok,net,folder=engine()
+    letters='ABCDEFGHIJKLMNOPQRSTUVWXY'[:len(options)]+'Z'
+    prompt='选出能回答问题的一项原文证据。只回答选项字母。问题：'+question+'\n'+'\n'.join(
+        f'{letter}. {opt}' for letter,opt in zip(letters,options+['资料不足']))
+    text=tok.apply_chat_template([{'role':'user','content':prompt}],tokenize=False,add_generation_prompt=True)
+    ids=tok(text,return_tensors='pt');tokens=[tok.encode(v,add_special_tokens=False)[0] for v in letters]
+    with torch.inference_mode():
+        logits=net(**ids,logits_to_keep=1).logits[0,-1,tokens]
+        index=int(logits.argmax())
+    return dict(model='Qwen2.5-0.5B-Instruct',revision=(folder/'revision.txt').read_text().strip(),
+                selected=options[index] if index<len(options) else None,choices=len(options),question=question)
 
 MODEL='Qwen2.5-0.5B-Instruct'
 

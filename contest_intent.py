@@ -1,5 +1,5 @@
 from __future__ import annotations
-"""Offline, non-executing Chinese test planner. Host supplies the selected design's inventory.
+"""Chinese test planner with optional Codex intent selection. Host supplies the selected design's inventory.
 
 parse() proposes only; validate() rechecks project membership, units, references, provenance
 and boundary conditions before any solver may consume a task. No user text becomes code/netlist.
@@ -191,33 +191,16 @@ def _grammar(s):
         r'PCB|铜厚|走线.{0,5}(?:压降|电阻)|铜箔|焊盘.{0,12}压降|本地供电',
         r'电阻分压|直流分压|分压带载|分压器')) if re.search(rx,s,re.I)]
 def _model(question):
-    # Only user intent is supplied, and only to weights already present on this computer.
-    import torch
-    from model_reader import engine
-    options=['RC filter cutoff frequency. 电阻电容滤波器的频率响应与截止频率。',
-             'I2C bus rise time. 开漏总线释放后从低变高，上拉电阻选型。',
-             'PCB trace DC voltage drop. 电路板电源或地回路的铜箔压降。',
-             'Other or unclear. 不符合前三类的请求。']
-    # Balanced answer positions: every class occupies each possible letter exactly once.
-    # No regex, ground truth, project or expected answer is provided to the local model.
+    from model_reader import choose
+    options=['RC 滤波器的频率响应与截止频率','I²C 开漏上拉与上升时间',
+             'PCB 电源与回流铜箔直流压降','电阻分压器的直流带载范围']
     with MODEL_LOCK:
-        tok,net,folder=engine()
-        codes=[tok.encode(c,add_special_tokens=False) for c in 'ABCD']
-        if any(len(c)!=1 for c in codes):raise ValueError('分类 token 不兼容')
-        scores=torch.zeros(4,dtype=torch.float64)
-        for rotation in range(4):
-            order=[(j+rotation)%4 for j in range(4)]
-            prompt='请选择与输入问题意义最接近的选项。只答一个字母。\\n问题：'+question+'\\n'+'\\n'.join(z+'. '+options[k] for z,k in zip('ABCD',order))
-            txt=tok.apply_chat_template([{'role':'user','content':prompt}],tokenize=False,add_generation_prompt=True)
-            ids=tok(txt,return_tensors='pt')
-            with torch.inference_mode():
-                logits=net(**ids,logits_to_keep=1).logits[0,-1,[c[0] for c in codes]].double()
-                scores[order]+=logits.log_softmax(0).cpu()
-        scores/=4; i=int(scores.argmax())
-    a=(*ANALYSES[:3],None)[i]
-    return a,{'id':'local_qwen','model':'Qwen2.5-0.5B-Instruct','revision':(folder/'revision.txt').read_text().strip(),
-              'called':True,'role':'local position-balanced intent classification; deterministic field extraction/validation',
-              'choice':a,'classifier_version':'offline-4way-balanced-v3','choice_scores':scores.softmax(0).tolist()}
+        answer=choose(question,options)
+    selected=answer['selected']
+    a=ANALYSES[options.index(selected)] if selected in options else None
+    return a,dict(id='codex_astra',called=True,role='意图分类，测点与参数由程序复核',
+                  choice=a,options=options,**answer)
+
 
 def _fields(t,ctx,s):
     a=t['analysis'];par=t['parameters'];dst=t['targets'];src=t['provenance'];errs=[];amb={}
@@ -385,14 +368,13 @@ def parse(question,context=None,provider='rules'):
     t=_task(question,ctx.get('project_id'),None);P={'id':'rules','called':False,'role':'deterministic grammar; not an LLM'}
     if not isinstance(question,str) or not question.strip() or len(question)>4000:
         return _result(t,[],['请输入 1–4000 字的验证问题'],{},P)
-    if provider not in ('rules','local_qwen'):return _result(t,[],['不支持的模型提供者'],{},P)
+    if provider not in ('rules','codex_astra'):return _result(t,[],['不支持的模型提供者'],{},P)
     s=norm(question); options=_grammar(s); a=options[0] if len(options)==1 else None
-    if provider=='local_qwen' and a=='divider_dc':
-        P={'id':'rules-divider','called':False,'role':'新分压专项使用经验证的中文工况解析，不把它交给旧的模型分类器。'}
-    elif provider=='local_qwen':
+    if provider=='codex_astra':
         try:guess,P=_model(s)
-        except Exception as e:
-            return _result(t,[],['本地模型不可用，未调用远程服务: '+type(e).__name__],{}, {'id':provider,'called':False})
+        except (ValueError,ImportError,OSError,RuntimeError) as exc:
+            msg=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            return _result(t,[],['Astra 解析失败。'+msg],{}, {'id':provider,'called':False})
         if a!=guess or len(options)!=1:
             return _result(t,['analysis'],[],{'analysis':options or list(ANALYSES)},P)
     if not a:return _result(t,['analysis'],[],{'analysis':options or list(ANALYSES)},P)

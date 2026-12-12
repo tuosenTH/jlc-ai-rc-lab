@@ -130,7 +130,9 @@ def inspect(raw, request, ai=False):
             displayed = [f'第 {row["id"]} 行 {row["quote"]}' for row in matching[:12]]
             try:
                 decision = choose(f'{mpn} 的{label}及工况',displayed)
-                review.update(called=True,model=decision['model'],revision=decision['revision'])
+                review.update(called=True,model=decision['model'],revision=decision['revision'],
+                              reasoning_effort=decision.get('reasoning_effort'))
+                review.setdefault('calls',[]).append(decision.get('codex'))
                 if decision['selected'] in displayed:
                     suggestion = matching[displayed.index(decision['selected'])]['id']
                     review['suggested']+=1

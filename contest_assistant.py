@@ -119,7 +119,7 @@ def handle(path, data, projects):
     if path.endswith('/parse'):
         question=data.get('question',''); provider=data.get('provider','rules')
         _assert(isinstance(question,str) and 0<len(question)<=2000,'请输入 1–2,000 字的中文测试目标')
-        _assert(provider in ('rules','local_qwen'),'未支持该模型来源')
+        _assert(provider in ('rules','codex_astra'),'未支持该模型来源')
         with LOCK: res=_worker({'action':'parse','question':question,'provider':provider,'context':ctx})
         if res.get('task'):
             res['task'].update({'project_id':ctx['project_id']})

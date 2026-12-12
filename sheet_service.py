@@ -76,7 +76,7 @@ def lookup(query):
         return fetch_by_code(query.upper())
     raise ValueError('当前索引未定位该型号，请粘贴对应立创商城商品页，或输入立创 C 料号')
 
-def execute(p,ai=True,pdf=None):
+def execute(p,ai=False,pdf=None):
     if ai:
         from model_reader import evidence_build
         spec,review=evidence_build(p)

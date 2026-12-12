@@ -105,8 +105,10 @@ def solve(payload):
         from api_settings import active
         api=active(mcp=True)
     if name=='recommend':
+        if args.get('provider','codex_astra') not in ('codex_astra','api'):
+            raise ValueError('请刷新 MCP 工具列表后选用 codex_astra 或 api')
         from ai_provider import choose as api_choose
-        from model_reader import choose as local_choose
+        from model_reader import choose as codex_choose
         if graph.get('pcb'):raise ValueError('仅支持原理图中的无源支路')
         candidates=discover(graph)
         if not candidates:raise ValueError('没有可独立检查的无源网络')
@@ -123,7 +125,7 @@ def solve(payload):
         if args.get('provider')=='api':
             answer=api_choose(args['question'],options,api)
         else:
-            answer=local_choose(args['question'],options)
+            answer=codex_choose(args['question'],options)
         selected=answer['selected']
         pick=batch[options.index(selected)] if selected in options else None
         accepted=bool(pick and refs.issubset({s.upper() for s in pick['refs']}))
@@ -131,7 +133,7 @@ def solve(payload):
                     provider=dict(called=True,options=options,accepted=accepted,**answer),
                     module=pick if accepted else None,scope='仅推荐候选，尚未运行。请核对输入、参考地和外部开路条件后调用 rc_section。')
     if name=='diagnose':
-        return run_agent(dict(question=args['question'],provider=args.get('provider','rules')),graph,api)
+        return run_agent(dict(question=args['question'],provider=args.get('provider','codex_astra')),graph,api)
     if name=='section':
         item=next((m for m in discover(graph) if m['id']==args['module']),None)
         if item is None:raise ValueError('未找到该模块，请先检查工程')
@@ -230,7 +232,7 @@ class Lab:
             return dict(count=len(selected),items=[{k:p.get(k) for k in ('id','ref','kind','value','sku','nets','pin_numbers','pin_roles','unresolved')}
                 for p in selected[offset:offset+30]])
         if args.get('provider')=='api' and not self.allow_api:
-            raise ValueError('本会话没有启用 API，请用 rules 或 local_qwen；API 由启动参数和环境变量配置。')
+            raise ValueError('本会话没有启用 API，请用 rules 或 codex_astra；API 由启动参数和环境变量配置。')
         data=dict(action=name,args=args,graph=graph)
         proc=subprocess.run([sys.executable,'-B',str(ROOT/'lab_control.py'),'--worker'],
                             input=json.dumps(data).encode(),capture_output=True,timeout=180,cwd=ROOT)

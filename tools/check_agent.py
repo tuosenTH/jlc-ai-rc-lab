@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('port',type=int)
-parser.add_argument('--qwen',action='store_true')
+parser.add_argument('--astra',action='store_true')
 args=parser.parse_args()
 base=f'http://127.0.0.1:{args.port}'
 
@@ -19,10 +19,13 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.goto(base+'/agent')
     page.wait_for_selector('#run:enabled')
+    if args.astra:
+        assert page.input_value('#provider')=='codex_astra'
+        assert page.locator('#astraNote').is_visible()
     for key in ('i2c','filter','divider','bjt','rectifier','pcb'):
-        ai=args.qwen and key=='bjt'
+        ai=args.astra and key=='bjt'
         page.select_option('#source',key)
-        page.select_option('#provider','local_qwen' if ai else 'rules')
+        page.select_option('#provider','codex_astra' if ai else 'rules')
         assert not page.locator('.conclusion').count()
         with page.expect_response('**/agent/run',timeout=200000) as reply:
             page.click('#run')
@@ -31,6 +34,10 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
         assert result['provider']['called']==ai
         if ai:
             assert result['provider']['accepted'] and result['review']['selected']
+            for stage in ('provider','review'):
+                receipt=result[stage]['codex']
+                assert receipt['requested_model']=='gpt-6.3-astra'
+                assert receipt['reasoning_effort']=='low' and receipt['transport']=='codex exec'
         check,=result['checks']
         assert check['status']==('measured' if key=='rectifier' else 'adjusted_and_verified')
         page.wait_for_selector('#run:enabled')

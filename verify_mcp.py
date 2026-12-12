@@ -109,7 +109,7 @@ class Protocol(unittest.TestCase):
                 with self.assertRaises(RuntimeError):client.call('open',file='../other.eprj')
                 project=client.call('open',file='demo:filter')['project']
                 with self.assertRaises(RuntimeError):client.call('diagnose',project=project,provider='api',question='检查RC')
-                bad=client.call('recommend',project=project,question='检查R404',provider='local_qwen')
+                bad=client.call('recommend',project=project,question='检查R404',provider='codex_astra')
                 self.assertFalse(bad['provider']['called'])
                 self.assertIsNone(bad['module'])
                 a=client.call('section',project=project,module='M1',values={'C1':'200nF'})

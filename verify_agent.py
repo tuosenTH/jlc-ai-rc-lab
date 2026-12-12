@@ -71,7 +71,7 @@ class Diagnosis(unittest.TestCase):
         graph['parts'][1]['pending_roles']=['B','C']
         graph['erc']=[dict(severity='error',message='接线冲突',ref='Q1',x=1,y=2)]
         with patch('simulation_agent.choose_tool') as choose:
-            r=run_agent(dict(question=PROMPTS['bjt'],provider='local_qwen'),graph)
+            r=run_agent(dict(question=PROMPTS['bjt'],provider='codex_astra'),graph)
             choose.assert_not_called()
         self.assertEqual(r['status'],'blocked')
         self.assertIn('Q1 (1, 2) 接线冲突',r['blocked'])
@@ -91,7 +91,7 @@ class Diagnosis(unittest.TestCase):
     def test_wrong_model_choice_cannot_override_topology(self):
         wrong=dict(selected='不存在的类别',model='test',revision='test')
         with patch('model_reader.choose',side_effect=[wrong,RuntimeError('review unavailable')]):
-            r=run_agent(dict(demo='rectifier',question=PROMPTS['rectifier'],provider='local_qwen'))
+            r=run_agent(dict(demo='rectifier',question=PROMPTS['rectifier'],provider='codex_astra'))
         self.assertFalse(r['provider']['accepted'])
         self.assertEqual(r['checks'][0]['kind'],'rectifier')
         self.assertEqual(r['status'],'completed')
@@ -99,7 +99,7 @@ class Diagnosis(unittest.TestCase):
 
     def test_fallback_and_explicit_stimulus(self):
         with patch('model_reader.choose',side_effect=ImportError):
-            r=run_agent(dict(demo='rectifier',question='检查D1二极管，峰值 500 mV，频率2kHz的波形',provider='local_qwen'))
+            r=run_agent(dict(demo='rectifier',question='检查D1二极管，峰值 500 mV，频率2kHz的波形',provider='codex_astra'))
         self.assertIn('fallback',r['provider'])
         self.assertEqual(r['checks'][0]['task']['amplitude'],.5)
         self.assertEqual(r['checks'][0]['task']['hz'],2000)

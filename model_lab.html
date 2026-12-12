@@ -229,7 +229,7 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 <div class="grid"><section><h2>器件与证据</h2>
 <label for="sample">已采集的立创商城样品</label><select id="sample"><option value="">选择型号…</option></select>
 <label for="q">立创 C 料号、已收录型号或商城商品页</label><input id="q" placeholder="例：item.szlcsc.com/123456.html 或 C7428000" autocomplete="off" maxlength="800">
-<label><input id="ai" type="checkbox" disabled> 用本机 AI 选择原文证据</label><small id="aiNote">正在检查本机阅读模型…</small>
+<label><input id="ai" type="checkbox" disabled> 用 GPT-6.3-Astra 轻度选择原文证据</label><small id="aiNote">正在检查 Codex…</small>
 <label><input id="pdf" type="checkbox"> 读取数据手册（如果可访问）</label>
 <small>可检索手册会定位型号和章节；二极管和三极管的特定表格支持参数拟合。扫描版、缺页或无法访问的附件会单独标记。</small>
 <label for="upload">本地 PDF（可选，最多 16 MB）</label><input id="upload" type="file" accept=".pdf">
@@ -419,7 +419,7 @@ function forgetManual(){
 }
 function showManualChoices(data){
  manualRecord=data;
- const note=data.reader?.error?' 本机 AI 未完成推荐，原文仍可选择。':data.reader?.called?' AI 推荐了 '+data.reader.suggested+' 行，请逐项核对。':'';
+ const note=data.reader?.error?' Astra 未完成推荐，原文仍可选择。':data.reader?.called?' AI 推荐了 '+data.reader.suggested+' 行，请逐项核对。':'';
  $('manualStatus').textContent='已在第 '+data.identity_pages.join('、')+' 页找到型号。请选择每个参数的原文行和值。'+note;
  $('manualFields').hidden=false;$('manualReview').hidden=false;
  for(const field of data.fields){
@@ -493,7 +493,7 @@ $('reviewPdf').onclick=()=>{$('pdf').checked=true;reset();$('state').textContent
  $('manualMPN').value=params.get('mpn')||'';
  const partKind=params.get('kind');
  if(partKind&&[...$('manualKind').options].some(o=>o.value===partKind))$('manualKind').value=partKind;
- $('aiNote').textContent=reader?'默认按商品原文字段建模；可另选本地 AI 协助读证据。':'当前副本未配置本机 AI 阅读器。将用原文字段规则建模，不会调用 AI。';
+ $('aiNote').textContent=reader?'勾选后通过已登录的 Codex 发送型号、参数候选或手册候选原文行，消耗账号额度。':'未检测到 Codex。将用原文字段规则建模，不会调用 AI。';
  $('q').value=params.get('query')||$('q').value.trim()||(project?'':'C7428000');$('sample').value=$('q').value;
  if(project&&part)$('context').textContent='来自原理图'+(params.get('ref')?' · '+params.get('ref'):'')+'。先取证并单项求解；通过绑定检查后，再回原理图运行。';
  ready=capabilities.modelling_available||capabilities.archive_available;$('findSource').disabled=!ready;reset();
