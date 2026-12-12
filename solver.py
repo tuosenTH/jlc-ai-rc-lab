@@ -465,6 +465,13 @@ def run(task, *, build_ac_only=False):
                 parameters=name+' W=10u L=10u'
         elif kind=='Z':
             parameters=None
+        elif kind=='CONTACT':
+            from contact_models import contact_deck
+            setting=str(task.get('values',{}).get(p['id'],p['model_setting']))
+            ports,body=contact_deck(p,setting,mode,p.get('sequence'))
+            spice_id='X'+str(i+1)
+            parameters='RC_CONTACT_'+str(i+1)
+            models[parameters]=['.subckt '+parameters+' '+' '.join(ports),*body,'.ends '+parameters]
         elif kind=='X' and p.get('generated'):
             generated=p['generated']
             parameters=generated['name'];models[parameters]=generated['subckt']
@@ -491,7 +498,13 @@ def run(task, *, build_ac_only=False):
             lines.extend(stamp(p,i+1,spice_pins,str(task.get('values',{}).get(p['id'],p.get('model_setting',''))),mode))
         else:
             lines.append(' '.join([spice_id,*spice_pins,parameters]))
-        for n in pins:neighbours[n].update(pins)
+        if kind=='CONTACT' and p.get('contact')=='dual':
+            for pair in ('12','34'):
+                a,b=[pins[p['pin_numbers'].index(n)] for n in pair]
+                neighbours[a].add(b)
+                neighbours[b].add(a)
+        else:
+            for n in pins:neighbours[n].update(pins)
     for card in models.values():lines.extend(card)
     if mode!='ac' and currents:
         lines.append('.save all '+' '.join(v for _,v in currents))

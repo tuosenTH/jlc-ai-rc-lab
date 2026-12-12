@@ -750,6 +750,11 @@ function simUXIssues(){
    row(p.ref+' · 引脚角色未确认',{part:p,fieldPart:p,detail:'在元件参数里核对引脚功能。'});
   }
  }
+ for(const item of graph.erc||[]){
+  if(item.code==='unconnected-pin'&&item.severity==='warning'){
+   row(item.message,{part:graph.parts.find(p=>p.ref===item.ref),detail:item.hint,block:false});
+  }
+ }
  for(const raw of graph.issues){
   if(described.has(raw))continue;
   const msg=String(raw);
@@ -1014,6 +1019,22 @@ async function loadFile(blob,name,updated=null,sample=null){
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
  l.textContent=p.ref+(kindName?' · '+kindName:'');let inp=document.createElement('input');inp.value=p.value;inp.readOnly=['D','Q','U','M'].includes(p.kind);if(p.model_label){l.textContent=p.ref+' · '+p.model_label;inp.placeholder='模型默认参数';if(!['R','C'].includes(p.kind))inp.value=p.model_setting||'';}inp.dataset.part=p.id;inp.oninput=()=>{clearRun();drawSheet()};l.append(inp);$('values').append(l);
+ if(p.kind==='CONTACT'){
+  inp.readOnly=true;inp.hidden=true;inp.value=p.model_setting;
+  const state=document.createElement('select');
+  state.setAttribute('aria-label',p.ref+' 触点状态');
+  const choices=[['0','断开'],['1','闭合']];
+  if(p.contact==='dual')choices.push(['first','仅闭合 1–2'],['second','仅闭合 3–4']);
+  choices.push(['pulse','定时按下 · 瞬态']);
+  for(const [key,text] of choices)state.add(new Option(text,key));
+  state.value=edits.get(p.id)||p.model_setting;
+  state.onchange=()=>{inp.value=state.value;clearRun();drawSheet()};
+  l.append(state);
+  const note=document.createElement('small');
+  note.textContent=p.model_scope+(p.contact==='dual'?' 定时 1–5 ms、2.5–4 ms。':' 定时 1–5 ms。');
+  l.append(note);
+ }
+ if(p.kind==='TERMINAL')inp.readOnly=true;
  if(edits.has(p.id)&&!g.boundRefs?.includes(p.ref))inp.value=edits.get(p.id);
  if(p.model_evidence){const evidence=RCSourceCard(p,g.project);if(evidence)$('values').append(evidence);}
  if(p.unresolved?.length){
@@ -1871,7 +1892,7 @@ function drawWiredSheet(s,g){
          P(group,pmos?'M '+(x+12)+' '+y+' l -6 -3 v 6 z':'M '+(x+2)+' '+y+' l 6 -3 v 6 z',ink,1.0,ink);
          parts.push([x-9,y-15,x+19,y+15]);
       }
-   } else if(kind==='Z'||kind==='TERMINAL'||kind==='UNSUPPORTED'||(kind==='X'&&ps.length>2)){
+   } else if(kind==='Z'||kind==='TERMINAL'||kind==='CONTACT'||kind==='UNSUPPORTED'||(kind==='X'&&ps.length>2)){
       const meta=p.sourceMetadata;
       dense=rcDrawNativeBox(group,ps.map(([x,y],i)=>{const z=meta?.pins?.[i]||{},id=p.pin_numbers?.[i]??z.id??String(i+1);return {x,y,id,num:z.number??id,name:z.name??p.pin_roles[i]??'',nc:z.nc===true}}),p.ref,p.model_label||p.value,rcNativeBoxTransform(meta?.nativeBodyRect,cx,cy,meta?.nativeBodyRotation,meta?.nativeBodyMirror),paper,ink,true);
       if(dense){parts.push(dense);const hit=group.querySelector('rect.param-part-hit');if(hit){hit.setAttribute('x',dense[0]);hit.setAttribute('y',dense[1]);hit.setAttribute('width',dense[2]-dense[0]);hit.setAttribute('height',dense[3]-dense[1]);}}else{

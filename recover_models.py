@@ -82,5 +82,6 @@ def restore_verified(g,*,saved=True):
     removed=set(p.get('unresolved',[]));g=apply_candidate(g,pid,item)
     g['erc']=[e for e in g.get('erc',[]) if not (e.get('objectId')==p.get('editorId') and e.get('message') in removed)]
    except (ValueError,KeyError,TypeError,OSError):continue
- return g
+ from contact_models import resolve_contacts
+ return resolve_contacts(g)
 
