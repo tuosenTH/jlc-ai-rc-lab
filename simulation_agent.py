@@ -450,7 +450,42 @@ def evaluate_plan(graph,plan,question):
     return dict(status=state,task=settings,diagnosis=text,cases=[trace_case(result,'输出电压',probes=True)],changes=[])
 
 
+def laboratory(mode,request,graph):
+    """Explicit fixtures stay separate from free-text, topology-selected measurements."""
+    from pcb_multi import example as pcb_example, signal, plane
+    import dynamic_models
+    params=json.loads(request.get('settings','{}'))
+    if not isinstance(params,dict):
+        raise ValueError('工况需为 JSON 对象')
+    fixture=graph is None
+    if fixture and request.get('demo')!=mode:
+        raise ValueError('示例工程与专项类型不一致')
+    if mode=='dynamic':
+        if not fixture or params:
+            raise ValueError('动态基准仅适用于四个固定教学台架')
+        checks=dynamic_models.characterize()+[dynamic_models.lujing_recovery()]
+        label='器件动态基准'
+        sha=digest([case['netlist'] for c in checks for case in c['cases']])
+    else:
+        if fixture:
+            graph=pcb_example('multidrop' if mode=='multidrop' else 'plane-port')
+        if not graph.get('pcb'):
+            raise ValueError('需要导入 PCB 文件')
+        checks=[(signal if mode=='multidrop' else plane)(graph,params)]
+        label=('内置测试板' if fixture else '已导入 PCB')+' · '+checks[0]['title']
+        sha=digest(graph)
+    return dict(schema='rc-lab-diagnosis/1',question=label,source=label,graph_sha256=sha,
+                source_sha256=(graph or {}).get('source_sha256'),demo=mode if fixture else None,
+                checks=checks,blocked=[],unmatched=[],warnings=[],status='completed',
+                provider=dict(called=False,model='指定台架 · ngspice',fallback='按指定工况运行，无需语言模型。'))
+
+
 def run_agent(request,graph=None):
+    mode=request.get('mode')
+    if mode in ('dynamic','multidrop','plane'):
+        return laboratory(mode,request,graph)
+    if mode or 'settings' in request:
+        raise ValueError('无效的实验模式')
     demo=request.get('demo') if graph is None else None
     if graph is None:
         graph=example(demo)
@@ -526,5 +561,5 @@ if __name__=='__main__':
         payload=json.load(sys.stdin.buffer)
         report=run_agent(payload['request'],payload.get('graph'))
         print(json.dumps(report,allow_nan=False))
-    except (ValueError,TypeError,KeyError,RuntimeError,OSError) as exc:
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,ImportError,ArithmeticError) as exc:
         print(json.dumps({'error':str(exc)}))

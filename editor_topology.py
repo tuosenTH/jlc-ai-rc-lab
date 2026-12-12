@@ -65,14 +65,33 @@ class UF:
         return a
     def union(self,a,b): self.p[self.find(b)]=self.find(a)
 
-def compile_document(doc):
+def wire_index(lines):
+    """Index axis-aligned conductors on their exact fixed-point ordinate."""
+    horizontal,vertical=defaultdict(list),defaultdict(list)
+    diagonal=[]
+    for index,(_,a,b) in enumerate(lines):
+        if a[1]==b[1]:
+            horizontal[a[1]].append(index)
+        elif a[0]==b[0]:
+            vertical[a[0]].append(index)
+        else:
+            diagonal.append(index)
+    def candidates(point):
+        return horizontal.get(point[1],[])+vertical.get(point[0],[])+diagonal
+    return candidates
+
+
+def compile_document(doc, *, batch=False):
     if not isinstance(doc,dict) or doc.get('format')!='rc-lab-editor' or type(doc.get('version')) is not int or doc['version']!=1:
         raise ValueError("不支持的原理图格式或版本")
-    return Compiler(doc).finish()
+    compiler=Compiler(doc)
+    compiler.object_limit=MAX_OBJECTS*(5 if batch else 1)
+    return compiler.finish()
 
 def erc(doc): return compile_document(doc)['erc']
 
 class Compiler:
+    object_limit=MAX_OBJECTS
     def __init__(self,doc):
         self.name=text(doc.get('name','未命名工程'),'工程名',160,True) or '未命名工程'
         ps=rows(doc.get('pages'),'pages',128)
@@ -98,7 +117,7 @@ class Compiler:
 
     def take(self,n):
         self.count+=n
-        if self.count>MAX_OBJECTS: raise ValueError("展开后的元件、引脚与导线数量超出范围")
+        if self.count>self.object_limit: raise ValueError("展开后的元件、引脚与导线数量超出范围")
 
     def walk(self,pid,trail,ancestor,top):
         if len(self.inst)>=MAX_INST: raise ValueError("层次图纸展开数量超出范围")
@@ -166,11 +185,14 @@ class Compiler:
         # A geometric contact exists at a conductor endpoint, T, pin touching a single
         # trace, or explicit junction. A floating label at an unmarked X cannot
         # disambiguate either trace; report it rather than implicitly shorting both.
-        self.tests+=len(pts)*len(lines)
-        if self.tests>MAX_TESTS:raise ValueError('图纸过于密集，请分开编辑或减少重复布线')
+        candidates=wire_index(lines)
         jobs=defaultdict(list)
         for p in pts:
-            self.uf.find((i,p));hits=[idx for idx,(_,a,b) in enumerate(lines) if on(p,a,b)]
+            indices=candidates(p)
+            self.tests+=len(indices)
+            if self.tests>MAX_TESTS:raise ValueError('图纸过于密集，请分开编辑或减少重复布线')
+            self.uf.find((i,p))
+            hits=sorted(idx for idx in indices if on(p,lines[idx][1],lines[idx][2]))
             if len(hits)>1 and p not in endpoints and p not in junc:
                 _,a,b=lines[hits[0]]
                 if any(not (b[0]-a[0])*(q[1]-u[1])==(b[1]-a[1])*(q[0]-u[0]) for _,u,q in (lines[t] for t in hits[1:])):

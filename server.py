@@ -89,6 +89,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,(ROOT/'schematic-picker.js').read_bytes(),'text/javascript; charset=utf-8')
         if path=='/agent':
             return self.reply(200,(ROOT/'agent.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/agent/fixtures':
+            from pcb_multi import SIGNAL,SHEET
+            return self.json_reply(dict(multidrop=SIGNAL,plane=SHEET,dynamic={}))
+        if path in ('/agent/multidrop.epcb2','/agent/plane-port.epcb2'):
+            return self.reply(200,(ROOT/'verification'/'contest-pcb'/path.split('/')[-1]).read_bytes(),'application/octet-stream')
         if path=='/agent/examples':
             from simulation_agent import PROMPTS
             return self.json_reply(PROMPTS)
@@ -437,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def diagnose(self, raw):
         request=json.loads(raw)
-        if not isinstance(request,dict) or set(request)-{'question','project','demo','provider'} or any(
+        if not isinstance(request,dict) or set(request)-{'question','project','demo','provider','mode','settings'} or any(
                 not isinstance(v,str) for v in request.values()):
             raise ValueError('请提交工程编号或示例、问题和模型选项')
         if bool(request.get('project'))==bool(request.get('demo')):
@@ -452,7 +457,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not graph:
                     raise ValueError('缺少工作台工程')
                 return self.json_reply(dict(sheet=graph.get('sheet'),pcb=bool(graph.get('pcb')),
-                                            parts=len(graph.get('parts',[]))))
+                                            parts=len(graph.get('parts',[])),
+                                            fills=graph.get('pcb',{}).get('sheet_fills',[]),
+                                            pads=[dict(name=p['ref']+'.'+p['number'],net=p['net'])
+                                                  for p in graph.get('pcb',{}).get('pads',[]) if p.get('ref')]))
             payload=json.dumps(dict(request=request,graph=graph),ensure_ascii=False).encode()
         if not agent_slots.acquire(blocking=False):
             return self.json_reply({'error':'诊断助手正在运行，请稍后再试。'},503)

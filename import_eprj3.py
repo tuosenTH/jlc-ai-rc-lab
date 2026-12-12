@@ -320,10 +320,15 @@ def read_legacy_folder_sheets(clean, base):
         config=clean.get(f'{base}sch/{group}/{group}.ecfg'.casefold())
         if config is None:
             raise ValueError('旧版文件夹工程缺少图纸组 .ecfg：'+group)
-        first_record=config[1].removeprefix(b'\xef\xbb\xbf').split(b'\n',1)[0].strip()
         try:
-            header,payload=first_record.split(b'||',1)
-            if json.loads(header).get('type')!='DOCHEAD' or json.loads(payload.removesuffix(b'|')).get('docType')!='SCH':
+            # Converted projects can prefix the SCH document with embedded symbols.
+            heads=[]
+            for line in config[1].removeprefix(b'\xef\xbb\xbf').splitlines():
+                if not line.strip():continue
+                header,payload=line.strip().split(b'||',1)
+                if json.loads(header).get('type')=='DOCHEAD':
+                    heads.append(json.loads(payload.removesuffix(b'|')).get('docType'))
+            if heads.count('SCH')!=1:
                 raise ValueError('图纸组记录不匹配')
         except (ValueError,TypeError,AttributeError) as exc:
             raise ValueError('无法读取旧版图纸组配置：'+group) from exc
@@ -341,9 +346,10 @@ def read_legacy_folder_sheets(clean, base):
     return pages
 
 
-def import_eprj3(files):
+def import_eprj3(files, *, batch=False):
     """Input is a mapping of relative filenames to bytes, never filesystem paths."""
     if not isinstance(files,dict) or len(files)>1024 or not files:raise ValueError('请选择一个含 .eprj3 的工程目录')
+    limit=3*LIMIT if batch else LIMIT
     clean={};used=0
     for key,b in files.items():
         if not isinstance(key,str) or not isinstance(b,bytes):raise ValueError('文件输入格式无效')
@@ -351,7 +357,7 @@ def import_eprj3(files):
         if len(k)>700 or any(s in ('','.','..') or ':' in s or any(ord(ch)<32 for ch in s) for s in parts):raise ValueError('工程路径无效')
         if k.casefold() in clean:raise ValueError('工程文件重名')
         used+=len(b)
-        if used>LIMIT:raise ValueError('原理图资料总大小超过 32 MiB')
+        if used>limit:raise ValueError(f'原理图资料总大小超过 {limit//(1024*1024)} MiB')
         clean[k.casefold()]=(k,b)
     indices=[(k,b) for k,b in clean.values() if k.lower().endswith('.eprj3')]
     if len(indices)!=1:raise ValueError('请仅选择一个工程的 .eprj3 与配套 sch 目录')

@@ -442,7 +442,11 @@ def run(task, *, build_ac_only=False):
                 # Separate instances of differently sourced models with the same vendor identifier.
                 identifier='DEV'+str(len(models)+1)
                 card[0]='.model '+identifier+' '+card[0].split(None,2)[2]
-                models[variant]=amend_card(card,overrides)
+                if model in TEACHING_DECKS and overrides:
+                    from dynamic_models import enhanced
+                    models[variant],_=enhanced(model,identifier,overrides)
+                else:
+                    models[variant]=amend_card(card,overrides)
                 named_parameters[variant]=identifier
             parameters=named_parameters[variant]
             for param in ([] if kind=='D' else ['ic','ib']):
@@ -454,11 +458,9 @@ def run(task, *, build_ac_only=False):
             if len(pins)!=len(EDUCATIONAL_MODELS[model][2]):
                 raise ValueError(p['ref']+' 引脚数量与教学模型不匹配')
             name,card=TEACHING_DECKS[model]
-            if overrides and kind=='M':
-                name='MOSINST'+str(i+1)
-                ch=list(card)
-                ch[0]=re.sub(r'(?i)^([.]model)\s+\S+',lambda m:m[1]+' '+name,ch[0],count=1)
-                models[name]=amend_card(ch,overrides)
+            if overrides:
+                name=('MOSINST' if kind=='M' else 'OPINST')+str(i+1)
+                # Stamp capacitances after the current sensors have been inserted.
             else: models[model]=card
             if kind=='U':
                 # This first powered workflow intentionally has one explicit positive source.
@@ -499,6 +501,10 @@ def run(task, *, build_ac_only=False):
             spice_pins[j]=terminal_node
             if implicit:currents.append((p['ref']+'.ID',sense+'#branch'))
             if meter_key in probes:probes[meter_key]=sense+'#branch'
+        if overrides and kind in ('U','M'):
+            from dynamic_models import enhanced
+            models[name],caps=enhanced(model,name,overrides,spice_pins)
+            lines.extend(caps)
         if kind=='Z':
             from stock_devices import stamp
             lines.extend(stamp(p,i+1,spice_pins,str(task.get('values',{}).get(p['id'],p.get('model_setting',''))),mode))
