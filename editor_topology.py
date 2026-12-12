@@ -86,7 +86,11 @@ def compile_document(doc, *, batch=False):
         raise ValueError("不支持的原理图格式或版本")
     compiler=Compiler(doc)
     compiler.object_limit=MAX_OBJECTS*(5 if batch else 1)
-    return compiler.finish()
+    graph=compiler.finish()
+    if any(page.get('unverifiedLines') for page in doc.get('pages',[])):
+        from designlab.quarantine import isolate
+        isolate(graph,doc['pages'],compiler)
+    return graph
 
 def erc(doc): return compile_document(doc)['erc']
 

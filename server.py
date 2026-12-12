@@ -27,6 +27,8 @@ sweep_slots=threading.BoundedSemaphore(2)
 agent_slots=threading.BoundedSemaphore(1)
 archive_slot=threading.BoundedSemaphore(1)
 design_slots=threading.BoundedSemaphore(3)
+from designlab.live import Sessions
+live_sessions=Sessions()
 converted_documents=OrderedDict()
 
 MIB=1024*1024
@@ -399,6 +401,10 @@ class Handler(BaseHTTPRequestHandler):
         key=req.get('project')
         if action in WRITES and self.headers.get('X-RC-Review')!='confirm':
             raise ValueError('请在模型预览页确认本次操作。')
+        if action=='live':
+            with post_lock:
+                graph=projects.get(key)
+            return self.json_reply(live_sessions.apply(graph,req))
         if action=='demo':
             sample=ROOT/'examples'/'Datasheet-rectifier.eprj'
             graph=parse_project(sample.read_bytes())

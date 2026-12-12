@@ -370,10 +370,13 @@ async function init(){
 task(init,'打开设计验证…')();
 
 const states={pass:'通过',fail:'未通过',blocked:'阻断',review:'需复核',measured:'已测量',insufficient:'证据不足',attention:'有提示'};
-const labels={input_V:'输入电压 / V',amplitude_V:'幅度 / V',initial_V:'初始电压 / V',probe_pF:'探头电容 / pF',probe_ohm:'探头电阻 / Ω',load_ohm:'负载 / Ω',
+const labels={protocol:'协议',address:'写地址',rate:'时钟或波特率',fault:'异常注入',data:'数据字节',source_ohm:'源内阻 / Ω',phase:'采样相位 / 周期',steps:'指令预算',trace_steps:'记录前 N 条',clock_Hz:'时钟 / Hz',pin:'GPIO 断点',pc_break:'地址断点 / 十进制',r_ohm:'电阻 / Ω',c_F:'电容 / F',switch_s:'切换时刻 / s',end_s:'终点 / s',step_s:'最大步长 / s',after_V:'切换后电压 / V',
+ seed:'随机种子',samples:'样本数',replay_index:'重放编号',correlation:'相关系数',c_pF:'总电容 / pF',supply_V:'电源 / V',ron_ohm:'下拉导通 / Ω',temp_C:'温度 / °C',
+ r_pct:'电阻误差 / %',c_pct:'电容误差 / %',r_ppm:'电阻温漂 / ppm',c_ppm:'电容温漂 / ppm',rise_ns:'上升上限 / ns',sink_mA:'灌电流上限 / mA',low_V:'低电平上限 / V',distribution:'分布',
+ input_V:'输入电压 / V',amplitude_V:'幅度 / V',initial_V:'初始电压 / V',probe_pF:'探头电容 / pF',probe_ohm:'探头电阻 / Ω',load_ohm:'负载 / Ω',
  hz:'频率 / Hz',bias_V:'偏置 / V',wave:'输入波形',models:'模型版本',coupling:'输入耦合',scale:'量程'};
-const choices={ideal:'独立理想试验',approved:'使用已审核版本',sin:'正弦波',square:'方波',ac:'交流耦合',dc:'直流耦合',direct:'直通',attenuated:'衰减'};
-const titles={rising:'上升沿数',falling:'下降沿数',frequency_Hz:'同向边沿频率 / Hz',min_adc_V:'ADC 最低 / V',max_adc_V:'ADC 最高 / V',
+const choices={none:'正常帧',negative:'错误应答或数据',timeout:'超时',timing:'时序偏差',uniform:'均匀',normal:'正态，容差对应 3σ',corners:'仅角点',ideal:'独立理想试验',approved:'使用已审核版本',sin:'正弦波',square:'方波',ac:'交流耦合',dc:'直流耦合',direct:'直通',attenuated:'衰减'};
+const titles={rise_s:'上升时间 / s',low_V:'低电平 / V',sink_A:'灌电流 / A',time_s:'暂停时刻 / s',r_ohm:'上拉 / Ω',c_pF:'总电容 / pF',rising:'上升沿数',falling:'下降沿数',frequency_Hz:'同向边沿频率 / Hz',min_adc_V:'ADC 最低 / V',max_adc_V:'ADC 最高 / V',
  min_pin_V:'比较器最低 / V',max_pin_V:'比较器最高 / V',cutoff_Hz:'截止频率 / Hz',last_V:'末值 / V',expected_V:'理论稳态 / V',initial_V:'初值 / V',
  max_difference_V:'最大差值 / V',width_V:'滞回宽度 / V',upper_V:'上阈值 / V',lower_V:'下阈值 / V',final_V:'末值 / V',
  maximum:'最大值',minimum:'最小值',offset_V:'直流偏置 / V',slope:'拟合斜率',stable:'判定稳定',tau_s:'时间常数 / s',output_V:'输出 / V',
@@ -441,7 +444,10 @@ function selectTask(key){
  connectLocations($('taskProbes'));
  customize(selected);
 }
-function customize(selected){}
+function customize(selected){
+ if(selected.mode==='continuous')livePanel();
+ if(['original','firmware','gd32'].includes(selected.mode))firmwarePanel(selected.mode);
+}
 function collect(){
  const params={};
  for(const input of all('[data-condition]')){
@@ -478,7 +484,17 @@ async function renderExperiments(){
  };
  selectTask(tasksList[0]?.key);
 }
-async function specify(key,params){}
+async function specify(key,params){
+ if(key.startsWith('gd32/')){
+  if(!firmwareInfo||firmwareInfo.format!=='AXF')throw Error('请先选择作者 V2.0 的 AXF 文件并核对版本。');
+ }else if(key==='firmware'||key.startsWith('original/')){
+  if(!firmwareInfo)throw Error('请先选择并核对固件。');
+  if(key.startsWith('original/')){
+   if(!firmwareInfo.is_exlink||!firmwareInfo.rom_available)throw Error('需要核实过的原始 UF2 与本机 B1 ROM。');
+  }else Object.assign(params,{target:'RP2040',format:firmwareInfo.format.toLowerCase(),sha256:firmwareInfo.sha256,
+    bootrom:firmwareInfo.rom_available,base:firmwareInfo.segments[0]?.address});
+ }
+}
 function metricsTable(obj){
  return table(['测量项','数值'],Object.entries(obj).filter(([k])=>titles[k]).map(([k,v])=>[esc(titles[k]),esc(typeof v==='boolean'?v?'是':'否':num(v,8))]));
 }
@@ -530,5 +546,93 @@ async function renderRun(r){
  }
 }
 function specialReport(r){
- return r.events?details('首个异常节点与区分试验',pre(r.events),true):'';
+ if(r.firmware)return firmwareReport(r.firmware);
+ if(r.alternatives){
+  const list=r.alternatives.slice(0,10),count=r.counts;
+  return '<h3>统计与选型</h3>'+note('通过 '+count.pass+'，超限 '+count.fail+'，阻断 '+count.blocked+'。'+
+    (r.confidence_95?'95% 区间 '+r.confidence_95.map(n=>num(n*100,4)+'%').join(' – '):'仅展示角点。'))+
+    (list.length?table(['候选 / Ω','最慢上升 / ns','最大灌电流 / mA','最高低电平 / V','最差裕量'],list.map(d=>[num(d.r_ohm),num(d.worst_rise_ns),num(d.worst_sink_mA),num(d.worst_low_V),num(d.worst_margin*100)+'%'])):'')+
+    details('选中样本与超限原因',pre(r.selected),true);
+ }
+ return r.events?details(r.record.key==='fault'?'首个异常节点与区分试验':'输入事件',pre(r.events),true):'';
+}
+
+let activeLive=null;
+function livePanel(){
+ show('testExtras',`<details open><summary>逐段操作，保持电容状态</summary>
+ <p>先设暂停时刻。暂停后可改变输入源，再设置下一时刻继续。十分钟不操作会关闭会话。</p>
+ <div class="fields"><label>下一个暂停点 / s<input type="number" id="until" step="any" value=".001"></label>
+ <label>续跑电压 / V<input id="nextInput" type="number" step="any" value="0"></label>
+ <label>可选触发电压 / V<input type="number" step="any" id="threshold" placeholder="不触发"></label></div>
+ <div class="row"><button id="advance">开始并暂停</button><button id="stopLive">结束会话</button></div>
+ <div id="liveData"></div></details>`);
+ function refreshLive(){
+  $('advance').textContent=activeLive?'改源并继续':'开始并暂停';
+  $('stopLive').disabled=!activeLive;
+  all('[data-condition]').forEach(el=>el.disabled=!!activeLive);
+ }
+ refreshLive();
+ $('stopLive').onclick=task(async()=>{
+  if(activeLive)await api('live',{session:activeLive.session,stop:true});
+  activeLive=null;refreshLive();show('liveData',note('已结束当前积分。'));
+ });
+ $('advance').onclick=task(async()=>{
+  const until_s=$('until').valueAsNumber;
+  if(!Number.isFinite(until_s))throw Error('请填写下一暂停时刻。');
+  const p=collect(),request={until_s};
+  if(activeLive)Object.assign(request,{session:activeLive.session,serial:activeLive.serial,input_V:$('nextInput').valueAsNumber});
+  else request.settings=p;
+  if($('threshold').value!=='')request.trigger_V=$('threshold').valueAsNumber;
+  let result;
+  try{result=await api('live',request)}catch(e){activeLive=null;refreshLive();throw e}
+  activeLive=result.done?null:result;
+  if(!$('liveData'))return;
+  refreshLive();
+  $('until').value=result.done?p.switch_s:p.end_s;
+  $('threshold').value='';
+  show('liveData',note(result.done?'积分已完成。独立事件重放最大偏差 '+num(result.replay_error_V)+' V。':'状态保留在当前 ngspice 进程内。','ok')+
+   '<div id="livePlot" class="plot"></div>'+table(['时刻 / s','输入 / V','电容电压 / V','触发'],result.history.map(h=>[num(h.time_s,7),num(h.input_V),num(h.output_V,8),h.triggered?'电压触发':'定时']))+
+   details('控制命令与状态记录',pre(result.log)));
+  graphPlot($('livePlot'),result.waveform);
+  if(result.record)runs.unshift(result.record);
+ },'推进同一求解进程…');
+}
+
+let firmwareInfo=null;
+function firmwarePanel(mode){
+ firmwareInfo=null;
+ const gd=mode==='gd32',original=mode==='original';
+ show('testExtras',`<div class="notice">${gd?'仅接受作者 GD32E230 V2.0 的 Oscilloscope.axf。':original?'原始八通道协议只用于已核对的 pico_sdk_sigrok.uf2。':'RP2040 入口测试。需要明确目标架构，原始 BIN 还需指定 Flash 基址。'}
+ ${(gd||original)?esc(gd?"从 Oscilloscope-V2.0 / Project / Objects 获取。":"从 firmware / 逻辑分析仪固件上位机 获取。"):""} ${gd?safeLink('https://gitee.com/chen11232/GD32E230-Oscilloscope/tree/401d0f1073e0d6db86db17363c8e2bf8849db462/Oscilloscope-V2.0','作者参考代码'):original?safeLink('https://github.com/physicsexpert/Exlink_Tool/tree/88a6e710e0d1a12d1f56185e48b6f1435d02341b/firmware','作者参考固件'):''}</div>
+ <label>本机固件<input type="file" id="imageFile" accept="${gd?'.axf':original?'.uf2':'.elf,.uf2,.bin'}"></label>
+ ${gd?'':`<label ${original?'hidden':''}>BIN 基地址<select id="base"><option value="">未指定</option><option value="268435456">0x10000000</option><option value="268435712">0x10000100</option></select></label>
+ <label class="check"><input type="checkbox" id="rom">如本机尚未缓存，允许从 rp2040js 的公开仓库读取固定版本 B1 ROM 并核对摘要。</label>`}
+ <button id="inspectFirmware">核对并缓存固件</button><div id="firmwareInfo"></div>`);
+ $('imageFile').onchange=()=>{firmwareInfo=null;show('firmwareInfo','')};
+ $('inspectFirmware').onclick=task(async()=>{
+  const f=$('imageFile').files[0];
+  if(!f||f.size>8*1024*1024)throw Error('请选择不超过 8 MiB 的程序映像。');
+  const spec=await api('firmware',{file:await readBase64(f),name:f.name,target:gd?'GD32E230':'RP2040',
+   base:Number($('base')?.value)||null,rom_download:!!$('rom')?.checked});
+  firmwareInfo=spec;
+  show('firmwareInfo',note(spec.target+' / '+spec.format+' · 入口 0x'+spec.entry.toString(16)+' · SHA-256 '+spec.sha256,'ok')+
+    note(spec.boot)+details('装载段、复位向量和目标信息',pre(spec)));
+ },'核对固件摘要、架构与地址…');
+}
+function firmwareReport(f){
+ let html='<h3>程序与接口</h3>';
+ if(f.image)html+=note(f.image.format+' · '+f.image.sha256+' · '+f.executed+' 条指令');
+ if(f.capture?.host){
+  const x=f.capture;
+  html+=note(x.identifier+' · '+num(x.actual_rate_Hz)+' S/s · '+x.bit_errors+' 个差异位',x.status==='pass'?'ok':'problem');
+  html+=details('逐字节对比',table(['序号','外部码型','GPIO','DMA','USB'],x.host.map((h,i)=>[i,x.expected[i],x.port[i],x.buffer[i],h])));
+ }
+ if(f.uart_text)html+=details('原程序串口输出',pre(f.uart_text),true);
+ if(f.wrap)html+=note('回卷试验 · 期望 1000 Hz，原程序 '+f.wrap.actual_Hz+' Hz，显示 '+f.wrap.display,'problem');
+ if(f.readback)html+=details('捕获值、绘图步进与暂停状态',pre(f.readback));
+ if(f.readback?.[0]?.scales?.length)html+='<h3>显示例程生成的波形点</h3>'+f.readback[0].scales.map(s=>'<p>步进 '+s.step+'，读取 '+s.adc_read_count+' 个样本。</p><svg viewBox="0 0 400 105" aria-label="屏幕波形"><rect width="400" height="105" fill="#17384a"/><polyline stroke="#69dec8" stroke-width="1.6" fill="none" points="'+s.points.map((p,i)=>i*4+','+p).join(' ')+'"/></svg>').join('');
+ if(f.breaks)html+=details('输入边沿与寄存器',pre(f.breaks));
+ if(f.steps)html+=details('逐条指令与寄存器',pre(f.steps));
+ if(f.warnings?.length)html+=details('未覆盖的外设访问 · '+f.warnings.length+' 种',pre(f.warnings),true);
+ return html;
 }

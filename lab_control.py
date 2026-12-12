@@ -142,7 +142,7 @@ def solve(payload):
                       metrics=result['result']['case']['metrics'],scope='仅生成试算草稿，请用户在网页中确认版本和作用范围。')
         if action=='run':
             spec=next((t for t in tasks(graph) if t['key']==args['key']),None)
-            if not spec or spec['mode']=='vendor':
+            if not spec or spec['mode'] in ('vendor','firmware','original','gd32'):
                 raise ValueError('任务不可用，联网下载请从网页执行')
             if set(values)-spec['fields'].keys():
                 raise ValueError('未知工况参数')

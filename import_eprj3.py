@@ -237,18 +237,37 @@ def from_page(uid,records,libs,name,default_y_direction='up'):
             rotation=rot,mirror=mirror,pins=pins,nc=nc,props=props))
     wires=records.get('WIRE',{})
     grouped=defaultdict(list);degree=Counter()
+    orphan=[]
     for lid,l in records.get('LINE',{}).items():
         group=l.get('lineGroup')
         if not group:continue  # plain drawing line; not a net
-        if group not in wires:raise ValueError('导线段所属的 WIRE 不存在：'+string(group))
         p=map_point(l.get('startX'),l.get('startY'));q=map_point(l.get('endX'),l.get('endY'))
+        if group not in wires:
+            orphan.append(dict(id=identifier(lid,'线段 ID'),parent=identifier(group,'线组 ID'),a=list(p),b=list(q)))
+            continue
         grouped[group].append((p,q))
         if p==q:continue  # dot used by native NO_CONNECT, or a label anchor
         pg['wires'].append(dict(id='w_'+identifier(lid,'线段 ID'),a=list(p),b=list(q),sourceWireId=group))
         degree.update((p,q))
+    if orphan:
+        if len(orphan)>6000:raise ValueError('未定位导线数量超出可核对范围')
+        pg['unverifiedLines']=orphan
+        warnings.append(f'{len(orphan)} 条线段缺少 WIRE 归属，已保留为待核对几何，禁止据此推断连接。')
     tests=0
-    for group in wires:
+    for group,record in wires.items():
         edges=grouped[group]
+        # Earlier V3 documents store a polyline directly on the WIRE record.
+        if not edges and record.get('dots'):
+            for row in record['dots']:
+                if not isinstance(row,list) or len(row)<4 or len(row)%2:
+                    raise ValueError('WIRE 的 dots 必须成对给出连续坐标。')
+                points=[map_point(x,y) for x,y in zip(row[::2],row[1::2])]
+                for p,q in zip(points,points[1:]):
+                    edges.append((p,q))
+                    if p!=q:
+                        pg['wires'].append(dict(id='wd_'+identifier(group,'线组 ID')+'_'+str(len(edges)),
+                                                a=list(p),b=list(q),sourceWireId=group))
+                        degree.update((p,q))
         if not edges:raise ValueError('原生 WIRE 缺少可定位的 LINE 记录，未生成假连线')
         nn=a.get(group,{}).get('NET')
         if not nn:continue

@@ -22,6 +22,9 @@ def operate(action,g,req,store=None):
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
     store=store or Store()
+    if action=='firmware':
+        from .firmware import install_image
+        return install_image(store,req)
     if action=='context':
         ctx=store.context(g)
         ctx.update(types=catalog(),sheet=g.get('sheet'),page_names=g.get('editorPageNames',{}))

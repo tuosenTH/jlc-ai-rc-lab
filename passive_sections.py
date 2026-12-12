@@ -43,6 +43,10 @@ def discover(graph):
         found.append(dict(id='M'+str(len(found)+1),input=source,output=out,ground=legs[0][3],
             kind='RC' if any(l[1]=='C' for l in legs) else 'divider',
             feed=feed[0],legs=legs,refs=sorted(refs),open_pins=outside))
+    if graph.get('quarantine'):
+        from designlab.quarantine import touches
+        blocked=set(graph['quarantine']['nets'])
+        found=[m for m in found if not touches(m,blocked)]
     return found
 
 

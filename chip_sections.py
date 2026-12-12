@@ -166,6 +166,11 @@ def inspect(graph):
                 pair.pop('mode');pair.pop('id')
                 pair.update(channel=follower['channel']+' → '+inv['channel'],upstream=follower)
                 item(pair,'cascade')
+    if graph.get('quarantine'):
+        from designlab.quarantine import touches
+        affected=set(graph['quarantine']['nets'])
+        unmatched.extend(m['ref']+' 与未确认线段相连，暂停支路试算' for m in found if touches(m,affected))
+        found=[m for m in found if not touches(m,affected)]
     in_use={m['pot'] for m in found if m['mode']=='buck_program'}
     return dict(modules=found,unmatched=[s for s in unmatched if s.split()[0] not in in_use])
 

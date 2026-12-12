@@ -1,0 +1,62 @@
+[
+  {
+    "name": "EasyEDA",
+    "file": "EasyEDA.epro2",
+    "original": "ProPrj_DBE MosFet_15F_2026-08-08.epro2",
+    "source": "https://github.com/BarBaar44/EasyEDA/tree/976ad926f9220a900d897bef844d83fa05621129",
+    "url": "https://raw.githubusercontent.com/BarBaar44/EasyEDA/976ad926f9220a900d897bef844d83fa05621129/ProPrj_DBE%20MosFet_15F_2026-08-08.epro2",
+    "sha256": "a75c64ae2bddd2e6bdb690e71c3a9de0edc0bf7c8c6f7e6c92c76ac51ab85add",
+    "goal": "DBE 风扇控制板，核对功率开关、外部连接器及驱动电路。",
+    "group": "hardware"
+  },
+  {
+    "name": "Ebook",
+    "file": "Ebook.epro2",
+    "original": "docs/hardware/ProDoc_Board1_1_2026-07-02.epro2",
+    "source": "https://github.com/CHENXiNNNX/Ebook/tree/f52795339be3487488570283381dc720cfb2de24",
+    "url": "https://raw.githubusercontent.com/CHENXiNNNX/Ebook/f52795339be3487488570283381dc720cfb2de24/docs/hardware/ProDoc_Board1_1_2026-07-02.epro2",
+    "sha256": "fdac0fd37db6ee2d606b75566e32ead8541c197d6911983192b848b07ff6a74d",
+    "goal": "电子书，核对显示接口、MCU 和供电支路，不能推断刷新成功。",
+    "group": "hardware"
+  },
+  {
+    "name": "SkyRizz-E32",
+    "file": "SkyRizz-E32.epro",
+    "original": "PCB/v1.1/skyrizz_e32._se050-v1.1.epro",
+    "source": "https://github.com/SkyRizzAI/SkyRizz-E32/tree/86dca1830bf4f8db142571ff5587514a96e0f912",
+    "url": "https://raw.githubusercontent.com/SkyRizzAI/SkyRizz-E32/86dca1830bf4f8db142571ff5587514a96e0f912/PCB/v1.1/skyrizz_e32._se050-v1.1.epro",
+    "sha256": "abc650c2ebef890cf2eb76eb5e9f62ba18bc23bd7ba5d0fcf452a715c7edef5b",
+    "goal": "ESP32 与安全元件接口，核对两线总线及供电端。",
+    "group": "hardware"
+  },
+  {
+    "name": "Agent-Light",
+    "file": "Agent-Light.epro2",
+    "original": "hardware/eda/Agent-Light-v1.epro2",
+    "source": "https://github.com/SimpleAstronaut/Agent-Light/tree/6df8a4201ee8636696fe20f71e404f291c7881e6",
+    "url": "https://raw.githubusercontent.com/SimpleAstronaut/Agent-Light/6df8a4201ee8636696fe20f71e404f291c7881e6/hardware/eda/Agent-Light-v1.epro2",
+    "sha256": "b0131d878c1dfa36096a696689b7fedff1a6ff67bca8452fca36267cd709da08",
+    "goal": "USB 指示灯，核对 USB 供电、主控、三色灯与限流支路。",
+    "group": "hardware"
+  },
+  {
+    "name": "YuzukiNeko",
+    "file": "YuzukiNeko.epro2",
+    "original": "01_Hardware/V1.5/07_Project/ProDoc_Board1_2026-09-27.epro2",
+    "source": "https://github.com/YuzukiHD/YuzukiNeko/tree/c82a31a85037243ca962a08234cd91b4cc5f4682",
+    "url": "https://raw.githubusercontent.com/YuzukiHD/YuzukiNeko/c82a31a85037243ca962a08234cd91b4cc5f4682/01_Hardware/V1.5/07_Project/ProDoc_Board1_2026-09-27.epro2",
+    "sha256": "39021051503686f32c1d5b6636970b497e31d15e763eb36ef1cb33e73d7d65d4",
+    "goal": "嵌入式主板，核对供电、控制和外部接口。",
+    "group": "hardware"
+  },
+  {
+    "name": "epro2kicad",
+    "file": "epro2kicad.epro",
+    "original": "examples/Daaga1.3V.epro",
+    "source": "https://github.com/enkhbold470/epro2kicad/tree/d805e7593cfe58de4ea8900e796f709039add29c",
+    "url": "https://raw.githubusercontent.com/enkhbold470/epro2kicad/d805e7593cfe58de4ea8900e796f709039add29c/examples/Daaga1.3V.epro",
+    "sha256": "20d7e191a50dd32cb00ad2403ea731fa00e9673cd5fbdf488c840be931efc7a0",
+    "goal": "独立转换示例，测量导入与来源完整性，作者功能未知不作通过判定。",
+    "group": "hardware"
+  }
+]

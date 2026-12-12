@@ -26,6 +26,9 @@ def tasks(g):
     for chain in scope_chain.paths(g):
         add('chain','示波器 · 输入到比较器',chain['id'],dict(models=['ideal','approved']),
             '保留输入耦合、衰减、两级运放、正反馈与上拉。运行 20 周期正反例。',probes=chain['probes'])
+        if any(d['basis'] in ('pcb','schematic') and d['role'].upper() in ('A06','PA6','PA06') for d in chain['destinations']):
+            add('gd32','示波器 · 原程序输入捕获与显示',chain['id'],dict(models=['ideal','approved']),
+                '需要作者 Oscilloscope-V2.0 的 Oscilloscope.axf，核对原始 TIMER2 计数、暂停、步进与显示接口。')
         add('trigger','逐次改变输入再测',chain['id'],dict(models=['ideal','approved'],wave=['sin','square'],
             amplitude_V=.1,bias_V=0,hz=1000,probe_pF=20,coupling=['dc','ac'],scale=['direct','attenuated']),
             '输入从接口进入。正弦按峰值，方波从偏置跳到偏置加幅度。',probes=chain['probes'])
@@ -38,6 +41,23 @@ def tasks(g):
         if m['mode']=='gpio':
             continue
         add('stage',m['ref']+' · '+TITLES[m['mode']],m['id'],{},'使用现有系列行为台架。保留原图可核对的外围。')
+    from .capture import inputs
+    for item in inputs(g):
+        for mode,title in [('capture','八路 GPIO 采集 · 测试程序'),('original','八路 GPIO 采集 · 原始 UF2')]:
+            add(mode,title,item['id'],dict(hz=100000,phase=.5,source_ohm=50,c_pF=12),
+                '外部输入经 '+item['header']+' 的串阻到 '+item['cpu']+'。按采样相位读回缓存并对比码型。')
+    add('firmware','外部 RP2040 固件调试',fields=dict(steps=200000,trace_steps=16,clock_Hz=125000000,pin=-1,pc_break=0),
+        category='fixture',description='支持带地址与复位信息的 UF2、ELF 或 BIN。按指令预算执行，可选择 GPIO 或地址断点。−1 表示不指定 GPIO。')
+    add('continuous','RC 暂停与原状态续跑',fields=dict(input_V=1,initial_V=0,r_ohm=1000,c_F=1e-6,
+        switch_s=.001,end_s=.003,step_s=1e-6,after_V=0),category='fixture',
+        description='可逐次暂停、改源和继续，也可一键对照连续积分、事件重放及一次性网表。')
+    add('protocol','通信接口 · 电平与帧核对',fields=dict(protocol=['I2C','UART','SPI'],rate=100000,address=80,
+        data=165,r_ohm=3300,c_pF=50,fault=['none','negative','timeout','timing']),category='fixture',
+        description='根据求解后的端口电压解码。UART 8N1、SPI 模式 0、I²C 七位写。输入值使用十进制。')
+    add('statistics','I²C 上拉 · 统计与选型',fields=dict(distribution=['uniform','normal','corners'],seed=20261213,
+        samples=128,replay_index=-1,correlation=0,r_ohm=3300,c_pF=100,supply_V=3.3,ron_ohm=40,temp_C=25,
+        r_pct=5,c_pct=20,r_ppm=100,c_ppm=300,rise_ns=300,sink_mA=3,low_V=.4),category='fixture',
+        description='固定随机种子，逐个保留超限与阻断样本，按最差上升时间、灌电流和低电平选阻值。样本编号从 0 开始，−1 自动重放首个超限样本。')
     add('fault','反接、漏装与过载对照',fields=dict(input_V=3.3,load_ohm=1000),category='fixture',
         description='独立二极管与 RC 台架，检测最早超过 50 mV 的偏差。')
     add('vendor','TL072 三种模型对照',category='fixture',description='首次运行从 TI 下载原厂模型至本机。±15 V 跟随器共用直流、交流台架。')
@@ -51,16 +71,22 @@ def select(seq,key):
     return hits[0]
 
 
-def run(g,key,params=None,*,current=None):
+def run(g,key,params=None,*,current=None,store=None):
     current=current or g
     mode,_,item=key.partition('/')
     params=dict(params or {})
-    if mode in ('chain','trigger'):
+    if mode in ('chain','trigger','gd32'):
         chain=select(scope_chain.paths(g),item)
         choice=params.pop('models','ideal')
         if choice not in ('ideal','approved') or set(params)-(WAVE if mode=='trigger' else set()):
             raise ValueError('未支持的测试条件或模型类型')
         approved=scope_chain.fixed_model_set(current,chain) if choice=='approved' else None
+        if mode=='gd32':
+            from .gd32 import AXF,exercise
+            from .firmware import image_data
+            if store is None:
+                raise ValueError('此试验需要用户核对固件版本。')
+            return exercise(chain,image_data(store,AXF,'axf'),approved=approved)
         if mode=='chain':
             return scope_chain.test_chain(chain,params,approved)
         return scope_chain.intervention(chain,params,approved)
@@ -68,6 +94,32 @@ def run(g,key,params=None,*,current=None):
         return probe_bench(select(discover(g),item),params)
     if mode=='stage' and not params:
         return stage(select(inspect(g)['modules'],item),params)
+    if mode in ('capture','original'):
+        from .capture import capture,inputs,original
+        item=select(inputs(g),item)
+        if mode=='original':
+            from .firmware import image_data,EXLINK_SHA
+            if not store:
+                raise ValueError('原始固件需要用户提供并确认映像。')
+            return original(item,params,image_data(store,EXLINK_SHA,'uf2'))
+        return capture(item,params)
+    if mode=='firmware' and store:
+        from .firmware import image_bench
+        return image_bench(store,params)
+    if mode=='protocol':
+        from .protocol import frame
+        return frame(params)
+    if mode=='statistics':
+        from .statistics import analyze
+        return analyze(params)
+    if mode=='replay':
+        from .continuous import replay
+        case=replay(params['settings'],params['events'])
+        return dict(title='连续 RC 事件重放',status='measured',cases=[case],task=params,
+                    scope=['以固定事件序列重新积分。'],diagnosis='已按保存的时间和电压重放。')
+    if mode=='continuous':
+        from .continuous import continuity
+        return continuity(params)
     if mode=='fault' and not set(params)-{'input_V','load_ohm'}:
         return fault_bench(params)
     if mode=='vendor' and not params:
@@ -157,9 +209,9 @@ def operate(action,g,req,store):
     if action=='run':
         key=req['key']
         params=req.get('params',{})
-        if not isinstance(params,dict) or key not in {t['key'] for t in tasks(original)}:
+        if not isinstance(params,dict) or key not in {t['key'] for t in tasks(original)}|{'replay'}:
             raise ValueError('没有识别到所选的可运行任务')
-        result=run(original,key,params,current=g)
+        result=run(original,key,params,current=g,store=store)
         if key.startswith(('probe/','trigger/','chain/')):
             result['stress_findings']=stress_from_cases(original,result)
             if any(f['severity']=='critical' for f in result['stress_findings']):
