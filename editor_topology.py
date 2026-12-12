@@ -174,9 +174,20 @@ class Compiler:
             if not set(nc)<=nums:
                 self.report('warning','unknown-nc','未连接标记指向不存在的引脚','删除失效的 NC 标记。',i,pos,r,k)
             refkey=(None if top else i,r.casefold())
-            if refkey in self.refs:
-                self.report('error','duplicate-ref','位号重复：'+r,'为同一设计层级内的每个元件分配唯一位号。',i,pos,r,k)
-            self.refs[refkey]=(i,k)
+            props=part.get('props') or {}
+            unit=props.get('sourcePartId')
+            package=(props.get('deviceId'),props.get('symbolId'),props.get('sku'))
+            prior=self.refs.setdefault(refkey,[])
+            if prior:
+                # Keep model blocking in place. A shared physical ref does not bind a chip.
+                split=(part.get('kind')=='UNSUPPORTED' and all(package) and unit and nums and
+                       all(pkg==package and prev and prev!=unit and previous and nums.isdisjoint(previous)
+                           and typ=='UNSUPPORTED' for pkg,prev,previous,typ in prior))
+                if split:
+                    self.report('warning','split-package',r+' 为多单元器件，分单元核对引脚。','需确认共用电源及完整封装模型。',i,pos,r,k)
+                else:
+                    self.report('error','duplicate-ref','位号重复：'+r,'为同一设计层级内的每个元件分配唯一位号。',i,pos,r,k)
+            prior.append((package,unit,nums,part.get('kind')))
             st=part.get('sheetId');kind=text(part.get('kind','?'),'元件类型',32).upper()
             if kind=='X' and st:
                 st=text(st,'子图纸 ID');links.append((k,r,st,pinrows,pos))

@@ -81,7 +81,12 @@ def attributes(rows):
 
 def magnitude(value, kind):
     text = str(value).strip().replace('μ','u').replace('µ','u').replace(' ','')
-    suffix = r'(?:Ω|[Oo]hm[s]?)?' if kind == 'R' else r'[Ff]?'
+    # Accept common EDA engineering notations without treating NC/DNP as a value.
+    if kind=='C':
+        text=re.sub(r'([UNP])(?=[fF]?$)',lambda m:m[1].lower(),text)
+    if kind=='R':
+        text=re.sub(r'^(\d+)[Rr](\d+)(?:Ω)?$',r'\1.\2',text)
+    suffix = r'(?:Ω|[Rr]|[Oo]hm[s]?)?' if kind == 'R' else r'[Ff]?'
     m = re.fullmatch(r'(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?(meg|[GgMkKmunpf]?)'+suffix,text)
     if not m:
         raise ValueError('无法识别元件值 '+str(value))
