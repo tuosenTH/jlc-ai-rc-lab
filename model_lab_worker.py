@@ -48,7 +48,7 @@ def handle(operation, task):
 
 if __name__ == '__main__':
     try:
-        value = handle(sys.argv[1], json.load(sys.stdin))
+        value = handle(sys.argv[1], json.load(sys.stdin.buffer))
         print(json.dumps(value, ensure_ascii=True, allow_nan=False))
     except (ValueError, TypeError, OSError, ImportError) as exc:
         print(json.dumps({'worker_error':str(exc)}))

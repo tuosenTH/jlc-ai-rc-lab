@@ -276,7 +276,7 @@ def compile_record(record,params,evidence):
     version=json.dumps([mpn.upper(),digest,kind,params,record['fields'],meaning],sort_keys=True,ensure_ascii=True)
     code='PDF_'+hashlib.sha256(version.encode()).hexdigest()[:16].upper()
     product=dict(code=code,mpn=mpn,url='',pdf='',sha256=digest,brand='',manual_only=True,attrs=attrs,
-                 category=FAMILIES[kind][1].split('|')[0])
+                 category=FAMILIES[kind][0])
     spec=design(product)
     if kind in ('D','Q'):
         spec=semiconductor(spec,kind,params,meaning)

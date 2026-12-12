@@ -20,7 +20,11 @@ def quantity(raw,unit):
     v=float(m[1])*SCALE[m[2]]
     if not math.isfinite(v):raise ValueError('无效值')
     return v
-def family(p):return next((k for k,(_,cats) in FAMILIES.items() if p['category'] in cats.split('|')),None)
+def family(p):
+    # A PDF template identifies a family, not a specific technology or package.
+    if p.get('manual_only'):
+        return next((k for k,(name,_) in FAMILIES.items() if p['category']==name),None)
+    return next((k for k,(_,cats) in FAMILIES.items() if p['category'] in cats.split('|')),None)
 
 def design(p):
     k=family(p);a=p['attrs'];evidence={}

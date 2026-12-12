@@ -39,6 +39,19 @@ class ManualTests(unittest.TestCase):
         cmd=request(raw,'B0520W','D','最大值',dict(vf='0.385',temp='25',**{'if':'0.5'}))
         return raw,cmd
 
+    def test_utf8_browser_request_with_local_windows_encoding(self):
+        import base64,json,subprocess,sys
+        raw=pdf('QA4148\nForward voltage  VF mV  IF=200mA  1000\nAmbient Temperature 25°C')
+        cmd=request(raw,'QA4148','D','最大值',{'vf':'1000','if':'200','temp':'25'})
+        body=dict(manual=cmd,pdf_data=base64.b64encode(raw).decode())
+        worker=subprocess.run([sys.executable,'-B','model_lab_worker.py','build'],cwd=ROOT,
+            env=dict(os.environ,PYTHONIOENCODING='gbk'),check=True,capture_output=True,
+            input=json.dumps(body,ensure_ascii=False).encode('utf8'),timeout=30)
+        result=json.loads(worker.stdout)
+        self.assertEqual(result.get('status'),'model_ready',result.get('worker_error'))
+        self.assertEqual(result['product']['category'],'二极管')
+        self.assertEqual(result['spec']['meaning'],'最大值')
+
     def test_unit_before_forward_condition(self):
         raw=pdf('QA4148\nForward voltage  VF mV  IF=200mA  1000\nAmbient Temperature 25 C')
         cmd=request(raw,'QA4148','D','最大值',{'vf':'1000','if':'200','temp':'25'})
