@@ -32,3 +32,39 @@ class Contacts(unittest.TestCase):
             self.assertAlmostEqual(min(rows,key=lambda row:abs(row[0]-t))[2],voltage,delta=.001)
         with self.assertRaisesRegex(ValueError,'瞬态'):
             run(task|dict(analysis='ac'))
+
+class Recognition(unittest.TestCase):
+    def test_measurement_plans(self):
+        from analysis_plan import suggestions
+        from contest_circuit import load_fixture
+        from contest_divider_closure import graph,demo_files
+        for name,kind in [('RC-lowpass','filter'),('RC-highpass','filter'),
+                          ('Diode-rectifier','rectifier'),('BJT-PNP','bjt'),('BJT-common-emitter','bjt')]:
+            with self.subTest(name=name):
+                g=sample(name)
+                plan=next(p for p in suggestions(g) if p['kind']==kind)
+                self.assertEqual(plan['settings']['ground'],'GND')
+                self.assertTrue(run(dict(graph=g,**plan['settings']))['samples'])
+        self.assertEqual(suggestions(load_fixture('i2c')['graph'])[0]['kind'],'i2c')
+        self.assertEqual(suggestions(graph(demo_files()))[0]['kind'],'divider')
+
+    def test_matrix_current_and_unrelated_nodes(self):
+        from analysis_plan import suggestions
+        parts=[dict(id='sw',ref='SW1',kind='CONTACT',contact='dual',model_setting='0',
+                    pin_numbers=['1','2','3','4'],nets=['br','k1','mk','k2'])]
+        for n in (1,2):
+            parts.append(dict(id=f'd{n}',ref=f'D{n}',kind='D',value='GENERIC-SI-DIODE',
+                              nets=['scan',f'k{n}'],pin_roles=['A','K']))
+        g=dict(parts=parts,nets=['scan','br','mk','k1','k2'],issues=[])
+        plan=suggestions(g)[0]
+        self.assertEqual(plan['keys'][0]['rows'],['br','mk'])
+        task=dict(graph=g,matrix=dict(ref='SW1',voltage=3.3,pull=10000,delay=1.5))
+        result=run(task)
+        row=min(result['samples'],key=lambda x:abs(x[0]-.0015))
+        self.assertGreater(row[2],2)
+        self.assertLess(abs(row[3]),.001)
+        self.assertEqual(parts[0]['model_setting'],'0')
+        with self.assertRaises(ValueError):
+            run(task|dict(matrix=task['matrix']|dict(delay=-1)))
+        parts[2]['nets'][0]='other'
+        self.assertEqual(suggestions(g),[])

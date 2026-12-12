@@ -427,6 +427,12 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 .pcb-samples-dialog::backdrop{background:#10233688}
 .pcb-sample-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
 .pcb-sample-fields select:nth-child(n+3){grid-column:1/-1;width:100%}
+#analysisPlan{padding:10px;background:var(--ed-sub,#263639);border:1px solid var(--ed-line,#52646b);border-radius:5px;margin:9px 0}
+#analysisPlan p{margin:6px 0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#analysisPlan p:empty{display:none}
+#analysisPlan :is(select,button){width:100%;margin-top:5px}
+#analysisPlan #applyPlan{background:#225dbb;color:white}
+#analysisPlan #applyPlan:disabled{opacity:.55}
 #pinCheck{padding:9px 0;border-block:1px solid var(--ed-line,#52646b);margin-top:12px;color:var(--ed-fg,inherit)}
 #pinCheck p{font-size:12px;overflow-wrap:anywhere;line-height:1.6;color:inherit;margin:5px 0}
 #pinCheck p:empty{display:none}
@@ -442,6 +448,23 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 <div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><button id="benchOpen" type="button" aria-controls="benchDock" aria-expanded="false">虚拟仪器</button><button id="meterQuickProbe" type="button" title="添加可拖动的电压表笔" disabled>电压表笔</button><button id="meterQuickCurrent" type="button" title="添加可拖到导线或器件引脚的电流表笔" disabled>电流表笔</button><button id="meterJump" type="button" aria-controls="meterPanel" aria-expanded="false" disabled>测量仪表</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><details id="simGuide" hidden aria-label="仿真就绪检查"><summary id="simGuideTitle">仿真就绪检查</summary><div id="simGuideItems"></div></details><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><div id="benchSourcePick" role="status" hidden><span id="benchPickWords"></span><button id="benchPickCancel" type="button">取消</button></div><div id="probeHint" role="status" aria-live="polite" hidden></div><div id="meterPickNotice" role="status" hidden><span id="meterPickText"></span><button id="meterCancelPick" type="button">取消选点</button></div><svg id="schematic" aria-label="仿真原理图" tabindex="-1"></svg></div><div id="canvasMeters" aria-label="画布测量读数" role="region" hidden></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
 <section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><small id="runMeta" role="status"></small><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
 <details class="readout"><summary>网表与求解日志</summary><pre id="deck"></pre></details></div><aside><div id="runDock"><button class="primary" id="run" disabled>运行扫频</button><small>保留最近两次成功运行的曲线供比较</small></div><div class="panelBar"><h2>仿真设置</h2></div><label>分析方式<select id="analysis"><option value="ac">交流扫频</option><option value="tran">瞬态波形</option><option value="dc">直流扫描</option></select></label><div class="fields"><label>输入节点<select id="input"></select></label><label>输出节点<select id="output"></select></label></div><label>参考地<select id="ground"></select></label>
+<div id="analysisPlan" hidden>
+ <strong>识别到的电路</strong>
+ <select id="planType" aria-label="电路模块"></select>
+ <p id="planDetail"></p>
+ <div id="matrixFields" hidden>
+  <label>测试按键<select id="matrixKey"></select></label>
+  <div class="fields">
+   <label>扫描电压 / V<input id="matrixV" type="number" value="3.3" min="0.1" max="15" step="any"></label>
+   <label>下拉 / kΩ<input id="matrixR" type="number" value="10" min="0.1" max="10000" step="any"></label>
+  </div>
+  <label>两触点闭合间隔 / ms<input id="matrixDelay" type="number" value="1.5" min="0.05" max="2.95" step="any"></label>
+  <small>第一触点 1–5 ms，第二触点按间隔闭合、4 ms 断开。其余按键松开。</small>
+ </div>
+ <button type="button" id="applyPlan">填入建议工况</button>
+ <p role="status" id="planStatus"></p>
+ <button type="button" id="saveMatrix" hidden>下载波形与复验记录</button>
+</div>
 <div id="acFields"><div class="fields"><label>起始频率 / Hz<input id="start" type="number" value="10"></label><label>终止频率 / Hz<input id="stop" type="number" value="100000"></label></div><small>交流激励 1 V · 每十倍频程 100 点</small></div>
 <div id="tranFields" hidden><label>激励波形<select id="wave"><option value="sin">正弦</option><option value="pulse">方波</option></select></label>
 <div class="fields"><label>频率 / Hz<input id="hz" type="number" value="1000"></label><label>峰值幅度 / V<input id="amplitude" type="number" step="any" value="2"></label></div><label>仿真周期数 / 1–20<input id="cycles" type="number" min="1" max="20" step="1" value="3"></label></div>
@@ -458,7 +481,7 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
  <div id="meterList"></div>
 </div>
 
-<div id="pinCheck" hidden>
+<div id="pinCheck" aria-label="PCB 引脚对照" hidden>
  <button id="comparePcb" type="button">核对 PCB 引脚网络</button>
  <input type="file" id="compareBoard" hidden accept=".epcb2,.eprj2,.kicad_pcb">
  <p id="pinCounts" role="status"></p>
@@ -723,7 +746,7 @@ function el(tag,attrs={},str){let n=document.createElementNS(ns,tag);for(let [k,
 function line(s,x1,y1,x2,y2,color,width=1){let n=el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});s.append(n);return n}
 function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:color,'font-size':sz,'font-family':'Consolas, sans-serif'},msg))}
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
-function clearRun(){simUX.error='';meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;simUXRefresh();$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent='';if(history.length&&!plotStale){plotStale=true;drawPlot()}}
+function clearRun(){clearMatrixResult();simUX.error='';meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;simUXRefresh();$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent='';if(history.length&&!plotStale){plotStale=true;drawPlot()}}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
 
 const simUX={graph:null,error:'',focus:null,signature:''};
@@ -760,6 +783,7 @@ function simUXIssues(){
   const msg=String(raw);
   row(msg,{part:simUXPartStart(msg),block:true});
  }
+ if(matrixMode())return rows;
  const needed=[['ground','参考地'],['input','输入节点'],['output','输出节点']];
  for(const [id,label] of needed){
   const val=net(id);
@@ -832,11 +856,13 @@ function simUXRefresh(syncRun=true){
  const projectChanged=simUX.graph!==graph;
  if(projectChanged){panel.open=!!rows.length;simUX.graph=graph;}
  else if(rows.length&&!simUX.signature)panel.open=true;
- $('simGuideTitle').textContent=bad?'仿真前需处理 · '+bad+' 项'+(rows.length>bad?' · '+(rows.length-bad)+' 条提醒':''):rows.length?'仿真检查 · '+rows.length+' 条提醒':'仿真就绪 · 已指定输入、输出和参考地';
+ $('simGuideTitle').textContent=bad?'仿真前需处理 · '+bad+' 项'+(rows.length>bad?' · '+(rows.length-bad)+' 条提醒':''):rows.length?'仿真检查 · '+rows.length+' 条提醒':matrixMode()?'按键矩阵已就绪':'仿真就绪 · 已指定输入、输出和参考地';
  simUX.signature=rows.length?String(rows.length):'';
  items.replaceChildren();
  if(!rows.length){
-  const summary=document.createElement('div');summary.textContent='输入 '+$('input').value+' · 输出 '+$('output').value+' · 参考地 '+$('ground').value+( $('supply').value?' · 独立供电 '+$('supply').value+' '+$('supply_V').value+' V':' · 未加独立供电');items.append(summary);return;
+  const summary=document.createElement('div');
+  if(matrixMode()){summary.textContent='扫描列和检测行已识别，参考地由测试夹具提供。';items.append(summary);return}
+  summary.textContent='输入 '+$('input').value+' · 输出 '+$('output').value+' · 参考地 '+$('ground').value+( $('supply').value?' · 独立供电 '+$('supply').value+' '+$('supply_V').value+' V':' · 未加独立供电');items.append(summary);return;
  }
  const btn=(title,action)=>{const b=document.createElement('button');b.type='button';b.className='sg-action';b.textContent=title;b.onclick=action;return b;};
  for(const r of rows){
@@ -922,6 +948,105 @@ function RCSourceCard(part,project){
  return wrap;
 }
 
+let recognizedPlans=[], matrixResult=null;
+function matrixMode(){
+ return recognizedPlans[Number($('planType').value)]?.kind==='matrix';
+}
+function clearMatrixResult(){
+ if(matrixResult){
+  history=[];
+  matrixResult=null;
+  $('saveMatrix').hidden=true;
+  $('planStatus').textContent='';
+ }
+}
+function displayPlan(){
+ const plan=recognizedPlans[Number($('planType').value)];
+ const matrix=matrixMode();
+ if(matrix)$('run').textContent='运行按键矩阵仿真';
+ else if(!plan)modeControls();
+ simUXRefresh();
+ if(!plan){
+  $('matrixFields').hidden=true;
+  $('applyPlan').hidden=true;
+  $('planStatus').textContent='';
+  $('planDetail').textContent='手动选择测点和激励。';
+  return;
+ }
+ $('applyPlan').hidden=false;
+ $('matrixFields').hidden=!matrix;
+ $('applyPlan').textContent=matrix?'运行按键矩阵仿真':'填入建议工况';
+ $('applyPlan').disabled=matrix&&!!graph.issues.length;
+ $('planStatus').textContent=matrix&&graph.issues.length?'先处理 '+graph.issues.length+' 个受阻项，再运行。':'';
+ $('planDetail').textContent=plan.detail;
+ if(matrix){
+  $('matrixKey').replaceChildren(...plan.keys.map(key=>new Option(key.ref+' · '+key.column+' → '+key.rows.join(' / '),key.ref)));
+ }else{
+  const s=plan.settings;
+  $('planDetail').textContent+=' 输入 '+s.input+'，输出 '+s.output+'，参考地 '+s.ground+(s.supply?'，电源 '+s.supply:'')+'。';
+ }
+}
+async function identifyCircuit(current){
+ if(current.pcb)return;
+ try{
+  const {plans}=await api('/analysis-plan',JSON.stringify({project:current.project}));
+  if(current!==graph||!plans.length)return;
+  recognizedPlans=plans;
+  $('planType').replaceChildren(...plans.map((plan,i)=>new Option(plan.title,String(i))));
+  if(plans[0].kind==='matrix')$('planType').add(new Option('手动配置','manual'));
+  $('analysisPlan').hidden=false;
+  displayPlan();
+ }catch(error){if(current===graph)status('识别提示 · '+error.message,true)}
+}
+$('planType').onchange=()=>{clearRun();displayPlan();drawPlot();};
+for(const id of ['matrixKey','matrixV','matrixR','matrixDelay']){
+ $(id).oninput=()=>{clearRun();$('planStatus').textContent='工况已修改，请重新运行。'};
+}
+$('applyPlan').onclick=async()=>{
+ const plan=recognizedPlans[Number($('planType').value)];
+ if(!plan||!graph)return;
+ if(plan.kind!=='matrix'){
+  for(const id of ['supply',...Object.keys(plan.settings)])$(id).value=plan.settings[id]??'';
+  modeControls();clearRun();drawSheet();
+  $('planStatus').textContent='已填入建议值。请核对后点击运行仿真。';
+  return;
+ }
+ const request={project:graph.project,matrix:{ref:$('matrixKey').value,voltage:Number($('matrixV').value),
+     pull:Number($('matrixR').value)*1000,delay:Number($('matrixDelay').value)}};
+ clearRun();
+ const ticket=epoch;
+ $('applyPlan').disabled=true;
+ $('run').disabled=true;
+ $('planStatus').textContent='正在运行整板瞬态…';
+ try{
+  const result=await api('/sweep',JSON.stringify(request));
+  if(ticket!==epoch)return;
+  const report=result.matrix;
+  const rows=report.key.rows;
+  result.name=report.key.ref;
+  result.runSettings={legacy:false};
+  history=[result];plotStale=false;
+  $('chartTitle').textContent=report.key.ref+' · 双触点瞬态';
+  $('channel').hidden=false;
+  $('channel').replaceChildren(new Option('双触点电压','matrix'),new Option('扫描与第一触点','both'),
+    ...result.channels.map((c,i)=>new Option(c.name+' / '+c.unit,String(i))));
+  $('channel').value='matrix';
+  $('deck').textContent=result.netlist+'\n\n'+JSON.stringify(result.nodes)+'\n\n'+result.log.join('\n');
+  $('result').textContent=rows.map((net,i)=>net+' '+report.peak_V[i].toFixed(3)+' V').join(' · ');
+  $('planStatus').textContent='已求解 '+result.samples.length+' 点。'+
+    (report.unused_terminal_nets.length?'仅连接端子的网络未激励：'+report.unused_terminal_nets.join('、'):'');
+  matrixResult={request,result};
+  $('saveMatrix').hidden=false;
+  drawPlot();status('完成 · '+report.key.ref+' 双触点瞬态');
+ }catch(e){if(ticket===epoch)$('planStatus').textContent=e.message}
+ finally{if(graph&&recognizedPlans.includes(plan)){$('applyPlan').disabled=!!graph.issues.length;simUXRefresh();}}
+};
+function downloadStudy(data,filename){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('saveMatrix').onclick=()=>{if(matrixResult)downloadStudy(matrixResult,'按键矩阵-'+matrixResult.result.run_id+'.json')};
 let pinReport=null;
 function clearPinReport(){
  pinReport=null;
@@ -982,8 +1107,9 @@ $('exportPins').onclick=()=>{
 
 async function loadFile(blob,name,updated=null,sample=null){
  const keepMeters=Boolean(updated?.project && updated.project===graph?.project);
- if(!keepMeters) clearPinReport();
+ if(!keepMeters)clearPinReport();
  $('pinCheck').hidden=true;
+ $('analysisPlan').hidden=true;recognizedPlans=[];clearMatrixResult();
  const edits=new Map();
  if(keepMeters){
   for(const input of $('values').querySelectorAll('input[data-part]'))edits.set(input.dataset.part,input.value);
@@ -1015,6 +1141,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  $('bias').value=['U','M'].includes(active?.kind)?2.5:active?.kind==='Q'?(active.model_type==='PNP'?4:1):0;
  $('amplitude').value=active?.kind==='Q'?.03:2;$('wave').value='sin';$('hz').value=1000;$('supply_V').value=5;
  $('start').value=10;$('stop').value=100000;$('dc_start').value=0;$('dc_stop').value=5;$('cycles').value=3;
+ identifyCircuit(g);
  if(sample)for(const k of sweepFields)if(Object.hasOwn(sample.settings,k))$(k).value=sample.settings[k];
  modeControls();drawPlot();
  for(const p of g.parts){let l=document.createElement('label');const kindName={OPAMP:'运放',COMP:'比较器',NMOS:'N 沟道 MOS 管',PMOS:'P 沟道 MOS 管'}[p.model_type];
@@ -2038,7 +2165,9 @@ function drawPlot(){
  label(s,7,12,'dB','#a2b5b0',10);label(s,698,205,'Hz','#a2b5b0',11);
  history.forEach((r,i)=>{let color=colors[history.length===1?1:i];s.append(el('polyline',{points:r.samples.map(p=>X(p[0])+','+Y(p[1])).join(' '),stroke:color,'stroke-width':2.5,fill:'none'}));let span=document.createElement('span');span.style.borderColor=color;span.textContent=r.name;$('legend').append(span)})}
 $('run').onclick=async()=>{
- if(!graph||simUXIssues().some(i=>i.block))return;simUX.error='';simUXRefresh(false);
+ if(!graph||simUXIssues().some(i=>i.block))return;
+ if(matrixMode()){$('applyPlan').click();return}
+ clearMatrixResult();modeControls();simUX.error='';simUXRefresh(false);
  let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
  try{let t={project:graph.project,values,param_overrides:activeModelOverrides(),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;benchSourcesInto(t);const ms=meterPayload();if(ms.length)t.meters=ms;
@@ -2067,10 +2196,13 @@ function modeControls(){
  $('run').textContent={ac:'运行扫频',dc:'运行直流扫描',tran:'运行瞬态仿真'}[mode];
  document.querySelector('#run + small').textContent=mode==='ac'?'保留最近两次扫频结果':'每次运行保存完整电压与器件电流数据';
 }
-$('analysis').onchange=()=>{history=[];modeControls();clearRun();drawPlot()};
+$('analysis').onchange=()=>{
+ if(matrixMode()){$('planType').value='manual';displayPlan();}
+ history=[];modeControls();clearRun();drawPlot();
+};
 $('channel').onchange=drawPlot;
 function drawSignal(svg){
- const r=history.at(-1), ch=$('channel').value, indices=(ch==='both'||!ch)?[0,1]:[Number(ch)];
+ const r=history.at(-1), ch=$('channel').value, indices=ch==='matrix'?[1,2]:(ch==='both'||!ch)?[0,1]:[Number(ch)];
  const samples=r.samples, ys=samples.flatMap(row=>indices.map(i=>row[i+1]));
  const minX=samples[0][0],maxX=samples.at(-1)[0],minY=Math.min(0,...ys),maxY=Math.max(minY+1e-9,...ys);
  const X=x=>62+625*(x-minX)/(maxX-minX),Y=y=>180-158*(y-minY)/(maxY-minY);

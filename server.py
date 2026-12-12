@@ -33,7 +33,7 @@ BODY_LIMITS={
     '/editor/device-params':16384, '/editor/stock-samples/run':512,
     '/editor/validate':8*MIB, '/editor/project':8*MIB, '/editor/report':8*MIB,
     '/editor/import-spice':8*MIB, '/editor/import-eprj':8*MIB, '/import-pcb':8*MIB, '/compare-pcb':8*MIB,
-    '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
+    '/analysis-plan':2048, '/model-lab/source':16384, '/model-lab/reuse':16384, '/model-lab/save':4096, '/model-lab/apply':16384,
 }
 
 
@@ -190,6 +190,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.model_lab(raw)
             if self.path=='/sweep':
                 return self.sweep(raw)
+            if self.path=='/analysis-plan':
+                from analysis_plan import suggestions
+                with post_lock:
+                    graph=projects.get(json.loads(raw)['project'])
+                if not graph:
+                    raise ValueError('工程已过期，请重新导入')
+                return self.json_reply({'plans':suggestions(graph)})
             if self.path=='/compare-pcb':
                 from pcb_import import parse_pcb
                 from pin_comparison import compare_pins
