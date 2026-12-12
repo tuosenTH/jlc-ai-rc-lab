@@ -7,7 +7,7 @@ from pathlib import Path
 import secrets
 import threading
 
-from ai_provider import choose, configuration
+from ai_provider import choose, configuration, list_models
 
 lock=threading.Lock()
 
@@ -72,7 +72,9 @@ def action(operation,data):
         if operation=='clear':
             path().unlink(missing_ok=True)
             return public(None)
-        if operation not in ('test','save'):raise ValueError('未知配置操作')
+        if operation not in ('models','test','save'):raise ValueError('未知配置操作')
+        if operation=='models':
+            data=dict(data,model='')
         if not all(isinstance(data.get(k),str) for k in ('base','model','key')):
             raise ValueError('请填写 API 地址、模型和密钥')
         config={k:data[k].strip() for k in ('base','model','key')}
@@ -80,7 +82,7 @@ def action(operation,data):
             if not saved or config['key'] or config['base']!=saved['base']:
                 raise ValueError('更改地址后请重新输入密钥。')
             config['key']=saved['key']
-        configuration(config)
+        if operation!='models':configuration(config)
         if config['key'] and any(config['key'] in config[k] for k in ('base','model')):
             raise ValueError('服务地址和模型名不能含密钥。')
         if operation=='save':
@@ -94,6 +96,8 @@ def action(operation,data):
             finally:
                 tmp.unlink(missing_ok=True)
             return public(record)
+    if operation=='models':
+        return list_models(config)
     result=choose('要测量 RC 低通截止频率，应该选哪一项？',['RC 滤波与截止频率','三极管直流偏置'],config)
     info=result['api']
     return dict(model=result['model'],elapsed_ms=info['elapsed_ms'],correct=info['option']=='A')

@@ -140,3 +140,59 @@ class SavedSettings(unittest.TestCase):
                 active(identifier=saved['identifier'])
             self.assertFalse(action('clear',updated)['configured'])
             self.assertFalse(path().exists())
+
+class ModelDirectory(unittest.TestCase):
+    def test_compatible_address(self):
+        import io
+        from api_settings import action
+        listing={'data':[{'id':'z'},{'id':'a'},{'id':'a'},None,{'id':'key-test-only'},{}]}
+        with patch('api_settings.read',return_value=None),patch('urllib.request.build_opener') as op:
+            op.return_value.open.return_value=io.BytesIO(json.dumps(listing).encode())
+            answer=action('models',dict(base='https://example.org/v1/chat/completions/',key='key-test-only'))
+            req=op.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url,'https://example.org/v1/models')
+            self.assertEqual(req.get_method(),'GET')
+            self.assertEqual(req.get_header('Authorization'),'Bearer key-test-only')
+            self.assertEqual(answer['models'],['a','z'])
+
+    def test_cloudflare_pages(self):
+        import io
+        from ai_provider import list_models
+        name='@cf/zai-org/glm-4.7-flash'
+        base='https://api.cloudflare.com/client/v4/accounts/'+'a'*32+'/ai'
+        pages=[{'success':True,'result':[{'name':n,'id':'metadata-id'}],'result_info':{'total_pages':2}}
+               for n in (name,'@cf/google/gemma-4-26b-a4b-it')]
+        with patch('urllib.request.build_opener') as op:
+            op.return_value.open.side_effect=[io.BytesIO(json.dumps(p).encode()) for p in pages]
+            result=list_models(dict(base=base+'/v1',key='fake-value'))
+            self.assertTrue(result['cloudflare'])
+            self.assertEqual(len(result['models']),2)
+            self.assertIn(name,result['models'])
+            for i,call in enumerate(op.return_value.open.call_args_list,1):
+                url=call.args[0].full_url
+                self.assertTrue(url.startswith(base+'/models/search?task=Text%20Generation'))
+                self.assertTrue(url.endswith('&page='+str(i)))
+
+    def test_saved_key_bound_to_address(self):
+        import io
+        from api_settings import action
+        saved=dict(base='https://example.org/v1',key='fake-secret',model='some-model',identifier='old')
+        with patch('api_settings.read',return_value=saved),patch('urllib.request.build_opener') as op:
+            args=dict(identifier='old',base=saved['base'],key='',reuse=True)
+            with self.assertRaises(ValueError):
+                action('models',dict(args,base='https://example.net/v1'))
+            op.assert_not_called()
+            op.return_value.open.return_value=io.BytesIO(b'{"data":[{"id":"example"}]}')
+            self.assertEqual(action('models',args)['models'],['example'])
+            self.assertEqual(op.return_value.open.call_args.args[0].get_header('Authorization'),'Bearer fake-secret')
+
+    def test_unavailable_or_malformed_directory(self):
+        from ai_provider import list_models
+        import urllib.error
+        import io
+        with patch('urllib.request.build_opener') as op:
+            op.return_value.open.side_effect=[urllib.error.HTTPError('https://example.org',403,'denied',{},None),
+                                               io.BytesIO(b'not JSON'),io.BytesIO(b'{"data":[]}')]
+            for message in ['403','JSON','ID']:
+                with self.assertRaisesRegex(ValueError,message):
+                    list_models(dict(base='https://example.org/v1',key='fake-secret'))
