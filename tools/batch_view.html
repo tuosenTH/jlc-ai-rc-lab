@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RC Lab · 离线波形与测点</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#15364c;font:14px/1.58 "Microsoft YaHei UI",system-ui,sans-serif}
+header{background:#14364a;color:white;padding:17px max(18px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+header b{font-size:19px}header a{color:#a3e7e3}a{color:#09675e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+main{max-width:1480px;margin:auto;padding:22px 20px 40px}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:18px;margin:0 0 7px}h3{font-size:15px}p{margin:8px 0;color:#415f70;overflow-wrap:anywhere}
+nav,.line,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:8px}nav{margin:14px 0}.line{justify-content:space-between}
+button,select,input{font:inherit;color:inherit;max-width:100%;min-width:0;padding:7px 12px;border:1px solid #b7cad3;border-radius:5px;background:white}
+button,select,summary{cursor:pointer}button:hover{border-color:#0d8379}button[aria-pressed=true]{background:#096b67;color:white;border-color:#096b67}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #359cd1;outline-offset:2px}
+.layout{display:grid;grid-template-columns:275px minmax(0,1fr);gap:16px;align-items:start}
+aside,section{background:#fff;border:1px solid #d3e1e8;border-radius:7px;padding:19px;min-width:0}aside{position:sticky;top:12px;padding:13px}
+aside select,aside input{width:100%;margin:4px 0}#items{max-height:68vh;overflow:auto}#items button{display:block;width:100%;border:0;font-size:13px;text-align:left;color:#284859;padding:9px 10px;margin:4px 0}
+#items button[aria-pressed=true]{background:#def0ec;color:#075e56}#items small{display:block;font-size:12px;color:#537180}
+.info,.bad{padding:10px 13px;margin:9px 0;border-left:3px solid #308780;background:#edf7f4;color:#28534f;overflow-wrap:anywhere}
+.bad{color:#8b381d;background:#fff3e7;border-color:#c56b38}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:1px;background:#dae5eb;border:1px solid #dae5eb;margin:13px 0}
+.grid div{padding:8px 12px;background:white;overflow-wrap:anywhere}.grid span{display:block;color:#567284;font-size:12px}
+.grid b{font-variant-numeric:tabular-nums;font-size:17px;font-weight:580}svg{display:block;width:100%;background:white}
+pre{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#eff4f7;padding:13px;max-height:360px;overflow:auto}
+details{margin:14px 0;border-top:1px solid #dae6eb;padding-top:9px}summary{font-weight:600;color:#215368}
+label{display:flex;align-items:center;gap:4px}
+.tags{margin:12px 0}.tags label{font-size:13px;cursor:pointer}.tags input{accent-color:var(--color)}
+#readout{min-height:26px;color:#294f67;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#cursor{padding:0;width:100%;accent-color:#0c736e}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}td,th{text-align:left;padding:8px 7px;border-bottom:1px solid #dbe6ea;overflow-wrap:anywhere;vertical-align:top}th{background:#edf3f6}
+td:last-child{width:45%}code{font-size:12px;overflow-wrap:anywhere}#details{margin-top:16px}#trial{width:100%;margin-top:6px}
+@media(max-width:760px){main{padding:13px 10px}.layout{display:block}aside{position:static;margin-bottom:12px}#items{max-height:160px}section{padding:13px}h1{font-size:19px}header{padding:13px}#wave svg{min-height:168px}nav button{flex:1 0 140px}td,th{padding:6px 3px}button{font-size:13px}}
+</style>
+<header><b>RC Lab　波形与验证记录</b><div class="tags"><a href="tasks.csv">试验清单 CSV</a><a href="report.json">完整索引 JSON</a></div></header>
+<main><div id="meta"></div><nav id="groups"></nav><div id="overview"></div>
+<div class="layout"><aside><h3>选择局部任务</h3><input type="search" aria-label="筛选试验" id="filter" placeholder="输入位号、模块或试验名"><div id="items"></div></aside>
+<div><section id="results"></section><section id="details"></section></div></div></main>
+<script>
+const data=/*EVIDENCE*/null;
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s,show=(id,s)=>$(id).innerHTML=s;
+const states={pass:'通过',fail:'未通过',insufficient:'证据不足',review:'需复核',attention:'有提示',blocked:'阻断',measured:'已测量'};
+const labels={input_V:'输入 / V',ADC_V:'ADC / V',source_V:'输入 / V',frequency_pin_V:'比较器输出 / V',threshold_V:'动态阈值 / V',coupled_V:'耦合后 / V',selected_V:'量程后 / V',buffer_V:'跟随后 / V',
+ time_s:'时间 / s',output_V:'输出 / V',rising:'上升沿',falling:'下降沿',frequency_Hz:'频率 / Hz',min_adc_V:'ADC 最低 / V',max_adc_V:'ADC 最高 / V',
+ lower_V:'下阈值 / V',upper_V:'上阈值 / V',width_V:'滞回宽度 / V',timer_frequency_Hz:'固件读回 / Hz',display_text:'显示字符串',
+ last_V:'末值 / V',rms_V:'有效值 / V',min_V:'最低电压 / V',max_V:'最高电压 / V',energy_J:'能量 / J',tau_s:'时间常数 / s',slope:'斜率',offset_V:'偏置 / V',rise_s:'上升时间 / s',
+ output_A:'输出 / A',current_A:'电流 / A',low_V:'低电平 / V',power_W:'功率 / W',delay_s:'延时 / s',peak_V:'峰值 / V',recovery_s:'恢复时间 / s',mean_V:'平均电压 / V',ripple_V:'纹波 / V',
+ supply_V:'供电 / V',out:'输出',steady:'稳态',cutoff_Hz:'截止频率 / Hz',source_A:'源电流 / A',actual_rate_Hz:'采样率 / S/s',bit_errors:'差异位',frequency_pin:'频率输出'};
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>x===null?'未测得':typeof x==='boolean'?x?'是':'否':typeof x==='number'?Number(x.toPrecision(7)):e(x);
+const note=(v,cls='info')=>`<div class="${cls}">${e(v)}</div>`;
+const panel=(name,content,open=false)=>`<details ${open?'open':''}><summary>${e(name)}</summary>${content}</details>`;
+const table=(heads,rows)=>`<table><thead><tr>${heads.map(h=>'<th>'+e(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+e(x)+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
+const colors=['#016f70','#ac452a','#465fb0','#774b92','#97542b','#b4244d','#216dad','#54682d'];
+let g,current,chosen;
+function chart(c){
+ if(!c.wave){show('wave',note('此项只有直流工作点或日志。'));return}
+ const w=c.wave,rows=w.rows,cols=w.columns.slice(0,9);
+ const which=cols.includes('ADC_V')?['ADC_V','frequency_pin_V','threshold_V','source_V']:cols.slice(1,4);
+ show('wave',`<div class="tags" id="lines">${cols.slice(1).map((k,i)=>`<label style="--color:${colors[i]};color:${colors[i]}"><input type="checkbox" value="${i+1}" ${which.includes(k)?'checked':''}>${e(labels[k]||k)}</label>`).join('')}</div><div id="plot"></div><input aria-label="波形采样点" type="range" id="cursor" min="0" max="${rows.length-1}"><p id="readout"></p><p>原始记录 ${w.total.toLocaleString()} 点，预览保留 ${rows.length.toLocaleString()} 点。判据使用原始数据，未对预览曲线重新判定。</p>`);
+ function draw(){
+  const selected=Array.from($('lines').querySelectorAll('input:checked')).map(x=>+x.value);
+  if(!selected.length){show('plot',note('请至少选择一个通道。'));return}
+  let lo=Infinity,hi=-Infinity;
+  for(const row of rows)for(const i of selected){lo=Math.min(lo,row[i]);hi=Math.max(hi,row[i])}
+  const gap=Math.max((hi-lo)*.08,Math.abs(hi)*1e-5,1e-12);
+  lo-=gap;hi+=gap;
+  const xl=rows[0][0],xh=rows.at(-1)[0],X=n=>90+780*(n-xl)/(xh-xl||1),Y=n=>18+308*(hi-n)/(hi-lo);
+  let svg='<svg viewBox="0 0 898 370" role="img" aria-label="波形"><rect x="90" y="18" width="780" height="308" fill="#f5f9fa"/>';
+  for(let i=0;i<5;i++){
+   const x=90+195*i,y=18+77*i;
+   svg+=`<path d="M${x} 18V326 M90 ${y}H870" stroke="#ccdae1" fill="none"/><g fill="#466176" font-size="14"><text x="82" y="${y+5}" text-anchor="end">${Number((hi-(hi-lo)*i/4).toPrecision(4))}</text><text x="${x}" y="353" text-anchor="${i===0?'start':i===4?'end':'middle'}">${Number((xl+(xh-xl)*i/4).toPrecision(5))}</text></g>`;
+  }
+  for(const j of selected)svg+=`<polyline stroke="${colors[j-1]}" stroke-width="1.9" fill="none" points="${rows.map(r=>X(r[0]).toFixed(2)+','+Y(r[j]).toFixed(2)).join(' ')}"/>`;
+  show('plot',svg+'<path id="marker" d="M0 18V326" stroke="#183a4d" stroke-dasharray="5 4"/></svg>');
+  function marker(n){
+   const r=rows[n];$('cursor').value=n;
+   $('marker').setAttribute('transform','translate('+X(r[0])+',0)');
+   text('readout',[0,...selected].map(j=>(labels[cols[j]]||cols[j])+'  '+fmt(r[j])).join('　'));
+  }
+  $('cursor').oninput=()=>marker(+$('cursor').value);
+  $('plot').onpointermove=event=>{
+   const rect=$('plot').getBoundingClientRect(),v=(event.clientX-rect.left)*898/rect.width;
+   let start=0,end=rows.length-1;
+   while(start<end){const mid=(start+end)>>>1;if(X(rows[mid][0])<v)start=mid+1;else end=mid}
+   marker(start);
+  };
+  marker(Math.round(rows.length/2));
+ }
+ $('lines').onchange=draw;draw();
+}
+function selectCase(i){
+ const c=current.cases[i];$('trial').value=i;
+ if(!c)return;
+ show('metrics','<div class="grid">'+Object.entries(c.metrics).filter(([k,v])=>k in labels).slice(0,12).map(([k,v])=>`<div><span>${e(labels[k])}</span><b>${fmt(v)}</b></div>`).join('')+'</div>');
+ chart(c);
+ show('lists',panel('全部标量指标',table(['字段','结果'],Object.entries(c.metrics).map(([k,v])=>[labels[k]||k,fmt(v)])))+
+  (c.netlist?panel('本次计算网表',`<pre>${e(c.netlist)}</pre>`):''));
+}
+function selectItem(i,preset=0){
+ chosen=i;current=g.items[i];list();
+ if(!current){show('results',note('该图纸尚无满足边界条件的自动任务。下方保留实例和缺项。','bad'));return}
+ const t=current;
+ show('results',`<div class="line"><h2>${e(t.title)}</h2><b>${e(states[t.status]||t.status)}</b></div>${note(t.diagnosis,t.status==='pass'||t.status==='measured'?'info':'bad')}`+
+  (t.cases.length?`<select id="trial" aria-label="选择工况">${t.cases.map((c,n)=>`<option value="${n}">${e(c.title)}</option>`).join('')}</select><div id="metrics"></div><div id="wave"></div>`:'')+
+  (t.checks.length?panel('判据与结果',table(['项目','判定','依据'],t.checks.map(c=>[c.name,states[c.status]||c.status,c.detail])),true):'')+
+  t.scope.map(s=>note(s)).join('')+`<div id="lists"></div>${t.link?'<a href="'+e(t.link)+'" download>下载完整原始记录（JSON.GZ）</a><p><code>原始 JSON 的 SHA-256　'+e(t.sha)+'</code></p>':''}`);
+ if(t.cases.length){$('trial').onchange=()=>selectCase(+$('trial').value);selectCase(preset<t.cases.length?preset:0)}
+}
+function list(){
+ const f=$('filter').value.toLowerCase();
+ show('items',g.items.map((it,i)=>(it.title+' '+it.key).toLowerCase().includes(f)?`<button data-index="${i}" aria-pressed="${chosen===i}">${e(it.title)}<small>${e(states[it.status]||it.status)} · ${it.cases.length} 组工况</small></button>`:'').join('')||note('没有匹配项'));
+ $('items').querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>selectItem(+b.dataset.index));
+}
+function group(i,task,preset){
+ g=data.groups[i];if(!g)return;
+ $('filter').value='';document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.group)===i));
+ show('overview',`<div class="line"><h1>${e(g.name)}</h1><a href="${e(g.inventory)}">查看器件、引脚与审核数据</a></div><p>${g.parts} 个实例，${g.modules} 个结构识别结果，${g.missing} 项待补模型或脚序，${g.issues} 条原图预检问题。整图${e(states[g.full])}。</p>`+(g.quarantine?note('已隔离 '+g.quarantine+' 个缺少父导线记录的线段。关联网络暂停试算。','bad'):''));
+ show('details','<h2>图纸审查与边界</h2>'+g.erc.map(x=>note(x.refs.join('、')+' '+x.reason+' '+x.fix,x.severity==='info'?'info':'bad')).join('')+
+  (g.conflicts.length?panel('标称值和资料差异 · '+g.conflicts.length+' 项',table(['位号','图纸','关联值','证据层级'],g.conflicts.map(x=>[x.ref,x.nominal,x.alternatives[0].value,x.classification==='instance'?'实例说明':'器件库默认']))):'')+
+  panel('功能模块 · '+g.modules,table(['模块','相关位号','原理与假设'],g.modules_detail.map(m=>[m.title,m.refs.join('、'),m.purpose+' '+m.theory])),true));
+ selectItem(Math.max(0,g.items.findIndex(t=>t.key===task)),preset||0);
+}
+if(data.errors.length){
+ const target=document.createElement('div');target.className='bad';target.textContent='未成功导入的工程　'+data.errors.map(x=>x.project+' · '+x.error).join(' / ');
+ $('meta').after(target);
+}
+if(!data.groups.length)document.querySelector('.layout').hidden=true;
+text('meta',`导入 ${data.imported}/${data.total} 份工程，共 ${data.groups.length} 组图纸、${data.parts} 个元件实例、${data.tasks} 项局部任务。整图通过 ${data.full}/${data.groups.length}。`);
+show('groups',data.groups.map((g,i)=>`<button data-group="${i}">${e(g.name)}</button>`).join(''));
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>group(+b.dataset.group));
+$('filter').oninput=list;
+function loadSelection(){const q=new URLSearchParams(location.hash.slice(1));const i=data.groups.findIndex(g=>g.id===q.get('group'));group(i<0?0:i,q.get('task'),Math.max(0,Number(q.get('case'))||0))}
+window.onhashchange=loadSelection;loadSelection();
+</script></html>

@@ -57,6 +57,10 @@ def extract(kind, lines, *, ai=False):
     for page,line,txt in lines:
         txt=unit_text(txt)[:560]
         for key,f in fields.items():
+            if kind in ('XTAL','CER') and key in ('c','l') and not re.search(
+                    r'motional|运动电容|动态电容|动电感|等效动态',txt,re.I):
+                # Load and shunt capacitance are not the series motional capacitance.
+                continue
             label=LABELS.get(key,re.escape(f['label']))
             m=re.search(label,txt,re.I)
             if not m:
@@ -77,7 +81,7 @@ def extract(kind, lines, *, ai=False):
                     continue
                 tag=('max' if re.search(r'\bmax\b|最大|上限',txt,re.I) else
                      'min' if re.search(r'\bmin\b|最小|下限',txt,re.I) else
-                     'typ' if re.search(r'\btyp\b|典型',txt,re.I) else 'unclassified')
+                     'typ' if re.search(r'\btyp(?:ical)?\b|典型',txt,re.I) else 'unclassified')
                 mode='shutdown' if re.search(r'shutdown|standby|sleep|关断|休眠|待机',txt,re.I) else 'unspecified'
                 before=tail[:token.start()]
                 extra_columns=bool(re.search(r'(?<![\w.])'+NUMBER+r'\s{2,}(?:'+NUMBER+r'\s{2,})?$',before))
@@ -90,6 +94,9 @@ def extract(kind, lines, *, ai=False):
                     hits[key].append(row)
     selected={};receipts=[];conflicts=[]
     for key,choices in hits.items():
+        explicit=[r for r in choices if not r['ambiguous'] and r['column']=='typ']
+        if explicit and len({r['value'] for r in choices})==1:
+            choices=explicit
         if len({r['value'] for r in choices})>1 or any(r['ambiguous'] for r in choices):
             conflicts.append(key+' 有多个数值或工况，选择适用列并复核原文。')
             continue
@@ -204,7 +211,7 @@ def source_entry(p,kind):
     attrs=p.get('attrs',{})
     result=extract(kind,[(1,i,f'{k} = {v}') for i,(k,v) in enumerate(attrs.items(),1)])
     fields=result['params']
-    if kind=='D':
+    if kind in ('D','SCHOTTKY','LED','DIODE_ARRAY'):
         for k,v in attrs.items():
             if '正向压降' in k and '@' in v:
                 x,y=v.split('@',1)
@@ -212,7 +219,7 @@ def source_entry(p,kind):
                     fields.update(vf=numeric(x,'V'),current=numeric(y,'A'))
                 except ValueError:
                     result['conflicts'].append('无法配对正向压降与工作电流')
-    if kind=='D' and fields.get('current',0)>0 and fields.get('vf',0)>0:
+    if kind in ('D','DIODE_ARRAY') and fields.get('current',0)>0 and fields.get('vf',0)>0:
         # Allocate at most 10% of the observed voltage to the unmeasured series term.
         # It is a starting prior, never a second observation or a guaranteed limit.
         guess=dict(rs=min(.2,.1*fields['vf']/fields['current']))
@@ -227,8 +234,15 @@ def source_entry(p,kind):
         mode=str(attrs.get('输出类型',''))
         if any(s in mode for s in ('开集','开漏','推挽')):
             fields.update(open=int('推挽' not in mode))
-    if kind=='M' and 'P沟道' in str(attrs):
+    if kind=='M' and re.search(r'P沟道|P[- ]?Channel',str(attrs),re.I):
         kind='PMOS'
+    if kind=='M' and re.search(r'\bP[- ]?MOS',str(attrs),re.I):
+        kind='PMOS'
+    if kind in ('XTAL','CER'):
+        load_cap=next((value for key,value in attrs.items() if re.search(r'Load Capacitance|负载电容',key,re.I)),None)
+        if load_cap:
+            result['load_capacitance']=load_cap
+            result.setdefault('warnings',[]).append('晶体负载电容保留为外部条件，不能代入晶体内部运动电容。')
     if kind in ('M','PMOS'):
         pair=next((str(v) for k,v in attrs.items() if '导通电阻' in k and '@' in str(v)),None)
         if pair:
@@ -310,6 +324,12 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
         warnings.append('同型号有多个品牌或封装，须按 C 料号选择。')
         event('本机型号索引','ambiguous','、'.join(x['code'] for x in hits[:12]))
     family=family_name(mpn)
+    if not q and ident['mpn']=='NS4150C' and infer(part)=='AUDIO_BTL':
+        from .power import AMP
+        entries.append(dict(source='纳芯威公开规格 · 第 7 页',mpn='NS4150C',kind='AUDIO_BTL',params=dict(rf=240000),
+              url=AMP,rows=dict(rf=[dict(page=7,line='9.9',quote='内部等效反馈电阻为 240 kΩ，增益还取决于原图外接输入电阻。',token='240 kΩ')]),
+              warnings=['只核对了输入电阻与增益关系，CTRL 门限、输入偏置和输出摆幅需要另行确认。']))
+        event('已核对的资料索引','hit','NS4150C · 反馈电阻及增益关系')
     if family in LIB:
         p=LIB[family]
         k='LDO_EN' if p['kind']=='ldo' and infer(part)=='LDO_EN' else FAMILY[p['kind']]
@@ -362,6 +382,12 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
         kind=p.get('kind') or product_family(p) or infer(part)
         if kind=='BAT':
             kind='SPEAKER'
+        if kind=='M' and infer(part) in ('PMOS','DUAL_NMOS') and not q:
+            kind=infer(part)
+        if kind=='D' and infer(part)=='DIODE_ARRAY' and not q:
+            kind='DIODE_ARRAY'
+        if kind=='D' and (infer(part)=='LED' and not q or re.search(r'发光二极管|light.emitting|LED indication',str(p.get('category')),re.I)):
+            kind='LED'
         if kind=='LDO' and infer(part)=='LDO_EN' and not q:
             kind='LDO_EN'
         if kind=='DCDC':
@@ -425,6 +451,8 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
             entry['identity_conflict']=True
         if entry.get('conflicts'):
             warnings.extend(x for x in entry['conflicts'] if x not in warnings)
+        if entry.get('kind') in ('D','LED','SCHOTTKY') and entry.get('params',{}).get('vf') and not entry.get('params',{}).get('current'):
+            entry.setdefault('warnings',[]).append('压降缺少对应电流，只按用户或模板电流做趋势演示。')
     if ai and len(entries)>0:
         from astra_reader import choose
         options=[f"{i+1}. {e['source']} {e.get('mpn') or ''} {e['kind']} {e.get('params',{})}" for i,e in enumerate(entries[:25])]

@@ -72,15 +72,18 @@ class Store:
             draft=self.get('version',row[0])
             if draft['identity']!=ident:
                 return None
-            return dict(source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
-                        prior=row[0],warnings=['复用需要本工程重新试算及签核。'],evidence=draft['evidence'],
+            source=self.get('evidence',draft['evidence'])['entry'] if draft.get('evidence') else {}
+            inherited={k:source[k] for k in ('limits','conditions','fit_point','identity_conflict','family_only',
+                        'verified_rows','rows','conflicts','sku','assumed','url','sha256') if k in source}
+            return dict(**inherited,source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
+                        prior=row[0],warnings=list(dict.fromkeys([*source.get('warnings',[]),'复用需要本工程重新试算及签核。'])),evidence=draft['evidence'],
                         mapping=draft['plans'][draft['ids'][0]]['mapping'],feature=draft['feature'])
 
     def lookup(self,part,**args):
         import time
         ident=identity(part)
         from astra_reader import configured_profile
-        key=digest([7,configured_profile.get(),ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
+        key=digest([10,configured_profile.get(),ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
         report=None
         saved=self.reusable(part) if not args.get('query') else None
         if not args.get('refresh') and not saved:
@@ -145,11 +148,19 @@ class Store:
             replacement=norm(req['replacement'])
             if len(replacement)>100:
                 raise ValueError('替代型号过长')
-        feature=evidence.feature(req.get('feature',''),ai=req.get('ai') is True)
-        plans={i:pin_plan(original,i,kind,req.get('mapping'),replacement=replacement) for i in ids}
+        if replacement and source and source.get('replacement') and norm(entry.get('mpn'))!=norm(replacement):
+            raise ValueError('替代型号与所选资料不一致，请重新查找替代件。')
+        feature=evidence.feature(req.get('feature',(entry.get('feature') or {}).get('text','')),ai=req.get('ai') is True)
+        plans={i:pin_plan(original,i,kind,req.get('mapping',entry.get('mapping')),replacement=replacement) for i in ids}
         risks=[x for plan in plans.values() for x in plan['problems']]
         warnings=[x for plan in plans.values() for x in plan['warnings']]
         warnings.extend(entry.get('warnings',[]))
+        if entry.get('family_only') and not entry.get('vendor'):
+            warnings.append('当前证据仅覆盖系列或参考行为。不能作为订货型号已验证的依据。')
+        if entry.get('identity_conflict') and replacement:
+            risks.append('替代件身份冲突，请选择型号和公开料号一致的候选。')
+        if kind=='DIODE_ARRAY' and not req.get('resolution','').strip():
+            risks.append('阵列脚序需要在核对依据中注明当前制造商的内部连接图或用户确认的等效接法。')
         if kind=='JUMPER':
             if 'closed' not in req.get('params',{}):
                 risks.append('请手动确认跳线装配状态。不要默认接通未知的电源域。')
@@ -217,6 +228,7 @@ class Store:
                                     fixture=result['case']['netlist'],scope=model['scope']))
         run=self.put('run',dict(bench=bench,result=result,solver=[s for s in result['case']['log'] if 'ngspice-' in s]))
         draft=dict(design=base,previous=g.get('review_bindings',{}),ids=ids,identity=identity(p),
+                   requested=supplied,assumptions='保持原件。任何近似、替代或依据不足只用于所选仿真副本。',
                    plans=plans,kind=kind,params=params,feature=feature,sources=sources,model=model,
                    blocked=list(dict.fromkeys(risks)),warnings=list(dict.fromkeys(warnings)),bench=bench,run=run,
                    replacement=replacement,evidence=eid,resolution=str(req.get('resolution',''))[:1000],
@@ -232,7 +244,8 @@ class Store:
         if d['design']!=base:
             raise ValueError('该版本属于另一工程')
         proof=self.get('evidence',d['evidence'])['entry'] if d.get('evidence') else {}
-        return dict(version=version,draft=d,entry=proof,result=self.get('run',d['run'])['result'],
+        return dict(version=version,draft=d,entry=proof|({'id':d['evidence']} if d.get('evidence') else {}),
+                    result=self.get('run',d['run'])['result'],
                     status='historical',bench=self.get('bench',d['bench']))
 
     def decide(self,g,req):
@@ -250,6 +263,12 @@ class Store:
         with closing(self.connect()) as db:
             row=db.execute('SELECT action FROM events WHERE design=? AND version=? ORDER BY id DESC LIMIT 1',
                            [base,version]).fetchone()
+        with closing(self.connect()) as db:
+            newer=db.execute('SELECT scope FROM events WHERE design=? AND action=? AND id>('
+              'SELECT MAX(id) FROM events WHERE design=? AND version=? AND action=?)',
+              [base,'preview',base,version,'preview']).fetchall()
+        if any(set(ids)&set(json.loads(r[0])) for r in newer):
+            raise ValueError('这些实例已有更新的候选。旧版本仅供对比，需重测后重新确认。')
         if not row or row[0]!='preview':
             raise ValueError('该版本已处理，请重新预览。')
         actor=str(req.get('actor') or '本机用户')[:60]
@@ -290,7 +309,7 @@ class Store:
             oldpins=list(p.get('pin_numbers',[]))
             for ignored in plan.get('ignored',[]):
                 net=plan['physical'][ignored]['net']
-                if net in new.get('nets',[]):
+                if net in new.get('nets',[]) and all(net not in other['nets'] for other in new['parts'] if other is not p):
                     new['nets'].remove(net)
             p['nets']=[r['net'] for r in selected]
             p['pin_roles']=list(plan['ports'])

@@ -126,6 +126,9 @@ class Verification(unittest.TestCase):
         self.assertEqual(check['S03']['status'],'fail')
         self.assertTrue(check['S03']['circuit_agreement'])
         self.assertFalse(check['S03']['author_agreement'])
+        self.assertEqual(check['S03-control']['status'],'pass')
+        self.assertLess(result['counterfactual']['alternative']['width_V'],.045)
+        self.assertEqual(result['task']['comparator']['series'][0]['value'],10000)
         for key in ('S01','S02','S04-1000','S04-2000','S04-4000','S05-0.1','S05-0.6','S05-0.8'):
             self.assertEqual(check[key]['status'],'pass',key)
         self.assertEqual(check['S06']['status'],'insufficient')

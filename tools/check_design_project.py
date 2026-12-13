@@ -32,7 +32,10 @@ def exercise(base,source,out):
         host.screenshot(path=out/'schematic.png')
         page.click('[data-tab=audit]')
         page.wait_for_selector('#audit .paper')
-        assert '16.391' in page.locator('#audit').inner_text()
+        # Four straight segments plus two 90-degree arcs, not straight chords.
+        import math
+        expected=1.4478+9.398+4.2164+math.hypot(.0254,.0254)+math.pi/2*(.381+.5334)
+        assert f'{expected:.3f}' in page.locator('#audit').inner_text()
         page.screenshot(path=out/'audit.png')
         page.click('[data-tab=experiments]')
         page.wait_for_selector('#testKey')

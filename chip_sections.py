@@ -127,7 +127,14 @@ def inspect(graph):
             for r in passive(pins[5]):
                 caps=passive(r['to'],pins[2],'C')
                 if caps and len(passive(r['to']))==1:
-                    item(info,'regulated_rc',input=pins[1],enable=pins[3],output=r['to'],resistor=r,caps=caps)
+                    roles_out={str(role).upper().strip() for q in nets[r['to']] if q['kind'] not in ('R','C','TERMINAL')
+                               for role,n in zip(q.get('pin_roles',[]),q['nets']) if n==r['to']}
+                    if roles_out & {'NRST','RST','RESET','RESET#','/RESET','NRESET','RSTN','RESET_N','RESETB'}:
+                        # A reset input with a pull-up is not a supply-current load.
+                        continue
+                    power=bool(roles_out & {'VDD','PVDD','DVDD','AVDD','VCC','VDDA','VDDIO','VP','VIN','VBAT'})
+                    item(info,'regulated_rc',input=pins[1],enable=pins[3],output=r['to'],resistor=r,caps=caps,
+                         power_load=power,load_roles=sorted(roles_out))
         elif model in ('TPS5450-Q1','TPS5450') and roles.get(4)=='VSENSE' and roles.get(7)=='VIN' and roles.get(8)=='PH':
             upper=passive(pins[4])
             links=[p for p in nets[pins[4]] if p['ref'].startswith('R') and p['value'] in ('0','0Ω','0R') and len(p['nets'])==2]

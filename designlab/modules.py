@@ -6,8 +6,9 @@ import re
 from chip_sections import rail
 from chip_models import positive
 from circuit import magnitude
-from .inventory import norm,identity,infer
+from .inventory import norm,infer
 from .templates import compile_model,measure
+from .measurements import wave,edges
 
 
 def links(g):
@@ -31,16 +32,15 @@ def trace_ports(g):
         used=list(dict.fromkeys(v for v in (inputs+outputs+[ground]) if v))
         touched=set(used)&quarantine
         ids=list(dict.fromkeys(p['id'] for p in parts))
+        task=extra.pop('task',None)
         if touched:
             unknown=[*unknown,'这些网络有未确认铜线或导线，禁止自动试算。']
         found.append(dict(id='NET'+str(len(found)+1),motif=motif,title=title,refs=list(dict.fromkeys(p['ref'] for p in parts)),
                ids=ids,inputs=inputs,outputs=outputs,reference=ground,purpose=purpose,theory=theory,
-               unknown=unknown,level='topology',task=None if touched else extra.pop('task',None),**extra))
+               unknown=unknown,level='topology',task=None if touched else task,**extra))
     seen=set()
     for p in g['parts']:
-        ident=identity(p)
         pins={norm(label):n for label,n in zip(p.get('pin_roles',[]),p['nets'])}
-        part_name=ident['mpn']
         model=infer(p)
         ground=next((pins[k] for k in ('GND','VSS','VN','DGND','AGND','GND/VSS') if k in pins),None)
         vcc=next((pins[k] for k in ('VP','VCC','VDD','VCC3V3','3V3','VDDIO','V5') if k in pins),None)
@@ -68,6 +68,24 @@ def trace_ports(g):
                         ['驱动电流上限、实际正向曲线、亮度及反向耐压需另核对。'],
                         resistance=r,led=p['id'],resistor=resistor['id'],task='led',positive=pos,negative=neg)
                     break
+        for role,node in pins.items():
+            if role not in ('NRST','RST','RESET','RESET#','/RESET','NRESET','RSTN','RESET_N','RESETB'):
+                continue
+            resistors=two(node,'R')
+            caps=[q for q in two(node,'C') if rail(other(q,node))==0]
+            if len(resistors)!=1 or not caps:
+                continue
+            resistor=resistors[0]
+            source=other(resistor,node)
+            ref=other(caps[0],node)
+            if not rail(source) or rail(source)<=0 or any(other(q,node)!=ref for q in caps):
+                continue
+            r=magnitude(resistor['value'],'R');c=sum(magnitude(v['value'],'C') for v in caps)
+            add('reset','复位上拉与启动延时',[p,resistor,*caps],[source],[node],ref,
+                '电阻从电源为复位脚上拉，电容在上电时延缓电平变化。输入阈值决定实际释放时刻。',
+                f'空载一阶 τ = {r*c:.5g} s。门槛由试验条件给定，不推断芯片内部延时。',
+                ['芯片内部上下拉、上电斜率和实际复位门限待核对。'],task='reset',
+                resistance=r,capacitance=c,supply_V=rail(source),pin=role)
         if {'CAP+','CAP-','VOUT'}<=pins.keys() and ground and vcc:
             flying=[x for x in two(pins['CAP+'],'C') if pins['CAP-'] in x['nets']]
             if len(flying)==1:
@@ -252,3 +270,23 @@ def port_directions(g,net):
                 label='方向未核实'
             users.append(dict(ref=p['ref'],pin=num,role=role,direction=label))
     return users
+
+
+def reset(m,params):
+    threshold=positive(params.get('threshold_fraction',.7),.01,.99)
+    r=m['resistance'];c=m['capacitance'];v=m['supply_V']
+    tau=r*c
+    target=-tau*math.log(1-threshold)
+    cases=[]
+    for i in (1,2):
+        data=wave([f'Vdd vp 0 {v}',f'Rpull vp rst {r}',f'Creset rst 0 {c} IC=0'],
+                  {'rst':'reset_V'},8*tau,tau/(150*i),initial=True,name='复位建立'+(' · 半步长' if i==2 else ''))
+        hits=edges(data['waveform']['rows'],1,v*threshold)
+        if len(hits)!=1:
+            raise ValueError('复位脚未得到唯一上升交点')
+        data['metrics'].update(tau_s=tau,threshold_time_s=hits[0][0],expected_s=target)
+        cases.append(data)
+    ok=all(abs(d['metrics']['threshold_time_s']/target-1)<.002 for d in cases)
+    return dict(title='复位脚上电延时',task=m,cases=cases,status='pass' if ok else 'blocked',
+                diagnosis=f"{m['pin']} 从 0 V 到 {v*threshold:.5g} V 约需 {target*1000:.6g} ms。",
+                scope=['理想电源阶跃与高阻复位输入。未核对 MCU 的电源复位、施密特阈值及内部延时。'])

@@ -100,3 +100,28 @@ def register(define,field,voltage,fixture_only):
         expr='sin(6.28318530718*{freq}*time)' if k=='SIN' else '0.5+0.5*tanh(50*sin(6.28318530718*{freq}*time))'
         define(k,t,'OUT GND',dict(freq=freq(),amp=voltage('幅度',1),r=r(50)),'B1 x GND V={amp}*('+expr+')|R1 x OUT {r}',
             'out 0',load,'带输出阻抗的独立信号源。',analysis=transient)
+
+    define('DIODE_ARRAY','双路串联二极管阵列','A1 K2 IO2 A3 K4 IO1',
+           dict(vf=voltage('正向参考压降',.8),current=current(.01),n=field('理想因子','',1.6,.6,5),
+           rs=field('串联电阻','Ω',.5,0,1e4),cj=field('每结零偏电容','F',1.5e-12,0,1e-6)),
+           'D1 A1 IO1 md|D2 IO1 K2 md|D3 A3 IO2 md|D4 IO2 K4 md|'
+           '.model md D(IS={isat} N={n} RS={rs} CJO={cj} TNOM=25)',
+           '0 high out 0 high other','Rfeed src out 1k|Rother other 0 100k',
+           '两个独立上下钳位通路。脚序需与实际制造商版本逐脚核对，不评价浪涌能量。',analysis='.dc Vdrive -2 7 .03')
+    define('DUAL_NMOS','双路 N 沟道 MOSFET','S1 G1 D2 S2 G2 D1',
+           dict(vth=voltage('阈值幅值',1.2),kp=field('跨导系数','A/V²',.15),rd=field('串联电阻','Ω',.5,0,1e5)),
+           'M1 D1 G1 S1 S1 mm W=10u L=10u|M2 D2 G2 S2 S2 mm W=10u L=10u|'
+           '.model mm NMOS(LEVEL=1 VTO={vth} KP={kp} RD={rd})','0 src other 0 0 out',
+           'Rdrain high out 1k|Rother high other 1k','双通道一级静态模型，各体端与源极相连。未验证关断耦合或高速特性。')
+    define('AUDIO_BTL','差分输入桥接音频功放','CTRL BYPASS INP INN VON VP GND VOP',
+           dict(rf=field('等效反馈电阻','Ω',240000,1,1e9),rout=r(.2),threshold=voltage('使能门限',1.5),
+                margin=voltage('摆幅余量',.2),rin=field('等效输入端阻抗','Ω',1,1e-4,1e6)),
+           'Rb BYPASS GND 100k|Rctl CTRL GND 1g|Rin1 INP GND {rin}|Rin2 INN GND {rin}|'
+           'Bdrv amp GND V=(0.5+0.5*tanh((v(CTRL,GND)-{threshold})/0.02))*min(max(0,v(VP,GND)-{margin}),'
+           'max(-max(0,v(VP,GND)-{margin}),{rf}*v(INP,INN)/{rin}))|'
+           'Bpos p GND V=(v(VP,GND)+v(amp,GND))/2|Bneg n GND V=(v(VP,GND)-v(amp,GND))/2|Rp p VOP {rout}|Rn n VON {rout}',
+           'high byp pos 0 neg high 0 out','Rinput src pos 30k|Cb byp 0 1u|Rspk out neg 8',
+           '以受限跨阻和差分桥接输出近似。未模拟 PWM、真实旁路偏置、效率或保护。')
+    define('TESTPOINT','单端测试点','TIP',dict(r=field('等效输入电阻','Ω',1e9,1,1e15)),
+           'Rext TIP 0 {r}','out','Rfeed src out 1k','仅演示外接仪器对参考地的输入负载。默认不作为零负载接线端。')
+    fixture_only.add('TESTPOINT')

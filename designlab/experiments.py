@@ -45,8 +45,8 @@ def tasks(g):
     from .modules import trace_ports
     for branch in trace_ports(g):
         mode=branch['task']
-        if mode in ('bus','led','isolation'):
-            fields={'bus':dict(supply_V=3.3,c_pF=100,ron_ohm=40,rise_ns=1000,sink_mA=3),
+        if mode in ('bus','led','isolation','reset'):
+            fields={'reset':dict(threshold_fraction=.7),'bus':dict(supply_V=3.3,c_pF=100,ron_ohm=40,rise_ns=1000,sink_mA=3),
                     'led':dict(input_V=3.3,vf=1.9,drive_ohm=25),
                     'isolation':dict(input_V=3.3,ron_ohm=.04,load_ohm=10)}[mode]
             add(mode,'、'.join(branch['refs'][:3])+' · '+branch['title'],branch['id'],fields,branch['purpose'])
@@ -58,7 +58,7 @@ def tasks(g):
             dict(source_ohm=50,c_pF=10,pad_pF=2,rise_ns=2,return_model=['unconfirmed','ideal_plane']),
             '从板文件读取路径、铜厚和介质。请先明确参考面假设。')
     for m in inspect(g)['modules']:
-        if m['mode']=='regulated_rc':
+        if m['mode']=='regulated_rc' and m.get('power_load'):
             add('supply',m['ref']+' · 供电负载阶跃',m['id'],dict(vin_V=4.2,work_mA=8,peak_mA=18,output_ohm=.05),
                 '空载、静态负载、动态负载共用滤波和稳压条件。')
         if m['mode']=='buck_program':
@@ -69,6 +69,8 @@ def tasks(g):
         if m['mode']=='gpio':
             continue
         add('stage',m['ref']+' · '+TITLES[m['mode']],m['id'],{},'使用现有系列行为台架。保留原图可核对的外围。')
+    add('cut','自选支路 · 按批准版本求解',fields={},category='custom',
+        description='选择要放入同一仿真网表的原图实例，核对开路边界、外部输入、供电和参考地。')
     from .capture import inputs
     for item in inputs(g):
         for mode,title in [('capture','八路 GPIO 采集 · 测试程序'),('original','八路 GPIO 采集 · 原始 UF2')]:
@@ -123,12 +125,12 @@ def run(g,key,params=None,*,current=None,store=None):
     if mode=='consistency':
         from .consistency import compare_cases
         return compare_cases(g,params)
-    if mode in ('bus','led','isolation'):
-        from .modules import trace_ports,i2c_bench,led,isolation
+    if mode in ('bus','led','isolation','reset'):
+        from .modules import trace_ports,i2c_bench,led,isolation,reset
         branch=select(trace_ports(g),item)
         if branch['task']!=mode:
             raise ValueError('请在当前图纸中选择已确认的支路。')
-        return {'bus':i2c_bench,'led':led,'isolation':isolation}[mode](branch,params)
+        return {'bus':i2c_bench,'led':led,'isolation':isolation,'reset':reset}[mode](branch,params)
     if mode in ('supply','buck','switching','audio'):
         from .power import radio_power,buck_scan,buck_transient,audio,audio_paths
         if mode=='audio':
@@ -167,6 +169,9 @@ def run(g,key,params=None,*,current=None,store=None):
         b=store.get('measurement',params.get('validation'))
         extra=store.get('measurement',params['extra']) if params.get('extra') else None
         return calibrate(a,b,params,extra)
+    if mode=='cut':
+        from .local import run as run_cut
+        return run_cut(current,params)
     if mode=='statistics':
         from .statistics import analyze
         return analyze(params)

@@ -105,3 +105,76 @@ class Improvements(unittest.TestCase):
             self.assertNotIn('review_bindings',g)
             with self.assertRaises(ValueError):
                 operate('approve',g,dict(part=pid),store)
+
+    def test_prepared_draft_cannot_replace_a_newer_edition(self):
+        with TemporaryDirectory() as tmp:
+            store=Store(tmp)
+            g=board();pid=g['parts'][0]['id']
+            first=operate('prepare',g,dict(part=pid),store)['prepared']
+            self.assertEqual(first['status'],'awaiting_review')
+            second=store.preview(g,dict(part=pid,params={'vf':.62}))
+            self.assertNotEqual(first['version'],second['version'])
+            v=first['version']
+            with self.assertRaisesRegex(ValueError,'更新的候选'):
+                store.decide(g,dict(decision='approve',version=v,ack=v,ids=[pid]))
+            self.assertNotIn('review_bindings',g)
+
+    def test_quarantined_branch_and_reset_receiver(self):
+        g=dict(parts=[part('U1','ME6211C33M5G-N',[(1,'VIN','USB'),(2,'VN','GND'),(3,'CE','USB'),(5,'VOUT','3V3')]),
+              part('U2','CPU',[(1,'NRST','n'),(2,'VDD','3V3'),(3,'GND','GND')]),
+              passive('R1','10k','3V3','n'),passive('C1','100nF','n','GND')])
+        for i,p in enumerate(g['parts']):
+            p['id']=str(i)
+        options=tasks(g)
+        self.assertFalse(any(t['mode']=='supply' for t in options))
+        test=next(t for t in options if t['mode']=='reset')
+        self.assertAlmostEqual(run(g,test['key'])['cases'][0]['metrics']['threshold_time_s'],.00120397,delta=1e-7)
+        g['quarantine']=dict(nets=['n'])
+        self.assertFalse(any(t['mode']=='reset' for t in tasks(g)))
+        self.assertTrue(any(m['motif']=='reset' and m['task'] is None for m in trace_ports(g)))
+
+    def test_cut_requires_open_boundary_and_rejects_new_model_version(self):
+        from designlab.local import describe,run as cut
+        from simulation_agent import example
+        g=example('filter')
+        ids=[p['id'] for p in g['parts']]
+        extra=passive('R3','1k','OUT','GND')
+        extra['id']='extra'
+        g['parts'].append(extra)
+        d=describe(g,dict(ids=ids))
+        self.assertIn('OUT',d['open_pins'])
+        req=dict(ids=ids,input='IN',output='OUT',ground='GND',revision=d['revision'])
+        with self.assertRaises(ValueError):
+            cut(g,req)
+        req['open_confirmed']=True
+        self.assertEqual(cut(g,req)['status'],'measured')
+        g['parts'][0]['value']='1.2k'
+        with self.assertRaises(ValueError):
+            cut(g,req)
+
+    def test_crystal_and_type_polarity(self):
+        self.assertNotIn('c',extract('XTAL',text_lines('Load Capacitance = 20pF'))['params'])
+        self.assertEqual(extract('OP',text_lines('Slew Rate: 13 V/us (Typical)\nSlew Rate 5    13 V/us'))['params']['slew'],13)
+        dual=part('Q2','CJ3401',[(1,'G','ctrl'),(2,'S','VCC'),(3,'D','out')])
+        dual['sourceMetadata']=dict(description='P沟道 30V')
+        self.assertEqual(infer(dual),'PMOS')
+        self.assertEqual(infer(part('D3','BAV99S',[(k,str(k),str(k)) for k in range(1,7)])),'DIODE_ARRAY')
+
+
+    def test_library_keeps_independent_working_point(self):
+        with TemporaryDirectory() as tmp:
+            st=Store(tmp)
+            g=board();p=g['parts'][0]
+            proof=dict(kind='D',mpn='B0520W',source='独立测试数据',
+                       params=dict(current=.0001,vf=.25,rs=1.9554786,n=1.3),
+                       limits=[dict(kind='forward',current_A=.01,max_V=.45,independent=True)])
+            eid=st.put('evidence',dict(identity=identity(p),entry=proof,replacement=False))
+            v=st.preview(g,dict(part=p['id'],evidence=eid))
+            st.decide(g,dict(version=v['version'],decision='approve',ack=v['version'],ids=[p['id']],save=True))
+            other=board()
+            other['source_sha256']='b'*64
+            saved=st.lookup(other['parts'][0])['entries'][0]
+            self.assertEqual(saved['limits'],proof['limits'])
+            new=st.preview(other,dict(part=p['id'],evidence=saved['id'],params={'vf':.45}))
+            self.assertEqual(new['status'],'blocked')
+            self.assertFalse(new['result']['checks'][-1]['passed'])

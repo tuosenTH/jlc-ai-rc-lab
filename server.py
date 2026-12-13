@@ -77,7 +77,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
-        self.end_headers();self.wfile.write(data)
+        try:
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
+            # A superseded browser request may be cancelled before the response finishes.
+            self.close_connection=True
 
     def local_host(self):
         host=self.headers.get('Host','')

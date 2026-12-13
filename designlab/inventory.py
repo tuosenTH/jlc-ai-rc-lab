@@ -43,11 +43,22 @@ def infer(part):
     ident=identity(part)
     mpn=ident['mpn']
     family=family_name(mpn)
+    pins={norm(x) for x in part.get('pin_roles',[])}
+    if {'G1','S1','D1','G2','S2','D2'}<=pins:
+        return 'DUAL_NMOS' if 'N沟道' in norm((part.get('sourceMetadata') or {}).get('description')) else 'MODULE'
+    if mpn=='BAV99S' and len(part.get('nets',[]))==6:
+        return 'DIODE_ARRAY'
+    if {'VOP','VON','CTRL','BYPASS','INP','INN','VP','GND'}<=pins:
+        return 'AUDIO_BTL'
+    if len(part.get('nets',[]))==1 and re.fullmatch('TP[0-9]+',part['ref'],re.I):
+        return 'TESTPOINT'
     if family in LIB:
         if LIB[family]['kind']=='ldo' and {norm(r) for r in part.get('pin_roles',[])}&{'EN','CE','ENABLE'}:
             return 'LDO_EN'
         return {'op':'OP','comparator':'COMP','ldo':'LDO','buck':'BUCK',
                 'rheostat':'POT','monitor':'MONITOR'}.get(LIB[family]['kind'],'MODULE')
+    if re.search(r'\bLED|发光二极管|普绿|黄绿|红色发光',mpn+' '+norm((part.get('sourceMetadata') or {}).get('description'))) and len(part.get('nets',[]))==2:
+        return 'LED'
     if part['kind'] in TYPES:
         return part['kind']
     text=mpn+' '+norm((part.get('sourceMetadata') or {}).get('description'))
@@ -62,7 +73,7 @@ def infer(part):
     value=str(part.get('value','')).strip()
     desc=norm((part.get('sourceMetadata') or {}).get('description'))
     if {'D','G','S'}<=values:
-        return 'PMOS' if 'P沟道' in desc or 'P-CHANNEL' in desc else 'M'
+        return 'PMOS' if 'P沟道' in desc or 'P-CHANNEL' in desc or mpn in ('AON7403','AO3401','AO3401A','CJ3401') else 'M'
     if {'B','C','E'}<=values:
         return 'PNP' if 'PNP' in desc else 'Q'
     if {'CAP+','CAP-','VOUT'}<=values:
@@ -136,6 +147,8 @@ def canon(role,kind):
     x=norm(role)
     if kind in ('OP','COMP'):
         return {'plus':'PLUS','minus':'MINUS','vp':'VP','vn':'VN','out':'OUT'}.get(polarity(x))
+    if kind=='DIODE_ARRAY':
+        return None
     if kind in ('D','SCHOTTKY','ZENER','TVS','LED'):
         return {'+':'A','-':'K','ANODE':'A','C':'K','CATHODE':'K','A':'A','K':'K'}.get(x)
     if kind in ('LDO','LDO_EN','BUCK','REF','CHARGE','PMIC'):
@@ -203,6 +216,9 @@ def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
         match=[n for n,d in physical.items() if canon(d['role'],kind)==role]
         if len(match)==1:
             suggested[role]=match[0]
+    if kind=='DIODE_ARRAY' and ident['mpn']=='BAV99S' and len(physical)==6:
+        channel=dict(zip(roles,('1','2','3','4','5','6')))
+        warnings.append('按 BAV99S 双路串联参考脚序提出候选。请查当前厂商版本的内部连接图。')
     if channel:
         suggested=channel
     elif len(physical)==len(roles) and kind in ('R','C','L','BEAD','SW','LOAD','CONN','SPEAKER','NTC','PTC','JUMPER'):

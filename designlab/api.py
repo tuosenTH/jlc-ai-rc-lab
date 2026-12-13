@@ -1,7 +1,7 @@
 """Bounded worker for the review workbench. Solvers run outside the HTTP process."""
 import json
 import sys
-from .inventory import target,digest,identity,infer,pin_plan,source_revision
+from .inventory import target,pin_plan,source_revision
 from .templates import catalog,trial
 from .review import Store
 
@@ -48,19 +48,37 @@ def _operate(action,g,req,store):
     if action in ('plan','step','compare'):
         from .intent import propose,execute_step,compare_runs
         return dict(plan=propose,step=execute_step,compare=compare_runs)[action](g,req,store)
+    if action=='boundary':
+        from .local import describe
+        return describe(g,req)
     if action=='history':
         return store.inspect(g,req['version'])
-    if action=='find':
+    if action in ('find','prepare'):
         part=target(original,req['part'])
         args=dict(query=req.get('query',''),online=req.get('online') is True,refresh=req.get('refresh') is True)
         try:
-            return store.lookup(part,**args,ai=req.get('ai') is True)
+            report=store.lookup(part,**args,ai=req.get('ai') is True)
         except (ValueError,OSError,RuntimeError) as e:
             if req.get('ai') is not True:
                 raise
             fallback=store.lookup(part,**args,ai=False)
             fallback['warnings'].append('AI 选择未完成，保留规则提取的来源。'+str(e)[:140])
-            return fallback
+            report=fallback
+        if action=='prepare':
+            options=[x for x in report['entries'] if x.get('vendor') or x.get('params')]
+            if options:
+                entry=options[0]
+                try:
+                    args=dict(part=part['id'],kind=entry['kind'],evidence=entry['id'])
+                    candidate=store.preview(g,args)
+                    report['prepared']=dict(version=candidate['version'],status=candidate['status'],
+                        evidence=entry['id'],kind=entry['kind'],blocked=candidate['draft']['blocked'],
+                        part=part['id'],refs=candidate['draft']['refs'])
+                except (ValueError,KeyError,RuntimeError,ArithmeticError) as err:
+                    report['draft_error']='资料已保留，独立试算受阻。'+str(err)[:230]
+            else:
+                report['draft_error']='没有足够的可代入参数，未生成型号模型。可选择类别默认台架，或补资料、填参数、换件。'
+        return report
     if action=='batch':
         ctx=store.context(g)
         limit=int(req.get('limit',32))

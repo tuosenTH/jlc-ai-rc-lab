@@ -1,5 +1,6 @@
 """Switchable attenuator -> buffer -> inverting level shifter -> hysteretic comparator."""
 import math
+from copy import deepcopy
 import re
 
 from chip_sections import inspect,divider_bias,rail
@@ -328,6 +329,26 @@ def test_chain(chain,settings=None,approved=None):
         f"教程标称约 {tri['author_width_V']*1000:.0f} mV。参考支路等效电阻为 {theory['reference_ohm']:.4g} Ω，需计入正反馈负载。",
         [len(cases)-2,len(cases)-1],circuit_agreement=agrees,author_agreement=matches,stable=stable,
         comparison='按原分压、串阻、上拉和导通电阻独立核对。差异不直接证明实物故障。')
+    counterfactual=None
+    if not matches and len(chain['comparator']['series'])==1:
+        alt=deepcopy(chain)
+        series=alt['comparator']['series'][0]
+        before=series['value']
+        series['value']=.001
+        alternative=theoretical(alt)
+        pair=[triangle(alt,i,approved) for i in (1,2)]
+        for tmp in pair:
+            tmp['name']=tmp['name'].replace('双向慢扫',series['ref']+' 近零对照')
+        begin=len(cases);cases.extend(pair)
+        measured=pair[-1]['metrics']['width_V']
+        stable=abs(measured-pair[0]['metrics']['width_V'])<.002
+        close=abs(measured-tri['author_width_V'])<.005
+        counterfactual=dict(ref=series['ref'],nominal_ohm=before,hypothetical_ohm=.001,
+                           original=theory,alternative=alternative,measured=pair[-1]['metrics'])
+        add('S03-control','只改变参考串阻的对照',stable and close,
+            f"将 {series['ref']} 从 {before:g} Ω 改成近零的 1 mΩ，解析 {alternative['width_V']*1000:.3f} mV，"
+            f"慢扫 {measured*1000:.3f} mV。"+('该项足以解释差异。' if close else '仍不能解释与目标的差异。')+
+            '仅作辨别试验，原图和正式判定不变。',[begin,begin+1],stable=stable,diagnostic_only=True)
     for f in (1000,2000,4000):
         pair,same=check_pair(chain,dict(wave='square',hz=f,amplitude_V=3.3),approved)
         i=len(cases);cases.extend(pair)
@@ -344,7 +365,7 @@ def test_chain(chain,settings=None,approved=None):
         add('S05-'+str(a),'正弦峰值 '+str(a)+' V',same and expected,
             f"ADC {m['min_adc_V']:.4f}–{m['max_adc_V']:.4f} V，稳态上升 {m['rising']} 次、下降 {m['falling']} 次。",
             [i,i+1],stable=same,negative_control=a<=.6)
-    add('S06','原固件计时与显示',None,'保留核心板实际端口和互连依据。尚未执行作者原固件、计时器与显示程序。',[])
+    add('S06','原固件计时与显示',None,'此模拟链路仅检查比较器输出。定时器和显示须单独运行 GD32 原程序任务。',[])
     if any(t.get('stable') is False for t in tests):
         for t in tests:
             if t.get('stable') is False:
@@ -359,7 +380,7 @@ def test_chain(chain,settings=None,approved=None):
     if not approved:
         warns.append('运放使用理想跟随和高增益受控源，比较器使用开集电极近似。这是独立可行性试验，没有自动绑定缺失器件。')
     return dict(title='从输入端到比较器的连续链路',status='review' if any(t['status']=='fail' for t in tests) else 'insufficient',
-        task=chain,reference=REFERENCE,goal=GOAL,theory=theory,cases=cases,checks=tests,scope=warns,
+        task=chain,reference=REFERENCE,goal=GOAL,theory=theory,counterfactual=counterfactual,cases=cases,checks=tests,scope=warns,
         device_review=dict(status='insufficient',source=HGSEMI if hg else None,evidence=evidence),
         versions={k:v['revision'] for k,v in (approved or {}).items()},
         diagnosis='小信号仍产生模拟波形。若信号未同时越过上下阈值，比较器不能持续触发。测频还需确认输入捕获及原程序。')

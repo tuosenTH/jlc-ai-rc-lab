@@ -99,3 +99,9 @@ dialog::backdrop{background:#142e4380}
 #testResult select,#testKey{font-size:15px}
 #conditions label{margin-top:0}
 #taskProbes{margin-bottom:9px}
+#cutList{max-height:310px;overflow:auto;padding:0 10px;margin:10px 0;border:1px solid var(--line);background:#f7fafb}
+#cutList small{display:block;overflow-wrap:anywhere}
+#cutList label{align-items:flex-start}
+#cutList label span{min-width:0;overflow-wrap:anywhere}
+#planList .planStep{border-bottom:1px solid var(--line);padding:6px 0 12px}
+#planList textarea{font-variant-numeric:tabular-nums}

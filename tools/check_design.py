@@ -56,7 +56,7 @@ def check(base,out):
         perform('#reject','decide')
         page.click('[data-path=replace]')
         page.fill('#substitute','C47018524')
-        perform('#replaceLocal','find')
+        perform('#replaceLocal','prepare')
         page.wait_for_selector('#replaceResults .choice')
         fourth=perform('#preview','preview')
         assert fourth['draft']['replacement']=='SS34'

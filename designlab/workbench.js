@@ -29,7 +29,7 @@ function task(fn,progress='处理中…'){
  return async function(...args){
   if(this?.disabled)return;
   const btn=this instanceof HTMLButtonElement?this:null;
-  error('');message(progress);busy++;
+  error('');message(progress);busy++;syncApproval();
   if(btn)btn.disabled=true;
   try{await fn(...args);if($('progress').textContent===progress)message('已更新')}
   catch(e){error(e);message('操作未完成')}
@@ -58,6 +58,7 @@ function path(name){
  for(const k of ['find','upload','manual','replace'])$(k+'Path').hidden=k!==name;
  if(name==='manual'&&entry?.vendor)useEntry(null);
  if(name==='replace'&&entry&&!$('substitute').value)useEntry(null);
+ if(name==='replace'&&entry&&!entry.id)useEntry(null);
 }
 async function refresh(preferred){
  const data=await api('context');ctx=data;
@@ -131,16 +132,22 @@ function renderSources(report,id){
  let html='';
  if(id==='findResults')$('searchStatus').textContent=(results[report.status]||report.status)+(report.cached?' · 本机缓存':'')+'。'+report.impact;
  else html+=note(results[report.status]||report.status);
+ if(report.draft_error)html+=note(report.draft_error,'problem');
+ if(report.prepared)html+=note('已生成试算草稿 '+report.prepared.version.slice(0,12)+'，'+(report.prepared.status==='blocked'?'有待核对项。':'待本人审核。'),'ok')+
+  '<button class="plain" data-draft>载入草稿并重新试算</button>';
  html+=[...report.warnings,...report.gaps].map(s=>note(s,'problem')).join('');
  html+=report.entries.map((v,i)=>`<button class="choice" data-entry="${i}"><span>${esc(v.mpn||'待核型号')}<small>${esc(v.source)} · ${esc(ctx.types[v.kind]?.title)}</small></span><span>选用</span></button>`).join('');
  if(report.manufacturer_links?.length)html+=details('原厂模型目录 · '+report.manufacturer_links.length+' 条',report.manufacturer_links.map(v=>'<p>'+esc(v.manufacturer+' · '+v.title)+' '+safeLink(v.url,'来源')+' '+safeLink(v.download,'厂商文件')+'<br>'+esc(v.identity==='other_brand'?'厂家不同，不可直接采用。':v.identity==='series'?'仅匹配系列。':'型号名命中，脚序与版本仍需确认。')+'</p>').join(''));
  html+=details('检索记录 · '+report.log.length+' 项',report.log.map(l=>`<p><b>${esc(l.source)} · ${esc(results[l.state]||l.state)}</b><br>${esc(l.detail)}<br><small>${esc(l.time)}</small></p>`).join(''));
  show(id,html);
+ const view=$(id).querySelector('[data-draft]');
+ if(view)view.onclick=task(()=>loadPrepared(report.prepared.version,true),'载入并复核草稿…');
  all('[data-entry]',$(id)).forEach(b=>b.onclick=()=>{useEntry(report.entries[+b.dataset.entry]);error('')});
 }
 function useEntry(ev,restore){
  entry=ev;invalid();
  if(ev)$('kind').value=ev.kind;
+ if(ev?.feature?.text&&!$('feature').value.trim())$('feature').value=ev.feature.text;
  const t=ctx.types[$('kind').value];
  let html=ev?note('当前采用 '+ev.source+' · '+(ev.mpn||part.identity.mpn),'ok'):'';
  if(ev){
@@ -153,7 +160,7 @@ function useEntry(ev,restore){
   html+=details('证据、摘要与 AI 记录',pre(ev));
  }
  show('evidence',html);
- $('resolutionLabel').hidden=!ev?.conflicts?.length&&!ev?.identity_conflict;
+ $('resolutionLabel').hidden=!ev?.conflicts?.length&&!ev?.identity_conflict&&$('kind').value!=='DIODE_ARRAY';
  $('scope').textContent=t.scope+(t.fixture_only?' 本类别仅开放独立台架。':'');
  let inputs=Object.entries(t.fields).map(([k,f])=>{
   const base=Number(num(ev?.params?.[k]??f.default,13)),v=restore?.[k]??base;
@@ -231,6 +238,7 @@ function graphPlot(element,wave){
  marker(Math.floor(rows.length/2));
 }
 function syncApproval(){
+ $('preview').disabled=busy>0;
  $('approve').disabled=!draft||draft.status!=='awaiting_review'||!$('ack').checked||busy>0;
 }
 function renderDraft(d,historical=false){
@@ -296,12 +304,15 @@ function readBase64(file){
  return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(Error('文件读取失败'));r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(file)});
 }
 async function find(query='',online=true,refresh=false){
- const token=seq;
- const r=await api('find',{part:part.id,online,query,refresh,ai:$('ai').checked});
+ const token=seq,revision=formRevision;
+ const r=await api('prepare',{part:part.id,online,query,refresh,ai:$('ai').checked});
  if(!query&&seq===token)sourceQueue.set(part.id,r);
  if(token!==seq)return;
  renderSources(r,query?'replaceResults':'findResults');
- if(r.entries.length&&(!entry||query))useEntry(r.entries[0]);
+ if(revision!==formRevision)return;
+ if(r.prepared&&!all('[data-param]').some(el=>el.dataset.user)&&!$('feature').value.trim()){
+  await loadPrepared(r.prepared.version,false);
+ }else if(r.entries.length&&(!entry||query))useEntry(r.entries[0]);
  message(results[r.status]||r.status);
 }
 async function upload(){
@@ -321,7 +332,9 @@ async function go(name){
   show('history','<h1>版本与审核记录</h1><p>记录按原工程摘要和图纸组区分。历史报告保留当时的证据和参数。</p><div class="paper">'+table(['时间','操作','范围','版本',''],ctx.history.map(row=>[
    esc(new Date(row.time).toLocaleString()),esc(({approve:'批准',reject:'驳回',rollback:'撤销',defer:'暂缓',preview:'试算'})[row.action]||row.action),
    esc(row.scope.map(id=>byId(id)?.ref||id).join('、')),esc(row.version.slice(0,12)),`<button data-read="${row.version}" data-first="${esc(row.scope[0])}">查看</button>`]))+'</div>');
-  all('[data-read]').forEach(b=>b.onclick=task(async()=>{const v=await api('history',{version:b.dataset.read});await choosePart(b.dataset.first);renderDraft(v,true)}));
+  all('[data-read]').forEach(b=>b.onclick=task(async()=>{const v=await api('history',{version:b.dataset.read});await choosePart(b.dataset.first);renderDraft(v,true);
+    const restore=document.createElement('button');restore.textContent='以此版本重新试算';
+    restore.onclick=task(()=>loadPrepared(b.dataset.read,true),'复核历史版本…');$('trialPanel').append(restore)}));
  }
  if(name==='audit')await renderAudit();
  if(name==='experiments')await renderExperiments();
@@ -376,14 +389,14 @@ async function init(){
 task(init,'打开设计验证…')();
 
 const states={pass:'通过',fail:'未通过',blocked:'阻断',review:'需复核',measured:'已测量',insufficient:'证据不足',attention:'有提示'};
-const labels={drive_ohm:'驱动电阻 / Ω',vf:'正向压降 / V',rmse_V:'允许 RMSE / V',align_s:'仅显示对齐 / s',return_model:'回流依据',pad_pF:'附加焊盘负载 / pF',work_mA:'工作 / mA',peak_mA:'跃变后 / mA',vin_V:'电源输入 / V',output_ohm:'输出内阻 / Ω',
+const labels={cycles:'稳态周期数',start:'起频 / Hz',stop:'终频 / Hz',dc_start:'扫描起点 / V',dc_stop:'扫描终点 / V',threshold_fraction:'复位释放比例',drive_ohm:'驱动电阻 / Ω',vf:'正向压降 / V',rmse_V:'允许 RMSE / V',align_s:'仅显示对齐 / s',return_model:'回流依据',pad_pF:'附加焊盘负载 / pF',work_mA:'工作 / mA',peak_mA:'跃变后 / mA',vin_V:'电源输入 / V',output_ohm:'输出内阻 / Ω',
  code:'滑臂码值',load_A:'初始负载 / A',after_A:'跃变后 / A',dcr_ohm:'绕组电阻 / Ω',esr_ohm:'电容 ESR / Ω',headroom_V:'输出余量 / V',protocol:'协议',address:'写地址',rate:'时钟或波特率',fault:'异常注入',data:'数据字节',source_ohm:'源内阻 / Ω',phase:'采样相位 / 周期',steps:'指令预算',trace_steps:'记录前 N 条',clock_Hz:'时钟 / Hz',pin:'GPIO 断点',pc_break:'地址断点 / 十进制',r_ohm:'电阻 / Ω',c_F:'电容 / F',switch_s:'切换时刻 / s',end_s:'终点 / s',step_s:'最大步长 / s',after_V:'切换后电压 / V',
  seed:'随机种子',samples:'样本数',replay_index:'重放编号',correlation:'相关系数',c_pF:'总电容 / pF',supply_V:'电源 / V',ron_ohm:'下拉导通 / Ω',temp_C:'温度 / °C',
  r_pct:'电阻误差 / %',c_pct:'电容误差 / %',r_ppm:'电阻温漂 / ppm',c_ppm:'电容温漂 / ppm',rise_ns:'上升上限 / ns',sink_mA:'灌电流上限 / mA',low_V:'低电平上限 / V',distribution:'分布',
  input_V:'输入电压 / V',amplitude_V:'幅度 / V',initial_V:'初始电压 / V',probe_pF:'探头电容 / pF',probe_ohm:'探头电阻 / Ω',load_ohm:'负载 / Ω',
  hz:'频率 / Hz',bias_V:'偏置 / V',wave:'输入波形',models:'模型版本',coupling:'输入耦合',scale:'量程'};
-const choices={unconfirmed:'未确认，暂停判定',ideal_plane:'假设理想连续参考面',none:'正常帧',negative:'错误应答或数据',timeout:'超时',timing:'时序偏差',uniform:'均匀',normal:'正态，容差对应 3σ',corners:'仅角点',ideal:'独立理想试验',approved:'使用已审核版本',sin:'正弦波',square:'方波',ac:'交流耦合',dc:'直流耦合',direct:'直通',attenuated:'衰减'};
-const titles={current_mA:'电流 / mA',power_mW:'电阻功耗 / mW',forward_V:'正向压降 / V',rmse_V:'原始 RMSE / V',aligned_rmse_V:'对齐后 RMSE / V',model_tau_s:'拟合 τ / s',observed_tau_s:'1/e 交点 / s',power_W:'电功率 / W',rms_V:'有效值 / V',clip:'削顶',min_V:'最低 / V',max_V:'最高 / V',mean_V:'周期平均 / V',ripple_V:'纹波 / V',recovery_s:'恢复 / s',peak_current_A:'电感峰值 / A',timer_frequency_Hz:'原程序返回 / Hz',display_text:'屏幕接口',bit_errors:'差异位数',actual_rate_Hz:'实际采样 / S/s',rise_s:'上升时间 / s',low_V:'低电平 / V',sink_A:'灌电流 / A',time_s:'暂停时刻 / s',r_ohm:'上拉 / Ω',c_pF:'总电容 / pF',rising:'上升沿数',falling:'下降沿数',frequency_Hz:'同向边沿频率 / Hz',min_adc_V:'ADC 最低 / V',max_adc_V:'ADC 最高 / V',
+const choices={pulse:'脉冲',unconfirmed:'未确认，暂停判定',ideal_plane:'假设理想连续参考面',none:'正常帧',negative:'错误应答或数据',timeout:'超时',timing:'时序偏差',uniform:'均匀',normal:'正态，容差对应 3σ',corners:'仅角点',ideal:'独立理想试验',approved:'使用已审核版本',sin:'正弦波',square:'方波',ac:'交流耦合',dc:'直流耦合',direct:'直通',attenuated:'衰减'};
+const titles={threshold_time_s:'阈值交点 / s',current_mA:'电流 / mA',power_mW:'电阻功耗 / mW',forward_V:'正向压降 / V',rmse_V:'原始 RMSE / V',aligned_rmse_V:'对齐后 RMSE / V',model_tau_s:'拟合 τ / s',observed_tau_s:'1/e 交点 / s',power_W:'电功率 / W',rms_V:'有效值 / V',clip:'削顶',min_V:'最低 / V',max_V:'最高 / V',mean_V:'周期平均 / V',ripple_V:'纹波 / V',recovery_s:'恢复 / s',peak_current_A:'电感峰值 / A',timer_frequency_Hz:'原程序返回 / Hz',display_text:'屏幕接口',bit_errors:'差异位数',actual_rate_Hz:'实际采样 / S/s',rise_s:'上升时间 / s',low_V:'低电平 / V',sink_A:'灌电流 / A',time_s:'暂停时刻 / s',r_ohm:'上拉 / Ω',c_pF:'总电容 / pF',rising:'上升沿数',falling:'下降沿数',frequency_Hz:'同向边沿频率 / Hz',min_adc_V:'ADC 最低 / V',max_adc_V:'ADC 最高 / V',
  min_pin_V:'比较器最低 / V',max_pin_V:'比较器最高 / V',cutoff_Hz:'截止频率 / Hz',last_V:'末值 / V',expected_V:'理论稳态 / V',initial_V:'初值 / V',
  max_difference_V:'最大差值 / V',width_V:'滞回宽度 / V',upper_V:'上阈值 / V',lower_V:'下阈值 / V',final_V:'末值 / V',
  maximum:'最大值',minimum:'最小值',offset_V:'直流偏置 / V',slope:'拟合斜率',stable:'判定稳定',tau_s:'时间常数 / s',output_V:'输出 / V',
@@ -441,7 +454,7 @@ function fieldMarkup(k,v){
 }
 function selectTask(key){
  const selected=tasksList.find(t=>t.key===key);if(!selected)return;
- activeTest=selected;$('testKey').value=key;
+ activeTest=selected;$('testKey').value=key;$('runTask').disabled=false;
  $('taskDesc').textContent=selected.description;
  show('conditions',Object.entries(selected.fields).map(([k,v])=>fieldMarkup(k,v)).join(''));
  show('testExtras','');
@@ -457,12 +470,13 @@ function selectTask(key){
 function customize(selected){
  if(selected.mode==='continuous')livePanel();
  if(selected.mode==='calibrate')calibrationPanel();
+ if(selected.mode==='cut')cutPanel();
  if(['original','firmware','gd32'].includes(selected.mode))firmwarePanel(selected.mode);
 }
 function collect(){
  const params={};
  for(const input of all('[data-condition]')){
-  if(input.value==='')throw Error('请填全测试条件。');
+  if(input.value===''&&input.dataset.condition!=='supply')throw Error('请填全测试条件。');
   params[input.dataset.condition]=input.type==='number'?Number(input.value):input.value;
  }
  return params;
@@ -477,9 +491,9 @@ async function renderExperiments(){
  <label class="check"><input type="checkbox" id="planAI">用 Astra 轻度选择优先项，只发送问题、任务名称和关联位号，沿用审核页所选服务。</label>
  <div id="planList"></div></div>
  <div class="paper"><div class="line"><h2>选择检查任务</h2><button id="previous">历史波形</button></div>
- <label><select id="testKey" aria-label="检查任务">${['design','fixture','calibration'].map(cat=>{
+ <label><select id="testKey" aria-label="检查任务">${['design','custom','fixture','calibration'].map(cat=>{
  const list=tasksList.filter(t=>t.category===cat);
- return !list.length?'':`<optgroup label="${({design:'本工程可提取的电路',fixture:'独立对照台架',calibration:'实测校准'})[cat]}">${list.map(t=>`<option value="${esc(t.key)}">${esc(t.title)}</option>`).join('')}</optgroup>`;
+ return !list.length?'':`<optgroup label="${({design:'本工程可提取的电路',custom:'按原图选择',fixture:'独立对照台架',calibration:'实测校准'})[cat]}">${list.map(t=>`<option value="${esc(t.key)}">${esc(t.title)}</option>`).join('')}</optgroup>`;
  }).join('')}</select></label>
  <p id="taskDesc"></p><div id="taskProbes" class="row"></div><div class="fields" id="conditions"></div>
  <div id="testExtras"></div><div class="row"><button id="runTask" class="primary">运行验证</button><span class="hint">任务使用独立仿真副本</span></div></div>
@@ -502,7 +516,10 @@ async function renderExperiments(){
  selectTask(tasksList[0]?.key);
 }
 async function specify(key,params){
- if(key==='calibrate'){
+ if(key==='cut'){
+  if(!boundary)throw Error('请先核对所选实例和边界。');
+  Object.assign(params,{ids:boundary.ids,revision:boundary.revision,open_confirmed:$('openConfirmed').checked});
+ }else if(key==='calibrate'){
   for(const field of ['fit','validation','extra']){
    if(!measurements[field]&&field!=='extra')throw Error('请分别读取拟合与验收 CSV。');
    if(measurements[field])params[field]=measurements[field].id;
@@ -571,6 +588,9 @@ async function renderRun(r){
  }
 }
 function specialReport(r){
+ if(r.counterfactual)return details('滞回差异的单变量试验',note('只在诊断副本中改变参考串阻。该试验不会覆盖原图或原判定。')+
+   table(['工况','参考等效阻抗 / Ω','解析滞回 / mV'],[['原图',num(r.counterfactual.original.reference_ohm),num(1000*r.counterfactual.original.width_V)],
+    ['近零串阻',num(r.counterfactual.alternative.reference_ohm),num(1000*r.counterfactual.alternative.width_V)]]),true);
  if(r.comparisons)return details('同位号方案对照',table(['位号','原值','待核值','比较量','原图','另一取值'],r.comparisons.map(x=>[esc(x.ref),esc(x.before),esc(x.after),esc(x.metric),num(x.nominal,6),num(x.alternative,6)])),true);
  if(r.totals)return details('提取的铜段和互连参数',pre(r.totals),true);
  if(r.codes)return details('逐个数控码值与越界原因',table(['码值','下臂 / Ω','设定 / V','输出 / V','结果'],
@@ -765,7 +785,7 @@ function attachCompare(root){
 
 $('batchSearch').onclick=()=>{
  if(searching){stopSearch=true;message('当前型号结束后将暂停检索');return}
- $('batchCount').textContent='当前有 '+ctx.groups.length+' 个待核对身份组。已有批准绑定的项目会跳过。检索不会批准或改动工程。';
+ $('batchCount').textContent='当前有 '+ctx.groups.length+' 个待核对身份组。已有批准绑定的项目会跳过。自动试算只生成草稿，缺少参数时保留缺口。检索不会批准或改动工程。';
  $('batchDialog').returnValue='cancel';$('batchDialog').showModal();
 };
 $('batchDialog').onclose=async()=>{
@@ -782,7 +802,7 @@ $('batchDialog').onclose=async()=>{
    const id=ids[0],item=byId(id);
    $('batchStatus').textContent=`${n} / ${ctx.groups.length}　${item.ref}`;
    try{
-    const d=await api('find',{part:id,online:true,ai:$('batchAI').checked});
+    const d=await api('prepare',{part:id,online:true,ai:$('batchAI').checked});
     if(d.entries.some(e=>e.vendor||Object.keys(e.params||{}).length))usable++;
     for(const pid of ids){
      const candidate=byId(pid);
@@ -801,3 +821,80 @@ $('batchDialog').onclose=async()=>{
   $('batchSearch').textContent=old;searching=false;
  }
 };
+
+async function loadPrepared(version,retest){
+ const token=seq;
+ const revision=formRevision;
+ const v=await api('history',{version});
+ if(seq!==token||revision!==formRevision)return;
+ const old=v.draft;
+ if(!old.ids.includes(part.id)&&JSON.stringify(old.identity)!==JSON.stringify(part.identity)){
+  throw Error('当前元件与草稿的身份不同，请重新查找。');
+ }
+ const ev=v.entry?.id?v.entry:null;
+ if(retest)path(old.replacement?'replace':old.evidence?'find':'manual');
+ $('kind').value=old.kind;
+ $('feature').value=old.feature?.text||'';$('resolution').value=old.resolution||'';
+ $('substitute').value=old.replacement||'';
+ useEntry(ev,old.params);
+ const inputs=all('[data-param]');
+ for(const el of inputs)if(Object.hasOwn(old.requested||{},el.dataset.param))el.dataset.user='yes';
+ const id=part.id,readyRevision=formRevision;
+ const map=old.plans[id]?.mapping||old.plans[old.ids[0]]?.mapping;
+ await refreshPins();
+ if(token!==seq||formRevision!==readyRevision)return;
+ for(const el of all('[data-role]'))el.value=map[el.dataset.role]||'';
+ if(retest||old.current!==ctx.current||!old.ids.includes(id)){
+  const result=await api('preview',{part:id,kind:old.kind,params:old.requested||{},evidence:old.evidence,
+      feature:old.feature?.text||'',resolution:old.resolution||'',mapping:map,replacement:old.replacement||undefined});
+  if(seq===token&&readyRevision===formRevision)renderDraft(result);
+ }else{
+  v.status=old.blocked.length?'blocked':'awaiting_review';
+  renderDraft(v);
+ }
+}
+
+let boundary=null;
+function cutPanel(){
+ boundary=null;
+ const supported=ctx.instances.filter(p=>p.state==='bound'||p.state==='reviewed');
+ const options=ctx.instances.map(p=>`<label class="check" data-cut-row="${esc(p.id)}"><input type="checkbox" data-cut="${esc(p.id)}" ${supported.includes(p)&&ctx.instances.length<=10?'checked':''}><span>${esc(p.ref+'　'+(p.value||p.identity.mpn||'')+'　'+statusNames[p.state])}<small>${esc(p.nets.join(' / '))}</small></span></label>`).join('');
+ show('testExtras',`<div class="row"><input style="flex:1;min-width:140px" id="cutFilter" type="search" placeholder="按位号或网络筛选"><button id="checkAll">选中可见项</button><button id="clearAll">清空</button><span class="badge" id="cutSelected"></span></div>
+ <div id="cutList">${options}</div><button id="checkCut">核对连接与开路边界</button><div id="cutBoundary"></div>`);
+ function invalidate(){
+  boundary=null;show('cutBoundary','');
+  $('cutSelected').textContent='已选 '+all('[data-cut]:checked').length+' 个实例';
+  $('runTask').disabled=true;
+ }
+ invalidate();
+ $('cutList').onchange=invalidate;
+ $('cutFilter').oninput=()=>{
+  const query=$('cutFilter').value.trim().toUpperCase();
+  for(const label of all('[data-cut-row]'))label.hidden=!label.textContent.toUpperCase().includes(query);
+ };
+ $('checkAll').onclick=()=>{for(const el of all('[data-cut-row]:not([hidden]) input'))el.checked=true;invalidate()};
+ $('clearAll').onclick=()=>{for(const el of all('[data-cut]'))el.checked=false;invalidate()};
+ $('checkCut').onclick=task(async()=>{
+  const ids=all('[data-cut]:checked').map(el=>el.dataset.cut);
+  const result=await api('boundary',{ids});
+  if(JSON.stringify(ids)!==JSON.stringify(all('[data-cut]:checked').map(el=>el.dataset.cut)))return;
+  boundary=result;
+  const list=result.nets;
+  const select=(name,label,favorite,optional=false)=>`<label>${label}<select data-condition="${name}">${optional?'<option value="">不额外供电</option>':''}${list.map(k=>`<option value="${esc(k)}" ${k===favorite?'selected':''}>${esc(k)}</option>`).join('')}</select></label>`;
+  const terms=Object.entries(result.open_pins);
+  const msg=result.blocked.map(t=>note(t,'critical')).join('')+
+     (terms.length?details('外部开路 · '+terms.length+' 个边界网络',table(['网络','未纳入的端口'],terms.map(([k,v])=>[esc(k),esc(v.join('、'))])),true):note('未找到其他相连的外部元件。','ok'))+
+     details('本次使用的模型版本',pre(result.review_versions));
+  const ground=list.find(k=>/^(GND|AGND|DGND|0)$/i.test(k));
+  const active=list.filter(n=>n!==ground);
+  show('cutBoundary',msg+`<label class="check"><input id="openConfirmed" type="checkbox" ${terms.length?'':'checked'}>已核对边界，未选中的外部支路按开路处理</label><div class="fields">${select('input','外接输入',active.find(k=>/^IN$/i.test(k))||active[0])}${select('output','测量节点',active.find(k=>/^OUT$/i.test(k))||active.at(-1))}${select('ground','参考地',ground)}${select('supply','独立供电','',true)}${fieldMarkup('supply_V',5)}
+   <label>分析类型<select id="cutAnalysis" data-condition="analysis"><option value="tran">瞬态</option><option value="ac">交流扫频</option><option value="dc">直流扫描</option></select></label></div><div id="cutFields" class="fields"></div>`);
+  function fields(){
+   const current=$('cutAnalysis').value;
+   const fields=current==='tran'?{wave:['sin','pulse'],hz:1000,cycles:4,amplitude_V:1,bias_V:0}:current==='ac'?{start:10,stop:100000}:{dc_start:0,dc_stop:5};
+   show('cutFields',Object.entries(fields).map(([k,v])=>fieldMarkup(k,v)).join(''));
+  }
+  $('cutAnalysis').onchange=fields;fields();
+  $('runTask').disabled=!!result.blocked.length;
+ },'逐一检查连接…');
+}
