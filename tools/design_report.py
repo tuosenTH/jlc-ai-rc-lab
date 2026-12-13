@@ -56,17 +56,18 @@ def charts(report,group,root):
             continue
         raw=evidence(root,item)
         cases=[]
-        for c in raw.get('cases',[]):
+        for index,c in enumerate(raw.get('cases',[]),1):
             w=c.get('waveform')
             sample=None
             if w and w.get('rows'):
                 cols=w['columns']
                 rows=thin(w['rows'],550)
                 sample=dict(columns=cols,rows=[[float(f'{v:.9g}') for v in r] for r in rows],total=len(w['rows']))
-            cases.append(dict(title=c['name'],wave=sample,metrics={k:v for k,v in c.get('metrics',{}).items()
+            cases.append(dict(title=c.get('name') or f'工况 {index}',wave=sample,metrics={k:v for k,v in c.get('metrics',{}).items()
                         if isinstance(v,(int,float,bool,str,type(None)))},netlist=c.get('netlist','')[:10000]))
         data.append(dict(key=item['key'],title=item['title'],diagnosis=item.get('diagnosis',''),status=item['status'],
-                 scope=item['scope'],checks=[dict(name=x.get('name'),status=x.get('status'),detail=x.get('detail'))
+                 scope=item['scope'],checks=[dict(name=x.get('name'),status=x.get('status') or ('pass' if x.get('passed') else 'fail' if 'passed' in x else 'measured'),
+                    detail=x.get('detail') or (f"{x['observed']:.7g} {x.get('unit','')}" if 'observed' in x else str(x.get('max_difference_V',''))))
                      for x in item.get('checks',[])],cases=cases,link=item['evidence']['file'],sha=item['evidence']['raw_sha256']))
     return data
 
