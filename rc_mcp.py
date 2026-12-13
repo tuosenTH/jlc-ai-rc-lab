@@ -12,8 +12,8 @@ INDEX={'type':'integer','minimum':0}
 PROJECT={'project':STR}
 VALUES={'type':'object','maxProperties':20,'additionalProperties':STR,'description':'只在本次仿真副本中按 R/C 位号改值，例如 {"R1":"4.7k","C1":"100nF"}'}
 TOOLS={
- 'design':('设计验证。static_plan 读取静态分区及边界源建议，static_run 按场景求解直流工作点。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
-           PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run','static_plan','static_run']},'part':STR,'key':STR,'scenario':{'type':'string','minLength':1,'maxLength':40000,'description':'static_run 的 JSON，包括 revision、ground、sources 和 edits。'},
+ 'design':('设计验证。static_plan 读取静态分区及边界源建议，static_loads 查询芯片耗流候选，联网需授权后指定 part 和 public_search，static_run 按场景求解直流工作点。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
+           PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run','static_plan','static_run','static_loads']},'mode':{'type':'string','enum':['active','idle','sleep']},'part':STR,'key':STR,'scenario':{'type':'string','minLength':1,'maxLength':40000,'description':'static_run 的 JSON，包括 revision、ground、sources 和 edits。'},
                     'pin_table':{'type':'string','enum':['public'],'description':'允许另读公开手册脚表，最多 108 行，不发送工程网络。'},
                     'public_search':{'type':'string','enum':['configured','independent'],
                         'description':'仅在用户授权联网补模时选择 Codex 服务。发送公开型号、厂商、料号、候选类别及必要的公开手册片段。'},

@@ -134,6 +134,14 @@ def solve(payload):
         if graph.get('pcb'):
             raise ValueError('设计验证仅接收原理图')
         action=args['action']
+        if action=='static_loads':
+            d=operate('static_plan',graph,{})
+            online=bool(args.get('public_search'))
+            info=operate(action,graph,dict(id=args.get('part'),mode=args.get('mode','active'),revision=d['revision'],
+                                         online=online,ai=online,configured=args.get('public_search')=='configured'))
+            offset=args.get('offset',0)
+            return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
+                        scope='只返回耗流候选，不改变原图、场景或模型。')
         if action in ('static_plan','static_run'):
             offset=args.get('offset',0)
             if action=='static_plan':
@@ -142,7 +150,7 @@ def solve(payload):
             scenario=json.loads(args.get('scenario','{}'))
             if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
             data=operate(action,graph,scenario)
-            return dict(status=data['status'],scope=data['scope'],metrics=dict(rails=data['rails'],complete=data['complete'],
+            return dict(status=data['status'],scope=data['scope'],metrics=dict(rails=data['rails'],complete=data['complete'],loads=data['loads'][:24],
                 conditions=data['conditions'],missing=len(data['missing'])),task=dict(alerts=data['alerts'][:12],
                 missing=data['missing'][offset:offset+24],flows=data['flows'][offset:offset+24]),static_result=data)
         if action=='overview':

@@ -64,6 +64,7 @@ def describe(p):
             if len(v)==1:q[key]=v.pop()
         if k=='INV':q['in']=next((a for r,a in zip(p['pin_roles'],n) if norm(r) in ('A','IN','INPUT')),None)
         if k=='INV' and 'out' not in q:q['out']=next((a for r,a in zip(p['pin_roles'],n) if norm(r)=='Y'),None)
+    if k in ('CONN','TERMINAL','TESTPOINT') or p.get('kind')=='TERMINAL':k='unknown'
     if k not in TITLES:k='load' if 'supply' in q and 'return' in q else 'unknown'
     if k in ('R','C','L','SW','D','LED','ZENER') and len(n)!=2:k='unknown'
     value=None

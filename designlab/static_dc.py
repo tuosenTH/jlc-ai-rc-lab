@@ -12,17 +12,18 @@ def number(x,low=-1000,high=1000):
     return float(x)
 
 
-def prepare(g,req):
+def prepare(g,req,store=None):
     data=plan(g)
     if data['revision']!=req.get('revision'):raise ValueError('原图或模型发生变化，请刷新分区。')
     ground=req.get('ground')
     if ground not in data['nets']:raise ValueError('请明确选择参考地。')
     rows={r['id']:r for r in data['items']}
+    originals={p['id']:p for p in g['parts']}
     patches=req.get('edits',{})
     if not isinstance(patches,dict) or patches.keys()-rows.keys():raise ValueError('存在未知实例。')
     for pid,patch in patches.items():
         row=rows[pid]
-        if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load'}:raise ValueError('未知实例设置。')
+        if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load','current_key'}:raise ValueError('未知实例设置。')
         if patch.get('open') and 'load' in patch:raise ValueError('开路和等效负载不能同时启用。')
         if 'group' in patch:
             group=patch['group']
@@ -45,6 +46,17 @@ def prepare(g,req):
                 lower=1e-6 if key in ('efficiency','beta','ron','gain','reference','vz','target','ohm') else 0
                 x=number(x,lower,100 if key=='efficiency' else 1e12 if key=='ohm' else 1e7)
             row['params'][key]=x
+        if 'current_key' in patch:
+            from .static_loads import resolve
+            if row['kind'] not in LOADS or 'load' in patch or 'open' in patch:
+                raise ValueError('模式耗流只可绑定原器件的已识别供电对。')
+            proof=resolve(originals[pid],patch['current_key'],store)
+            if row['params']['load_mA']!=proof['mA']:
+                raise ValueError('填写值已偏离所选手册记录，请移除来源后按手填值试算。')
+            row['current_evidence']=proof
+            row['source']=proof['source']+' · '+proof['label']
+        elif row['kind'] in LOADS and 'load_mA' in params:
+            row['source']='用户填写的场景假设'
         row['edited']=list(params)
         if row['kind']=='R':row['value']=row['params']['ohm']
     for r in rows.values():
@@ -80,13 +92,15 @@ def prepare(g,req):
     return data,rows,ground,drives,owners
 
 
-def run(g,req):
-    data,rows,ground,drives,owners=prepare(g,req)
+def run(g,req,*,store=None):
+    data,rows,ground,drives,owners=prepare(g,req,store)
     raw={p['id']:p for p in g['parts']}
     excluded={};used=[];reached=set(drives);links=defaultdict(set)
     def omit(r,why):
         excluded[r['id']]=dict(id=r['id'],ref=r['ref'],reason=why)
     # Electrical reachability never follows the common return to unrelated supplies.
+    # Only explicit passive return paths may join a local reference to the chosen ground.
+    returns=defaultdict(set)
     coil_ids={rows[i].get('coil') for i in owners}
     for r in rows.values():
         if r['id'] in coil_ids:continue
@@ -96,12 +110,21 @@ def run(g,req):
         elif k in ('Q','PNP'):pair=[q['base'],q['c'],q['e']]
         else:continue
         if k in ('SW','M','PMOS') and p['state']!='on':continue
-        for a in pair:links[a].update(set(pair)-{a,ground})
+        for a in pair:
+            links[a].update(set(pair)-{a,ground})
+            if k in ('R','L','SW','M','PMOS'):returns[a].update(set(pair)-{a})
+    grounded={ground};queue=[ground]
+    while queue:
+        for n in returns[queue.pop()]-grounded-set(drives):
+            grounded.add(n);queue.append(n)
     while True:
         old=len(reached)
         for node in list(reached):reached.update(links[node])
         for r in rows.values():
             q=r['ports']
+            if (r['kind'] in LOADS and r['params'].get('load_mA') is not None and q.get('supply') in reached
+                    and q.get('return') in grounded and q['return']!=ground):
+                reached.add(q['return'])
             if r['kind'] in ('OP','COMP','INV','TIMER','DRIVER') and q.get('supply') in reached and q.get('out'):
                 reached.add(q['out'])
         if len(reached)==old:break
@@ -124,7 +147,7 @@ def run(g,req):
             if p['state']=='unknown':omit(r,'开关状态未指定');continue
         if k in LOADS:
             if p['load_mA'] is None:omit(r,'缺少该工作模式的耗流');continue
-            if q.get('supply') not in reached or q.get('return')!=ground:
+            if q.get('supply') not in reached or q.get('return') not in grounded or q['supply']==q['return']:
                 omit(r,'未确认供电或回流路径');continue
         if k=='unknown' or raw[r['id']].get('pending_roles'):
             omit(r,'功能、引脚或装配待确认');continue
@@ -177,7 +200,7 @@ def run(g,req):
                 resistance=r['value'] if k=='R' else p.get('dcr',p.get('ron'))
                 branch(r,a,b,'R{i} {a} {b} '+str(resistance) if resistance else 'Vlink{i} {a} {b} 0')
             elif k in LOADS:
-                branch(r,q['supply'],ground,'I{i} {a} {b} '+str(p['load_mA']/1000),'工作负载')
+                branch(r,q['supply'],q['return'],'I{i} {a} {b} '+str(p['load_mA']/1000),'工作负载')
             elif k in ('D','LED','ZENER'):
                 a,b=q['a'],q['k']
                 if state=='off':branch(r,a,b,'R{i} {a} {b} 1e12','关断')
@@ -318,6 +341,14 @@ def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,bal
             flag(r,f"采样端差分电压 {r['shunt_mV']:.5g} mV。未验证数字寄存器。",'info')
         if k in LOADS:
             power=volts[q['supply']]-volts[q['return']]
+            evidence=r.get('current_evidence')
+            if evidence:
+                if evidence['caution']:flag(r,evidence['caution'],'unknown')
+                expected=evidence.get('test_V')
+                if expected is not None and abs(power-expected)>1e-6:
+                    flag(r,f'芯片端 {power:.5g} V 与耗流测试电压 {expected:g} V 不同，仅作近似估算。','unknown')
+                if evidence['column']=='max':flag(r,'按该工况的手册上限试算，不代表典型耗流。')
+                if evidence['column'] in ('lower','upper'):flag(r,'仅采用所列区间的一个端点，不能代表全部负载。')
             if power<=0 and p['load_mA']:flag(r,'恒流负载供电为零或反向，该耗流假设失效。','high')
             if len(r['nets'])>2:flag(r,'只计指定供电对的模式耗流，其他信号脚不主动驱动。','unknown')
         if k in ('OP','COMP','INV','DRIVER','TIMER'):
@@ -344,6 +375,9 @@ def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,bal
         conditions='存在超限或失效假设' if severe else '有待核条件' if alerts or incomplete else '所查条件未触发异常',
         rails=rails,volts=volts,flows=flows,modules=dict(modules),states=states,iterations=len(history),
         history=history,alerts=alerts,operating=limits,missing=list(excluded.values()),warnings=data['warnings'],
+        loads=[dict(id=r['id'],ref=r['ref'],mpn=r['mpn'],module=r['group_name'],supply=r['ports']['supply'],
+                    volts=volts[r['ports']['supply']]-volts[r['ports']['return']],mA=r['params']['load_mA'],
+                    evidence=r.get('current_evidence'),source=r['source']) for r in used if r['kind'] in LOADS],
         applied=list(rows.values()),included=[r['id'] for r in used],upstream_A=extra,
         scenario={k:req[k] for k in ('revision','ground','sources','edits') if k in req},
         netlist='\n'.join(deck),node_map={k:v for k,v in node.items() if k in volts},log=log[-25:],

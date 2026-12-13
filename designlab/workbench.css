@@ -149,3 +149,13 @@ dialog::backdrop{background:#142e4380}
 #dcResult .scroll{max-height:360px}
 #dcResult th{position:sticky;top:0;background:white}
 @media(max-width:680px){.dcSource label:first-child{min-width:135px}.dcInputs label{width:100%}.dcPart summary small{display:block}nav{flex-wrap:wrap}nav button{white-space:nowrap}#dcFind{width:100%}}
+
+#dcCurrents{border-top:1px solid var(--line);padding-top:12px}
+#dcCurrents summary{color:var(--teal);margin-bottom:10px}
+#dcLoadRows{margin-top:14px;max-height:430px;overflow:auto}
+.loadRow{display:grid;grid-template-columns:minmax(110px,1fr) minmax(190px,2fr) 128px;align-items:start;gap:14px;padding:13px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.loadRow small,.loadRow button{display:block;text-align:left;margin:3px 0}
+.loadRow select{width:100%;font-size:13px}
+.loadRow p{font-size:13px;margin:5px 0}
+.loadRow [data-take-load]{width:100%;text-align:center}
+@media(max-width:960px){.loadRow{grid-template-columns:minmax(0,1fr);gap:4px}.loadRow>div:last-child{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.loadRow [data-take-load]{width:auto}}
