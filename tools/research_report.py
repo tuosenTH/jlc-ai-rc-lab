@@ -77,12 +77,15 @@ def create(folder,out,baseline=None):
         if model.get('vendor'):
             raise ValueError('包含厂商原件的记录不可导出为自建草稿。')
         (drafts/link).write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,indent=1),'utf8')
-        lib=None
+        lib=fixture=None
         if model.get('lib'):
             lib=name+'.lib'
             header=['* RC Lab / UNAPPROVED DRAFT / isolated fixture only','* Grade: '+row['grade'],
                 '* Review version: '+row['version'],'* Model: '+str(row['kind'])+' / see companion JSON for assumptions and limits.']
             (drafts/lib).write_text('\n'.join(header+model['lib'])+'\n','ascii')
+            if c.get('netlist'):
+                fixture=name+'.cir'
+                (drafts/fixture).write_text(c['netlist'].rstrip()+'\n','ascii')
         research=report.get('research',{})
         sources=[]
         for src in research.get('sources',[]):
@@ -108,7 +111,7 @@ def create(folder,out,baseline=None):
         item=dict(n=i,key=row['key'],mpn=ident['mpn'] or '未注明',sku=ident['sku'],brand=ident['manufacturer'],
             package=ident['package'],pins=ident['pins'],locations=labels,kind=spec.get('title',''),group=classify(row),
             added=bool(prior and not prior[row['key']] and row['numeric_candidates']),
-            file=link,lib=lib,state=row['draft_status'],grade=row['grade'],version=row['version'],
+            file=link,lib=lib,fixture=fixture,state=row['draft_status'],grade=row['grade'],version=row['version'],
             passed=row['passed'],blocked=row['blocked'],warnings=draft.get('warnings',[]),scope=model.get('scope',''),
             source=entry.get('source',''),source_url=entry.get('url',''),conditions=entry.get('conditions'),
             params=params,checks=checks,curve=c.get('waveform'),metrics=c.get('metrics'),

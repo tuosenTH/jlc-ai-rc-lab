@@ -139,7 +139,7 @@ function render(r){
   content+='</section>';
  }
  if(r.next.length)content+='<h3>还可怎样补齐</h3><ol>'+r.next.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
- content+=`<div class="links">${r.lib?`<a href="草稿与试算/${esc(r.lib)}" download>下载未批准的 .lib</a>`:''}<a href="草稿与试算/${esc(r.file)}" download>完整试算与检索记录</a></div>`;
+ content+=`<div class="links">${r.lib?`<a href="草稿与试算/${esc(r.lib)}" download>下载未批准的 .lib</a>`:''}${r.fixture?`<a href="草稿与试算/${esc(r.fixture)}" download>独立台架 .cir</a>`:''}<a href="草稿与试算/${esc(r.file)}" download>完整试算与检索记录</a></div>`;
  if(r.version)content+='<p class="sub">本次版本　'+esc(r.version.slice(0,20))+'　·　可在 RC Lab 修改参数及重新试算</p>';
  $('part').innerHTML=content;
  if(r.passed){
