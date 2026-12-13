@@ -113,11 +113,12 @@ function render(r){
   content+=`<div class="notice"><b>独立试算已完成</b>　${esc(r.source)}<p>${esc(r.scope)}</p></div>`;
   const alt=r.checks.find(c=>c.waveform);
   const comparison=alt?.criteria?.reference_s;
+  const range=alt?.criteria?.minimum!==undefined&&alt.waveform?.columns?.length===3;
   if(comparison){
    const x=alt.criteria;
    content+=`<p class="sub">供电 ${num(x.bus_V)} V，忽略工作电流。升至 ${num(x.threshold_V)} V 时，所选电容用时 ${num(x.selected_s*1000)} ms，手册建议电容用时 ${num(x.reference_s*1000)} ms。仅比较 RC 充电。</p>`;
   }
-  content+=`<div class="dual"><div><div class="row"><h3>台架曲线</h3>${alt?'<select id="view" aria-label="选择曲线"><option value="ac">'+(comparison?'去耦电容对照':'交流频响')+'</option><option value="dc">'+(comparison?'完整上电过程':'直流扫描')+'</option></select>':''}</div><div id="curve" class="plot"></div></div>
+  content+=`<div class="dual"><div><div class="row"><h3>台架曲线</h3>${alt?'<select id="view" aria-label="选择曲线"><option value="ac">'+(comparison?'去耦电容对照':range?'上下限对照':'交流频响')+'</option><option value="dc">'+(comparison?'完整上电过程':'直流扫描')+'</option></select>':''}</div><div id="curve" class="plot"></div></div>
    <div><h3>草稿参数</h3>${table(['参数','采用值','依据'],r.params.map(x=>[esc(x.label),esc(x.v),esc(x.source)+(x.bound?'<br><small>边界工况</small>':'')]))}</div></div>`;
   if(r.checks.length)content+='<h3>数值复核</h3>'+table(['项目','观测值','依据','结果'],r.checks.map(c=>[esc(c.name),esc(num(c.observed)+' '+c.unit),c.criteria?.independent?'手册独立范围':'同参数回代',c.passed?'通过':'偏离']));
   content+='<p class="sub">'+esc(r.comments)+'</p>';

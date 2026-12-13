@@ -384,3 +384,25 @@ class ReviewContinuity(TestCase):
         self.assertAlmostEqual(checks[1]['observed'],10,delta=.001)
         self.assertEqual(len(checks[1]['waveform']['columns']),3)
         self.assertFalse(rail_references(doc,'XR123'))
+
+
+    def test_bjt_gain_ranges_pair_only_same_bias_and_keep_both_sweeps(self):
+        from designlab.research import bjt_gain_band,scrutinize
+        band='XR1234 hFE(1) VCE=1V, IC=100mA 250 630'
+        facts=[fact('beta','250','min',band),fact('beta','630','max',band),
+               fact('beta','60','min','hFE(2) VCE=1V, IC=300mA 60')]
+        made=[fact_row(x,'Q',{}) for x in facts]
+        self.assertIsNone(bjt_gain_band(dict(beta=made[1:])))
+        pair=bjt_gain_band(dict(beta=made))
+        self.assertEqual(pair['current_A'],.1)
+        self.assertEqual(pair['vce_V'],1.)
+        with patch('designlab.citations.material',return_value=('<p>'+band+'</p>').encode()):
+            _,entries=scrutinize(proposal('Q',facts),web_reader.public_query('XR1234','','ACME'))
+        self.assertEqual(entries[0]['bound_fields'],['beta'])
+        self.assertTrue(entries[0]['gain_band']['located'])
+        for polarity in ('Q','PNP'):
+            test=qualify(compile_model(polarity,dict(beta=250)),entries[0])[0]
+            self.assertEqual(len(test['waveform']['columns']),3)
+            self.assertGreater(test['observed'],.1)
+            self.assertTrue(test['passed'])
+            self.assertFalse(test['criteria']['independent'])

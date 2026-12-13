@@ -78,7 +78,7 @@ class Store:
             inherited={k:source[k] for k in ('limits','conditions','fit_point','identity_conflict','family_only',
                         'verified_rows','rows','conflicts','sku','assumed','url','sha256','grade','ai_receipt',
                         'confirmed_fields','identity_hit','source_query','bound_fields','unlocated_fields','conflict_fields',
-                        'field_sources','rail_notes','corroboration','product_link') if k in source}
+                        'field_sources','rail_notes','corroboration','product_link','gain_band') if k in source}
             return dict(**inherited,source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
                         prior=row[0],warnings=list(dict.fromkeys([*source.get('warnings',[]),'复用需要本工程重新试算及签核。'])),evidence=draft['evidence'],
                         mapping=draft['plans'][draft['ids'][0]]['mapping'],feature=draft['feature'])
@@ -90,7 +90,8 @@ class Store:
         research=bool(args.get('online') and args.get('ai'))
         from .citations import attached_public_link
         key=digest([16,configured_profile.get(),ident,infer(part),args.get('query'),bool(args.get('online')),bool(args.get('ai')),
-                    part.get('value') if research else None,attached_public_link(part) if research else None])
+                    part.get('value') if research else None,attached_public_link(part) if research else None]
+                    +(['bjt-band-v1'] if research and infer(part) in ('Q','PNP') else []))
         report=None
         saved=self.reusable(part) if not args.get('query') else None
         if not args.get('refresh') and not saved:

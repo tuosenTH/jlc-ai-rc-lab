@@ -153,6 +153,38 @@ def fact_row(fact,kind,doc):
                 column=column,unit=field['unit'],value=value,condition=condition,location=point)
 
 
+def bjt_gain_band(rows):
+    # A -40 part can carry a different hFE range than the ungraded device at the same bias.
+    # Only pair bounds explicitly labeled at the same current and collector voltage.
+    def bias(row):
+        text=citations.clean(row['quote']).replace('_','')
+        ic=re.search(r'\bIC\s*=\s*([-+]?\d+(?:\.\d+)?\s*[munµu]?A)\b',text,re.I)
+        vce=re.search(r'\bVCE\s*=\s*([-+]?\d+(?:\.\d+)?\s*[m]?V)\b',text,re.I)
+        if not ic or not vce:
+            return None
+        try:
+            return numeric(ic[1],'A'),numeric(vce[1],'V')
+        except ValueError:
+            return None
+    pairs=[]
+    for lo in rows.get('beta',[]):
+        if lo['column']!='min' or not bias(lo):
+            continue
+        for hi in rows['beta']:
+            if (hi['column']!='max' or lo['page']!=hi['page'] or lo['value']>=hi['value'] or bias(lo)!=bias(hi)
+                or lo['condition']!=hi['condition'] and lo['quote']!=hi['quote']
+                or not citations.has_token(lo['quote'],hi['token']) or not citations.has_token(hi['quote'],lo['token'])):
+                continue
+            ic,vce=bias(lo)
+            if not (0<abs(ic)<50 and 0<abs(vce)<500):
+                continue
+            pairs.append(dict(lower=lo,upper=hi,current_A=ic,vce_V=vce))
+    if not pairs:
+        return None
+    points={(p['current_A'],p['vce_V'],p['lower']['value'],p['upper']['value']) for p in pairs}
+    return pairs[0] if len(points)==1 else None
+
+
 def select_values(kind,rows):
     """Keep paired measurements together. Upper/lower bounds are separately labelled stress scenarios."""
     chosen={};assumed=[];conflicts=[];bound=[]
@@ -171,6 +203,11 @@ def select_values(kind,rows):
             conflicts.append(key+' 存在多组工况或不同数值，请选择适用列。')
             continue
         chosen[key]=next((r for r in candidates if r['location']),candidates[0])
+    if kind in ('Q','PNP') and 'beta' not in chosen:
+        pair=bjt_gain_band(rows)
+        if pair:
+            chosen['beta']=pair['lower']
+            bound.append('beta')
     if kind in PAIR_TYPES:
         a,b=chosen.get('vf'),chosen.get('current')
         if a or b:
@@ -270,6 +307,14 @@ def scrutinize(result,public,folder=None,refresh=False,secondary=None,catalog_pr
                 model_kind='SIGNED_ADC'
                 bound=[key for key in bound if key!='ref']
         params={k:v['value'] for k,v in selected.items()}
+        beta_band=None
+        if kind in ('Q','PNP') and 'beta' in bound:
+            pair=bjt_gain_band(hits)
+            beta_band=dict(minimum=pair['lower']['value'],maximum=pair['upper']['value'],
+                   current_A=pair['current_A'],vce_V=pair['vce_V'],page=pair['lower']['page'],
+                   located=bool(pair['lower']['location'] and pair['upper']['location']))
+            if not beta_band['located']:
+                selected['beta']=selected['beta']|dict(location=None)
         located=[k for k,v in selected.items() if v['location']]
         info['located']=bool(located)
         proof=info.get('corroboration',{})
@@ -285,6 +330,10 @@ def scrutinize(result,public,folder=None,refresh=False,secondary=None,catalog_pr
         warnings=['AI 建议仅覆盖所列工作点。已定位只表示原文找到型号、参数或表格片段，仍需核对表头、温度和订货后缀。']
         if audit['scope']:
             warnings.append('AI 建议范围 · '+audit['scope'])
+        if beta_band:
+            warnings.append(f"同一工作点的 hFE 范围为 {beta_band['minimum']:g} 到 {beta_band['maximum']:g}，"
+                 f"测试条件为 VCE={beta_band['vce_V']:g} V、IC={beta_band['current_A']:g} A。"
+                 '低端用作初始试算，高低两端用于演示分散性。SPICE 的 BF 仅近似直流增益。')
         if missing:
             conflicts.append('以下数值未能在可读取的原文中重新定位，仅作待核线索。'+'、'.join(missing))
         if family:
@@ -313,7 +362,7 @@ def scrutinize(result,public,folder=None,refresh=False,secondary=None,catalog_pr
             kind=model_kind,params=params,manufacturer=info['brand'],url=info['url'],sha256=info.get('sha256'),
             family_only=family,conflicts=conflicts,warnings=warnings,rows=hits,confirmed_fields=located,
             unlocated_fields=missing,bound_fields=bound,assumed=assumed,ai_receipt=result['receipt'],
-            rail_notes=rail_references(doc,info['mpn']) if model_kind=='VDD_SHUNT' else {},
+            gain_band=beta_band,rail_notes=rail_references(doc,info['mpn']) if model_kind=='VDD_SHUNT' else {},
             conflict_fields=[k for k,r in selected.items() if r.get('corrected_from') or
                 (r.get('claimed_column') and r['claimed_column']!='unknown')],
             identity_hit=info.get('identity_hit'),product_link=info.get('product_link'),corroboration=proof,claimed_match=info['claim'],source_query=public))
@@ -367,6 +416,8 @@ def order(item):
     if item.get('verified_rows') or item.get('vendor'):
         return 4
     if item.get('grade')=='ai_partial':
+        if (item.get('gain_band') or {}).get('located'):
+            return 4
         if item.get('kind') in PAIR_TYPES and {'vf','current'}<=set(item.get('confirmed_fields',[])):
             return 4
         return 7

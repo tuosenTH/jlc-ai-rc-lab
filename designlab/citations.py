@@ -32,6 +32,7 @@ www.silergy.com www.nisshinbo-microdevices.co.jp www.holtek.com www.alldatasheet
 """.split())
 MAX_BYTES=16<<20
 LABELS_EXTRA={
+    'beta':r'h[_ ]?FE|DC current gain|直流电流增益|电流放大倍数',
     'rin':r'input (?:resistance|impedance)|effective impedance|\bRIN\b|输入阻抗|输入电阻',
     'cin':r'input (?:pin )?capacitance|input is capacitive|\bCIN\b|输入电容|引脚电容|pin capacitance|I/?O capacitance',
     'target':r'output voltage|输出电压|稳压输出|\bvout\b|并联稳压|充电电压|浮充.*电压|充电终止电压',

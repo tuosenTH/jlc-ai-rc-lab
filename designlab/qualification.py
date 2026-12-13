@@ -110,6 +110,23 @@ def check_derived(model,entry):
         tests.append(dict(name=title,observed=observed,unit=unit,criteria=dict(independent=False,
             expected=expected,tolerance=tol,**conditions),netlist=deck,log=log,
             passed=math.isfinite(observed) and abs(observed-expected)<=tol))
+    if kind in ('Q','PNP') and (entry or {}).get('gain_band'):
+        from .templates import compile_model,measure
+        bound=entry['gain_band']
+        low,high=[compile_model(kind,p|dict(beta=bound[k])) for k in ('minimum','maximum')]
+        npn=kind=='Q'
+        networks=['RC Lab BJT beta corner sensitivity','Vhigh high 0 5','Vin src 0 0']
+        for tag,device in [('lo',low),('hi',high)]:
+            networks.extend([f'Rb{tag} src b{tag} 100k',f'Rc{tag} '+('high' if npn else '0')+f' c{tag} 1k',
+                  f'X{tag} c{tag} b{tag} '+('0' if npn else 'high')+' '+device['name'],*device['lib']])
+        case=measure([*networks,'.temp 25','.dc Vin 0 5 .025','.end'],['clo','chi'],axis='v-sweep',end=5)
+        measured=max(abs(a-b) for _,a,b in case['rows'])
+        order=all(hi_v<=lo_v+1e-5 if npn else hi_v>=lo_v-1e-5 for _,lo_v,hi_v in case['rows'])
+        tests.append(dict(name='增益上下限对集电极电压的最大影响',observed=measured,unit='V',
+                     criteria=bound|dict(independent=False,source_V=5.,base_ohm=1e5,collector_ohm=1000.,
+                        scope='同一工作点的增益范围用于 BF 敏感性扫描，未在原手册偏置下验证增益。'),
+                     netlist=case['netlist'],log=case['log'],passed=order and measured>1e-8,
+                     waveform=dict(columns=['input_V','增益下限 / V','增益上限 / V'],rows=case['rows'])))
     if kind=='PROG_CHARGER':
         from .templates import compile_model
         for rule in (entry or {}).get('limits',[]):
