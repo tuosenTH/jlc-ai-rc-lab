@@ -144,7 +144,8 @@ def plan(g):
         if v and not any(a['net']==n for a in suggestions):
             suggestions.append(dict(net=n,volts=v,owner='',source='网络名推测，需确认'))
     suggestions.sort(key=lambda s:(s['volts'] is None,not s['owner'], -sum(s['net'] in r['nets'] for r in items) if not s['owner'] else 0))
-    return dict(demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
+    from .static_power import boundary_plan
+    return dict(**boundary_plan(g,items),demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
         revision=digest([source_revision(g),items]),origins=dict(Counter(r['origin'] for r in items)),
         warnings=[e.get('message','') for e in g.get('erc',[]) if e.get('severity')=='error' and e.get('code')!='unsupported-model'])
 

@@ -94,8 +94,13 @@ def prepare(g,req,store=None):
 
 def run(g,req,*,store=None):
     data,rows,ground,drives,owners=prepare(g,req,store)
+    from .static_power import drivers,check_cycles
+    check_cycles(rows,owners)
+    gpio=drivers(data,rows,req,drives,ground)
     raw={p['id']:p for p in g['parts']}
     excluded={};used=[];reached=set(drives);links=defaultdict(set)
+    driven={pin['net'] for pin in gpio if pin['active']}
+    reached.update(driven)
     def omit(r,why):
         excluded[r['id']]=dict(id=r['id'],ref=r['ref'],reason=why)
     # Electrical reachability never follows the common return to unrelated supplies.
@@ -160,6 +165,7 @@ def run(g,req,*,store=None):
                     'DRIVER':['out','return'],'REF':['a','k','ref']}[k]
             if any(q.get(x) not in relevant for x in needed):
                 omit(r,'输入、输出或电源对未完整接入当前边界');continue
+            if q.get('out') in driven:raise ValueError(r['ref']+' 的输出与 GPIO 同时驱动，请核对状态。')
             if k=='COMP' and q['plus']==q['minus']:
                 omit(r,'比较器两输入同网，无法确定输出。仅在该输出断开的假设下求解');continue
             if k in ('INV','TIMER','DRIVER') and p['state']=='unknown':omit(r,'需要指定输出或开关状态');continue
@@ -230,6 +236,10 @@ def run(g,req,*,store=None):
             elif k=='REF':
                 if state=='regulate':
                     branch(r,q['k'],q['a'],'Bref{i} {a} {b} I='+f"max(0,(v({node[q['ref']]},{node[q['a']]})-{p['reference']})*1000)",'分流')
+        for pin in gpio:
+            if not pin['active']:continue
+            a,b=(pin['supply'],pin['net']) if pin['mode']=='high' else (pin['net'],ground)
+            branch(rows[pin['id']],a,b,'Rg{i} {a} {b} '+str(pin['ohm']),'GPIO:'+pin['key'])
         for pid,current in extra.items():
             branch(rows[pid],rows[pid]['ports']['supply'],ground,'I{i} {a} {b} '+str(current),'上游回算')
         deck.extend(['.op','.end'])
@@ -280,11 +290,11 @@ def run(g,req,*,store=None):
             if abs(extra.get(pid,0)-current)>1e-9:extra[pid]=current
         if snapshot==(states,extra):break
     else:raise ValueError('工作区未在 32 轮内稳定，拒绝使用中间结果。')
-    return summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,balance,
+    return summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flows,balance,
                      states,history,deck,log,node,extra)
 
 
-def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,balance,
+def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flows,balance,
               states,history,deck,log,node,extra):
     alerts=[];rails=[];limits=[];modules=defaultdict(float)
     def flag(r,why,level='review'):
@@ -350,13 +360,17 @@ def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,bal
                 if evidence['column']=='max':flag(r,'按该工况的手册上限试算，不代表典型耗流。')
                 if evidence['column'] in ('lower','upper'):flag(r,'仅采用所列区间的一个端点，不能代表全部负载。')
             if power<=0 and p['load_mA']:flag(r,'恒流负载供电为零或反向，该耗流假设失效。','high')
-            if len(r['nets'])>2:flag(r,'只计指定供电对的模式耗流，其他信号脚不主动驱动。','unknown')
+            if len(r['nets'])>2:flag(r,'仅计算指定供电对和明确设置的 GPIO，其余信号脚不主动驱动。','unknown')
         if k in ('OP','COMP','INV','DRIVER','TIMER'):
             flag(r,'使用静态输出等效，未回算内部电源耗流。','unknown')
             if k=='OP':
                 hi=volts[q['supply']];lo=volts[q['return']]
                 if not lo<=volts[q['plus']]<=hi or not lo<=volts[q['minus']]<=hi:flag(r,'输入超出供电轨。','high')
                 if min(hi-volts[q['out']],volts[q['out']]-lo)<=p['headroom']+1e-6:flag(r,'运放输出达到摆幅限制。','high')
+        if k=='LED' and states.get(r['id'])=='off':
+            reverse=volts[q['k']]-volts[q['a']]
+            if reverse>0.05:
+                flag(r,f"LED 反向偏置 {reverse:.5g} V（阴极减阳极），本工况未点亮。请核对 A/K、上拉方向、控制电平与允许反压。")
         if k=='ZENER':
             i=-next(f['mA'] for f in flows if f['id']==r['id'])
             if p['minimum_mA'] is not None and i<p['minimum_mA']:flag(r,'反向电流低于指定最低稳压电流。','high')
@@ -368,10 +382,14 @@ def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,bal
             limits.extend(from_nets(spec,[0],{n:[volts[n]] for n in spec['nets'].values() if n in volts},
                       current=current,axis_unit='point',scope='简化静态工作点'))
     for w in limits:alerts.append(dict(id=w['part'],ref=w['refs'][0],severity=w['severity'],reason=w['reason'],fix=w['fix']))
+    from .static_power import gpio_results,budget
+    pins=gpio_results(gpio,flows,volts,alerts)
+    power_tree=budget(rows,raw,req,owners,rails,volts,flows,list(excluded.values()),extra,alerts,ground)
     alerts.sort(key=lambda x:ORDER[x['severity']])
     severe=any(a['severity'] in ('critical','high') for a in alerts)
     incomplete=bool(excluded or data['warnings'] or any(a['severity']=='unknown' for a in alerts))
-    return dict(status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
+    power_tree['partial']=bool(incomplete or severe or power_tree['unresolved'] or not power_tree['roots'])
+    return dict(power_tree=power_tree,gpio=pins,status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
         conditions='存在超限或失效假设' if severe else '有待核条件' if alerts or incomplete else '所查条件未触发异常',
         rails=rails,volts=volts,flows=flows,modules=dict(modules),states=states,iterations=len(history),
         history=history,alerts=alerts,operating=limits,missing=list(excluded.values()),warnings=data['warnings'],
@@ -379,6 +397,6 @@ def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,bal
                     volts=volts[r['ports']['supply']]-volts[r['ports']['return']],mA=r['params']['load_mA'],
                     evidence=r.get('current_evidence'),source=r['source']) for r in used if r['kind'] in LOADS],
         applied=list(rows.values()),included=[r['id'] for r in used],upstream_A=extra,
-        scenario={k:req[k] for k in ('revision','ground','sources','edits') if k in req},
+        scenario={k:req[k] for k in ('revision','ground','sources','edits','gpio') if k in req},
         netlist='\n'.join(deck),node_map={k:v for k,v in node.items() if k in volts},log=log[-25:],
         scope='仅所选电源和已接入支路的直流需求。未建模端口按断开计算，未验证整机、瞬态及热性能。')

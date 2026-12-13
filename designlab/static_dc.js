@@ -13,6 +13,7 @@ async function renderStatic(){
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
+ scenario.gpio??={};
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
  if(ticket!==dcGeneration||tab!=='static')return;
@@ -32,7 +33,11 @@ async function renderStatic(){
  <div class="row"><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
  <section class="paper"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>选定的输出按理想电压源计算。分压反馈在求解时按场景阻值重算，手动指定的电压优先。请核对使能和负载。</p>
- <div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
+ <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
+ <details id="dcGPIO"><summary id="dcPinSummary">GPIO 静态状态</summary>
+ <p>按引脚选择高、低、高阻或开漏。推挽高通过输出电阻接到 I/O 电源，拉低接到地。10 Ω 仅为场景假设。请先添加对应 I/O 电源。芯片自身耗流请排除已单独建模的外围负载。</p>
+ <input id="dcPinFilter" type="search" placeholder="搜索 GPIO、位号或网络" aria-label="过滤 GPIO">
+ <div id="dcPinRows"></div></details>
  <details id="dcCurrents" open><summary id="dcLoadSummary">芯片耗流</summary>
  <div class="line"><label>建议场景 <select id="dcMode"><option value="active">工作</option><option value="idle">待机</option><option value="sleep">低功耗</option></select></label>
  <button id="dcApplyLoads" disabled>仅填入未设置的建议</button></div>
@@ -44,15 +49,78 @@ async function renderStatic(){
  <section class="paper"><div class="line"><h2>分区与器件假设</h2><input id="dcFind" type="search" placeholder="筛选位号、型号或分区" aria-label="筛选静态元件"></div>
  <p>原图框优先，标题推断和自动补分可修正。编辑模块名可移动元件，同名手动分组会合并。未提供参数的负载列入缺口。</p>
  ${!d.origins.frame&&!d.origins.hierarchy?note('未读取到明确分区。按原图标题、引脚和网络建议归属，请核对。'):''}<div id="dcGroups"></div><div id="dcRows"></div></section>`);
+ function drawPowerPlan(){
+  const label=n=>n?.replace(/^s_[a-f0-9]{24,}:/i,'')||'未确定';
+  const stageRows=d.stages.map(s=>{
+   const source=d.sources.find(r=>r.owner===s.id);
+   const added=scenario.sources.some(a=>a.owner===s.id);
+   const upstream=d.sources.find(a=>a.net===s.supply);
+   const toAdd=added?upstream:source;
+   const available=toAdd&&!scenario.sources.some(a=>a.net===toAdd.net);
+   return [esc(s.ref+' · '+s.kind),esc(label(s.supply)+' → '+label(s.out)),esc(s.target==null?'待填':num(s.target)+' V'),
+    esc(s.enable?label(s.enable):'未识别'),available?`<button class="plain" data-add-stage="${d.sources.indexOf(toAdd)}">${added?'加入上游':'加入输出'}</button>`:esc(added?'已选中':'核对边界')]
+  });
+  show('dcStages',stageRows.length?table(['器件','输入 → 输出','初始目标','使能网络','操作'],stageRows)+
+   '<small>来自原图的候选供电关系。仅选输出可先算负载需求，同时接入上游后可检查输入余量。请核对以网络名推测的电压。</small>':'');
+  all('[data-add-stage]',box).forEach(b=>b.onclick=()=>{scenario.sources.push({...d.sources[+b.dataset.addStage]});sources();dirty()})
+ }
+ function drawPins(){
+  const panel=$('dcGPIO');
+  if(!d.gpio_pins.length){panel.hidden=true;return}
+  const q=$('dcPinFilter').value.toUpperCase();
+  const visible=d.gpio_pins.filter(p=>[p.ref,p.net,p.role].join(' ').toUpperCase().includes(q));
+  $('dcPinSummary').textContent='GPIO 静态状态 · 已设置 '+Object.keys(scenario.gpio).length+' / '+d.gpio_pins.length+' 脚';
+  show('dcPinRows',table(['位号 / 脚号','引脚 → 网络','I/O 电源','状态','输出电阻 / Ω','限值 / mA'],visible.map(p=>{
+   const sel=scenario.gpio[p.key]||{},active=sel.mode&&!['z','release'].includes(sel.mode);
+   return [esc(p.ref+' / '+p.number),esc(p.role+' → '+p.net)+(p.board_hint?'<br><small>按开发板引脚名推断</small>':''),
+    esc(p.supply||'待核对'),`<select aria-label="${esc(p.ref+' '+p.role)}" data-pin-mode="${p.key}"><option value="">未设置</option>${Object.entries(d.gpio_modes).filter(([k])=>!p.input_only||k==='z').map(([k,v])=>`<option value="${k}" ${sel.mode===k?'selected':''}>${esc(v)}</option>`).join('')}</select>`,
+    `<input aria-label="${esc(p.role)} 输出电阻" data-pin-ohm="${p.key}" type="number" min=".001" step="any" value="${esc(sel.ohm??10)}" ${active?'':'disabled'}>`,
+    `<input aria-label="${esc(p.role)} 电流限值" data-pin-limit="${p.key}" type="number" min="0" step="any" placeholder="未知" value="${esc(sel.limit_mA??'')}" ${active?'':'disabled'}>`]
+  })));
+  all('[data-pin-mode]',panel).forEach(el=>el.onchange=()=>{
+   const k=el.dataset.pinMode;
+   if(!el.value)delete scenario.gpio[k];else scenario.gpio[k]={ohm:10,...scenario.gpio[k],mode:el.value};
+   dirty();drawPins()
+  });
+  for(const [attr,key] of [['data-pin-ohm','ohm'],['data-pin-limit','limit_mA']]){
+   all('['+attr+']',panel).forEach(el=>el.oninput=()=>{const rec=scenario.gpio[el.getAttribute(attr)];rec[key]=el.value===''?null:Number(el.value);dirty()})
+  }
+ }
+ function renderBudget(v,fmt){
+  const tree=v.power_tree;
+  if(!tree)return '';
+  const short=n=>{const text=n.replace(/^s_[a-f0-9]{24,}:/i,'');return text!==n&&d.nets.includes(text)?text+'（局部 '+n.slice(2,8)+'）':text};
+  const head=tree.input_mW==null?'尚未指定外部电源':fmt(tree.input_mW)+' mW · 外部电源已计入功率';
+  const stageTable=table(['供电路径','来源','电流 / mA','限值 / mA','余量 / mA','该级损耗 / mW','状态'],tree.stages.map(s=>{
+   const attr=s.margin_mA<0?' class="dcOver"':'';
+   const notes=[...s.notes];
+   if(s.margin_mA<0)notes.unshift('超过电流上限 '+fmt(-s.margin_mA)+' mA');
+   if(s.input)notes.push('输入 '+s.input+'　'+(s.input_V==null?'电压未知':fmt(s.input_V)+' V')+'，回算 '+(s.input_mA==null?'待核':fmt(s.input_mA)+' mA'));
+   if(s.missing_ids.length)notes.push('关联缺口　'+s.missing_ids.map(id=>names.get(id)).join('、'));
+   return [esc(s.path.map(short).join(' → ')),esc(s.ref),fmt(s.mA),fmt(s.limit_mA??undefined),
+    `<b${attr}>${s.margin_mA==null?'—':fmt(s.margin_mA)}</b>`,s.loss_mW==null?'—':fmt(s.loss_mW),
+    notes.length?details((s.margin_mA<0?'超限 · ':'')+'核对 '+notes.length+' 项',notes.map(x=>note(x)).join(''),s.margin_mA<0):'已计算']
+  }));
+  return '<h3>电源树与电流预算</h3><p><b>'+esc(head)+'</b>　'+(tree.partial?'仅供局部估算':'当前场景')+'</p>'+stageTable+
+   '<small>'+esc(tree.scope)+'</small>'+
+   (v.gpio.length?'<h3>GPIO 端口工作点</h3>'+table(['端口','模式','网络','节点 / V','驱动电流 / mA','输出级损耗 / mW'],v.gpio.map(p=>[esc(p.ref+' · '+p.role),esc(p.state),esc(p.net),p.volts==null?'浮空或未求解':fmt(p.volts),fmt(p.mA),fmt(p.loss_mW)]))+'<small>正值表示高电平向外供电，或低电平吸收电流。高阻和开漏释放不强制节点电平。</small>':'')
+ }
+
+
  function sources(){
+  drawPowerPlan();
   show('dcSources',scenario.sources.map((s,i)=>`<div class="dcSource"><label>输出网络<select data-net="${i}">${options(['',...d.nets],s.net)}</select></label>
   <label>电压 / V<input type="number" step="any" data-volts="${i}" value="${esc(s.volts??'')}"></label>
+  <label>边界用途<select data-source-role="${i}" ${s.owner?'disabled':''}><option value="power">电源</option><option value="signal" ${s.role==='signal'?'selected':''}>外部信号</option></select></label>
+  <label>电流上限 / mA<input type="number" step="any" min="0" data-source-limit="${i}" placeholder="未指定" value="${esc(s.limit_mA??'')}"></label>
   <span>${esc([names.get(s.owner),s.source||'用户指定'].filter(Boolean).join(' · '))}</span><button class="plain" data-remove="${i}">移除</button></div>`).join(''));
   all('[data-net]',box).forEach(el=>el.onchange=()=>{
    const s=d.sources.find(s=>s.net===el.value);
    scenario.sources[+el.dataset.net]=s?{...s}:{net:el.value,volts:null,owner:''};sources();dirty()
   });
   all('[data-volts]',box).forEach(el=>el.oninput=()=>{const source=scenario.sources[+el.dataset.volts];source.volts=el.value===''?null:Number(el.value);source.source='手动设定';source.manual=true;el.closest('.dcSource').querySelector('span').textContent=[names.get(source.owner),source.source].filter(Boolean).join(' · ');dirty()});
+  all('[data-source-role]',box).forEach(el=>el.onchange=()=>{scenario.sources[+el.dataset.sourceRole].role=el.value;dirty()});
+  all('[data-source-limit]',box).forEach(el=>el.oninput=()=>{scenario.sources[+el.dataset.sourceLimit].limit_mA=el.value===''?null:Number(el.value);dirty()});
   all('[data-remove]',box).forEach(el=>el.onclick=()=>{scenario.sources.splice(+el.dataset.remove,1);sources();dirty()});
  }
  $('dcGround').onchange=e=>{scenario.ground=e.target.value;dirty()};
@@ -124,6 +192,7 @@ async function renderStatic(){
   const report=v.rails.map(a=>`<div class="dcRail"><small>${esc(a.net)}　${fmt(a.volts)} V</small><strong>${!v.complete&&Math.abs(a.mA)<1e-9?'总电流待定':fmt(a.mA)+' mA'}</strong><p>${fmt(a.mA)} mA · ${fmt(a.mW)} mW · 已建模支路${v.missing.length?'，总电流待定':''}</p>${Object.entries(a.modules).map(([label,i])=>`<div class="line"><span>${esc(label)}</span><b>${fmt(i)} mA</b></div>`).join('')}</div>`).join('');
   const state=v=>dcStates[v]||v||'';
   show('dcResult',`<section class="paper"><div class="line"><h2>直流工作点 · 已求解</h2><span class="badge ${v.complete?'':'wait'}">${v.complete?'所选范围已计算':'负载或条件不完整'} · ${esc(v.conditions)}</span></div><div class="dcRails">${report}</div>${note(v.scope,v.complete?'notice':'problem')}
+  ${renderBudget(v,fmt)}
   ${v.alerts.map(a=>note(a.ref+' · '+a.reason+(a.fix?' '+a.fix:''),['critical','high'].includes(a.severity)?'critical':'notice')).join('')}
   ${v.missing.length?details('未计入的器件 · '+v.missing.length,table(['定位','原因'],v.missing.map(x=>[jump(x),esc(x.reason)])),true):''}
   ${v.warnings.length?details('原图电气检查 · '+v.warnings.length,v.warnings.map(x=>note(x,'problem')).join('')):''}
@@ -146,7 +215,7 @@ async function renderStatic(){
    result=v;display(v);$('dcExport').disabled=false
   }catch(e){if(t===epoch)show('dcResult',note(e.message,'critical'));throw e}
  },'计算直流工作点…');
- sources();populate()
+ $('dcPinFilter').oninput=drawPins;drawPins();sources();populate();
  const currentData=loadCatalog;
  if(ticket!==dcGeneration||tab!=='static')return;
  const loads=new Map(currentData.rows.map(x=>[x.id,x])),pending=new Map();

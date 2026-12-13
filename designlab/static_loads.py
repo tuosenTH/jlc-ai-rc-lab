@@ -253,7 +253,7 @@ def compare(g,req,store=None):
     pid=req.get('id')
     row=next((r for r in data['items'] if r['id']==pid and r['kind'] in LOADS),None)
     if not row:raise ValueError('请选择一个已识别的芯片负载。')
-    scenario={k:deepcopy(req[k]) for k in ('revision','ground','sources','edits') if k in req}
+    scenario={k:deepcopy(req[k]) for k in ('revision','ground','sources','edits','gpio') if k in req}
     edits=scenario.setdefault('edits',{})
     original=edits.get(pid,{})
     if original.get('open') or original.get('load'):raise ValueError('请先核对原器件供电对，手动改接时不做自动对比。')

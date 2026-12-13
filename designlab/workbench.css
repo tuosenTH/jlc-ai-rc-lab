@@ -159,3 +159,13 @@ dialog::backdrop{background:#142e4380}
 .loadRow p{font-size:13px;margin:5px 0}
 .loadRow [data-take-load]{width:100%;text-align:center}
 @media(max-width:960px){.loadRow{grid-template-columns:minmax(0,1fr);gap:4px}.loadRow>div:last-child{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.loadRow [data-take-load]{width:auto}}
+#dcGPIO{padding-top:12px;border-top:1px solid var(--line)}
+#dcGPIO summary{color:var(--teal);margin-bottom:10px}
+#dcPinRows .scroll{max-height:330px;margin-top:8px}
+#dcPinRows input{width:90px}
+#dcPinRows select{min-width:105px}
+#dcPinRows th{position:sticky;top:0;background:#f4faf9}
+.dcSource label:nth-child(3),.dcSource label:nth-child(4){width:124px}
+.dcOver{color:#b22536}
+#dcStages .scroll{max-height:220px}
+#dcStages{margin-bottom:14px}
