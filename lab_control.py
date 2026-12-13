@@ -144,6 +144,21 @@ def solve(payload):
         if action=='find':
             result=operate('find',graph,dict(part=args['part'],query=args.get('query',''),online=False))
             return dict(status=result['status'],task=result,scope='仅检索本机库，未绑定。')
+        if action=='research':
+            if args.get('public_search') not in ('configured','independent'):
+                raise ValueError('用户授权后请显式选择 public_search 的 Codex 服务。本次未联网。')
+            result=operate('prepare',graph,dict(part=args['part'],query=args.get('query',''),online=True,ai=True,
+                           configured=args['public_search']=='configured'))
+            research=result.get('research',{})
+            return dict(status=result['status'],task=dict(
+                prepared=result.get('prepared'),error=result.get('draft_error'),state=research.get('state'),
+                receipt=research.get('receipt'),gaps=result['gaps'],warnings=result['warnings'][:12],
+                remedies=result.get('next_steps') or result['remedies'],
+                sources=[{k:s.get(k) for k in ('url','mpn','brand','located','download','corroboration')}
+                         for s in research.get('sources',[])],
+                candidates=[{k:e.get(k) for k in ('id','source','kind','grade','params','bound_fields','unlocated_fields','conflicts')}
+                            for e in result['entries'][:10]]),
+                scope='完成资料查找或局部试算，未绑定。AI 线索、原图值和默认演示须分开审核。')
         values=args.get('params',{})
         if action=='preview':
             params={k:float(v) for k,v in values.items()}
@@ -307,7 +322,7 @@ class Lab:
             raise ValueError('本会话没有启用 API，请用 rules 或 codex_astra；API 由启动参数和环境变量配置。')
         data=dict(action=name,args=args,graph=graph)
         proc=subprocess.run([sys.executable,'-B',str(ROOT/'lab_control.py'),'--worker'],
-                            input=json.dumps(data).encode(),capture_output=True,timeout=180,cwd=ROOT)
+                            input=json.dumps(data).encode(),capture_output=True,timeout=320 if name=='design' and args.get('action')=='research' else 180,cwd=ROOT)
         if proc.returncode:raise ValueError('独立仿真进程异常')
         result=json.loads(proc.stdout)
         if result.get('error'):raise ValueError(result['error'])
@@ -333,6 +348,9 @@ class Lab:
 
 if __name__=='__main__':
     try:
-        print(json.dumps(solve(json.load(sys.stdin.buffer)),allow_nan=False))
+        from contextlib import redirect_stdout
+        with redirect_stdout(sys.stderr):
+            result=solve(json.load(sys.stdin.buffer))
+        print(json.dumps(result,allow_nan=False))
     except Exception as e:
         print(json.dumps(dict(error=str(e)[:500])))

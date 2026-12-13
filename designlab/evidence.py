@@ -266,6 +266,10 @@ def source_entry(p,kind):
         result['logic_family']=attrs.get('系列')
         result['warnings']=['系列名只能识别功能，不能给出输入门限或传播延迟。']
     if kind=='CONN':
+        # Characteristic impedance of a cable/connector is not the DC contact resistance.
+        if 'r' in fields and not any(re.search(r'contact (?:resistance|impedance)|接触电阻|接触阻抗',row['quote'],re.I)
+                     for row in result.get('rows',{}).get('r',[])):
+            fields.pop('r')
         result['connector_pins']=attrs.get('总PIN位数')
         result['warnings']=['总针数仅作为连接依据，接触电阻需另行确认。']
     if p.get('code') in ('C111205','C2836082'):
@@ -307,6 +311,7 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
     mpn=(q if not sku else '') if q else original
     records,by_name=indices()
     entries=[];log=[];gaps=[];warnings=[]
+    catalog_product=None
     def event(where,state,detail):
         log.append(dict(source=where,state=state,detail=detail,time=now()))
     if saved and not q:
@@ -379,6 +384,9 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
     if len(hits)==1:
         p=hits[0]
         from sheet_models import family as product_family
+        if sku and p.get('code')==sku:
+            catalog_product=dict(mpn=p.get('mpn'),sku=sku,brand=p.get('brand'),package=p.get('package'),
+                                 url=p.get('url'),sha256=p.get('sha256'))
         kind=p.get('kind') or product_family(p) or infer(part)
         if kind=='BAT':
             kind='SPEAKER'
@@ -468,7 +476,7 @@ def resolve(part, *, query='', online=False, saved=None, refresh=False, ai=False
         gaps.append('需核对完整型号、物理脚序和当前工况的关键参数。')
     if not entries or not any(e.get('params') or e.get('vendor') for e in entries):
         gaps.append('缺少可直接建立模型的数值，无法验证该器件对应的功能。')
-    return dict(status=state,query=dict(mpn=mpn,sku=sku),original=ident,manufacturer_links=links,entries=entries,log=log,gaps=gaps,
+    return dict(status=state,query=dict(mpn=mpn,sku=sku),catalog_product=catalog_product,original=ident,manufacturer_links=links,entries=entries,log=log,gaps=gaps,
                 impact='影响 '+part['ref']+' 及相连网络 '+'、'.join(part['nets'][:12]),warnings=warnings,
                 remedies=REMEDIES,online=online)
 

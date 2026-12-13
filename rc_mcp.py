@@ -12,8 +12,10 @@ INDEX={'type':'integer','minimum':0}
 PROJECT={'project':STR}
 VALUES={'type':'object','maxProperties':20,'additionalProperties':STR,'description':'只在本次仿真副本中按 R/C 位号改值，例如 {"R1":"4.7k","C1":"100nF"}'}
 TOOLS={
- 'design':('只读设计验证。overview 查看功能与风险，find 本机检索，preview 提交草稿，run 运行指定局部任务。没有批准、回滚或写入个人库权限。',
-           PROJECT|{'action':{'type':'string','enum':['overview','find','preview','run']},'part':STR,'key':STR,
+ 'design':('设计验证。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
+           PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run']},'part':STR,'key':STR,
+                    'public_search':{'type':'string','enum':['configured','independent'],
+                        'description':'仅在用户授权联网补模时选择 Codex 服务。发送公开型号、厂商、料号、候选类别及必要的公开手册片段。'},
                     'kind':STR,'feature':STR,'query':STR,'evidence':STR,'params':VALUES,'offset':INDEX},
            ['project','action']),
  'catalog':('列出允许目录的嘉立创工程、PCB 文件和内置示例。',{},[]),

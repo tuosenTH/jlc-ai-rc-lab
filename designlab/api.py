@@ -55,6 +55,10 @@ def _operate(action,g,req,store):
         return store.inspect(g,req['version'])
     if action in ('find','prepare'):
         part=target(original,req['part'])
+        if action=='find' and req.get('restore') is True and not req.get('query') and not req.get('online'):
+            saved=store.restored(g,req['part'])
+            if saved:
+                return saved
         args=dict(query=req.get('query',''),online=req.get('online') is True,refresh=req.get('refresh') is True)
         try:
             report=store.lookup(part,**args,ai=req.get('ai') is True)
@@ -64,20 +68,43 @@ def _operate(action,g,req,store):
             fallback=store.lookup(part,**args,ai=False)
             fallback['warnings'].append('AI 选择未完成，保留规则提取的来源。'+str(e)[:140])
             report=fallback
+        if report.get('research') and not req.get('query'):
+            from .research import contextualize
+            contextualize(store,original,part,report)
         if action=='prepare':
             options=[x for x in report['entries'] if x.get('vendor') or x.get('params')]
-            if options:
-                entry=options[0]
+            if report.get('research') and not req.get('query'):
+                from .inventory import infer,identity,norm
+                if norm(part.get('value')) in ('NC','DNP','DNI','N/C'):
+                    report['draft_error']='图中标注未装配或不接。请先确认装配状态，不自动接入元件。'
+                    return report
+                if not options:
+                    kind=infer(part)
+                    demo=dict(grade='default',source='类别默认演示 · 无型号依据',kind=kind,params={},
+                        mpn=identity(part)['mpn'],warnings=['全部数值为可编辑假设，不代表当前型号。'])
+                    demo['id']=store.put('evidence',dict(identity=identity(part),entry=demo.copy(),query=report['query'],replacement=False))
+                    report['entries'].append(demo)
+                    options=[demo]
+            attempts=[]
+            for entry in options[:5]:
                 try:
                     args=dict(part=part['id'],kind=entry['kind'],evidence=entry['id'])
                     candidate=store.preview(g,args)
+                    data=candidate['draft']
                     report['prepared']=dict(version=candidate['version'],status=candidate['status'],
-                        evidence=entry['id'],kind=entry['kind'],blocked=candidate['draft']['blocked'],
-                        part=part['id'],refs=candidate['draft']['refs'])
+                        evidence=entry['id'],kind=entry['kind'],blocked=data['blocked'],grade=entry.get('grade','catalog'),
+                        part=part['id'],refs=data['refs'],passed=candidate['result']['passed'],
+                        fixture_only=data['model'].get('fixture_only',False),samples=candidate['result']['case']['metrics'].get('samples'))
+                    break
                 except (ValueError,KeyError,RuntimeError,ArithmeticError) as err:
-                    report['draft_error']='资料已保留，独立试算受阻。'+str(err)[:230]
-            else:
-                report['draft_error']='没有足够的可代入参数，未生成型号模型。可选择类别默认台架，或补资料、填参数、换件。'
+                    attempts.append(dict(source=entry['source'],reason=str(err)[:230]))
+            if attempts:
+                report['attempts']=attempts
+            if 'prepared' in report and report.get('research') and not req.get('query'):
+                store.remember_search(g,report)
+            if 'prepared' not in report:
+                report['draft_error']=('资料已保留，独立试算受阻。'+attempts[0]['reason'] if attempts else
+                     '没有足够的可代入参数，未生成型号模型。可选择类别默认台架，或补资料、填参数、换件。')
         return report
     if action=='batch':
         ctx=store.context(g)
@@ -122,7 +149,10 @@ def _operate(action,g,req,store):
 def main():
     try:
         pack=json.loads(sys.stdin.buffer.read())
-        data=operate(pack['action'],pack.get('graph'),pack['request'])
+        from contextlib import redirect_stdout
+        # Native PDF parsers can emit diagnostics. Keep worker stdout strictly JSON.
+        with redirect_stdout(sys.stderr):
+            data=operate(pack['action'],pack.get('graph'),pack['request'])
         out=json.dumps(data,ensure_ascii=False,allow_nan=False).encode()
     except Exception as e:
         out=json.dumps(dict(error=str(e)[:900] or type(e).__name__),ensure_ascii=False).encode()

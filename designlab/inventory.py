@@ -72,6 +72,15 @@ def infer(part):
     values=set(roles)
     value=str(part.get('value','')).strip()
     desc=norm((part.get('sourceMetadata') or {}).get('description'))
+    # Rotary encoders also expose A/B/C/D/E. Their switch pins are not a transistor.
+    if {'A','B','C','D','E'}<=values and ('编码器' in desc or mpn.startswith('EC11') or 'EH' in values):
+        return 'SW'
+    if {'LX','IN','FB','GND'}<=values and ('降压' in desc or 'BUCK' in desc):
+        return 'BUCK'
+    if {'SW','VIN','BAT','VOUT'}<=values:
+        return 'PMIC'
+    if re.match(r'^(?:USB|CARD|CN|FPC)',part['ref'],re.I) or re.search(r'FPC连接器|天线座|卡座|连接器',text):
+        return 'CONN'
     if {'D','G','S'}<=values:
         return 'PMOS' if 'P沟道' in desc or 'P-CHANNEL' in desc or mpn in ('AON7403','AO3401','AO3401A','CJ3401') else 'M'
     if {'B','C','E'}<=values:
@@ -84,6 +93,8 @@ def infer(part):
         return 'CHARGE'
     if {'SW1','SW2','IN','OUT'}<=values:
         return 'PMIC'
+    if re.match(r'^L\d+',part['ref'],re.I) and re.fullmatch(r'\d+(?:\.\d+)?\s*[RΩ]',value,re.I):
+        return 'BEAD'
     if re.fullmatch(r'\d+(?:\.\d+)?\s*[munpμ]?[hH]',value) and len(roles)==2:
         return 'L'
     if re.search(r'\d+\s*(?:M|K)?HZ',value,re.I):

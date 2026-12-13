@@ -26,6 +26,8 @@ class Store:
                 CREATE INDEX IF NOT EXISTS by_design ON events(design, id);
                 CREATE TABLE IF NOT EXISTS library (identity TEXT PRIMARY KEY, version TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS search (identity TEXT PRIMARY KEY, created REAL, report TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS prepared (design TEXT NOT NULL, part TEXT NOT NULL, revision TEXT NOT NULL,
+                    version TEXT NOT NULL, report TEXT NOT NULL, PRIMARY KEY (design,part));
             """)
 
     def connect(self):
@@ -74,7 +76,9 @@ class Store:
                 return None
             source=self.get('evidence',draft['evidence'])['entry'] if draft.get('evidence') else {}
             inherited={k:source[k] for k in ('limits','conditions','fit_point','identity_conflict','family_only',
-                        'verified_rows','rows','conflicts','sku','assumed','url','sha256') if k in source}
+                        'verified_rows','rows','conflicts','sku','assumed','url','sha256','grade','ai_receipt',
+                        'confirmed_fields','identity_hit','source_query','bound_fields','unlocated_fields','conflict_fields',
+                        'field_sources','rail_notes','corroboration','product_link') if k in source}
             return dict(**inherited,source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
                         prior=row[0],warnings=list(dict.fromkeys([*source.get('warnings',[]),'复用需要本工程重新试算及签核。'])),evidence=draft['evidence'],
                         mapping=draft['plans'][draft['ids'][0]]['mapping'],feature=draft['feature'])
@@ -83,7 +87,10 @@ class Store:
         import time
         ident=identity(part)
         from astra_reader import configured_profile
-        key=digest([10,configured_profile.get(),ident,args.get('query'),bool(args.get('online')),bool(args.get('ai'))])
+        research=bool(args.get('online') and args.get('ai'))
+        from .citations import attached_public_link
+        key=digest([16,configured_profile.get(),ident,infer(part),args.get('query'),bool(args.get('online')),bool(args.get('ai')),
+                    part.get('value') if research else None,attached_public_link(part) if research else None])
         report=None
         saved=self.reusable(part) if not args.get('query') else None
         if not args.get('refresh') and not saved:
@@ -92,9 +99,18 @@ class Store:
             if row:
                 report=json.loads(row[0])
                 report['cached']=True
+                if report.get('research'):
+                    report['research']['cached']=True
         if report is None:
-            report=evidence.resolve(part,saved=saved,**args)
-            if not saved and not any(x['state'] in ('network','restricted') for x in report['log']):
+            if research:
+                from .research import augment
+                report=evidence.resolve(part,saved=saved,**(args|dict(ai=False)))
+                report=augment(self,part,report,replacement=bool(args.get('query')),refresh=bool(args.get('refresh')))
+            else:
+                report=evidence.resolve(part,saved=saved,**args)
+            partial=any(x['state'] in ('network','restricted') for x in report['log'])
+            reusable_research=research and report.get('research',{}).get('state') in ('located','leads')
+            if not saved and (not partial or reusable_research):
                 with closing(self.connect()) as db,db:
                     db.execute('INSERT OR REPLACE INTO search VALUES (?,?,?)',[key,time.time(),json.dumps(report)])
         report['impact']='影响 '+part['ref']+' 及相连网络 '+'、'.join(part['nets'][:12])
@@ -157,6 +173,17 @@ class Store:
         warnings.extend(entry.get('warnings',[]))
         if entry.get('family_only') and not entry.get('vendor'):
             warnings.append('当前证据仅覆盖系列或参考行为。不能作为订货型号已验证的依据。')
+        if entry.get('grade')=='default':
+            risks.append('尚无型号数值。该类别演示不允许绑定，请补交资料、填写参数或选择替代件后重新试算。')
+        if entry.get('grade')=='ai_lead' or entry.get('unlocated_fields'):
+            unknown=set(entry.get('unlocated_fields',[]))-set(req.get('params') or {})
+            if unknown:
+                risks.append('以下字段尚无本机原文依据，请补交资料或逐项手动核对并填写。'+'、'.join(sorted(unknown)))
+        if entry.get('conflict_fields') or entry.get('bound_fields'):
+            unresolved=set(entry.get('conflict_fields',[])+entry.get('bound_fields',[]))-set(req.get('params') or {})
+            if unresolved:
+                risks.append('请逐项确认存在差异或仅有边界值的参数。'+'、'.join(
+                    TYPES[kind]['fields'].get(k,{}).get('label',k) for k in sorted(unresolved)))
         if entry.get('identity_conflict') and replacement:
             risks.append('替代件身份冲突，请选择型号和公开料号一致的候选。')
         if kind=='DIODE_ARRAY' and not req.get('resolution','').strip():
@@ -224,6 +251,7 @@ class Store:
         params=model['params']
         sources={k:('用户覆盖' if k in supplied else '特性修订' if k in special else '工作点假设' if k in entry.get('assumed',[]) else entry.get('source','资料')
                     if k in entry.get('params',{}) else '模板假设') for k in params}
+        sources.update({k:v for k,v in entry.get('field_sources',{}).items() if k in params and k not in supplied})
         bench=self.put('bench',dict(model=model['name'],kind=kind,analysis=TYPES[kind]['analysis'],
                                     fixture=result['case']['netlist'],scope=model['scope']))
         run=self.put('run',dict(bench=bench,result=result,solver=[s for s in result['case']['log'] if 'ngspice-' in s]))
@@ -351,11 +379,60 @@ class Store:
         self.record(base,version,'rollback',draft['ids'],dict(bindings=bindings))
         return new
 
+    def remember_search(self,g,report):
+        # Only keep a primary, explicitly requested search. Never restore a replacement over the original part.
+        row=report.get('prepared')
+        if not row or not report.get('research'):
+            return
+        draft=self.get('version',row['version'])
+        if draft.get('replacement') or row['part'] not in draft['ids']:
+            return
+        saved=self.put('research',report)
+        with closing(self.connect()) as db,db:
+            db.execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?,?)',
+                       [draft['design'],row['part'],source_revision(g),row['version'],saved])
+
+    def pending(self,base,revision,part=None):
+        # Handled, superseded and obsolete versions may still be read through history, not through active review.
+        with closing(self.connect()) as db:
+            query='SELECT part,version,report FROM prepared WHERE design=? AND revision=?'
+            params=[base,revision]
+            if part is not None:
+                query+=' AND part=?'
+                params.append(part)
+            pending={pid:(version,report) for pid,version,report in db.execute(query,params)}
+            if not pending:
+                return {}
+            recent={}
+            for version,action,scope in db.execute('SELECT version,action,scope FROM events WHERE design=? ORDER BY id DESC',[base]):
+                for pid in json.loads(scope):
+                    if pid in pending and pid not in recent:
+                        recent[pid]=(version,action)
+                if len(recent)==len(pending):
+                    break
+        return {pid:key for pid,(v,key) in pending.items() if recent.get(pid)==(v,'preview')}
+
+    def restored(self,g,pid):
+        original,base=self.snapshot(g)
+        p=target(original,pid)
+        pending=self.pending(base,source_revision(g),pid)
+        if pid not in pending:
+            return None
+        report=self.get('research',pending[pid])
+        draft=self.get('version',report['prepared']['version'])
+        if (pid not in draft['ids'] or draft['design']!=base or draft['identity']!=identity(p)
+                or draft['current']!=source_revision(g)):
+            return None
+        if not draft['model'].get('vendor') and compile_model(draft['kind'],draft['params'])!=draft['model']:
+            return None
+        return report|dict(restored=True)
+
     def context(self,g):
         original,base=self.snapshot(g)
         report=inventory(original)
         report['current']=source_revision(g)
         report['bindings']=g.get('review_bindings',{})
+        report['prepared_ids']=list(self.pending(base,report['current']))
         report['history']=self.history(base)
         report['missing_current']=sum(1 for ids in report['groups'] for pid in ids if pid not in report['bindings'])
         for row in report['instances']:

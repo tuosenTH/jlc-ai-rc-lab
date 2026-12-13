@@ -1,0 +1,38 @@
+[
+  {
+    "mpn": "CH340K",
+    "manufacturer": "WCH",
+    "url": "https://www.electrokit.com/upload/quick/5f/5e/6075_41035640.pdf",
+    "pages": [
+      8
+    ],
+    "description": "CH340DS1-EN · 5 V 工作模式表"
+  },
+  {
+    "mpn": "CH549G",
+    "manufacturer": "WCH",
+    "url": "https://aitendo3.sakura.ne.jp/aitendo_data/product_img/ic/microcontroller/ch32/CH549DS1.PDF",
+    "pages": [
+      64
+    ],
+    "description": "CH549DS1 · 3.3 V 供电及不同时钟下的电流"
+  },
+  {
+    "mpn": "W25Q16JVSSIQ",
+    "manufacturer": "WINBOND",
+    "url": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Winbond-W25Q16JVSSIQ-datasheet.pdf",
+    "pages": [
+      59
+    ],
+    "description": "W25Q16JV · 直流参数表和订货型号表"
+  },
+  {
+    "mpn": "W25Q128JVPIQ",
+    "manufacturer": "WINBOND",
+    "url": "https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/lpc/43466/1/nor%20flash1.pdf",
+    "pages": [
+      61
+    ],
+    "description": "W25Q128JV · 直流参数表和订货型号表"
+  }
+]

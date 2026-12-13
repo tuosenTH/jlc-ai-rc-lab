@@ -79,6 +79,9 @@ def solve_deck(lines,names):
         if not ptr:raise ValueError('求解器没有返回 '+name)
         v=ptr.contents
         return [complex(v.complex[i].real,v.complex[i].imag) if v.complex else complex(v.real[i],0) for i in range(v.length)]
+    # ngspice prints elapsed-time-dependent carriage-return progress while sweeping.
+    # Keep diagnostics, solver identity and row counts stable across repeatable review runs.
+    logs=[s for s in logs if not re.fullmatch(r'\s*(?:stdout\s+)?Reference value\s*:\s*[-+0-9.eE]+\s*',s)]
     return {name:vector(name) for name in names}, logs
 
 def parse_meters(raw,graph):

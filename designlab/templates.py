@@ -140,6 +140,50 @@ define('JUMPER','零欧姆跳线与短接片','P N',dict(r=field('闭合电阻',
 from .extended import register
 register(define,field,V,VIRTUAL)
 
+# These are independently testable sub-functions. Do not replace a whole package with a partial port.
+VIRTUAL.update({'RAIL_LOAD','REG_FB','FERRITE_Z','XTAL_F','SIGNED_ADC'})
+VIRTUAL.update({'VDD_SHUNT','PROG_CHARGER'})
+define('PROG_CHARGER','电阻设定的恒流与恒压段','IN GND BAT',
+       dict(target=field('浮充电压','V',4.2,1,10),kprog=field('电流设定系数','V',1000,.001,1e6),
+       rprog=field('PROG 外接电阻','Ω',10000,1,1e9),drop=V('假设所需压差',.2),
+       rout=field('恒压段假设输出电阻','Ω',.1,.0001,10000)),
+       'Bbat GND BAT I=min({set_current},max(0,(min({target},v(IN,GND)-{drop})-v(BAT,GND))/{rout}))|Ri IN GND 1g',
+       'high 0 cell','Vsense cell src 0|Bmeasure out 0 V=I(Vsense)',
+       '供电 5 V，扫描电池端电压。只模拟恒流设定和恒压过渡，未覆盖预充、终止、散热、保护和电池化学过程。',
+       analysis='.dc Vdrive 3.1 4.4 .002')
+define('VDD_SHUNT','内部并联稳压与去耦','BUS GND VDD',dict(target=field('内部钳位电压','V',3.3,.05,60),
+       rfeed=field('串联供电电阻','Ω',1000,.001,1e8),cap=field('去耦电容','F',1e-6,1e-12,1),
+       rz=field('假设动态电阻','Ω',2,.001,1e6),bus=field('外部阶跃电压','V',5,.05,100)),
+       'Rin BUS VDD {rfeed}|Cb VDD GND {cap}|Bsh VDD GND I=max(0,(v(VDD,GND)-{target})/{rz})',
+       'src 0 out','Rprobe out 0 1e12',
+       '只模拟串联供电、去耦及内部并联钳位。忽略芯片工作电流和最大吸收能力，不支持外供，不推断芯片何时完成启动或协议协商。',
+       analysis='.tran 10u 50m 0 10u')
+define('SIGNED_ADC','双极性分流电压量化','IN REF GND OUT',
+       dict(bits=field('分辨率','bit',16,2,23,True),ref=field('满量程幅值','V',.08192,1e-6,1e3)),
+       'Bcode OUT GND V=max(-{half},min({pos_max},floor(v(IN,REF)*{half}/{ref}+0.5)))|Ri IN REF 1g',
+       'src 0 0 out','Rload out 0 1meg',
+       '双极性有符号量化，输出以码值表示。未包含共模范围、校准寄存器、转换时间和总线。',analysis='.dc Vdrive -.1 .1 .00025')
+define('RAIL_LOAD','单电源域工作负载','VP GND',dict(vdd=field('工作点供电电压','V',3.3,.05,200),
+       iq=field('该模式下供电电流','A',.001,1e-12,100)),
+       'Rop VP GND {rbias}','out 0','Rfeed src out 10',
+       '仅在列出的电压和模式按 V/I 等效一个电源域。未模拟启动、动态功耗、其他电源域、协议和内部程序。')
+define('REG_FB','可调稳压器反馈关系','IN GND OUT',dict(vref=field('反馈基准电压','V',.8,.01,20),
+       upper=field('反馈上臂电阻','Ω',10000),lower=field('反馈下臂电阻','Ω',10000),
+       drop=V('等效压差',.2),rout=field('等效输出阻抗','Ω',.1,.00001,1e5)),
+       'Breg x GND V=max(0,min({setpoint},v(IN,GND)-{drop}))|Rout x OUT {rout}|Rin IN GND 1g',
+       'src 0 out','Rload out 0 1000',
+       '仅演示反馈分压与降压区稳态输出。反馈电阻需要按原图核对。未模拟开关、限流、升压、使能或数控配置。')
+define('FERRITE_Z','磁珠指定频点阻抗','P N',dict(z=field('指定频点阻抗幅值','Ω',600,.0001,1e8),
+       freq=field('测试频率','Hz',1e8,1,1e11)),
+       'Lsingle P N {leq}','src out','Rload out 0 50',
+       '仅按指定频点阻抗幅值拟合无损电感。相位、直流损耗及其他频率均非实测。',analysis='.tran .5n 2u 0 .5n')
+define('XTAL_F','晶体标称频率近似','P N',dict(freq=field('标称频率','Hz',12e6,1e3,1e9),
+       r=field('等效串联电阻','Ω',30,.0001,1e6),c=field('假设运动电容','F',1e-14,1e-17,1e-8),
+       c0=field('静态并联电容','F',3e-12,1e-15,1e-7)),
+       'R1 P x {r}|L1 x y {leq}|C1 y N {c}|C0 P N {c0}','src out','Rload out 0 1k',
+       '仅将标称频率近似为串联谐振点，以假设运动电容反算电感。负载电容不能当作运动电容。未验证起振和实际频偏。',
+       analysis='.tran 2n 8u 0 2n')
+
 
 def catalog():
     return {k:{key:v for key,v in spec.items() if key in ('title','fields','ports','scope','analysis')} |
@@ -170,6 +214,19 @@ def parameters(kind, supplied=None):
 
 
 def derive(kind, p):
+    if kind=='PROG_CHARGER':
+        return dict(set_current=p['kprog']/p['rprog'])
+    if kind=='SIGNED_ADC':
+        half=2**(int(p['bits'])-1)
+        return dict(half=half,pos_max=half-1,lsb=p['ref']/half)
+    if kind=='RAIL_LOAD':
+        return dict(rbias=p['vdd']/p['iq'])
+    if kind=='REG_FB':
+        return dict(setpoint=p['vref']*(1+p['upper']/p['lower']))
+    if kind=='FERRITE_Z':
+        return dict(leq=p['z']/(2*math.pi*p['freq']))
+    if kind=='XTAL_F':
+        return dict(leq=1/((2*math.pi*p['freq'])**2*p['c']))
     if kind=='JUMPER':
         return dict(rlink=p['r'] if p['closed'] else 1e12)
     if kind=='JFET':
@@ -257,6 +314,8 @@ def trial(kind, supplied=None, *, model=None):
     supply='Vdrive src 0 0'
     if tran:
         supply='Vdrive src 0 PULSE(0 5 10n 1n 1n 2m 5m)'
+    if kind=='VDD_SHUNT':
+        supply=f"Vdrive src 0 PWL(0 0 10n {model['params']['bus']:.15g})"
     lines=['RC Lab independent fixture',supply,'Vhigh high 0 5',*s['fixture'],
            'Xdut '+s['pins']+' '+model['name'],*model['lib'],'.temp 25',s['analysis'],'.end']
     end=5 if tran else float(s['analysis'].split()[3])
@@ -272,5 +331,6 @@ def trial(kind, supplied=None, *, model=None):
     indicators=dict(minimum=low,maximum=high,first=vals[0],last=vals[-1],
                     midpoint=vals[len(vals)//2],samples=len(vals))
     return dict(model=model,case=data|dict(metrics=indicators,waveform=dict(
-        columns=['time_s' if tran else 'input_V','output_code' if kind in ('ADC','MONITOR') else 'output_V'],rows=rows)),
+        columns=['time_s' if tran else 'battery_V' if kind=='PROG_CHARGER' else 'input_V',
+                 'output_code' if kind in ('ADC','MONITOR','SIGNED_ADC') else 'charge_A' if kind=='PROG_CHARGER' else 'output_V'],rows=rows)),
         passed=True,qualification='仅通过独立台架求解。参数来源、真实型号和工作范围仍需审核。')
