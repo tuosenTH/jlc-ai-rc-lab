@@ -74,7 +74,7 @@ def parse_native_records(data):
                 continue
             if dt is None:raise ValueError('记录前缺少 DOCHEAD')
             if current is None or (KEEP[dt] is not None and t not in KEEP[dt]):continue
-            if t in IGNORED_GRAPHICS and t!='META' and not (dt=='SYMBOL' and t=='RECT'):continue
+            if t in IGNORED_GRAPHICS and t!='META' and not (dt=='SYMBOL' and t=='RECT') and not (dt=='SCH_PAGE' and t in ('RECT','POLY','POLYGON','GROUP')):continue
             key=h.get('id')
             if key is None and t=='META':key='META'
             if not isinstance(key,str) or len(key)>2048:raise ValueError('记录 ID 无效')
@@ -235,6 +235,10 @@ def from_page(uid,records,libs,name,default_y_direction='up'):
             if candidates:props['nativeBodyRect']=max(candidates,key=lambda z:z[0])[1]
         pg['parts'].append(dict(id='p_'+cid,ref=ref,kind=k,value=v,model=m,x=x,y=y,
             rotation=rot,mirror=mirror,pins=pins,nc=nc,props=props))
+        gid=c.get('groupId')
+        group=records.get('GROUP',{}).get(gid) if isinstance(gid,str) and gid else None
+        if group and (group.get('title') or group.get('name')):
+            pg['parts'][-1]['namedGroup']=dict(id=string(gid),title=string(group.get('title') or group.get('name'),110))
     wires=records.get('WIRE',{})
     grouped=defaultdict(list);degree=Counter()
     orphan=[]
@@ -303,7 +307,10 @@ def from_page(uid,records,libs,name,default_y_direction='up'):
             label(idx,nn,map_point(l.get('x'),l.get('y')),'port' if typ=='PORT' else 'net')
     for idx,t in records.get('TEXT',{}).items():
         xy=map_point(t.get('x'),t.get('y'));ss=string(t.get('text') or t.get('value'),500)
-        if ss:pg['notes'].append(dict(id='t_'+identifier(idx,'文字 ID'),x=xy[0],y=xy[1],text=ss))
+        if ss:pg['notes'].append(dict(id='t_'+identifier(idx,'文字 ID'),x=xy[0],y=xy[1],text=ss,fontSize=t.get('fontSize')))
+    from designlab.dc_layout import native_shapes
+    shapes=native_shapes(records,map_point)
+    if shapes:pg['drawingFrames']=shapes
     if counts['待配模型']:warnings.append(f"{counts['待配模型']} 个器件保留原生符号引脚，尚未匹配可执行模型；不会代用近似型号。")
     if any(len(pg[f])>6000 for f in ('parts','wires','labels','junctions','notes')):raise ValueError('图纸对象数量超出编辑器范围')
     return pg

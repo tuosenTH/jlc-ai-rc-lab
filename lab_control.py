@@ -134,6 +134,17 @@ def solve(payload):
         if graph.get('pcb'):
             raise ValueError('设计验证仅接收原理图')
         action=args['action']
+        if action in ('static_plan','static_run'):
+            offset=args.get('offset',0)
+            if action=='static_plan':
+                data=operate(action,graph,{})
+                return dict(status='review',task={**data,'items':data['items'][offset:offset+24],'total':len(data['items'])})
+            scenario=json.loads(args.get('scenario','{}'))
+            if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
+            data=operate(action,graph,scenario)
+            return dict(status=data['status'],scope=data['scope'],metrics=dict(rails=data['rails'],complete=data['complete'],
+                conditions=data['conditions'],missing=len(data['missing'])),task=dict(alerts=data['alerts'][:12],
+                missing=data['missing'][offset:offset+24],flows=data['flows'][offset:offset+24]),static_result=data)
         if action=='overview':
             report=audit(graph)
             start=args.get('offset',0)

@@ -95,6 +95,8 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/static-dc.js':
+            return self.reply(200,(ROOT/'designlab'/'static_dc.js').read_bytes(),'text/javascript; charset=utf-8')
         if path in ('/design','/design.js','/design.css'):
             name,mime={'/design':('workbench.html','text/html'),'/design.js':('workbench.js','text/javascript'),
                        '/design.css':('workbench.css','text/css')}[path]
@@ -410,10 +412,14 @@ class Handler(BaseHTTPRequestHandler):
             with post_lock:
                 graph=projects.get(key)
             return self.json_reply(live_sessions.apply(graph,req))
-        if action=='demo':
-            sample=ROOT/'examples'/'Datasheet-rectifier.eprj'
-            graph=parse_project(sample.read_bytes())
-            graph['source_sha256']=hashlib.sha256(sample.read_bytes()).hexdigest()
+        if action in ('demo','static_demo'):
+            if action=='static_demo':
+                from designlab.static_plan import demo
+                graph=demo()
+            else:
+                sample=ROOT/'examples'/'Datasheet-rectifier.eprj'
+                graph=parse_project(sample.read_bytes())
+                graph['source_sha256']=hashlib.sha256(sample.read_bytes()).hexdigest()
             with post_lock:
                 key=secrets.token_urlsafe(16)
                 projects[key]=graph

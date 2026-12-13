@@ -374,6 +374,8 @@ class Compiler:
         for n,rt in enumerate(roots,1):
             if rt not in names:names[rt]=fresh('N_auto_'+str(n))
         parts=[];drivers=defaultdict(list);has_gnd=False;pinroots=set();rolehits=defaultdict(list);clusters=UF();anchors=defaultdict(set);power=defaultdict(set)
+        from designlab.dc_layout import page_hints
+        regions={page:page_hints(pg) for page,pg in self.pages.items()}
         uidseen=set()
         for i,k,r,kind,value,pos,pr,roles,typ,scope,unresolved in self.parts:
             trail,pid=self.inst[i];roots_part=[uf.find((i,p)) for _,_,p,_ in pr];pinroots.update(roots_part)
@@ -403,6 +405,7 @@ class Compiler:
                 rec['sourceMetadata']=meta
                 if not rec.get('sku') and meta.get('sku'):rec['sku']=meta['sku']
                 if meta.get('mpn'):rec['identities']=list(dict.fromkeys([meta['mpn'],*rec['identities']]))
+            if k in regions[pid]:rec['dc_region']=regions[pid][k]
             if scope:rec['model_scope']=scope
             parts.append(rec)
             for j,rr in enumerate(roles):

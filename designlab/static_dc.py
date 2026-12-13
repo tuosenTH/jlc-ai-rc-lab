@@ -1,0 +1,350 @@
+"""Compile only bounded, typed DC primitives. Original names never become SPICE code."""
+from collections import defaultdict,Counter
+from math import isfinite
+from solver import solve_deck
+from .static_plan import plan,REGS,LOADS,OPTIONS
+from .operating import identify_all,from_nets,ORDER
+
+
+def number(x,low=-1000,high=1000):
+    if type(x) not in (int,float) or not isfinite(x) or not low<=x<=high:
+        raise ValueError(f'工况数值须在 {low:g} 到 {high:g} 之间。')
+    return float(x)
+
+
+def prepare(g,req):
+    data=plan(g)
+    if data['revision']!=req.get('revision'):raise ValueError('原图或模型发生变化，请刷新分区。')
+    ground=req.get('ground')
+    if ground not in data['nets']:raise ValueError('请明确选择参考地。')
+    rows={r['id']:r for r in data['items']}
+    patches=req.get('edits',{})
+    if not isinstance(patches,dict) or patches.keys()-rows.keys():raise ValueError('存在未知实例。')
+    for pid,patch in patches.items():
+        row=rows[pid]
+        if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load'}:raise ValueError('未知实例设置。')
+        if patch.get('open') and 'load' in patch:raise ValueError('开路和等效负载不能同时启用。')
+        if 'group' in patch:
+            group=patch['group']
+            if not isinstance(group,str) or not 1<=len(group.strip())<=110:raise ValueError('请填写模块名称。')
+            row.update(group='user:'+group,group_name=group,origin='user')
+        if patch.get('open') is True:
+            row.update(kind='open',source='用户指定开路',params={})
+        if 'load' in patch:
+            ports=patch['load']
+            if not isinstance(ports,list) or len(ports)!=2 or ports[0]==ports[1] or not all(n in row['nets'] for n in ports):
+                raise ValueError('等效负载须选择该实例的两个不同端口。')
+            row.update(kind='load',ports={'supply':ports[0],'return':ports[1]},params=dict(load_mA=None),source='用户指定供电对')
+        params=patch.get('params',{})
+        if not isinstance(params,dict) or params.keys()-row['params'].keys():raise ValueError('参数不适用于当前功能。')
+        for key,x in params.items():
+            if key in OPTIONS:
+                if x not in OPTIONS[key]:raise ValueError('无效的端口状态。')
+            elif x is None and row['params'][key] is None:pass
+            else:
+                lower=1e-6 if key in ('efficiency','beta','ron','gain','reference','vz','target','ohm') else 0
+                x=number(x,lower,100 if key=='efficiency' else 1e12 if key=='ohm' else 1e7)
+            row['params'][key]=x
+        row['edited']=list(params)
+        if row['kind']=='R':row['value']=row['params']['ohm']
+    for r in rows.values():
+        if r.get('divider') and r['kind'] in REGS:
+            up,down=[rows[i] for i in r['divider']]
+            if any(i['kind']!='R' for i in (up,down)):raise ValueError('反馈电阻已被替代，无法沿用原分压设定。')
+            ratio=down['value']/up['value']
+            r['expected_target']=r['params']['reference']*(1+(ratio if r['kind']=='ADJ' else 1/ratio))
+    sources=req.get('sources')
+    if not isinstance(sources,list) or not 1<=len(sources)<=32:raise ValueError('请选择 1 至 32 路独立电源或信号。')
+    drives={};owners={}
+    for s in sources:
+        if not isinstance(s,dict):raise ValueError('边界源格式无效。')
+        n=s.get('net');owner=s.get('owner')
+        if not isinstance(n,str) or n not in data['nets'] or n==ground:raise ValueError('电源网络不存在或与地重合。')
+        if n in drives:raise ValueError('同一网络存在多个理想驱动，请核对并联电源。')
+        drives[n]=number(s['volts'])
+        if not owner and any(r['kind'] in REGS and r['ports'].get('out')==n and r['params']['enable']!='off' for r in rows.values()):
+            raise ValueError('请关联稳压器输出位号，或明确将对应器件设为开路。')
+        if owner:
+            if not isinstance(owner,str):raise ValueError('输出位号必须是实例 ID。')
+            r=rows.get(owner)
+            if not r or r['kind'] not in REGS or r['ports'].get('out')!=n or r['ports'].get('return')!=ground:
+                raise ValueError('稳压器输出或参考脚与所选网络不一致。')
+            if r['params']['enable']!='on':raise ValueError(r['ref']+' 未确认使能，请取消其输出源或选择已使能。')
+            if 'expected_target' in r and not s.get('manual') and 'target' not in r.get('edited',[]):
+                drives[n]=number(r['expected_target'],1e-6,1000)
+                r['params']['target']=drives[n]
+            owners[owner]=n
+    for n in drives:
+        if sum(r['kind'] in REGS and r['ports'].get('out')==n and r['params']['enable']!='off' for r in rows.values())>1:
+            raise ValueError('多个稳压器同时驱动 '+n+'，请先确认隔离或关断状态。')
+    return data,rows,ground,drives,owners
+
+
+def run(g,req):
+    data,rows,ground,drives,owners=prepare(g,req)
+    raw={p['id']:p for p in g['parts']}
+    excluded={};used=[];reached=set(drives);links=defaultdict(set)
+    def omit(r,why):
+        excluded[r['id']]=dict(id=r['id'],ref=r['ref'],reason=why)
+    # Electrical reachability never follows the common return to unrelated supplies.
+    coil_ids={rows[i].get('coil') for i in owners}
+    for r in rows.values():
+        if r['id'] in coil_ids:continue
+        k=r['kind'];q=r['ports'];p=r['params'];n=r['nets']
+        if k in ('R','L','D','LED','ZENER','SW'):pair=n
+        elif k in ('M','PMOS'):pair=[q['d'],q['s']]
+        elif k in ('Q','PNP'):pair=[q['base'],q['c'],q['e']]
+        else:continue
+        if k in ('SW','M','PMOS') and p['state']!='on':continue
+        for a in pair:links[a].update(set(pair)-{a,ground})
+    while True:
+        old=len(reached)
+        for node in list(reached):reached.update(links[node])
+        for r in rows.values():
+            q=r['ports']
+            if r['kind'] in ('OP','COMP','INV','TIMER','DRIVER') and q.get('supply') in reached and q.get('out'):
+                reached.add(q['out'])
+        if len(reached)==old:break
+    relevant=reached|{ground}
+    if reached&set(g.get('quarantine',{}).get('nets',[])):raise ValueError('选中网络含未确认的连线，请先核对原图。')
+    if len(reached)>1800:raise ValueError('求解网络过大，请减少同时选择的电源。')
+    covered_coils=coil_ids
+    for r in rows.values():
+        k=r['kind'];q=r['ports'];p=r['params'];ns=r['nets']
+        if r['id'] in covered_coils or k in ('open','C') or not reached.intersection(ns):continue
+        if r['id'] in owners:continue
+        if k in REGS:
+            if p['enable']!='off':omit(r,'未选择该稳压输出，输入耗流未知')
+            elif q.get('supply') in reached:omit(r,'关断漏电未知')
+            continue
+        if k in ('SW','M','PMOS'):
+            if k in ('M','PMOS') and not reached.intersection((q['d'],q['s'])):
+                omit(r,'仅控制端接入，功率支路未供电');continue
+            if p['state']=='off':continue
+            if p['state']=='unknown':omit(r,'开关状态未指定');continue
+        if k in LOADS:
+            if p['load_mA'] is None:omit(r,'缺少该工作模式的耗流');continue
+            if q.get('supply') not in reached or q.get('return')!=ground:
+                omit(r,'未确认供电或回流路径');continue
+        if k=='unknown' or raw[r['id']].get('pending_roles'):
+            omit(r,'功能、引脚或装配待确认');continue
+        if k in ('D','LED','ZENER') and q['a']==q['k']:
+            omit(r,'二极管两端同网，未计入导通电流');continue
+        if k=='ZENER' and not p.get('vz'):omit(r,'缺少稳压值');continue
+        if k in ('OP','COMP','INV','TIMER','DRIVER','REF'):
+            needed={'OP':['plus','minus','out','supply','return'],'COMP':['plus','minus','out','supply','return'],
+                    'INV':['in','out','supply','return'],'TIMER':['out','supply','return'],
+                    'DRIVER':['out','return'],'REF':['a','k','ref']}[k]
+            if any(q.get(x) not in relevant for x in needed):
+                omit(r,'输入、输出或电源对未完整接入当前边界');continue
+            if k=='COMP' and q['plus']==q['minus']:
+                omit(r,'比较器两输入同网，无法确定输出。仅在该输出断开的假设下求解');continue
+            if k in ('INV','TIMER','DRIVER') and p['state']=='unknown':omit(r,'需要指定输出或开关状态');continue
+            if k=='DRIVER' and p['state']=='off':continue
+            if k in ('OP','INV','TIMER') and q['out'] in drives:raise ValueError(r['ref']+' 与理想源同时驱动输出。')
+        if k in ('D','LED','ZENER') and set(ns)<=set(drives)|{ground}:
+            v=drives.get(q['a'],0)-drives.get(q['k'],0)
+            if v>p['vf'] or k=='ZENER' and -v>p['vz']:raise ValueError(r['ref']+' 直接跨接理想源，缺少限流路径。')
+        used.append(r)
+    # Internal node names are generated, including when original net names contain Unicode.
+    node={n:'n'+str(i) for i,n in enumerate(sorted(reached),1)}
+    node[ground]='0'
+    states={};history=[];extra={}
+    for r in used:
+        k=r['kind']
+        if k in ('Q','PNP'):states[r['id']]='active'
+        if k in ('D','LED','ZENER','COMP','REF'):states[r['id']]='off'
+    for iteration in range(32):
+        snapshot=(dict(states),dict(extra))
+        if snapshot in history:raise ValueError('工作区反复切换，请核对偏置、反馈及限流路径。')
+        history.append(snapshot)
+        deck=['RC Lab static operating point'];branches=[];vectors=set();pins=set(drives)
+        def branch(r,a,b,stamp,label=''):
+            if a==b:return
+            idx=len(branches)+1
+            name='vt'+str(idx);sense='t'+str(idx)
+            deck.append(f'{name} {node[a]} {sense} 0')
+            deck.extend(stamp.format(i=idx,a=sense,b=node[b]).splitlines())
+            branches.append((r,a,b,name,label));vectors.add(name+'#branch')
+            pins.update((a,b))
+            return name
+        for j,(n,v) in enumerate(drives.items()):
+            deck.append(f'vs{j} {node[n]} 0 {v:.14g}');vectors.add(f'vs{j}#branch')
+        for r in used:
+            k=r['kind'];q=r['ports'];p=r['params'];ns=r['nets'];pid=r['id'];state=states.get(pid)
+            if k in ('R','L','SW','M','PMOS'):
+                a,b=(q['d'],q['s']) if k in ('M','PMOS') else ns
+                resistance=r['value'] if k=='R' else p.get('dcr',p.get('ron'))
+                branch(r,a,b,'R{i} {a} {b} '+str(resistance) if resistance else 'Vlink{i} {a} {b} 0')
+            elif k in LOADS:
+                branch(r,q['supply'],ground,'I{i} {a} {b} '+str(p['load_mA']/1000),'工作负载')
+            elif k in ('D','LED','ZENER'):
+                a,b=q['a'],q['k']
+                if state=='off':branch(r,a,b,'R{i} {a} {b} 1e12','关断')
+                else:
+                    val=p['vf'] if state=='forward' else -p['vz']
+                    branch(r,a,b,'Vd{i} {a} d{i} '+str(val)+'\nRd{i} d{i} {b} 0.01',state)
+            elif k in ('Q','PNP'):
+                sign=1 if k=='Q' else -1
+                b,c,e=q['base'],q['c'],q['e']
+                if len({b,c,e})<3:raise ValueError(r['ref']+' 三极管引脚短接。')
+                if state=='off':
+                    branch(r,b,e,'R{i} {a} {b} 1e12','IB')
+                    branch(r,c,e,'R{i} {a} {b} 1e12','IC')
+                else:
+                    base=branch(r,b,e,'Vbe{i} {a} {b} '+str(sign*p['vbe']),'IB')
+                    stamp='F{i} {a} {b} '+base+' '+str(p['beta']) if state=='active' else 'Vce{i} {a} {b} '+str(sign*p['sat'])
+                    branch(r,c,e,stamp,'IC')
+            elif k in ('OP','COMP','INV','TIMER','DRIVER'):
+                a,b=q['out'],q['return']
+                if k=='OP':
+                    vp,vn,hi=node[q['plus']],node[q['minus']],node[q['supply']]
+                    branch(r,a,b,'Bop{i} {a} {b} V='+f"min(v({hi},{node[b]})-{p['headroom']},max({p['headroom']},{p['gain']}*v({vp},{vn})))",'信号输出')
+                elif k=='COMP':
+                    if state=='low':branch(r,a,b,'R{i} {a} {b} '+str(p['ron']),'开集电极下拉')
+                elif k=='DRIVER':branch(r,a,b,'Vdrv{i} {a} {b} '+str(p['sat']),'低端驱动')
+                else:branch(r,a,b,'E{i} {a} {b} '+node[q['supply']]+' '+node[b]+' '+str(int(p['state']=='on')),'指定输出')
+            elif k=='REF':
+                if state=='regulate':
+                    branch(r,q['k'],q['a'],'Bref{i} {a} {b} I='+f"max(0,(v({node[q['ref']]},{node[q['a']]})-{p['reference']})*1000)",'分流')
+        for pid,current in extra.items():
+            branch(rows[pid],rows[pid]['ports']['supply'],ground,'I{i} {a} {b} '+str(current),'上游回算')
+        deck.extend(['.op','.end'])
+        vectors.update(node[n] for n in pins if n!=ground)
+        rawvec,log=solve_deck(deck,sorted(vectors))
+        z={n:v[-1].real for n,v in rawvec.items() if v}
+        if len(z)!=len(vectors) or any(not isfinite(v) for v in z.values()):raise ValueError('求解未返回全部有效工作点。')
+        volts={n:z[node[n]] for n in pins if n!=ground};volts[ground]=0.
+        amps={n:-z[f'vs{i}#branch'] for i,n in enumerate(drives)}
+        currents=defaultdict(dict);flows=[];balance=Counter()
+        for r,a,b,m,label in branches:
+            i=z[m+'#branch'];balance[a]+=i;balance[b]-=i
+            currents[r['id']][label]=i
+            flows.append(dict(id=r['id'],ref=r['ref'],group=r['group'],module=r['group_name'],a=a,b=b,
+                label=label,mA=i*1000,mW=(volts[a]-volts[b])*i*1000))
+        def v(n):
+            if n not in volts:raise ValueError('节点 '+str(n)+' 缺少直流通路，无法判定工作区。')
+            return volts[n]
+        for r in used:
+            k=r['kind'];q=r['ports'];p=r['params'];pid=r['id'];state=states.get(pid)
+            if k in ('D','LED','ZENER'):
+                delta=v(q['a'])-v(q['k'])
+                states[pid]='forward' if delta>p['vf']+1e-10 else 'reverse' if k=='ZENER' and delta<-p['vz']-1e-10 else 'off'
+            elif k in ('Q','PNP'):
+                sign=1 if k=='Q' else -1
+                be=sign*(v(q['base'])-v(q['e']));ce=sign*(v(q['c'])-v(q['e']))
+                ib=sign*currents[pid]['IB'];ic=sign*currents[pid]['IC']
+                if state=='off':states[pid]='active' if be>p['vbe']+1e-8 else 'off'
+                elif ib<=1e-12:states[pid]='off'
+                elif state=='active' and ce<p['sat']-1e-8:states[pid]='sat'
+                elif state=='sat' and ic>ib*p['beta']+1e-9:states[pid]='active'
+                elif state=='sat' and ic< -1e-9:raise ValueError(r['ref']+' 反向工作超出简化模型。')
+            elif k=='COMP':
+                delta=v(q['plus'])-v(q['minus'])
+                states[pid]='uncertain' if abs(delta)<1e-8 else 'low' if delta<0 else 'off'
+            elif k=='REF':
+                states[pid]='regulate' if v(q['ref'])-v(q['a'])>p['reference'] else 'off'
+        for pid,out in owners.items():
+            r=rows[pid];q=r['ports'];p=r['params'];vin=q.get('supply')
+            if vin not in volts or volts[vin]<=0 or amps[out]<-1e-9:
+                extra.pop(pid,None)
+                continue
+            if vin==out:raise ValueError('稳压器输入与输出在同一网络。')
+            if r['kind']=='BUCK':
+                if not p.get('efficiency'):continue
+                current=volts[out]*amps[out]/volts[vin]*100/p['efficiency']
+            else:current=max(0,amps[out])+(p.get('iq_mA') or 0)/1000
+            if abs(extra.get(pid,0)-current)>1e-9:extra[pid]=current
+        if snapshot==(states,extra):break
+    else:raise ValueError('工作区未在 32 轮内稳定，拒绝使用中间结果。')
+    return summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,balance,
+                     states,history,deck,log,node,extra)
+
+
+def summarize(data,req,rows,ground,owners,excluded,used,raw,volts,amps,flows,balance,
+              states,history,deck,log,node,extra):
+    alerts=[];rails=[];limits=[];modules=defaultdict(float)
+    def flag(r,why,level='review'):
+        alerts.append(dict(ref=r['ref'],id=r['id'],severity=level,reason=why))
+    for n,i in amps.items():
+        if abs(i)<1e-12:i=0.
+        residual=abs(balance[n]-i)
+        if residual>max(1e-9,abs(i)*1e-5):raise ValueError('电流守恒检查未通过，请核对 '+n)
+        groups=Counter()
+        for f in flows:
+            if n in (f['a'],f['b']):
+                groups[f['module']]+=f['mA']*(1 if f['a']==n else -1)
+        rails.append(dict(net=n,volts=volts[n],mA=i*1000,mW=i*volts[n]*1000,kcl_A=residual,modules=dict(groups)))
+        if i*volts[n]<-1e-9:alerts.append(dict(ref=n,severity='high',reason='理想源正在吸收功率，请检查反灌或外部驱动。'))
+    for f in flows:
+        if f['label']!='上游回算':modules[f['module']]+=f['mW']
+    # Reflected input power includes downstream loads, so attribute only conversion loss.
+    for pid,current in extra.items():
+        r=rows[pid];out=owners[pid];vin=r['ports']['supply']
+        modules[r['group_name']]+=(volts[vin]*current-volts[out]*amps[out])*1000
+    for pid,out in owners.items():
+        r=rows[pid];p=r['params'];q=r['ports'];vin=q.get('supply')
+        if p.get('limit_mA') is None:flag(r,'未提供允许负载电流，供电能力尚未核实。','unknown')
+        if r['kind']!='BUCK' and p.get('drop') is None and vin in volts:
+            flag(r,'缺少所给负载下的确认压差，不能保证稳压。','unknown')
+        if vin not in volts:flag(r,'只计算理想输出需求。上游输入电压未知，无法验证供电余量。','unknown')
+        else:
+            if volts[vin]<volts[out]-1e-8:flag(r,'输入低于指定输出，降压或线性稳压假设不成立。','high')
+            if r['kind']=='BUCK' and not p.get('efficiency'):flag(r,'缺少效率，上游电流尚未回算。','unknown')
+            if r['kind']!='BUCK' and p['iq_mA'] is None:flag(r,'上游估算未计静态电流。','unknown')
+            if p.get('drop') is not None and volts[vin]-volts[out]<p['drop']-1e-8:flag(r,'可用压差小于指定压差。','high')
+        target=r.get('expected_target',p.get('target'))
+        if target is not None and abs(target-volts[out])>1e-6:
+            flag(r,'场景电压与型号或反馈设定不一致。','high')
+        if p.get('limit_mA') is not None and amps[out]*1000>p['limit_mA']+1e-6:flag(r,'负载超过给定电流上限。','high')
+        if q.get('enable') and q['enable'] not in volts:flag(r,'使能有效为场景假设，未取得控制电压。','unknown')
+    for r in used:
+        q=r['ports'];p=r['params'];k=r['kind']
+        if k=='REF' and states[r['id']]=='off':
+            flag(r,'参考端未达到设定值，分流稳压尚未建立。')
+        if k=='COMP' and states[r['id']]=='uncertain':
+            flag(r,'比较器处于临界点，按释放输出试算，实际状态未知。','unknown')
+        if k=='COMP' and states[r['id']]=='off' and q['out'] not in volts:
+            flag(r,'开集电极已释放，缺少上拉或外部驱动，输出浮空。','unknown')
+        if k=='INV' and q.get('in') in volts:
+            level=volts[q['in']]-volts[q['return']]
+            span=volts[q['supply']]-volts[q['return']]
+            if (level<=0 and p['state']=='off') or (level>=span and p['state']=='on'):
+                flag(r,'指定输出与反相器的输入相矛盾。','high')
+        if k in ('M','PMOS'):
+            flag(r,'开关状态由场景指定，未从栅压推导导通电阻。','review')
+        if k=='MONITOR' and all(q.get(key) in volts for key in ('pos','neg')):
+            r['shunt_mV']=1000*(volts[q['pos']]-volts[q['neg']])
+            flag(r,f"采样端差分电压 {r['shunt_mV']:.5g} mV。未验证数字寄存器。",'info')
+        if k in LOADS:
+            power=volts[q['supply']]-volts[q['return']]
+            if power<=0 and p['load_mA']:flag(r,'恒流负载供电为零或反向，该耗流假设失效。','high')
+            if len(r['nets'])>2:flag(r,'只计指定供电对的模式耗流，其他信号脚不主动驱动。','unknown')
+        if k in ('OP','COMP','INV','DRIVER','TIMER'):
+            flag(r,'使用静态输出等效，未回算内部电源耗流。','unknown')
+            if k=='OP':
+                hi=volts[q['supply']];lo=volts[q['return']]
+                if not lo<=volts[q['plus']]<=hi or not lo<=volts[q['minus']]<=hi:flag(r,'输入超出供电轨。','high')
+                if min(hi-volts[q['out']],volts[q['out']]-lo)<=p['headroom']+1e-6:flag(r,'运放输出达到摆幅限制。','high')
+        if k=='ZENER':
+            i=-next(f['mA'] for f in flows if f['id']==r['id'])
+            if p['minimum_mA'] is not None and i<p['minimum_mA']:flag(r,'反向电流低于指定最低稳压电流。','high')
+            elif p['minimum_mA'] is None:flag(r,'最低稳压电流未指定，请区分保护待机与持续稳压。','unknown')
+    for pid in [*owners,*(r['id'] for r in used if r['kind'] in LOADS|{'OP','COMP'})]:
+        for spec in identify_all(raw[pid]):
+            if spec['nets']['positive'] not in volts or spec['nets']['negative'] not in volts:continue
+            current=[amps[owners[pid]]] if pid in owners else None
+            limits.extend(from_nets(spec,[0],{n:[volts[n]] for n in spec['nets'].values() if n in volts},
+                      current=current,axis_unit='point',scope='简化静态工作点'))
+    for w in limits:alerts.append(dict(id=w['part'],ref=w['refs'][0],severity=w['severity'],reason=w['reason'],fix=w['fix']))
+    alerts.sort(key=lambda x:ORDER[x['severity']])
+    severe=any(a['severity'] in ('critical','high') for a in alerts)
+    incomplete=bool(excluded or data['warnings'] or any(a['severity']=='unknown' for a in alerts))
+    return dict(status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
+        conditions='存在超限或失效假设' if severe else '有待核条件' if alerts or incomplete else '所查条件未触发异常',
+        rails=rails,volts=volts,flows=flows,modules=dict(modules),states=states,iterations=len(history),
+        history=history,alerts=alerts,operating=limits,missing=list(excluded.values()),warnings=data['warnings'],
+        applied=list(rows.values()),included=[r['id'] for r in used],upstream_A=extra,
+        scenario={k:req[k] for k in ('revision','ground','sources','edits') if k in req},
+        netlist='\n'.join(deck),node_map={k:v for k,v in node.items() if k in volts},log=log[-25:],
+        scope='仅所选电源和已接入支路的直流需求。未建模端口按断开计算，未验证整机、瞬态及热性能。')

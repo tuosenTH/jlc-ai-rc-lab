@@ -73,7 +73,8 @@ async function refresh(preferred){
  if(!ctx.missing_current)setFilter('all');
  const selected=byId(preferred)||ctx.instances.find(r=>['missing','pending_pins','unknown'].includes(r.state))||ctx.instances[0];
  if(!selected)throw Error('所选图纸没有可检查元件。请重新选择图纸组。');
- await choosePart(selected.id);
+ if(query.get('tab')==='static'&&!part){part=selected;paintList()}
+ else await choosePart(selected.id);
  indexGaps().catch(e=>{$('indexed').textContent=e.message});
 }
 async function indexGaps(){
@@ -111,7 +112,8 @@ function remember(){
   picks:Object.fromEntries(all('[data-param][data-choice]').map(el=>[el.dataset.param,el.dataset.choice]))});
 }
 async function choosePart(id){
- remember();
+ if($('partTitle').dataset.initialized)remember();
+ $('partTitle').dataset.initialized='1';
  const token=++seq;
  part=byId(id);entry=null;invalid();paintList();
  $('partTitle').textContent=part.ref+' · '+(part.identity.mpn||part.value||'未知型号');
@@ -533,6 +535,7 @@ async function upload(){
 async function go(name){
  tab=name;press(document.querySelector('nav'),'data-tab',name);
  for(const el of all('article'))el.hidden=el.id!==name;
+ if(name==='review'&&part&&!$('partTitle').dataset.initialized){await choosePart(part.id)}
  if(name==='history'){
   ctx=await api('context');
   show('history','<h1>版本与审核记录</h1><p>记录按原工程摘要和图纸组区分。历史报告保留当时的证据和参数。</p><div class="paper">'+table(['时间','操作','范围','版本',''],ctx.history.map(row=>[
@@ -542,6 +545,7 @@ async function go(name){
     const restore=document.createElement('button');restore.textContent='以此版本重新试算';
     restore.onclick=task(()=>loadPrepared(b.dataset.read,true),'复核历史版本…');$('trialPanel').append(restore)}));
  }
+ if(name==='static')await renderStatic();
  if(name==='audit')await renderAudit();
  if(name==='experiments')await renderExperiments();
 }
@@ -588,10 +592,10 @@ all('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
 all('[data-path]').forEach(b=>b.onclick=()=>path(b.dataset.path));
 all('[data-tab]').forEach(b=>b.onclick=task(()=>go(b.dataset.tab)));
 async function init(){
- if(!project){project=(await api('demo')).project}
+ if(!project){project=(await api(query.get('tab')==='static'?'static_demo':'demo')).project}
  await refresh(query.get('part'));
  const requested=query.get('tab');
- if(['audit','experiments','history'].includes(requested))await go(requested);
+ if(['static','audit','experiments','history'].includes(requested))await go(requested);
 }
 task(init,'打开设计验证…')();
 

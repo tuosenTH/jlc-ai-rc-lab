@@ -127,3 +127,25 @@ dialog::backdrop{background:#142e4380}
 .working small{display:block;margin-top:5px}
 .working .critical,.working .problem,.working .notice{padding:10px 12px}
 .working details{margin-top:5px}
+
+#dcGroups,.dcAction,.dcSource,.dcInputs,.dcRails{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.dcAction{justify-content:space-between;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-bottom:0}
+.dcSource label:first-child{flex:2;min-width:180px}
+.dcSource label:nth-child(2){width:118px}
+.dcSource span{flex:1;min-width:130px;color:var(--muted);font-size:13px}
+.dcSource input,.dcSource select,.dcInputs input,.dcInputs select{display:block;width:100%}
+.dcInputs label{max-width:100%;width:175px}
+#dcGroups{gap:6px}
+#dcGroups button{font-size:13px;background:#f5f9fa;border-color:#d5e2e6}
+#dcGroups button[aria-pressed=true]{color:white;background:var(--teal)}
+.dcPart{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.dcPart summary span{margin:0 12px;color:var(--teal)}
+.dcPart summary small{font-weight:400}
+.dcPart[open]{background:#f7fafb;padding:12px}
+.dcRail{min-width:210px;flex:1;align-self:stretch;background:#eff8f6;border:1px solid #bfdfda;padding:14px;border-radius:7px;overflow-wrap:anywhere}
+.dcRail strong{display:block;font-size:24px;font-variant-numeric:tabular-nums;color:var(--teal)}
+.dcRail .line{font-size:13px;border-top:1px solid #d4e6e3;padding:4px 0}
+#dcResult td{max-width:320px;overflow-wrap:anywhere}
+#dcResult .scroll{max-height:360px}
+#dcResult th{position:sticky;top:0;background:white}
+@media(max-width:680px){.dcSource label:first-child{min-width:135px}.dcInputs label{width:100%}.dcPart summary small{display:block}nav{flex-wrap:wrap}nav button{white-space:nowrap}#dcFind{width:100%}}
