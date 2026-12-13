@@ -95,6 +95,9 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/schematic-view.js','/dc-overlay.js'):
+            asset={'/schematic-view.js':'schematic_view.js','/dc-overlay.js':'dc_overlay.js'}[path]
+            return self.reply(200,(ROOT/'designlab'/asset).read_bytes(),'text/javascript; charset=utf-8')
         if path=='/static-dc.js':
             return self.reply(200,(ROOT/'designlab'/'static_dc.js').read_bytes(),'text/javascript; charset=utf-8')
         if path in ('/design','/design.js','/design.css'):

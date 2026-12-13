@@ -2,8 +2,13 @@
 // The static view owns only its scenario. Model approval and original netlists are out of scope.
 const dcOrigins={frame:'原图分区',title:'原图标题推断',overlap:'边界待核',hierarchy:'层次图纸',auto:'自动补分',user:'手动分区'};
 const dcStates={uncertain:'临界待核',sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
-let dcGeneration=0;
+let dcGeneration=0,dcOverlay=null;
+function dcClearOverlay(){
+ dcOverlay?.dispose();dcOverlay=null;
+ try{window.opener?.rcDCHome?.invalidate(window)}catch{}
+}
 async function renderStatic(){
+ dcClearOverlay();
  const ticket=++dcGeneration;
  const d=await api('static_plan');
 
@@ -24,7 +29,7 @@ async function renderStatic(){
  const patch=(id,edit)=>{scenario.edits={...scenario.edits,[id]:{...edits(id),...edit}};dirty()};
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
  function dirty(){
-  epoch++;compareSeq++;show('dcComparison','');result=null;$('dcExport').disabled=true;
+  dcClearOverlay();epoch++;compareSeq++;show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
@@ -187,11 +192,13 @@ async function renderStatic(){
   },'正在核对芯片功能…')
  }
  function display(v){
-  const jump=x=>`<button class="plain" data-jump="${esc(x.id)}">${esc(x.ref)}</button>`;
+  const jump=x=>`<button class="plain" data-jump="${esc(x.id)}">${esc(x.ref)}</button>${v.drawing?.parts.some(p=>p.id===x.id)?`<button class="plain" data-show-on-map="${esc(x.id)}">看图</button>`:''}`;
   const fmt=x=>num(Math.abs(x)<1e-9?0:x,7);
   const report=v.rails.map(a=>`<div class="dcRail"><small>${esc(a.net)}　${fmt(a.volts)} V</small><strong>${!v.complete&&Math.abs(a.mA)<1e-9?'总电流待定':fmt(a.mA)+' mA'}</strong><p>${fmt(a.mA)} mA · ${fmt(a.mW)} mW · 已建模支路${v.missing.length?'，总电流待定':''}</p>${Object.entries(a.modules).map(([label,i])=>`<div class="line"><span>${esc(label)}</span><b>${fmt(i)} mA</b></div>`).join('')}</div>`).join('');
   const state=v=>dcStates[v]||v||'';
   show('dcResult',`<section class="paper"><div class="line"><h2>直流工作点 · 已求解</h2><span class="badge ${v.complete?'':'wait'}">${v.complete?'所选范围已计算':'负载或条件不完整'} · ${esc(v.conditions)}</span></div><div class="dcRails">${report}</div>${note(v.scope,v.complete?'notice':'problem')}
+  <div class="line"><h3>原理图读数</h3><button id="dcReturnSheet" class="plain" hidden>标到主工作台</button></div>
+  <div id="dcDrawing"></div>
   ${renderBudget(v,fmt)}
   ${v.alerts.map(a=>note(a.ref+' · '+a.reason+(a.fix?' '+a.fix:''),['critical','high'].includes(a.severity)?'critical':'notice')).join('')}
   ${v.missing.length?details('未计入的器件 · '+v.missing.length,table(['定位','原因'],v.missing.map(x=>[jump(x),esc(x.reason)])),true):''}
@@ -201,16 +208,30 @@ async function renderStatic(){
   <h3>支路电流与功耗</h3>${table(['位号','模块','方向','状态','mA','mW'],v.flows.map(f=>[jump(f),esc(f.module),esc(f.a+' → '+f.b),esc([state(v.states[f.id]),state(f.label)].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')),fmt(f.mA),fmt(f.mW)]))}
   ${details('节点电压 · '+Object.keys(v.volts).length,table(['网络','电压 / V'],Object.entries(v.volts).map(([n,x])=>[esc(n),fmt(x)])),true)}
   ${details('原始网表与工作区复算 · '+v.iterations+' 轮',pre(v.netlist)+pre(v.node_map)+pre(v.history))}</section>`);
+  try{
+   dcOverlay=RCOverlay.mount($('dcDrawing'),v,focus);
+   let parentView=null;try{parentView=window.opener?.rcDCHome}catch{}
+   if(parentView&&!window.opener.closed&&!v.drawing?.demo){
+    const push=$('dcReturnSheet');push.hidden=false;
+    push.onclick=task(async()=>{
+     const accepted=await window.opener?.rcDCHome?.apply(window,project,v);
+     if(!accepted)throw Error('主工作台已切换工程、修改参数或版本不一致。请恢复原图或重新导入。');
+     if(result!==v){dcClearOverlay();return}
+     message('读数已标到主工作台，修改场景后会清除。');window.opener.focus()
+    },'核对主工作台版本…')
+   }
+  }catch(e){show('dcDrawing',note('无法绘制该图纸，保留下方数值。'+e.message,'problem'))}
   all('[data-jump]',box).forEach(b=>b.onclick=()=>focus(b.dataset.jump));
+  all('[data-show-on-map]',box).forEach(b=>b.onclick=()=>{dcOverlay?.locate(b.dataset.showOnMap);$('dcDrawing').scrollIntoView({block:'center'})});
   $('dcResult').scrollIntoView({block:'start'})
  }
  $('dcFind').oninput=populate;
  $('dcExport').onclick=()=>{if(result)download('RC-Lab-static-'+d.revision.slice(0,10)+'.json',result)};
  $('dcRun').onclick=task(async()=>{
-  const t=++epoch;result=null;$('dcExport').disabled=true;
+  dcClearOverlay();const t=++epoch;result=null;$('dcExport').disabled=true;
   show('dcResult',note('ngspice 正在求解…'));
   try{
-   const v=await api('static_run',scenario);
+   const v=await api('static_run',{...scenario,drawing:true});
    if(t!==epoch||dcGeneration!==ticket)return;
    result=v;display(v);$('dcExport').disabled=false
   }catch(e){if(t===epoch)show('dcResult',note(e.message,'critical'));throw e}

@@ -169,3 +169,31 @@ dialog::backdrop{background:#142e4380}
 .dcOver{color:#b22536}
 #dcStages .scroll{max-height:220px}
 #dcStages{margin-bottom:14px}
+
+.dcDrawing{margin:10px 0 20px;min-width:0;background:#f4f8fa;border:1px solid #cbdadd;border-radius:9px;overflow:hidden}
+.dcDrawing:fullscreen{height:100dvh;display:flex;flex-direction:column;border-radius:0;background:#f4f8fa}
+.dcTools,.dcLayers{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px 0}
+.dcTools select{min-width:0;flex:1 1 125px;max-width:250px}
+.dcTools button{padding:4px 10px}
+.dcLayers{padding:8px 12px;color:#395566;font-size:13px}
+.dcLayers label{display:flex;gap:5px;align-items:center;margin:0 6px 0 0;cursor:pointer}
+.dcLayers input{accent-color:#08766f;min-height:0;width:15px;height:15px;margin:0}
+.dcLayers button{margin-left:auto;color:#9a401a;min-height:28px;font-size:12px;padding:2px 8px}
+.dcCanvas{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,25%);height:clamp(440px,52vh,700px);border-block:1px solid #cbdadd}
+.dcDrawing:fullscreen .dcCanvas{flex:1;min-height:0}
+.dcViewport{min-width:0;background:#182023;overflow:hidden}
+.dcViewport svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.dcViewport svg:active{cursor:grabbing}
+.dcViewport [data-dc-id]:focus rect,.dcViewport [data-dc-net]:focus rect{stroke:#fff;stroke-width:2}
+.dcInspector{min-width:0;padding:12px 13px;overflow:auto;overflow-wrap:anywhere;background:white}
+.dcInspector h3,.dcInspector h4{margin:0 0 8px;line-height:1.5}
+.dcInspector h4{font-size:13px;margin-top:12px}
+.dcFact{margin:5px 0 10px;font-size:13px}
+.dcFact small{display:block;font-size:12px;color:inherit;opacity:.8}
+.dcInspector .dcJump{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;text-align:left;padding:4px 6px;background:#f2f7fa;border:0;width:100%;font-size:12px;margin:4px 0;gap:3px;overflow-wrap:anywhere}
+.dcInspector .dcJump b{color:#08766f;font-variant-numeric:tabular-nums}
+.dcInspector .dcEdit{margin-top:8px;width:100%;color:#08766f}
+.dcFact.unknown,.dcFact.review{background:#fff5e4;border-left:3px solid #cd8c2f;padding:6px}
+.dcFact.high,.dcFact.critical{background:#fff0ef;color:#a5293a;border-left:3px solid #cb3b4d;padding:6px}
+.dcFoot{display:block;padding:6px 12px}
+@media(max-width:830px){.dcCanvas{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) 170px;height:540px}.dcTools select{flex-basis:100px}.dcLayers{gap:5px}.dcLayers label{font-size:12px}.dcInspector{padding:9px 12px}.dcViewport{min-height:0}}

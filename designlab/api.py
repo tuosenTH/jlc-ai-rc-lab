@@ -41,7 +41,11 @@ def _operate(action,g,req,store):
         from .static_dc import run
         if action=='static_plan':return plan(g)
         if action=='static_advice':return advise(g,req)
-        return run(g,req,store=store)
+        result=run(g,req,store=store)
+        if req.get('drawing') is True:
+            from .dc_drawing import drawing
+            result['drawing']=drawing(g,result)
+        return result
     store=store or Store()
     if action=='measurement':
         from .calibration import upload,events

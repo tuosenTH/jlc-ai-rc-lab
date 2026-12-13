@@ -533,6 +533,7 @@ async function upload(){
  useEntry(doc);
 }
 async function go(name){
+ if(tab==='static'&&name!=='static'){dcGeneration++;dcClearOverlay()}
  tab=name;press(document.querySelector('nav'),'data-tab',name);
  for(const el of all('article'))el.hidden=el.id!==name;
  if(name==='review'&&part&&!$('partTitle').dataset.initialized){await choosePart(part.id)}
