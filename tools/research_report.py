@@ -1,5 +1,7 @@
 """Export the local review queue as a portable, offline-first report and separate editable draft files."""
 import argparse
+import base64
+import gzip
 import csv
 import json
 from pathlib import Path
@@ -122,6 +124,9 @@ def create(folder,out,baseline=None):
             ids=entry.get('identity_hit'),signal=report.get('impact'),product=report.get('catalog_product'),
             conflicts=report.get('warnings',[]),feedback=entry.get('feedback'),program=entry.get('programming'),
             shunt=entry.get('shunt_network'),rail_notes=entry.get('rail_notes'),comments=tr.get('qualification'))
+        # Browser file:// policies vary. Embed the exact bytes as an offline download, keeping sidecars too.
+        item['files']={filename:base64.b64encode(gzip.compress((drafts/filename).read_bytes(),mtime=0)).decode('ascii')
+                       for filename in (link,lib,fixture) if filename}
         detail.append(item)
     data=dict(rows=detail,baseline=sum(prior.values()) if prior else None,
           summary={k:v for k,v in index.items() if k!='parts'})

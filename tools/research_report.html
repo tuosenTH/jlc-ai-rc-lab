@@ -143,6 +143,24 @@ function render(r){
  content+=`<div class="links">${r.lib?`<a href="草稿与试算/${esc(r.lib)}" download>下载未批准的 .lib</a>`:''}${r.fixture?`<a href="草稿与试算/${esc(r.fixture)}" download>独立台架 .cir</a>`:''}<a href="草稿与试算/${esc(r.file)}" download>完整试算与检索记录</a></div>`;
  if(r.version)content+='<p class="sub">本次版本　'+esc(r.version.slice(0,20))+'　·　可在 RC Lab 修改参数及重新试算</p>';
  $('part').innerHTML=content;
+ for(const anchor of $('part').querySelectorAll('a[download]')){
+  const filename=anchor.getAttribute('href').split('/').pop(),payload=r.files[filename];
+  if(!payload||!globalThis.DecompressionStream)continue;
+  anchor.onclick=async event=>{
+   event.preventDefault();
+   try{
+    const raw=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+    const blob=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    const a=document.createElement('a'),uri=URL.createObjectURL(blob);
+    a.download=filename;a.href=uri;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(uri),10000);
+   }catch{
+    const note=document.createElement('span');
+    note.textContent='浏览器无法解压，请打开同目录的草稿与试算文件夹，查找 '+filename;
+    anchor.after(note);
+   }
+  };
+ }
  if(r.passed){
   const alt=r.checks.find(c=>c.waveform),draw=()=>plot($('curve'),$('view')?.value==='ac'?alt.waveform:r.curve);
   if($('view'))$('view').onchange=draw;

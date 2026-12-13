@@ -406,3 +406,32 @@ class ReviewContinuity(TestCase):
             self.assertGreater(test['observed'],.1)
             self.assertTrue(test['passed'])
             self.assertFalse(test['criteria']['independent'])
+
+
+    def test_offline_bundle_contains_exact_sidecar_bytes(self):
+        import base64
+        import gzip
+        from pathlib import Path
+        from tools.research_report import create
+        p=part();g=graph(p)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);store=Store(root/'records')
+            with patch('designlab.citations.material',return_value=b'<p>XR1234</p><p>Forward voltage at IF = 10 mA 0.45 V</p>'),patch(
+                    'designlab.web_reader.search',return_value=proposal()):
+                report=operate('prepare',g,dict(part=p['id'],online=True,ai=True),store)
+            v=report['prepared']
+            ident=report['original']
+            row=dict(key=digest(ident),identity=ident,version=v['version'],grade=v['grade'],kind='D',
+                locations=[dict(file='Example',group='Main',refs=['D1'])],numeric_candidates=1,suggestions=1,
+                draft_status=v['status'],passed=True,blocked=[])
+            out=root/'offline'
+            detail=row|dict(report=report,draft=store.inspect(g,v['version']))
+            (root/(row['key']+'.json')).write_text(json.dumps(detail),'utf8')
+            (root/'index.json').write_text(json.dumps(dict(parts=[row],projects=[])),'utf8')
+            create(root,out)
+            text=(out/'器件审核与波形.html').read_text('utf8')
+            document=json.JSONDecoder().raw_decode(text.split('const data=',1)[1])[0]
+            files=document['rows'][0]['files']
+            self.assertEqual(len(files),3)
+            for name,data in files.items():
+                self.assertEqual(gzip.decompress(base64.b64decode(data)),(out/'草稿与试算'/name).read_bytes())
