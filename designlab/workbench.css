@@ -197,3 +197,13 @@ dialog::backdrop{background:#142e4380}
 .dcFact.high,.dcFact.critical{background:#fff0ef;color:#a5293a;border-left:3px solid #cb3b4d;padding:6px}
 .dcFoot{display:block;padding:6px 12px}
 @media(max-width:830px){.dcCanvas{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) 170px;height:540px}.dcTools select{flex-basis:100px}.dcLayers{gap:5px}.dcLayers label{font-size:12px}.dcInspector{padding:9px 12px}.dcViewport{min-height:0}}
+#dcPurposes{padding-top:12px;border-top:1px solid var(--line)}
+#dcPurposeInfo{color:var(--teal);margin-bottom:10px}
+#dcPurposeRows{max-height:440px;overflow:auto;margin-top:12px}
+.dcPurposeRow{display:grid;grid-template-columns:minmax(120px,1fr) minmax(180px,1.3fr) minmax(230px,2fr);align-items:start;gap:14px;padding:12px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.dcPurposeRow small,.dcPurposeRow label{display:block}
+.dcPurposeRow label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;font-size:12px}
+.dcPurposeRow select{font-size:13px;width:74%}
+.dcPurposeRow p{margin:4px 0}
+.dcVerdict-mismatch{color:#a62840}.dcVerdict-review{color:#9b4a0e}.dcVerdict-consistent{color:#03665c}
+@media(max-width:960px){.dcPurposeRow{grid-template-columns:1fr;gap:4px}.dcPurposeRow small{display:inline-block}}

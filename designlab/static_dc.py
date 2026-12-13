@@ -95,6 +95,8 @@ def prepare(g,req,store=None):
 def run(g,req,*,store=None):
     data,rows,ground,drives,owners=prepare(g,req,store)
     from .static_power import drivers,check_cycles
+    from .static_purpose import settings
+    settings(data,req)
     check_cycles(rows,owners)
     gpio=drivers(data,rows,req,drives,ground)
     raw={p['id']:p for p in g['parts']}
@@ -371,10 +373,8 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
             reverse=volts[q['k']]-volts[q['a']]
             if reverse>0.05:
                 flag(r,f"LED 反向偏置 {reverse:.5g} V（阴极减阳极），本工况未点亮。请核对 A/K、上拉方向、控制电平与允许反压。")
-        if k=='ZENER':
-            i=-next(f['mA'] for f in flows if f['id']==r['id'])
-            if p['minimum_mA'] is not None and i<p['minimum_mA']:flag(r,'反向电流低于指定最低稳压电流。','high')
-            elif p['minimum_mA'] is None:flag(r,'最低稳压电流未指定，请区分保护待机与持续稳压。','unknown')
+    from .static_purpose import evaluate
+    purposes=evaluate({a['id']:a for a in data['purposes']},rows,used,volts,flows,states,alerts)
     for pid in [*owners,*(r['id'] for r in used if r['kind'] in LOADS|{'OP','COMP'})]:
         for spec in identify_all(raw[pid]):
             if spec['nets']['positive'] not in volts or spec['nets']['negative'] not in volts:continue
@@ -389,7 +389,7 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
     severe=any(a['severity'] in ('critical','high') for a in alerts)
     incomplete=bool(excluded or data['warnings'] or any(a['severity']=='unknown' for a in alerts))
     power_tree['partial']=bool(incomplete or severe or power_tree['unresolved'] or not power_tree['roots'])
-    return dict(power_tree=power_tree,gpio=pins,status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
+    return dict(purposes=purposes,power_tree=power_tree,gpio=pins,status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
         conditions='存在超限或失效假设' if severe else '有待核条件' if alerts or incomplete else '所查条件未触发异常',
         rails=rails,volts=volts,flows=flows,modules=dict(modules),states=states,iterations=len(history),
         history=history,alerts=alerts,operating=limits,missing=list(excluded.values()),warnings=data['warnings'],
@@ -397,6 +397,6 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
                     volts=volts[r['ports']['supply']]-volts[r['ports']['return']],mA=r['params']['load_mA'],
                     evidence=r.get('current_evidence'),source=r['source']) for r in used if r['kind'] in LOADS],
         applied=list(rows.values()),included=[r['id'] for r in used],upstream_A=extra,
-        scenario={k:req[k] for k in ('revision','ground','sources','edits','gpio') if k in req},
+        scenario={k:req[k] for k in ('revision','ground','sources','edits','gpio','purposes') if k in req},
         netlist='\n'.join(deck),node_map={k:v for k,v in node.items() if k in volts},log=log[-25:],
         scope='仅所选电源和已接入支路的直流需求。未建模端口按断开计算，未验证整机、瞬态及热性能。')

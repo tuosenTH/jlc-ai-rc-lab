@@ -186,8 +186,17 @@ window.RCOverlay=(()=>{
   if(!p){html('h3','选择元件或导线',panel);card('读图提示','点击标注查看引脚电压、功耗和依据。放大密集区域可看到更多读数。');return}
   const r=result.applied.find(x=>x.id===p.id),dc=p.dc;
   html('h3',p.ref+' · '+(p.model_label||p.value||r.function),panel);
+  const intent=result.purposes?.find(x=>x.id===p.id);
+  if(intent){
+   card((intent.source==='user'?'指定用途':'推测用途')+' · '+intent.title,(intent.expect!=='auto'?'本次预期'+intent.goal+'。':'')+intent.reason+(intent.fix?' '+intent.fix:''),intent.status==='mismatch'?'high':intent.status==='review'?'review':'');
+   card('识别依据',intent.evidence.join(' '));
+   const measurement=intent.values;
+   if(measurement?.formula)card('反馈关系',measurement.formula+'，Vin = '+voltage(measurement.input_V)+'，V+ = '+voltage(measurement.reference_V));
+   if(measurement?.chain_ideal_V!=null)card('两级对照','第一级输入 '+voltage(measurement.follower_input_V)+'，假设跟随增益为 1。两级偏差只作对照。');
+   if(measurement?.tolerance_V!=null)card('本次容差',voltage(measurement.tolerance_V)+'（取 1 mV 与理想值绝对值的 1% 中较大者）');
+  }
   card(dc.group_name,stateText(p)+(dc.loss==null?'':'　'+watts(dc.loss)));
-  for(const w of dc.alerts)card(({high:'不满足',critical:'超限',review:'复核',unknown:'依据不足',info:'提示'})[w.severity]||'提示',w.reason+(w.fix?' '+w.fix:''),w.severity);
+  for(const w of dc.alerts.filter(w=>!intent||!w.code?.startsWith('purpose_')))card(({high:'不满足',critical:'超限',review:'复核',unknown:'依据不足',info:'提示'})[w.severity]||'提示',w.reason+(w.fix?' '+w.fix:''),w.severity);
   if(dc.missing)card(dc.flow.length?'其余耗流未计入':'未计入',dc.missing.reason,'unknown');
   if(dc.stage)card('稳压输出 · 已计入',voltage(dc.stage.volts)+'　'+amps(dc.stage.mA)+'　'+watts(dc.stage.mW));
   for(const f of dc.flow){
@@ -317,7 +326,9 @@ window.RCOverlay=(()=>{
    const [x,y,w,h]=drag.b;setBox([x-dx/drag.scale,y-dy/drag.scale,w,h])
   });
   for(const k of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(k,()=>drag=null);
-  const first=[...data.parts].sort((a,b)=>rank(b)-rank(a)||magnitude(b)-magnitude(a))[0];
+  const chosenRoles=new Set((result.purposes||[]).filter(x=>x.source==='user'||x.expect!=='auto').map(x=>x.id));
+  const ordering=p=>rank(p)>=100?100:chosenRoles.has(p.id)?95:rank(p);
+  const first=[...data.parts].sort((a,b)=>ordering(b)-ordering(a)||Number(chosenRoles.has(b.id))-Number(chosenRoles.has(a.id))||magnitude(b)-magnitude(a))[0];
   page.value=pageKey(first);draw();choose('id',first.id);
   if(!data.demo&&visible.parts.length>18){
    group.value=first.dc.group;

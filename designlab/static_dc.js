@@ -18,7 +18,7 @@ async function renderStatic(){
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
- scenario.gpio??={};
+ scenario.gpio??={};scenario.purposes??={};
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
  if(ticket!==dcGeneration||tab!=='static')return;
@@ -39,6 +39,10 @@ async function renderStatic(){
  <section class="paper"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>选定的输出按理想电压源计算。分压反馈在求解时按场景阻值重算，手动指定的电压优先。请核对使能和负载。</p>
  <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
+ <details id="dcPurposes"><summary id="dcPurposeInfo">用途与预期</summary>
+ <p>本地按原图连接推测用途。可指定本次要求，修改用途只影响判读，不改变网表、负载和驱动。需要改变电平时请设置 GPIO 或电源。</p>
+ <small>AI 复核仅发送器件类别和匿名连接特征。建议需手动采用，无法读取作者的真实意图。</small>
+ <div id="dcPurposeRows"></div></details>
  <details id="dcGPIO"><summary id="dcPinSummary">GPIO 静态状态</summary>
  <p>按引脚选择高、低、高阻或开漏。推挽高通过输出电阻接到 I/O 电源，拉低接到地。10 Ω 仅为场景假设。请先添加对应 I/O 电源。芯片自身耗流请排除已单独建模的外围负载。</p>
  <input id="dcPinFilter" type="search" placeholder="搜索 GPIO、位号或网络" aria-label="过滤 GPIO">
@@ -54,6 +58,70 @@ async function renderStatic(){
  <section class="paper"><div class="line"><h2>分区与器件假设</h2><input id="dcFind" type="search" placeholder="筛选位号、型号或分区" aria-label="筛选静态元件"></div>
  <p>原图框优先，标题推断和自动补分可修正。编辑模块名可移动元件，同名手动分组会合并。未提供参数的负载列入缺口。</p>
  ${!d.origins.frame&&!d.origins.hierarchy?note('未读取到明确分区。按原图标题、引脚和网络建议归属，请核对。'):''}<div id="dcGroups"></div><div id="dcRows"></div></section>`);
+ const aiRoles=new Map();
+ const purposeNames={consistent:'与预期一致',mismatch:'不满足预期',review:'建议复核',unknown:'依据不足',observed:'仅记录状态'};
+ const purposeRef=x=>{
+  const part=d.items.find(r=>r.id===x.id);
+  const same=d.purposes.filter(r=>r.ref===x.ref);
+  return x.ref+(same.length>1?' · 单元 '+(same.findIndex(r=>r.id===x.id)+1)+' / '+shortNet(part.ports.out):'')
+ };
+ function shortNet(n){return String(n||'').replace(/^s_[a-f0-9]{24,}:/i,'')}
+ function purposePanel(){
+  $('dcPurposes').hidden=!d.purposes.length;
+  const count=d.purposes.filter(x=>x.suggested!=='unknown').length;
+  $('dcPurposeInfo').textContent='用途与预期 · '+count+' 项有连接线索，'+(d.purposes.length-count)+' 项待确认';
+  const saved=$('dcPurposeRows').scrollTop;
+  show('dcPurposeRows',d.purposes.map(x=>{
+   const v=scenario.purposes[x.id]||{},role=v.role||'auto',chosen=role==='auto'?x.suggested:role;
+   const goals=x.expected[chosen]||{},ai=aiRoles.get(x.id);
+   return `<div class="dcPurposeRow" data-purpose-id="${esc(x.id)}">
+    <div><button class="plain" data-role-jump>${esc(purposeRef(x))}</button><small>${esc(x.group)}</small></div>
+    <div><label>用途<select data-role-use aria-label="${esc(purposeRef(x))} 用途">
+     <option value="auto">自动 · ${esc(x.label)}</option>
+     ${Object.entries(x.choices).map(([key,name])=>`<option value="${key}" ${role===key?'selected':''}>${esc(name)}</option>`).join('')}</select></label>
+     <label>本次预期<select data-role-goal aria-label="${esc(purposeRef(x))} 本次预期" ${Object.keys(goals).length?'':'disabled'}>
+     <option value="auto">${Object.keys(goals).length?'未指定指令':'按用途核对'}</option>
+     ${Object.entries(goals).map(([key,name])=>`<option value="${key}" ${v.expect===key?'selected':''}>${esc(name)}</option>`).join('')}</select></label></div>
+    <div><p>${esc(x.evidence.join(' '))}</p>
+    ${ai?note('AI 建议 · '+ai.label+(ai.role!==x.suggested?'。与本地推断不同，请核对。':'。'))+details('AI 回执',pre(ai.receipt)):''}
+    <button class="plain" data-check-role>AI 复核用途</button>
+    ${ai&&ai.role!=='unknown'?'<button data-take-role>使用此建议</button>':''}</div></div>`
+  }).join(''));
+  $('dcPurposeRows').scrollTop=saved;
+  all('[data-purpose-id]',box).forEach(el=>{
+   const id=el.dataset.purposeId;
+   el.querySelector('[data-role-jump]').onclick=()=>focus(id);
+   function set(role,expect){
+    if(role==='auto'&&expect==='auto')delete scenario.purposes[id];
+    else scenario.purposes={...scenario.purposes,[id]:{role,expect}};
+    dirty();purposePanel()
+   }
+   const select=el.querySelector('[data-role-use]');
+   select.onchange=()=>set(select.value,'auto');
+   el.querySelector('[data-role-goal]').onchange=e=>set(select.value,e.target.value);
+   el.querySelector('[data-check-role]').onclick=task(async()=>{
+    const r=await api('static_purpose',{ai:true,id,revision:d.revision});
+    if(ticket!==dcGeneration||r.revision!==d.revision)return;
+    aiRoles.set(id,r);purposePanel()
+   },'按匿名连接特征复核用途…');
+   const use=el.querySelector('[data-take-role]');
+   if(use)use.onclick=()=>set(aiRoles.get(id).role,'auto')
+  })
+ }
+ function purposeReport(v,jump){
+  const order={mismatch:0,review:1,consistent:2,observed:3,unknown:4};
+  const rows=[...(v.purposes||[])].sort((x,y)=>order[x.status]-order[y.status]);
+  if(!rows.length)return '';
+  const issues=rows.filter(x=>['review','mismatch'].includes(x.status)).length;
+  return details('设计意图与工作点 · '+issues+' 项需复核，'+rows.filter(x=>x.status==='unknown').length+' 项依据不足',
+   table(['位号','用途及来源','预期 / 实际','工作点判读'],rows.map(x=>[
+    jump({...x,ref:purposeRef(x)}),esc(x.title)+'<br><small>'+esc(x.source==='user'?'用户指定':'本地推断')+'</small>',
+    esc(x.goal+' / '+x.actual),`<b class="dcVerdict-${x.status}">${esc(purposeNames[x.status])}</b>　${esc(x.reason)}`+
+    details('连接依据与数值',x.evidence.map(s=>note(s)).join('')+pre(x.values)+(x.fix?note(x.fix,'problem'):''))])),issues>0)
+ }
+ purposePanel();
+
+
  function drawPowerPlan(){
   const label=n=>n?.replace(/^s_[a-f0-9]{24,}:/i,'')||'未确定';
   const stageRows=d.stages.map(s=>{
@@ -184,7 +252,7 @@ async function renderStatic(){
    if(k==='target'){const src=scenario.sources.find(s=>s.owner===r.id);if(src){src.volts=ps[k]??r.params.target;src.manual=true;sources();dirty()}}
    if(k==='load_mA')el.previousElementSibling.querySelector('span').textContent=(edits(r.id).load?'自定负载':r.function)+(ps[k]!=null?' · '+ps[k]+' mA':'')
   });
-  el.querySelector('[data-back]').onclick=()=>{delete scenario.edits[r.id];const src=scenario.sources.find(s=>s.owner===r.id),original=d.sources.find(s=>s.owner===r.id);if(src&&original){Object.assign(src,original,{manual:false});sources()}dirty();focus(r.id)};
+  el.querySelector('[data-back]').onclick=()=>{delete scenario.purposes[r.id];purposePanel();delete scenario.edits[r.id];const src=scenario.sources.find(s=>s.owner===r.id),original=d.sources.find(s=>s.owner===r.id);if(src&&original){Object.assign(src,original,{manual:false});sources()}dirty();focus(r.id)};
   el.querySelector('[data-locate]').onclick=()=>{window.opener?.postMessage({locate:r.id,project},location.origin);window.opener?.focus()};
   el.querySelector('[data-ai]').onclick=task(async()=>{
    const response=await api('static_advice',{id:r.id,ai:true});
@@ -199,6 +267,7 @@ async function renderStatic(){
   show('dcResult',`<section class="paper"><div class="line"><h2>直流工作点 · 已求解</h2><span class="badge ${v.complete?'':'wait'}">${v.complete?'所选范围已计算':'负载或条件不完整'} · ${esc(v.conditions)}</span></div><div class="dcRails">${report}</div>${note(v.scope,v.complete?'notice':'problem')}
   <div class="line"><h3>原理图读数</h3><button id="dcReturnSheet" class="plain" hidden>标到主工作台</button></div>
   <div id="dcDrawing"></div>
+  ${purposeReport(v,jump)}
   ${renderBudget(v,fmt)}
   ${v.alerts.map(a=>note(a.ref+' · '+a.reason+(a.fix?' '+a.fix:''),['critical','high'].includes(a.severity)?'critical':'notice')).join('')}
   ${v.missing.length?details('未计入的器件 · '+v.missing.length,table(['定位','原因'],v.missing.map(x=>[jump(x),esc(x.reason)])),true):''}

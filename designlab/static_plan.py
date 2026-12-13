@@ -50,6 +50,16 @@ def ports(p):
 def describe(p):
     mpn=identity(p)['mpn']
     k=infer(p);q=ports(p);n=p['nets'];spec=profile(p)
+    if k=='Q' and (norm(p.get('model_type'))=='PNP' or mpn.startswith('GENERIC-PNP-')):k='PNP'
+    zener_voltage=None
+    if p['kind']=='Z' or p.get('generated') or p.get('review'):
+        from .operating_limits import semantics
+        family,model_params,roles=semantics(p)
+        if family=='ZENER' and len(n)==2:
+            k='ZENER'
+            zener_voltage=model_params.get('bv')
+            if not q.get('a') and not q.get('k') and roles and not p.get('pin_roles'):
+                q=ports(dict(p,pin_roles=roles))
     if k=='LDO_EN':k='LDO'
     jumper=k=='JUMPER' and len(n)==2
     if jumper:k='L'
@@ -89,6 +99,9 @@ def describe(p):
         if k=='ADJ':params['reference']=1.25
         if mpn.startswith('LM2596') and 'ADJ' in mpn:params['reference']=1.23
     if k=='ZENER' and spec.get('vz_min_V'):params['vz']=(spec['vz_min_V']+spec['vz_max_V'])/2
+    if k=='ZENER' and type(zener_voltage) in (int,float) and 0<zener_voltage<=1000:
+        params['vz']=zener_voltage
+        source='已有稳压管模型的反向电压，测试电流不作为最低工作电流'
     if k in ('R','C','L'):source='原图标称' if k!='L' else '直流内阻假设'
     return dict(id=p['id'],ref=p['ref'],mpn=mpn,kind=k,function='零欧跳线' if jumper else TITLES[k],nets=n,ports=q,params=params,
                 value=value,source=source,page_id=p.get('pageId',''),datasheet=spec.get('url',''))
@@ -145,7 +158,10 @@ def plan(g):
             suggestions.append(dict(net=n,volts=v,owner='',source='网络名推测，需确认'))
     suggestions.sort(key=lambda s:(s['volts'] is None,not s['owner'], -sum(s['net'] in r['nets'] for r in items) if not s['owner'] else 0))
     from .static_power import boundary_plan
-    return dict(**boundary_plan(g,items),demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
+    from .static_purpose import infer_all
+    boundary=boundary_plan(g,items)
+    purposes=infer_all(items,ground,boundary['gpio_pins'])
+    return dict(**boundary,purposes=purposes,demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
         revision=digest([source_revision(g),items]),origins=dict(Counter(r['origin'] for r in items)),
         warnings=[e.get('message','') for e in g.get('erc',[]) if e.get('severity')=='error' and e.get('code')!='unsupported-model'])
 

@@ -30,6 +30,9 @@ def _operate(action,g,req,store):
         return feature(req['feature'],ai=req.get('ai') is True)
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
+    if action=='static_purpose':
+        from .static_purpose import advice
+        return advice(g,req)
     if action=='static_compare':
         from .static_loads import compare
         return compare(g,req,store)
