@@ -14,6 +14,7 @@ VALUES={'type':'object','maxProperties':20,'additionalProperties':STR,'descripti
 TOOLS={
  'design':('设计验证。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
            PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run']},'part':STR,'key':STR,
+                    'pin_table':{'type':'string','enum':['public'],'description':'允许另读公开手册脚表，最多 108 行，不发送工程网络。'},
                     'public_search':{'type':'string','enum':['configured','independent'],
                         'description':'仅在用户授权联网补模时选择 Codex 服务。发送公开型号、厂商、料号、候选类别及必要的公开手册片段。'},
                     'kind':STR,'feature':STR,'query':STR,'evidence':STR,'params':VALUES,'offset':INDEX},

@@ -167,8 +167,10 @@ def canon(role,kind):
     return x if x in TYPES[kind]['ports'] else None
 
 
-def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
+def pin_plan(graph,pid,kind,mapping=None,*,replacement=None,proof=None):
     """An op-amp channel may reuse supply pins of its own physical package only."""
+    from .pin_reader import pin_audit
+    from .assembly import SCHEMES,port_for
     p=target(graph,pid)
     ident=identity(p)
     roles=TYPES[kind]['ports']
@@ -219,12 +221,43 @@ def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
             confirmed_pad=board_pin['number'] if board_pin else None
             if board_pin and not board_pin['agrees'] and board_pin['net'] and not net.startswith('N_auto_'):
                 warnings.append(f"{number} 脚原图网络 {net} 与 PCB {board_pin['net']} 不同，请核查装配。")
-            physical[number]=dict(number=number,role=role,net=net,id=item['id'],index=j,board=board_pin,
+            symbol=pad.get('name') or role
+            no_wire=bool(pad.get('nc'))
+            unused=norm(symbol) in ('NC','N/C','NO_CONNECT','DNC','N.C.')
+            if no_wire and not unused:
+                connected=any(net in q['nets'] and q['id']!=item['id'] for q in graph['parts']) or any(
+                          w.get('net')==net for w in graph.get('wires',[]))
+                if connected or board_pin and board_pin.get('net'):
+                    problems.append(f'{number} 脚有不接线标记但仍存在原图或板上连接。')
+                else:
+                    warnings.append(f'{number} 脚 {symbol} 在图中留空，保留实际端口，不作为器件内部 NC。')
+            physical[number]=dict(number=number,role=role,symbol=symbol,no_wire=no_wire,net=net,id=item['id'],index=j,board=board_pin,
                                   position=(item.get('pins') or [None]*len(nums))[j],
-                                  pad=confirmed_pad or pad.get('pad') or pad.get('padNumber'),nc=bool(pad.get('nc')))
+                                  pad=confirmed_pad or pad.get('pad') or pad.get('padNumber'),nc=unused)
     suggested={}
+    trace=pin_audit(dict(physical=physical),proof)
+    if proof or kind in SCHEMES:
+        for issue in trace['issues']:
+            if 'PCB 网络' in issue and kind not in SCHEMES:
+                warnings.append(issue)
+            else:
+                problems.append(issue)
+        warnings.extend(trace['warnings'])
+    functions={}
+    for n,d in physical.items():
+        if kind in SCHEMES:
+            functions[n]=port_for(kind,d['symbol'],n)
+            if not functions[n] and norm(d['symbol']) in ('',n,'PIN'+n) and proof:
+                pin=proof.get('pins',{}).get(n)
+                if pin and pin['state']=='row':
+                    functions[n]=port_for(kind,pin['name'],n)
+        else:
+            functions[n]=canon(d['role'],kind) or canon(d['symbol'],kind)
+        if d.get('no_wire') and not d['nc'] and functions[n] in (
+                'IN','GND','VP','VDD','VN','BAT','PLUS','MINUS','FB','PROG','VIN'):
+            problems.append(n+' 脚为必需供电或输入端，图中却标为不接线。请先核对设计。')
     for role in roles:
-        match=[n for n,d in physical.items() if canon(d['role'],kind)==role]
+        match=[n for n,d in physical.items() if functions[n]==role]
         if len(match)==1:
             suggested[role]=match[0]
     if kind=='DIODE_ARRAY' and ident['mpn']=='BAV99S' and len(physical)==6:
@@ -255,16 +288,27 @@ def pin_plan(graph,pid,kind,mapping=None,*,replacement=None):
         if not pin or pin['nc']:
             problems.append(role+' 缺少可用物理脚或该脚为 NC。')
             continue
-        actual=canon(pin['role'],kind)
+        actual=functions[num]
         if actual and actual!=role or channel and channel.get(role)!=num:
             problems.append(f"{role} 与 {num} 脚 {pin['role']} 的功能或极性相反。")
+        if kind in SCHEMES and not actual:
+            problems.append(f'{num} 脚未能独立确定功能，不能据此接入组合模型。')
         if pin['pad'] and str(pin['pad'])!=num:
             problems.append(f'{num} 脚对应的焊盘编号有冲突。')
     if not all(d.get('pad') for d in physical.values()):
         warnings.append('暂无独立 PCB 焊盘证据，只能用于原理图试算。')
+    if kind=='CRYSTAL4':
+        shells=[physical.get(mapping.get(k),{}).get('net') for k in ('CASE2','CASE4')]
+        if not shells[0] or shells[0]!=shells[1] or norm(shells[0].split(':')[-1]) not in ('GND','DGND','AGND','0'):
+            problems.append('晶体外壳脚必须同接已知参考地。')
+    if kind=='MOS_P9':
+        for terminal in ('S','D'):
+            joined=[physical.get(mapping.get(role),{}).get('net') for role in roles if role.startswith(terminal)]
+            if None in joined or len(set(joined))!=1:
+                problems.append(terminal+' 组焊盘不在同一个原图网络，禁止自动并联。')
     if kind in VIRTUAL:
         problems.append('此类台架含虚拟端口，不能直接绑定实际芯片。')
-    return dict(mapping=mapping,suggested=suggested,physical=physical,ignored=ignored,problems=list(dict.fromkeys(problems)),
+    return dict(mapping=mapping,suggested=suggested,physical=physical,ignored=ignored,audit=trace,problems=list(dict.fromkeys(problems)),
                 warnings=list(dict.fromkeys(warnings)),shared=bool(channel),ports=roles)
 
 

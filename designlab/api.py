@@ -68,9 +68,29 @@ def _operate(action,g,req,store):
             fallback=store.lookup(part,**args,ai=False)
             fallback['warnings'].append('AI 选择未完成，保留规则提取的来源。'+str(e)[:140])
             report=fallback
+        if not req.get('query') and any(e.get('assembly') and e.get('prior') for e in report['entries']):
+            from .assembly import refresh_externals
+            from .package_circuit import neighborhood
+            from .inventory import identity
+            for e in report['entries']:
+                if e.get('assembly') and e.get('prior'):
+                    refresh_externals(original,part,e)
+                    plan=pin_plan(original,part['id'],e['kind'],e.get('mapping'),proof=e.get('pin_proof'))
+                    context=neighborhood(original,part,e['kind'],plan,e)
+                    for ext in (context or {}).get('components',[]):
+                        if ext['field']:
+                            e['params'][ext['field']]=ext['numeric']
+                            e.setdefault('field_sources',{})[ext['field']]='原图 '+ext['ref']
+                    e['id']=store.put('evidence',dict(identity=identity(part),entry={k:v for k,v in e.items() if k!='id'},
+                                                      query=report['query'],replacement=False))
         if report.get('research') and not req.get('query'):
             from .research import contextualize
             contextualize(store,original,part,report)
+        if action=='prepare' and report.get('research'):
+            from .assembly import prepare_choices
+            prepare_choices(store,original,part,report,read_pins=bool(req.get('pin_ai') is True and
+                req.get('online') is True and req.get('ai') is True),refresh=req.get('refresh') is True,
+                replacement=bool(req.get('query')))
         if action=='prepare':
             options=[x for x in report['entries'] if x.get('vendor') or x.get('params')]
             if report.get('research') and not req.get('query'):
@@ -93,6 +113,7 @@ def _operate(action,g,req,store):
                     data=candidate['draft']
                     report['prepared']=dict(version=candidate['version'],status=candidate['status'],
                         evidence=entry['id'],kind=entry['kind'],blocked=data['blocked'],grade=entry.get('grade','catalog'),
+                        assembled=bool(entry.get('assembly')),pins=data['plans'][part['id']]['audit']['matched'],
                         part=part['id'],refs=data['refs'],passed=candidate['result']['passed'],
                         fixture_only=data['model'].get('fixture_only',False),samples=candidate['result']['case']['metrics'].get('samples'))
                     break
@@ -122,7 +143,14 @@ def _operate(action,g,req,store):
                              available=any(x.get('params') or x.get('vendor') for x in report['entries'])))
         return dict(items=rows,total=len(ctx['groups']))
     if action=='pins':
-        return pin_plan(original,req['part'],req['kind'],req.get('mapping'),replacement=req.get('replacement'))
+        proof=None
+        if req.get('evidence'):
+            from .inventory import identity
+            ev=store.get('evidence',req['evidence'])
+            if ev['identity']!=identity(target(original,req['part'])) or ev['entry']['kind']!=req['kind']:
+                raise ValueError('脚序依据与所选元件或模型不匹配。')
+            proof=ev['entry'].get('pin_proof')
+        return pin_plan(original,req['part'],req['kind'],req.get('mapping'),replacement=req.get('replacement'),proof=proof)
     if action=='upload':
         return store.upload(target(original,req['part']),req['kind'],req,ai=req.get('ai') is True)
     if action=='preview':

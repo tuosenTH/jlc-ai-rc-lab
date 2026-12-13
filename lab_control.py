@@ -148,11 +148,13 @@ def solve(payload):
             if args.get('public_search') not in ('configured','independent'):
                 raise ValueError('用户授权后请显式选择 public_search 的 Codex 服务。本次未联网。')
             result=operate('prepare',graph,dict(part=args['part'],query=args.get('query',''),online=True,ai=True,
-                           configured=args['public_search']=='configured'))
+                           configured=args['public_search']=='configured',pin_ai=args.get('pin_table')=='public'))
             research=result.get('research',{})
             return dict(status=result['status'],task=dict(
                 prepared=result.get('prepared'),error=result.get('draft_error'),state=research.get('state'),
                 receipt=research.get('receipt'),gaps=result['gaps'],warnings=result['warnings'][:12],
+                pin_state=result.get('pin_proof',{}).get('state'),assembly=result.get('assembly'),
+                recommendations=(result['entries'][0].get('recommendations',{}) if result['entries'] else {}),
                 remedies=result.get('next_steps') or result['remedies'],
                 sources=[{k:s.get(k) for k in ('url','mpn','brand','located','download','corroboration')}
                          for s in research.get('sources',[])],
@@ -322,7 +324,7 @@ class Lab:
             raise ValueError('本会话没有启用 API，请用 rules 或 codex_astra；API 由启动参数和环境变量配置。')
         data=dict(action=name,args=args,graph=graph)
         proc=subprocess.run([sys.executable,'-B',str(ROOT/'lab_control.py'),'--worker'],
-                            input=json.dumps(data).encode(),capture_output=True,timeout=320 if name=='design' and args.get('action')=='research' else 180,cwd=ROOT)
+                            input=json.dumps(data).encode(),capture_output=True,timeout=425 if name=='design' and args.get('action')=='research' else 180,cwd=ROOT)
         if proc.returncode:raise ValueError('独立仿真进程异常')
         result=json.loads(proc.stdout)
         if result.get('error'):raise ValueError(result['error'])

@@ -78,9 +78,18 @@ class Store:
             inherited={k:source[k] for k in ('limits','conditions','fit_point','identity_conflict','family_only',
                         'verified_rows','rows','conflicts','sku','assumed','url','sha256','grade','ai_receipt',
                         'confirmed_fields','identity_hit','source_query','bound_fields','unlocated_fields','conflict_fields',
-                        'field_sources','rail_notes','corroboration','product_link','gain_band') if k in source}
-            return dict(**inherited,source='个人已审核库',kind=draft['kind'],params=draft['params'],mpn=ident['mpn'],
-                        prior=row[0],warnings=list(dict.fromkeys([*source.get('warnings',[]),'复用需要本工程重新试算及签核。'])),evidence=draft['evidence'],
+                        'field_sources','rail_notes','corroboration','product_link','gain_band','assembly','pin_proof','network','recommendations') if k in source}
+            params=dict(draft['params'])
+            previous_warnings=source.get('warnings',[])
+            if inherited.get('assembly'):
+                # A reusable chip stores its own behavior. The previous board's components must never migrate.
+                for key in inherited['assembly']['bench_fields']:
+                    params.pop(key,None)
+                    inherited.get('field_sources',{}).pop(key,None)
+                inherited.pop('recommendations',None)
+                previous_warnings=['外部元件值不随个人库跨图纸复用，已按当前原图重新提取。']
+            return dict(**inherited,source='个人已审核库',kind=draft['kind'],params=params,mpn=ident['mpn'],
+                        prior=row[0],warnings=list(dict.fromkeys([*previous_warnings,'复用需要本工程重新试算及签核。'])),evidence=draft['evidence'],
                         mapping=draft['plans'][draft['ids'][0]]['mapping'],feature=draft['feature'])
 
     def lookup(self,part,**args):
@@ -168,12 +177,33 @@ class Store:
         if replacement and source and source.get('replacement') and norm(entry.get('mpn'))!=norm(replacement):
             raise ValueError('替代型号与所选资料不一致，请重新查找替代件。')
         feature=evidence.feature(req.get('feature',(entry.get('feature') or {}).get('text','')),ai=req.get('ai') is True)
-        plans={i:pin_plan(original,i,kind,req.get('mapping',entry.get('mapping')),replacement=replacement) for i in ids}
+        from .assembly import SCHEMES,scoped_issues
+        plans={i:pin_plan(original,i,kind,req.get('mapping',entry.get('mapping')),replacement=replacement,
+                          proof=entry.get('pin_proof')) for i in ids}
         risks=[x for plan in plans.values() for x in plan['problems']]
+        neighborhood_data=None
+        if kind in SCHEMES:
+            from .package_circuit import neighborhood
+            if entry.get('assembly'):
+                from .assembly import refresh_externals
+                refresh_externals(original,p,entry)
+            neighborhood_data=neighborhood(original,p,kind,plans[p['id']],entry)
+            if neighborhood_data and neighborhood_data.get('blocked'):
+                risks.append(neighborhood_data['blocked'])
+            for plan in plans.values():
+                risks.extend(scoped_issues(kind,entry,plan))
+            if len(ids)>1:
+                risks.append('封装组合需逐位号核对实际外围，不允许跨位号批量绑定。')
+            if replacement:
+                risks.append('组合模型的封装替换需另建完整脚序和外围证据。')
+            if entry.get('assembly') and entry.get('mapping')!=plans[ids[0]]['mapping']:
+                risks.append('当前脚序与组合结构不符，请重新核对并生成。')
         warnings=[x for plan in plans.values() for x in plan['warnings']]
         warnings.extend(entry.get('warnings',[]))
         if entry.get('family_only') and not entry.get('vendor'):
             warnings.append('当前证据仅覆盖系列或参考行为。不能作为订货型号已验证的依据。')
+        if entry.get('assembly') and entry.get('prior'):
+            warnings.append('个人库只复用芯片内部模型，需要重新确认本工程外围元件及实测工况。')
         if entry.get('grade')=='default':
             risks.append('尚无型号数值。该类别演示不允许绑定，请补交资料、填写参数或选择替代件后重新试算。')
         if entry.get('grade')=='ai_lead' or entry.get('unlocated_fields'):
@@ -225,9 +255,29 @@ class Store:
             raise ValueError('参数表格式无效')
         if any(k in values and values[k]!=v for k,v in special.items()):
             warnings.append('用户特性与原始资料冲突，保留原资料并按修改后的版本试算。')
+        picks=req.get('selected_options',{})
+        if not isinstance(picks,dict):
+            raise ValueError('候选参数的记录格式无效。')
+        selection={}
+        for key,idx in picks.items():
+            options=entry.get('recommendations',{}).get(key,{}).get('choices',[])
+            if type(idx)!=int or not 0<=idx<len(options) or supplied.get(key)!=options[idx]['value']:
+                raise ValueError('所选来源与实际试算值不符，请重新选择。')
+            selection[key]=options[idx]
+        if neighborhood_data and not neighborhood_data.get('blocked'):
+            import math
+            for ext in neighborhood_data['components']:
+                key=ext.get('field')
+                if not key:
+                    continue
+                if key in supplied and type(supplied[key]) in (float,int) and not math.isclose(
+                         supplied[key],ext['numeric'],rel_tol=1e-9,abs_tol=1e-20):
+                    risks.append(f"台架改动了原图外围 {ext['ref']}，该改动不属于芯片模型。请恢复原值或在原图副本中另行修改后再绑定。")
+                values[key]=ext['numeric']
+                entry.setdefault('field_sources',{})[key]='原图 '+ext['ref']
         values.update(special)
         values.update(supplied)
-        model=compile_model(kind,values)
+        model=compile_model(kind,values,network=entry.get('network'))
         if entry.get('vendor') or (entry.get('spice') or {}).get('executable'):
             from .vendor import comparison,fetch,original as vendor_model
             if supplied:
@@ -241,6 +291,11 @@ class Store:
             result.pop('model')
             from .qualification import qualify
             tests=qualify(model,entry)
+            if kind in SCHEMES:
+                from .package_checks import check_package
+                tests.extend(check_package(model,entry))
+                from .package_circuit import solve_slice
+                result['circuit']=solve_slice(model,neighborhood_data)
             result['checks']=tests
             if any(not x['passed'] for x in tests):
                 risks.append('模型在指定工况下偏离已给出的数值或范围。请核对单位、工作点或改用其他资料。')
@@ -253,11 +308,15 @@ class Store:
         sources={k:('用户覆盖' if k in supplied else '特性修订' if k in special else '工作点假设' if k in entry.get('assumed',[]) else entry.get('source','资料')
                     if k in entry.get('params',{}) else '模板假设') for k in params}
         sources.update({k:v for k,v in entry.get('field_sources',{}).items() if k in params and k not in supplied})
+        for k,option in selection.items():
+            sources[k]='本人选用 · '+option['source']
+        if 'cpin' in sources and not entry.get('network'):
+            sources['cpin']='本次未生成附加支路，参数不生效'
         bench=self.put('bench',dict(model=model['name'],kind=kind,analysis=TYPES[kind]['analysis'],
                                     fixture=result['case']['netlist'],scope=model['scope']))
         run=self.put('run',dict(bench=bench,result=result,solver=[s for s in result['case']['log'] if 'ngspice-' in s]))
         draft=dict(design=base,previous=g.get('review_bindings',{}),ids=ids,identity=identity(p),
-                   requested=supplied,assumptions='保持原件。任何近似、替代或依据不足只用于所选仿真副本。',
+                   requested=supplied,selected_options=picks,selected_sources=selection,assumptions='保持原件。任何近似、替代或依据不足只用于所选仿真副本。',
                    plans=plans,kind=kind,params=params,feature=feature,sources=sources,model=model,
                    blocked=list(dict.fromkeys(risks)),warnings=list(dict.fromkeys(warnings)),bench=bench,run=run,
                    replacement=replacement,evidence=eid,resolution=str(req.get('resolution',''))[:1000],
@@ -332,7 +391,7 @@ class Store:
             p=target(new,pid)
             plan=d['plans'][pid]
             model=d['model']
-            if not model.get('vendor') and compile_model(d['kind'],d['params'])!=model:
+            if not model.get('vendor') and compile_model(d['kind'],d['params'],network=model.get('network'))!=model:
                 raise ValueError('模板已升级，需要按新版重新试算。')
             selected=[plan['physical'][plan['mapping'][role]] for role in plan['ports']]
             oldpins=list(p.get('pin_numbers',[]))
@@ -424,7 +483,7 @@ class Store:
         if (pid not in draft['ids'] or draft['design']!=base or draft['identity']!=identity(p)
                 or draft['current']!=source_revision(g)):
             return None
-        if not draft['model'].get('vendor') and compile_model(draft['kind'],draft['params'])!=draft['model']:
+        if not draft['model'].get('vendor') and compile_model(draft['kind'],draft['params'],network=draft['model'].get('network'))!=draft['model']:
             return None
         return report|dict(restored=True)
 

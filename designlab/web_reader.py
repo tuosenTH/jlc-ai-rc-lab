@@ -134,16 +134,31 @@ def search(public,kind,*,configured=None,timeout=95,excerpts=None,alternate=Fals
     if not public or public_query(**public)!=public:
         raise ValueError('缺少可用于公开检索的完整型号或公开料号。')
     payload=request_prompt(public,kind,excerpts,alternate)
+    constraints=SCHEMA|dict(properties=SCHEMA['properties']|dict(kind=enum(*choices(kind))))
+    result=structured(payload,constraints,configured=configured,live=excerpts is None,timeout=timeout)
+    proposal=result['proposal']
+    if proposal.get('kind') not in choices(kind):
+        if proposal.get('sources'):
+            raise ValueError('AI 建议的模型类别不在本次候选内，已拒绝。')
+        proposal['kind']=kind
+    return result
+
+
+def structured(payload,constraints,*,configured,live=False,timeout=80):
+    path=astra_reader.executable()
+    if not path:
+        raise ValueError('未找到本机 Codex。')
+    if not isinstance(payload,bytes) or not 1<=len(payload)<=50000:
+        raise ValueError('公开资料输入过长或为空。')
     env={k:v for k,v in os.environ.items() if k.upper() not in
          {'OPENAI_API_KEY','OPENAI_BASE_URL','CODEX_API_KEY','RC_LAB_API_KEY','RC_LAB_API_BASE','RC_LAB_API_MODEL'}}
     start=time.monotonic()
     with tempfile.TemporaryDirectory(prefix='rc-public-') as folder:
         schema=Path(folder)/'public.schema.json'
-        constraints=SCHEMA|dict(properties=SCHEMA['properties']|dict(kind=enum(*choices(kind))))
         schema.write_text(json.dumps(constraints),encoding='ascii')
         profile=astra_reader.local_profile_flags() if configured else ['--ignore-user-config']
         args=[path,'exec',*profile,'--ephemeral','--sandbox','read-only','--skip-git-repo-check','-m',astra_reader.MODEL,
-              '-c',f'model_reasoning_effort="{astra_reader.EFFORT}"','-c','web_search="live"' if excerpts is None else 'web_search="disabled"',
+              '-c',f'model_reasoning_effort="{astra_reader.EFFORT}"','-c','web_search="live"' if live else 'web_search="disabled"',
               '--disable','apps','--disable','plugins','--disable','shell_tool','--disable','memories',
               '--output-schema',str(schema),'--json','-']
         try:
@@ -153,11 +168,7 @@ def search(public,kind,*,configured=None,timeout=95,excerpts=None,alternate=Fals
             raise ValueError('AI 网页检索超时，未把超时计为无资料。请重试。') from None
         except OSError:
             raise ValueError('无法启动本机 Codex，请检查客户端路径。') from None
-    proposal,receipt=decode(proc,live=excerpts is None)
-    if proposal.get('kind') not in choices(kind):
-        if proposal.get('sources'):
-            raise ValueError('AI 建议的模型类别不在本次候选内，已拒绝。')
-        proposal['kind']=kind
+    proposal,receipt=decode(proc,live=live)
     receipt.update(configured_provider=configured,requested_model=astra_reader.MODEL,reasoning_effort=astra_reader.EFFORT,
                    elapsed_ms=round((time.monotonic()-start)*1000),prompt_sha256=sha256(payload).hexdigest(),
                    output_sha256=sha256(json.dumps(proposal,sort_keys=True).encode()).hexdigest())

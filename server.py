@@ -425,7 +425,7 @@ class Handler(BaseHTTPRequestHandler):
             def send(graph):
                 data=json.dumps(dict(action=action,request=req,graph=graph),ensure_ascii=False).encode()
                 worker=subprocess.run([sys.executable,'-B','-m','designlab.api'],input=data,
-                           capture_output=True,cwd=ROOT,timeout=320 if req.get('ai') and req.get('online') else 210)
+                           capture_output=True,cwd=ROOT,timeout=425 if req.get('ai') and req.get('online') else 210)
                 if worker.returncode or not worker.stdout:
                     raise ValueError('仿真进程意外结束，原工程未改动。请检查模型及求解器。')
                 result=json.loads(worker.stdout)

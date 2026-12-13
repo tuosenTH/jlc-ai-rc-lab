@@ -185,9 +185,13 @@ define('XTAL_F','晶体标称频率近似','P N',dict(freq=field('标称频率',
        analysis='.tran 2n 8u 0 2n')
 
 
+from .assembly import register as register_packages, SCHEMES
+register_packages(define,field,TYPES)
+
+
 def catalog():
     return {k:{key:v for key,v in spec.items() if key in ('title','fields','ports','scope','analysis')} |
-            {'fixture_only':k in VIRTUAL} for k,spec in TYPES.items()}
+            {'fixture_only':k in VIRTUAL or bool(SCHEMES.get(k,{}).get('ignored'))} for k,spec in TYPES.items()}
 
 
 def parameters(kind, supplied=None):
@@ -216,16 +220,18 @@ def parameters(kind, supplied=None):
 def derive(kind, p):
     if kind=='PROG_CHARGER':
         return dict(set_current=p['kprog']/p['rprog'])
-    if kind=='SIGNED_ADC':
+    if kind=='RHEOSTAT6':
+        return dict(rtap=max(1e-6,p['r']*p['code']/127))
+    if kind in ('SIGNED_ADC','MONITOR10'):
         half=2**(int(p['bits'])-1)
         return dict(half=half,pos_max=half-1,lsb=p['ref']/half)
-    if kind=='RAIL_LOAD':
+    if kind in ('RAIL_LOAD','SENSOR_BUS9'):
         return dict(rbias=p['vdd']/p['iq'])
     if kind=='REG_FB':
         return dict(setpoint=p['vref']*(1+p['upper']/p['lower']))
     if kind=='FERRITE_Z':
         return dict(leq=p['z']/(2*math.pi*p['freq']))
-    if kind=='XTAL_F':
+    if kind in ('XTAL_F','CRYSTAL4'):
         return dict(leq=1/((2*math.pi*p['freq'])**2*p['c']))
     if kind=='JUMPER':
         return dict(rlink=p['r'] if p['closed'] else 1e12)
@@ -248,8 +254,8 @@ def derive(kind, p):
         if exponent<=0 or exponent>300:
             raise ValueError('工作点与串联电阻或理想因子不相容，请核对单位')
         return dict(isat=p['current']/math.expm1(exponent))
-    if kind in ('M','PMOS'):
-        return dict(signed_vth=p['vth']*(-1 if kind=='PMOS' else 1))
+    if kind in ('M','PMOS','MOS_P9'):
+        return dict(signed_vth=p['vth']*(-1 if kind!='M' else 1))
     if kind=='OP':
         gm=2*math.pi*p['gbw']*1e-9
         imax=p['slew']*.001
@@ -265,7 +271,7 @@ def derive(kind, p):
     return {}
 
 
-def compile_model(kind, supplied=None):
+def compile_model(kind, supplied=None, *,network=None):
     p = parameters(kind, supplied)
     s = TYPES[kind]
     derived = derive(kind,p)
@@ -289,10 +295,14 @@ def compile_model(kind, supplied=None):
             states.append(((tick+.0001)/p['freq'] if tick else 0,v))
         numbers['sequence']=' '.join(f'{t:.13g} {v}' for t,v in states)
     body = [line.format(**numbers) for line in s['body']]
+    if network:
+        from .assembly import extra_lines
+        body.extend(extra_lines(kind,p,network))
     name = 'RCV'+sha256(json.dumps([kind,p,body],sort_keys=True).encode()).hexdigest()[:16]
     lines = ['.subckt '+name+' '+' '.join(s['ports']),*body,'.ends '+name]
     return dict(name=name,kind=kind,params=p,derived=derived,lib=lines,ports=s['ports'],
-                scope=s['scope'],fixture_only=kind in VIRTUAL)
+                scope=s['scope'],fixture_only=kind in VIRTUAL or bool(SCHEMES.get(kind,{}).get('ignored')),
+                **({'network':network} if network else {}))
 
 
 def measure(lines, names, *, end=None, axis='time'):
@@ -314,9 +324,14 @@ def trial(kind, supplied=None, *, model=None):
     supply='Vdrive src 0 0'
     if tran:
         supply='Vdrive src 0 PULSE(0 5 10n 1n 1n 2m 5m)'
-    if kind=='VDD_SHUNT':
+    if kind=='SENSOR_BUS9':
+        supply=f"Vdrive src 0 PULSE(0 {model['params']['vdd']} 2n .1n .1n 2u 4u)"
+    if kind in ('SPI8','SPI9'):
+        supply='Vdrive src 0 PULSE(0 3.3 2n .1n .1n 200n 400n)'
+    if kind in ('VDD_SHUNT','SHUNT11'):
         supply=f"Vdrive src 0 PWL(0 0 10n {model['params']['bus']:.15g})"
-    lines=['RC Lab independent fixture',supply,'Vhigh high 0 5',*s['fixture'],
+    fixtures=[line.format(**{k:format(v,'.15g') for k,v in model['params'].items()}) for line in s['fixture']] if kind in SCHEMES else s['fixture']
+    lines=['RC Lab independent fixture',supply,'Vhigh high 0 5',*fixtures,
            'Xdut '+s['pins']+' '+model['name'],*model['lib'],'.temp 25',s['analysis'],'.end']
     end=5 if tran else float(s['analysis'].split()[3])
     if tran:
@@ -331,6 +346,6 @@ def trial(kind, supplied=None, *, model=None):
     indicators=dict(minimum=low,maximum=high,first=vals[0],last=vals[-1],
                     midpoint=vals[len(vals)//2],samples=len(vals))
     return dict(model=model,case=data|dict(metrics=indicators,waveform=dict(
-        columns=['time_s' if tran else 'battery_V' if kind=='PROG_CHARGER' else 'input_V',
-                 'output_code' if kind in ('ADC','MONITOR','SIGNED_ADC') else 'charge_A' if kind=='PROG_CHARGER' else 'output_V'],rows=rows)),
+        columns=['time_s' if tran else 'battery_V' if kind in ('PROG_CHARGER','CHARGE5') else 'input_V',
+                 'output_code' if kind in ('ADC','MONITOR','SIGNED_ADC') else 'charge_A' if kind in ('PROG_CHARGER','CHARGE5') else 'output_V'],rows=rows)),
         passed=True,qualification='仅通过独立台架求解。参数来源、真实型号和工作范围仍需审核。')
