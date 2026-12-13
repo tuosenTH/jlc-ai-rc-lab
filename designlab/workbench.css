@@ -105,3 +105,11 @@ dialog::backdrop{background:#142e4380}
 #cutList label span{min-width:0;overflow-wrap:anywhere}
 #planList .planStep{border-bottom:1px solid var(--line);padding:6px 0 12px}
 #planList textarea{font-variant-numeric:tabular-nums}
+
+.research{background:#f5faf9;border:1px solid #cde0dd;padding:12px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
+.researchSource{margin-top:8px;padding:8px 0;border-top:1px solid #d8e6e4}
+.researchSource small{display:block;margin-top:4px}
+.researchSource table{font-size:13px}
+.remedy{display:block;text-align:left;width:100%;white-space:normal;margin:4px 0}
+.fieldAck{font-size:12px;min-height:26px;padding:2px 5px}
+@media(max-width:680px){.asideFoot{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px}.asideFoot a,.asideFoot #indexed{display:none}}

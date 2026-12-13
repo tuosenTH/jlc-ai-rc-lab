@@ -27,7 +27,7 @@
     <div class="segments" id="filters"><button data-filter="missing" aria-pressed="true">待处理</button><button data-filter="reviewed">已审核</button><button data-filter="all">全部</button></div>
   </div>
   <div id="parts" aria-label="工程元件"></div>
-  <div class="asideFoot"><span id="indexed"></span><button id="batchSearch">为缺失型号查公开资料</button><span id="batchStatus" aria-live="polite"></span><a href="/" target="_blank">打开原理图工作台 ↗</a></div>
+  <div class="asideFoot"><span id="indexed"></span><button id="batchSearch">批量查资料与补模</button><span id="batchStatus" aria-live="polite"></span><a href="/" target="_blank">打开原理图工作台 ↗</a></div>
 </aside>
 <article id="review">
  <div class="lead">
@@ -45,9 +45,9 @@
    </div>
    <section id="findPath">
     <p id="searchStatus">先检查已审核的个人库、随附器件库和公开资料索引。</p>
+    <div class="row"><button class="primary" id="research">AI 联网补模并试算</button><button id="online">查公开资料</button><button id="requery">重新检索</button></div>
+    <p class="hint">AI 联网会向所选 Codex 服务发送公开型号、厂商、C 料号和候选类别字段。必要时再查一次公开来源或复读最多 78 行公开手册，可能消耗额度。不会发送原图、网络、位号或附件。仅生成草稿。</p>
     <div id="findResults"></div>
-    <div class="row"><button id="online">查公开资料</button><button id="requery">重新检索</button></div>
-    <p class="hint">联网只查询公开料号、原厂目录和公开手册链接。工程原图与本地文件留在本机。</p>
    </section>
    <section id="uploadPath" hidden>
     <label>手册、参数表、图片或 SPICE 模型<input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.tsv,.lib,.301,.mod,.cir,.sub,.sp,.md"></label>
@@ -66,9 +66,9 @@
     <div id="replaceResults"></div>
    </section>
    <details id="aiOptions"><summary>AI 辅助与发送范围</summary>
-    <label class="check"><input type="checkbox" id="ai">使用 GPT-6.3-Astra 轻度协助选择</label>
+    <label class="check"><input type="checkbox" id="ai">普通查找与资料提取也使用 GPT-6.3-Astra 轻度</label>
     <label>Codex 服务<select id="profile"><option value="configured">本机已配置的提供方</option><option value="default">独立登录模式</option></select></label>
-    <p>勾选后，查找会发送型号和候选参数摘要，提取会发送最多 25 条候选原文，特性分析会发送输入的描述。未勾选时仅运行规则。</p>
+    <p>上方 AI 联网按钮独立启用搜索。勾选后，普通联网查找也会执行 AI 搜索，本机查找可发送候选摘要，手动提取可发送最多 25 条候选原文，特性分析会发送输入的描述。</p>
    </details>
    <div id="evidence"></div>
    <h2>等效模型</h2>
@@ -104,7 +104,8 @@
  <h2>检索公开资料并生成草稿</h2>
  <p>以缺失器件的完整型号、公开 C 料号和已核对的厂商手册链接检索。不会向商城发送工程、位号、私有附件或密钥。同型号同脚序只检索一次。</p>
  <p id="batchCount"></p>
- <label class="check"><input type="checkbox" id="batchAI">同时用 Astra 轻度优选资料。只发送器件型号、候选参数和公开手册片段，可能消耗模型额度。</label>
+ <label class="check"><input type="checkbox" id="onlyUnprepared" checked>跳过已有未处理草稿的位号，接着上次的进度</label>
+ <label class="check"><input type="checkbox" id="batchAI" checked>启用 Astra 轻度逐组联网补模。只发送公开型号、厂商、C 料号、候选类别字段及最多 78 行公开手册。每组最多两次模型请求，可能消耗额度并用时几分钟。</label>
  <form method="dialog" class="row"><button value="cancel">取消</button><button class="primary" value="ok">开始检索</button></form>
 </dialog>
 <dialog id="confirm">

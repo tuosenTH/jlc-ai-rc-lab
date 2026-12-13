@@ -1,0 +1,153 @@
+"""Export the local review queue as a portable, offline-first report and separate editable draft files."""
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from designlab.templates import TYPES
+from designlab.research import engineering
+
+
+def write_csv(path,headers,rows):
+    def cell(v):
+        # Prevent spreadsheet formula interpretation of imported free-text fields.
+        return "'"+v if isinstance(v,str) and v.lstrip().startswith(('=','+','-','@')) else v
+    with path.open('w',encoding='utf-8-sig',newline='') as f:
+        writer=csv.writer(f)
+        writer.writerow(headers)
+        for row in rows:
+            writer.writerow([cell(v) for v in row])
+
+
+def classify(r):
+    if r['numeric_candidates']:
+        return '有来源候选'
+    if r['grade']=='schematic':
+        return '仅原图标称'
+    if r['suggestions']:
+        return '仅待核线索'
+    if r['grade']=='default':
+        return '仅默认演示'
+    return '未生成'
+
+
+def brief_name(loc):
+    group=(loc.get('group') or '').strip()
+    return ' · '.join(filter(None,[loc['file'],group]))
+
+
+def checked_read(folder,row):
+    if not re.fullmatch('[0-9a-f]{64}',row['key']):
+        raise ValueError('身份摘要无效。')
+    data=json.loads((folder/(row['key']+'.json')).read_text('utf8'))
+    if data['identity']!=row['identity'] or data['version']!=row['version'] or data['key']!=row['key']:
+        raise ValueError('清单与草稿不符。')
+    return data
+
+
+def create(folder,out,baseline=None):
+    index=json.loads((folder/'index.json').read_text('utf8'))
+    prior={}
+    if baseline:
+        old=json.loads(baseline.read_text('utf-8-sig'))
+        prior={r['key']:bool(r['numeric_candidates']) for r in old['parts']}
+        if ({x['key'] for x in index['parts']}!=set(prior) or
+                sorted((x['source'],str(x['group'])) for x in index['projects'])!=
+                sorted((x['source'],str(x['group'])) for x in old['projects'])):
+            raise ValueError('基线的工程摘要、图纸组或器件身份不同，不能直接比较。')
+    out.mkdir(parents=True,exist_ok=True)
+    drafts=out/'草稿与试算';drafts.mkdir(exist_ok=True)
+    detail=[]
+    for i,row in enumerate(index['parts'],1):
+        result=checked_read(folder,row)
+        report=result['report']
+        item=result.get('draft') or {}
+        draft=item.get('draft') or {}
+        entry=item.get('entry') or {}
+        tr=item.get('result') or {}
+        model=draft.get('model') or {}
+        c=tr.get('case') or {}
+        ident=row['identity']
+        name=f"{i:03d}"+'-'+row['key'][:8]
+        link=name+'.json'
+        if model.get('vendor'):
+            raise ValueError('包含厂商原件的记录不可导出为自建草稿。')
+        (drafts/link).write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,indent=1),'utf8')
+        lib=None
+        if model.get('lib'):
+            lib=name+'.lib'
+            header=['* RC Lab / UNAPPROVED DRAFT / isolated fixture only','* Grade: '+row['grade'],
+                '* Review version: '+row['version'],'* Model: '+str(row['kind'])+' / see companion JSON for assumptions and limits.']
+            (drafts/lib).write_text('\n'.join(header+model['lib'])+'\n','ascii')
+        research=report.get('research',{})
+        sources=[]
+        for src in research.get('sources',[]):
+            facts=[]
+            for f in src.get('facts',[]):
+                point=f.get('location') or {}
+                facts.append(dict(key=f.get('key'),token=f.get('token'),column=f.get('column'),condition=f.get('condition'),
+                     page=point.get('page'),line=point.get('line'),rejected=f.get('rejected'),
+                     corrected=f.get('corrected_from'),table=bool(f.get('table_column')),
+                     other=(f.get('corroboration') or {}).get('url')))
+            sources.append(dict(url=src['url'],name=src.get('mpn'),brand=src.get('brand'),facts=facts,
+                    access=src.get('download'),detail=src.get('detail'),identity=bool(src.get('identity_hit'))))
+        checks=[{k:v for k,v in x.items() if k not in ('netlist','log')} for x in tr.get('checks',[])]
+        params=[]
+        spec=TYPES.get(row['kind'],{})
+        for k,val in draft.get('params',{}).items():
+            field=spec.get('fields',{}).get(k,{})
+            params.append(dict(key=k,label=field.get('label',k),v=engineering(val,field.get('unit','')),
+                source=draft['sources'][k],bound=k in entry.get('bound_fields',[])))
+        labels={}
+        for loc in row['locations']:
+            labels.setdefault(brief_name(loc),[]).extend(loc['refs'])
+        item=dict(n=i,key=row['key'],mpn=ident['mpn'] or '未注明',sku=ident['sku'],brand=ident['manufacturer'],
+            package=ident['package'],pins=ident['pins'],locations=labels,kind=spec.get('title',''),group=classify(row),
+            added=bool(prior and not prior[row['key']] and row['numeric_candidates']),
+            file=link,lib=lib,state=row['draft_status'],grade=row['grade'],version=row['version'],
+            passed=row['passed'],blocked=row['blocked'],warnings=draft.get('warnings',[]),scope=model.get('scope',''),
+            source=entry.get('source',''),source_url=entry.get('url',''),conditions=entry.get('conditions'),
+            params=params,checks=checks,curve=c.get('waveform'),metrics=c.get('metrics'),
+            notes=report.get('gaps',[]),error=row.get('error',''),next=report.get('next_steps') or [],
+            research=research.get('state'),actions=row.get('web_actions',0),sources=sources,
+            search_model=research.get('receipt',{}).get('requested_model'),more=research.get('alternate') is not None,
+            reread=research.get('reread') is not None,scan=report.get('scanned',{}).get('warning'),
+            ids=entry.get('identity_hit'),signal=report.get('impact'),product=report.get('catalog_product'),
+            conflicts=report.get('warnings',[]),feedback=entry.get('feedback'),program=entry.get('programming'),
+            shunt=entry.get('shunt_network'),rail_notes=entry.get('rail_notes'),comments=tr.get('qualification'))
+        detail.append(item)
+    data=dict(rows=detail,baseline=sum(prior.values()) if prior else None,
+          summary={k:v for k,v in index.items() if k!='parts'})
+    payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
+    template=Path(__file__).with_name('research_report.html').read_text('utf8')
+    (out/'器件审核与波形.html').write_text(template.replace('/*LOCAL_DATA*/',payload),'utf8')
+    headers=['序号','完整型号或原图值','厂商','公开料号','封装','工程与位号','覆盖分层','较基线新增来源','主草稿类别','选用来源','试算通过',
+             '可进入本人审核','参数与出处','仍需核对','后续操作','查询回执中的网页操作数','资料链接','版本摘要','记录文件']
+    write_csv(out/'逐组核对.csv',headers,([v['n'],v['mpn'],v['brand'],v['sku'],v['package'],
+       ' / '.join(label+' '+'、'.join(refs) for label,refs in v['locations'].items()),v['group'],'是' if v['added'] else '',
+       v['kind'],v['source'],'是' if v['passed'] else '否','是' if v['state']=='awaiting_review' else '否',
+       ' / '.join(x['label']+' '+x['v']+'（'+x['source']+'）' for x in v['params']),
+       ' / '.join(v['blocked']+v['notes']+([v['error']] if v['error'] else [])),' / '.join(v['next']),v['actions'],
+       ' / '.join(dict.fromkeys([x['url'] for x in v['sources']]+([v['source_url']] if v['source_url'] else []))),
+       v['version'],'草稿与试算/'+v['file']] for v in detail))
+    if index.get('instance_summary'):
+        every=json.loads((folder/'instances.json').read_text('utf8'))
+        refs={r['key']:r for r in detail}
+        write_csv(out/'逐位号试算.csv',['序号','工程','图纸组','位号','型号','主草稿类型','求解及检查','审核状态','说明','版本','实例 ID'],
+             ([refs[x['key']]['n'],x['file'],x.get('group') or '',x['ref'],refs[x['key']]['mpn'],x['grade'],
+               '通过' if x['passed'] else '未运行',{'blocked':'需核对','awaiting_review':'可送审'}.get(x.get('status'),'未生成'),
+               x.get('error') or '',x.get('version'),x['part']] for x in sorted(every,key=lambda r:(refs[r['key']]['n'],r['ref']))))
+    return data['summary']
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--baseline',type=Path)
+    args=parser.parse_args()
+    print(create(args.folder,args.output,args.baseline))

@@ -9,7 +9,7 @@ const table=(titles,body)=>`<div class="scroll"><table><thead><tr>${titles.map(x
 const num=(v,n=5)=>typeof v==='number'?(Number.isFinite(v)?Number(v.toPrecision(n)).toString():'—'):String(v??'—');
 const safeLink=(u,title)=>/^https:\/\/[a-z0-9.-]+\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noreferrer noopener">${esc(title)} ↗</a>`:'';
 const statusNames={missing:'缺模型',unknown:'型号待确认',reviewed:'已审核',bound:'已有模型',terminal:'外部端子',assembly:'核对装配',pending_pins:'脚序待确认'};
-const results={unavailable:'资料不足',found:'已找到候选',family:'仅有系列资料',not_found:'未找到可用资料',network:'部分站点未能访问',offline:'本机未命中',conflict:'来源或型号待核对',hit:'命中',miss:'无匹配',ambiguous:'不唯一',restricted:'访问受限',unconfirmed:'未确认'};
+const results={prepared:'有试算草稿',awaiting_review:'待本人审核',blocked:'绑定受阻',default:'仅默认演示',nominal:'原图标称值',unavailable:'资料不足',found:'已找到候选',family:'仅有系列资料',not_found:'未找到可用资料',network:'部分站点未能访问',offline:'本机未命中',conflict:'来源或型号待核对',hit:'命中',miss:'无匹配',ambiguous:'不唯一',restricted:'访问受限',unconfirmed:'未确认'};
 const query=new URLSearchParams(location.search);
 let project=query.get('project'),ctx,part,entry=null,activePath='find',filter='missing',draft=null,seq=0,tab='review',busy=0,reportCache={},pinSeq=0;
 const sourceQueue=new Map();let searching=false,stopSearch=false;
@@ -57,11 +57,17 @@ function path(name){
  activePath=name;press($('paths'),'data-path',name);
  for(const k of ['find','upload','manual','replace'])$(k+'Path').hidden=k!==name;
  if(name==='manual'&&entry?.vendor)useEntry(null);
+ if(name==='manual'&&entry?.grade==='default'){
+  const values=currentValues(),edited=all('[data-param]').filter(el=>el.dataset.user==='yes').map(el=>el.dataset.param);
+  useEntry(null,values);
+  for(const el of all('[data-param]'))if(edited.includes(el.dataset.param))el.dataset.user='yes';
+ }
  if(name==='replace'&&entry&&!$('substitute').value)useEntry(null);
  if(name==='replace'&&entry&&!entry.id)useEntry(null);
 }
 async function refresh(preferred){
  const data=await api('context');ctx=data;
+ for(const id of ctx.prepared_ids||[])reportCache[id]='prepared';
  $('projectName').textContent=(query.get('project')?'原理图副本':'缺模型演示')+' / '+(typeof ctx.sheet==='string'?ctx.sheet:'已导入原理图')+' · '+(ctx.source||ctx.design).slice(0,10);
  show('kind',Object.entries(ctx.types).map(([k,t])=>`<option value="${k}">${esc(t.title)} · ${k}</option>`).join(''));
  if(!ctx.missing_current)setFilter('all');
@@ -74,7 +80,7 @@ async function indexGaps(){
  let pos=0,total=ctx.groups.length;
  while(pos<total){
   const b=await api('batch',{offset:pos,limit:60});
-  for(const item of b.items)for(const id of item.ids)reportCache[id]=item.status;
+  for(const item of b.items)for(const id of item.ids)if(!sourceQueue.has(id)&&!ctx.prepared_ids?.includes(id))reportCache[id]=item.status;
   pos+=b.items.length;if(!b.items.length)break;
   $('indexed').textContent=`已查本机索引 ${pos} / ${total} 组`;
  }
@@ -100,7 +106,8 @@ function currentValues(){
 function remember(){
  if(!part)return;
  buffers.set(part.id,{feature:$('feature').value,text:$('sourceText').value,substitute:$('substitute').value,
-  resolution:$('resolution').value,kind:$('kind').value,values:currentValues(),entry,path:activePath});
+  resolution:$('resolution').value,kind:$('kind').value,values:currentValues(),entry,path:activePath,
+  edited:all('[data-param]').filter(el=>el.dataset.user==='yes').map(el=>el.dataset.param)});
 }
 async function choosePart(id){
  remember();
@@ -121,25 +128,85 @@ async function choosePart(id){
  $('kind').value=buf?.kind||part.kind;
  path(buf?.path||'find');
  useEntry(buf?.entry||null,buf?.values);
+ for(const el of all('[data-param]'))if(buf?.edited?.includes(el.dataset.param))el.dataset.user='yes';
  if(tab!=='review')await go('review');
- const r=sourceQueue.get(id)||await api('find',{part:id});
+ const r=sourceQueue.get(id)||await api('find',{part:id,restore:true});
  if(seq!==token)return;
+ if(r.restored){
+  sourceQueue.set(id,r);
+  reportCache[id]=r.prepared.grade==='default'?'default':r.prepared.status;
+  const pos=$('parts').scrollTop;paintList();$('parts').scrollTop=pos;
+ }
  renderSources(r,'findResults');
- if(!buf&&!entry&&activePath==='find'&&r.entries.length&&!all('[data-param]').some(el=>el.dataset.user)&&$('kind').value===part.kind)useEntry(r.entries[0]);
+ if(!buf&&!entry&&activePath==='find'&&r.entries.length&&!all('[data-param]').some(el=>el.dataset.user)&&$('kind').value===part.kind){
+  if(r.prepared&&r.prepared.part===id)await loadPrepared(r.prepared.version,false);
+  else useEntry(r.entries[0]);
+ }
+ if(token!==seq)return;
  message('来源和引脚可核对，试算不会修改工程');
+}
+function researchPanel(r){
+ if(!r)return '';
+ const state={reused:'复用已审核版本',no_identifier:'没有可公开检索的型号',error:'本次未完成',located:'已定位原文片段',leads:'有来源待核对',not_found:'未找到匹配来源'};
+ const labels={typ:'典型',nominal:'标称',test:'测试条件',min:'下限',max:'上限',range:'范围',unknown:'性质待核'};
+ let text=`<div class="research"><div class="line"><b>AI 联网补模</b><span class="badge">${esc(state[r.state]||r.state)}</span></div>`;
+ if(r.receipt)text+=`<p>${esc(r.receipt.requested_model)} · 轻度 · ${r.receipt.searches} 次网页操作 · ${r.sources.length} 个来源${r.cached?' · 复用 24 小时内的检索':''}</p>`;
+ if(r.message)text+=note(r.message,'problem');
+ if(r.scope)text+='<p>AI 建议范围　'+esc(r.scope)+'</p>';
+ if(r.alternate)text+=note('已补查其他公开来源 · '+r.alternate.receipt.searches+' 次网页操作。');
+ if(r.reread)text+=note('已另行复读 '+r.reread.excerpts+' 行公开手册。'+(r.reread.missing||''));
+ for(const s of r.sources){
+  const link=safeLink(s.url,(s.brand||'来源')+' · '+(s.mpn||'待核型号'));
+  const identity=s.identity_hit?'已定位型号或公开料号':'身份待核';
+  const source=s.download==='ok'?identity:s.detail||'没有可代入的原文参数';
+  text+='<div class="researchSource">'+link+'<small>'+esc(source)+'</small>';
+  if(s.product_link)text+='<p>'+safeLink(s.product_link.url,'核对公开料号')+' · '+esc(s.product_link.sku+' → '+s.product_link.mpn)+'</p>';
+  if(s.corroboration)text+='<p>'+safeLink(s.corroboration.url,'在关联公开手册中交叉核对')+' · '+(s.corroboration.identity_hit?'已定位型号':'待核型号')+'</p>';
+  if(s.facts.length){
+   const rows=s.facts.map(x=>{
+    const point=x.location;
+    const title=ctx.types[r.kind]?.fields[x.key]?.label||x.key;
+    const column=x.table_column?' · 列坐标已核对':'';
+    const correction=x.corrected_from?'（由 '+x.corrected_from+' 修订）':'';
+    return [esc(title)+'<br><small>'+esc((labels[x.column]||'待核')+column)+'</small>',esc(x.token+correction),
+            x.rejected?esc(x.rejected):point?esc('第 '+point.page+' 页 · '+point.first+'–'+point.last+' 行'):'原文待核'];
+   });
+   text+=table(['字段','资料值','核对结果'],rows);
+   text+=details('工况和原文',s.facts.map(x=>x.rejected?'':`<p><b>${esc(x.token)}</b>　${esc(x.condition)}<br>${esc(x.location?.quote||x.quote)}<br><small>${esc(x.location?'已定位原文片段，仍需核对表头与适用列。':'AI 提供的摘录，尚未复核。')}</small></p>`).join(''));
+  }
+  text+='</div>';
+ }
+ if(r.receipt)text+=details('检索回执与查询范围',pre({query:r.query,searched_at:r.searched_at,...r.receipt,alternate:r.alternate?.receipt,reread:r.reread?.receipt}));
+ return text+'</div>';
 }
 function renderSources(report,id){
  let html='';
  if(id==='findResults')$('searchStatus').textContent=(results[report.status]||report.status)+(report.cached?' · 本机缓存':'')+'。'+report.impact;
  else html+=note(results[report.status]||report.status);
+ const product=report.catalog_product;
+ if(product?.mpn&&report.log.some(l=>l.source==='型号核对'&&l.state==='conflict')){
+  html+=note('原图与商城的型号不一致，暂不自动替换。','critical')+
+   table(['原图标注','商城型号','公开料号'],[[esc(report.query.mpn||'未注明'),esc(product.mpn),safeLink(product.url,product.sku)||esc(product.sku)]]);
+ }
+ if(report.restored)html+=note('已恢复本机未处理的试算草稿。资料可能更新，可重新检索。');
  if(report.draft_error)html+=note(report.draft_error,'problem');
- if(report.prepared)html+=note('已生成试算草稿 '+report.prepared.version.slice(0,12)+'，'+(report.prepared.status==='blocked'?'有待核对项。':'待本人审核。'),'ok')+
-  '<button class="plain" data-draft>载入草稿并重新试算</button>';
- html+=[...report.warnings,...report.gaps].map(s=>note(s,'problem')).join('');
+ if(report.prepared){
+  const v=report.prepared,label=v.grade==='default'?'类别默认演示':v.fixture_only?'局部台架':'试算草稿';
+  html+=note(label+' '+v.version.slice(0,12)+' · '+(v.passed?'求解完成':'数值复核未通过')+' · '+(v.status==='blocked'?'绑定受阻':'待本人审核'),v.status==='blocked'?'problem':'ok')+
+    '<button class="plain" data-draft>载入草稿并重新试算</button>';
+ }
+ html+=researchPanel(report.research);
+ if(report.scanned)html+=details('扫描件 · 需手动核对的原页',note(report.scanned.warning,'problem')+
+     safeLink(report.scanned.url,'查看公开图纸')+report.scanned.rows.map(r=>'<p>第 '+r.page+' 页第 '+r.line+' 行　'+esc(r.quote)+'</p>').join(''),true);
+ if(report.next_steps?.length)html+=details('补齐资料的三种方式',report.next_steps.map((s,i)=>'<button class="plain remedy" data-remedy="'+['upload','manual','replace'][i]+'">'+esc(s)+'</button>').join(''),true);
+ if(report.attempts?.length)html+=details('未通过的候选',pre(report.attempts));
+ html+=report.gaps.map(s=>note(s,'problem')).join('');
+ if(report.warnings.length)html+=details('跨来源核对 · '+report.warnings.length,report.warnings.map(s=>note(s,'problem')).join(''),report.warnings.length<=2);
  html+=report.entries.map((v,i)=>`<button class="choice" data-entry="${i}"><span>${esc(v.mpn||'待核型号')}<small>${esc(v.source)} · ${esc(ctx.types[v.kind]?.title)}</small></span><span>选用</span></button>`).join('');
  if(report.manufacturer_links?.length)html+=details('原厂模型目录 · '+report.manufacturer_links.length+' 条',report.manufacturer_links.map(v=>'<p>'+esc(v.manufacturer+' · '+v.title)+' '+safeLink(v.url,'来源')+' '+safeLink(v.download,'厂商文件')+'<br>'+esc(v.identity==='other_brand'?'厂家不同，不可直接采用。':v.identity==='series'?'仅匹配系列。':'型号名命中，脚序与版本仍需确认。')+'</p>').join(''));
  html+=details('检索记录 · '+report.log.length+' 项',report.log.map(l=>`<p><b>${esc(l.source)} · ${esc(results[l.state]||l.state)}</b><br>${esc(l.detail)}<br><small>${esc(l.time)}</small></p>`).join(''));
  show(id,html);
+ all('[data-remedy]',$(id)).forEach(b=>b.onclick=()=>{path(b.dataset.remedy);$(b.dataset.remedy+'Path').scrollIntoView({block:'nearest'})});
  const view=$(id).querySelector('[data-draft]');
  if(view)view.onclick=task(()=>loadPrepared(report.prepared.version,true),'载入并复核草稿…');
  all('[data-entry]',$(id)).forEach(b=>b.onclick=()=>{useEntry(report.entries[+b.dataset.entry]);error('')});
@@ -151,10 +218,12 @@ function useEntry(ev,restore){
  const t=ctx.types[$('kind').value];
  let html=ev?note('当前采用 '+ev.source+' · '+(ev.mpn||part.identity.mpn),'ok'):'';
  if(ev){
-  html+=[...ev.conflicts||[],...ev.warnings||[]].map(t=>note(t,'problem')).join('');
+  html+=[...ev.conflicts||[]].map(t=>note(t,'problem')).join('');
+  if(ev.warnings?.length)html+=details('来源限制 · '+ev.warnings.length,ev.warnings.map(t=>note(t,'problem')).join(''),ev.warnings.length<=2);
   if(activePath==='replace'||ev.mpn&&ev.mpn!==part.identity.mpn)
    html+=table(['核对项','原件','候选'],[['型号',esc(part.identity.mpn),esc(ev.mpn||'待核')],['封装',esc(part.identity.package||'未知'),esc(ev.package||'未知')],['制造商',esc(part.identity.manufacturer||'未知'),esc(ev.manufacturer||'未知')]]);
-  html+=safeLink(ev.url,'查看公开来源')+' '+safeLink(ev.pdf,'打开手册');
+  html+=safeLink(ev.url,'查看公开来源')+' '+safeLink(ev.pdf,'打开手册')+' '+safeLink(ev.corroboration?.url,'查看交叉核对手册');
+  if(ev.feedback||ev.shunt_network||ev.programming)html+=details('原图外围参数',pre(ev.feedback||ev.shunt_network||ev.programming),true);
   if(ev.verified_rows)html+=details('手册页码、原文和拟合用途',pre(ev.verified_rows),true);
   if(ev.rows&&Object.keys(ev.rows).length)html+=details('原文与工况',Object.values(ev.rows).flat().map(r=>`<p>第 ${r.page} 页 · 第 ${r.line} 行　<b>${esc(r.token)}</b><br>${esc(r.quote)}</p>`).join(''));
   html+=details('证据、摘要与 AI 记录',pre(ev));
@@ -162,13 +231,19 @@ function useEntry(ev,restore){
  show('evidence',html);
  $('resolutionLabel').hidden=!ev?.conflicts?.length&&!ev?.identity_conflict&&$('kind').value!=='DIODE_ARRAY';
  $('scope').textContent=t.scope+(t.fixture_only?' 本类别仅开放独立台架。':'');
+ const needsCheck=new Set([...(ev?.bound_fields||[]),...(ev?.unlocated_fields||[]),...(ev?.conflict_fields||[])]);
  let inputs=Object.entries(t.fields).map(([k,f])=>{
   const base=Number(num(ev?.params?.[k]??f.default,13)),v=restore?.[k]??base;
   return [esc(f.label)+'<br><small>'+esc(f.unit||'无量纲')+'</small>',esc(num(f.default)),esc(ev?.params?.[k]!==undefined?num(ev.params[k],7)+(ev.assumed?.includes(k)?' *':''):'—'),
-    `<input type="number" data-param="${k}" data-origin="${base}" aria-label="${esc(f.label)}" min="${f.min}" max="${f.max}" step="${f.integer?'1':'any'}" value="${esc(v)}">`];
+    `<input type="number" data-param="${k}" data-origin="${base}" aria-label="${esc(f.label)}" min="${f.min}" max="${f.max}" step="${f.integer?'1':'any'}" value="${esc(v)}">`+(needsCheck.has(k)?`<button class="plain fieldAck" data-ack-field="${k}">已核对此值</button>`:'')];
  });
  show('params',ev?.vendor?note('原厂子电路按下载原件试算。可切换到填写参数，建立可编辑等效版本。'):table(['字段','默认','资料','试算值'],inputs));
  all('[data-param]').forEach(el=>el.oninput=()=>{el.dataset.user='yes';el.closest('td').className='edited';invalid()});
+ all('[data-ack-field]').forEach(b=>b.onclick=()=>{
+  const input=b.closest('td').querySelector('input');
+  if(!input.value.trim()||!input.validity.valid){input.reportValidity();return}
+  input.oninput();b.textContent='已核对';b.disabled=true;
+ });
  refreshPins().catch(error);
 }
 async function refreshPins(){
@@ -247,8 +322,9 @@ function renderDraft(d,historical=false){
  $('testState').textContent=historical?'历史快照':v.blocked.length?'绑定受阻':'待审核';
  $('testState').className='badge'+(v.blocked.length?' wait':'');
  show('trialPanel',`<p>${esc(v.refs.join('、'))} / ${esc(ctx.types[v.kind].title)} / ${d.version.slice(0,12)}</p>`+
-  v.blocked.map(s=>note(s,'critical')).join('')+v.warnings.map(s=>note(s,'problem')).join('')+
+  v.blocked.map(s=>note(s,'critical')).join('')+
   '<div class="plot" id="trialWave"></div>'+note(d.result.qualification)+
+  (v.warnings.length?details('假设、工况和待核对项 · '+v.warnings.length,v.warnings.map(s=>note(s,'problem')).join(''),v.warnings.length<4):'')+
   (d.result.checks?.length?table(['复核项目','结果','判定'],d.result.checks.map(t=>[esc(t.name),num(t.observed,7)+' '+esc(t.unit),t.passed?'通过':'未通过']))+details('独立工况、判据与网表',pre(d.result.checks)):'')+
   table(['本次参数','采用值','来源'],Object.entries(v.params).map(([k,n])=>[esc(ctx.types[v.kind].fields[k]?.label||k),esc(num(n,8)+' '+(ctx.types[v.kind].fields[k]?.unit||'')),esc(v.sources[k])]))+
   details('逐脚映射与受影响网络',pre(v.plans))+details('派生量与台架测量',pre({derived:v.model.derived,metrics:c.metrics}))+
@@ -256,6 +332,19 @@ function renderDraft(d,historical=false){
   (d.result.comparison?details('同台架三个模型对照',table(['模型','截止频率 / Hz','最大直流偏差 / V'],d.result.comparison.cases.map(x=>[esc(x.name),num(x.metrics.cutoff_Hz),num(x.metrics.max_error_V)])),true):'')+
   `<div class="row"><button id="saveModel">导出模型</button><button id="saveTest">下载试算记录</button></div>`);
  graphPlot($('trialWave'),c.waveform);
+ for(const t of d.result.checks||[]){
+  if(!t.waveform?.rows?.length)continue;
+  const mount=document.createElement('div');
+  mount.className='plot';mount.id='checkWave';
+  const title=document.createElement('h3');title.textContent=t.name+' · '+num(t.observed,7)+' '+t.unit;
+  $('trialWave').after(title,mount);
+  const data={...t.waveform};
+  if(data.columns[0]==='frequency_Hz'&&data.rows.every(row=>row[0]>0&&row[1]>0)){
+   data.rows=data.rows.map(([hz,v])=>[Math.log10(hz),20*Math.log10(v)]);
+   data.columns=['log10(频率 / Hz)','增益 / dB'];
+  }
+  graphPlot(mount,data);
+ }
  $('saveModel').onclick=()=>download('rc-'+d.version.slice(0,12)+'.lib',v.model.lib.join('\n')+'\n','text/plain');
  $('saveTest').onclick=()=>download('trial-'+d.version.slice(0,12)+'.json',d);
  $('signPanel').hidden=historical;$('ack').checked=false;$('ack').disabled=!!v.blocked.length;
@@ -282,7 +371,7 @@ async function preview(){
 }
 function onMutation(r){
  if(window.opener)window.opener.postMessage({bound:r.bound},location.origin);
- ctx={...ctx,...r.context};part=byId(part.id);paintList();
+ ctx={...ctx,...r.context};sourceQueue.clear();reportCache={};part=byId(part.id);paintList();
 }
 async function decide(decision){
  if(!draft)throw Error('请先生成当前版本。');
@@ -303,10 +392,14 @@ async function undo(version){
 function readBase64(file){
  return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(Error('文件读取失败'));r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(file)});
 }
-async function find(query='',online=true,refresh=false){
+async function find(query='',online=true,refresh=false,ai=$('ai').checked){
  const token=seq,revision=formRevision;
- const r=await api('prepare',{part:part.id,online,query,refresh,ai:$('ai').checked});
- if(!query&&seq===token)sourceQueue.set(part.id,r);
+ const r=await api('prepare',{part:part.id,online,query,refresh,ai});
+ if(!query&&seq===token){
+  sourceQueue.set(part.id,r);
+  reportCache[part.id]=r.prepared?.grade==='default'?'default':r.prepared?.status||r.status;
+  const pos=$('parts').scrollTop;paintList();$('parts').scrollTop=pos;
+ }
  if(token!==seq)return;
  renderSources(r,query?'replaceResults':'findResults');
  if(revision!==formRevision)return;
@@ -355,8 +448,9 @@ $('defer').onclick=task(()=>decide('defer'));
 $('preview').onclick=task(preview,'生成版本并运行 ngspice…');
 $('kind').onchange=()=>useEntry(null);
 $('filter').oninput=paintList;
+$('research').onclick=task(()=>find('',true,false,true),'正在查找原厂资料、核对引文和试算…');
 $('online').onclick=task(()=>find(),'读取公开资料…');
-$('requery').onclick=task(()=>find('',true,true),'更新公开资料…');
+$('requery').onclick=task(()=>find('',true,true,$('ai').checked||!!sourceQueue.get(part.id)?.research),'更新公开资料…');
 $('extract').onclick=task(upload,'提取原文和参数…');
 for(const k of ['Local','Online'])$('replace'+k).onclick=task(()=>{
  const s=$('substitute').value.trim();if(!s)throw Error('请填写替代件的完整型号或 C 料号。');
@@ -785,7 +879,9 @@ function attachCompare(root){
 
 $('batchSearch').onclick=()=>{
  if(searching){stopSearch=true;message('当前型号结束后将暂停检索');return}
- $('batchCount').textContent='当前有 '+ctx.groups.length+' 个待核对身份组。已有批准绑定的项目会跳过。自动试算只生成草稿，缺少参数时保留缺口。检索不会批准或改动工程。';
+ const pending=ctx.groups.flat().filter(id=>!ctx.bindings[id]);
+ const done=pending.filter(id=>ctx.prepared_ids?.includes(id)||sourceQueue.get(id)?.prepared).length;
+ $('batchCount').textContent='当前有 '+pending.length+' 个待核对位号，其中 '+done+' 个已有草稿。共用公开查询，按位号分别核对原图外围并试算。检索不会批准或改动工程。';
  $('batchDialog').returnValue='cancel';$('batchDialog').showModal();
 };
 $('batchDialog').onclose=async()=>{
@@ -793,31 +889,35 @@ $('batchDialog').onclose=async()=>{
  searching=true;stopSearch=false;
  const old=$('batchSearch').textContent;
  $('batchSearch').textContent='暂停检索';
- let n=0,usable=0,failed=0;
+ const pending=ctx.groups.flat().filter(id=>!ctx.bindings[id]&&(!$('onlyUnprepared').checked||
+     !ctx.prepared_ids?.includes(id)&&!sourceQueue.get(id)?.prepared));
+ let n=0,failed=0,located=0,demos=0,ready=0,checked=0;
+ const ai=$('batchAI').checked;
  try{
-  for(const group of ctx.groups){
+  for(const id of pending){
    if(stopSearch)break;
-   const ids=group.filter(id=>!ctx.bindings[id]);
-   n++;if(!ids.length)continue;
-   const id=ids[0],item=byId(id);
-   $('batchStatus').textContent=`${n} / ${ctx.groups.length}　${item.ref}`;
+   if(ctx.bindings[id])continue;
+   n++;
+   const item=byId(id);
+   $('batchStatus').textContent=`${n} / ${pending.length}　${item.ref}`;
    try{
-    const d=await api('prepare',{part:id,online:true,ai:$('batchAI').checked});
-    if(d.entries.some(e=>e.vendor||Object.keys(e.params||{}).length))usable++;
-    for(const pid of ids){
-     const candidate=byId(pid);
-     sourceQueue.set(pid,{...d,impact:'影响 '+candidate.ref+' 及相连网络 '+candidate.nets.slice(0,12).join('、')});
-     reportCache[pid]=d.status;
-    }
-    if(ids.includes(part.id)){
-     renderSources(sourceQueue.get(part.id),'findResults');
+    const d=await api('prepare',{part:id,online:true,ai});
+    if(d.research?.state==='located')located++;
+    if(d.research?.state==='error')failed++;
+    if(d.prepared?.grade==='default')demos++;
+    if(d.prepared?.status==='awaiting_review')ready++;
+    if(d.prepared?.passed)checked++;
+    sourceQueue.set(id,d);
+    reportCache[id]=d.prepared?.grade==='default'?'default':d.prepared?.status||d.status;
+    if(id===part.id){
+     renderSources(d,'findResults');
      message('已更新检索结果。当前参数保留，选用候选后再试算。');
     }
    }catch(e){failed++;reportCache[id]='network';error(e)}
-   paintList();
+   const pos=$('parts').scrollTop;paintList();$('parts').scrollTop=pos;
   }
  }finally{
-  $('batchStatus').textContent=`${stopSearch?'已暂停':'检索结束'}，${usable} 组含数值或厂商模型，${failed} 组请求异常。`;
+  $('batchStatus').textContent=pending.length?`${stopSearch?'已暂停':'检索结束'} · ${n} 个位号中 ${located} 项定位原文，${checked} 项试算通过，含 ${demos} 项默认演示，${ready} 项可送审。${failed} 项请求异常。`:'当前范围没有待检索的位号。';
   $('batchSearch').textContent=old;searching=false;
  }
 };

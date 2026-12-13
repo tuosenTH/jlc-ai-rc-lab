@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>缺模型器件 · 检索与试算记录</title>
+<style>
+:root{--ink:#102f41;--muted:#536b76;--line:#d7e2e5;--teal:#006f69;--rust:#99431c;--bg:#f1f5f6}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.62 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#143449;color:white}header>div,.frame{max-width:1540px;margin:auto;padding:17px 34px}
+header>div,.row,.item,.head{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header b{font-size:18px}header svg{vertical-align:middle;margin-right:9px}header span{font-size:13px;color:#d4e6ed}
+h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.35;letter-spacing:.02em;margin:5px 0 6px}h2{font-size:22px;line-height:1.36;overflow-wrap:anywhere}
+h3{font-size:16px;margin:16px 0 8px}a{color:#006966;text-underline-offset:3px;overflow-wrap:anywhere}
+small,.sub{font-size:13px;color:var(--muted)}.sub{line-height:1.7}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.metric,.pane,.paper{background:#fff;border:1px solid var(--line);border-radius:11px;min-width:0}
+.metric{padding:13px 19px}.metric strong{display:block;font-size:29px;line-height:1.26;margin:3px 0;color:#123246}.metric:first-child strong{color:var(--teal)}
+.metric b{font-size:14px}.grid{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+.pane{position:sticky;top:8px;overflow:hidden}.filters{padding:14px;border-bottom:1px solid var(--line)}
+input,button,select{font:inherit;color:inherit;border:1px solid #b9cbd2;border-radius:6px;padding:7px 10px;background:#fff;min-width:0}
+button,select,summary{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d87b4;outline-offset:1px}
+.filters input,.filters select{display:block;width:100%;margin:7px 0}.filters select{font-size:14px}
+#list{max-height:min(68vh,860px);overflow:auto}.item{padding:12px 14px;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid #e4ecee;gap:11px}
+.item:hover{background:#f2f9f9}.item[aria-pressed=true]{background:#e4f3f0;box-shadow:inset 4px 0 var(--teal);color:var(--teal)}
+.item>span:nth-child(2){flex:1;min-width:0}.item b,.item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item>.index{font-size:12px;color:#728891}.item em{font-style:normal;font-size:12px;color:var(--teal);font-weight:600}
+.paper{padding:20px 23px;overflow-wrap:anywhere}.badge{color:var(--teal);background:#e5f4ef;border-radius:5px;padding:3px 8px;font-size:13px;white-space:nowrap}
+.wait{color:#97401c;background:#fff0e5}.notice{padding:10px 12px;background:#eaf5f4;border-left:3px solid var(--teal);margin:12px 0;font-size:14px}
+.warn{background:#fff5eb;border-color:#bf642d;color:#803a1d}.notice p+p{margin-top:4px}
+.dual{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(255px,1fr);gap:18px}.dual>div{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{padding:8px 7px;border-bottom:1px solid #e0e9ec;vertical-align:top}th{color:#526c78;background:#f5f8f9}
+td:first-child{font-weight:600}.scroll{overflow:auto}.plot{margin:8px 0}.plot svg{display:block;width:100%;background:#f7fafb;border-radius:7px}
+.plot input[type=range]{width:100%;margin:5px 0;accent-color:var(--teal);padding:0}.plot output{font-size:13px;display:block;color:var(--teal);font-weight:600;min-height:21px}
+.links{display:flex;gap:9px;flex-wrap:wrap;font-size:14px;margin-top:12px}.links a{border:1px solid #b8cece;border-radius:6px;padding:5px 10px;text-decoration:none}
+.links a:hover{background:#eff9f6}details{margin:12px 0;border-top:1px solid var(--line);padding-top:9px}summary{font-weight:600}
+li{margin:5px 0}ul,ol{margin:5px 0;padding-left:22px}.explain{background:#e5ecef;padding:10px 15px;border-radius:8px;color:#39545f;font-size:13px}
+.empty{padding:25px;color:var(--muted)}.legend{margin-top:6px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}.legend>span:before{content:'';display:inline-block;width:14px;height:3px;vertical-align:middle;background:var(--line-color);margin-right:5px}
+footer{padding:16px 0 26px;color:var(--muted);font-size:13px}.proof{border-left:3px solid #c9dce1;padding-left:12px;margin:12px 0}.proof small{display:block}
+@media(max-width:1060px){.dual{grid-template-columns:1fr}.grid{grid-template-columns:250px minmax(0,1fr)}.frame,header>div{padding:15px 20px}.paper{padding:15px}.stats{gap:7px}.metric{padding:11px}}
+@media(max-width:740px){header>div,.frame{padding:13px}header span{font-size:11px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pane{position:static}#list{max-height:210px}h1{font-size:23px}h2{font-size:18px}.metric strong{font-size:25px}.head{display:block}.head>.badge{display:inline-block;margin:7px 0}.paper{padding:14px}.metric small{display:block;font-size:12px}.row{flex-wrap:wrap}.item{padding:9px 13px}}
+</style>
+</head>
+<body>
+<header><div><b><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path d="M1 13h7l4-9 5 16 5-12 3 5h9" stroke="#69d2c4" fill="none" stroke-width="2.5"/></svg>RC Lab</b><span>原理图仿真　/　离线审核副本</span></div></header>
+<div class="frame">
+ <div class="row"><div><h1>缺模型器件的资料与试算</h1><p id="intro" class="sub"></p></div><span class="badge wait">未自动批准 · 不改原图</span></div>
+ <div class="stats" id="stats"></div>
+ <div class="explain" id="breakdown"></div>
+ <div class="grid">
+  <aside class="pane">
+   <div class="filters"><div class="row"><b>器件清单</b><small id="total"></small></div>
+    <input id="search" type="search" aria-label="按器件筛选" placeholder="搜索型号、位号、厂商或料号">
+    <select id="filter" aria-label="按证据或状态筛选"><option value="">全部器件</option></select>
+    <select id="project" aria-label="按工程筛选"><option value="">全部工程与图纸组</option></select>
+   </div>
+   <div id="list"></div>
+  </aside>
+  <main id="part" class="paper"></main>
+ </div>
+ <footer>本页可离线查看。点击公开来源才会访问外部网站。模型草稿和试算记录位于同目录的“草稿与试算”文件夹。分享前请检查工程信息和资料许可。</footer>
+</div>
+<script>
+'use strict';
+const data=/*LOCAL_DATA*/;
+const {rows,summary:s}=data;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+const num=x=>Number.isFinite(x)?Number(x.toPrecision(6)).toString():'—';
+const table=(h,r)=>'<div class="scroll"><table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+r.map(v=>'<tr>'+v.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const list=v=>'<ul>'+v.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+const url=(link,label)=>/^https:\/\/[a-z0-9.-]+\//i.test(link||'')?`<a href="${esc(link)}" target="_blank" rel="noreferrer noopener">${esc(label)} ↗</a>`:esc(label);
+const grade={ai_located:'AI 已定位原文',ai_partial:'部分证据或系列资料',ai_lead:'AI 线索待核',default:'默认演示',catalog:'已有资料候选',schematic:'原图标称值',datasheet_formula:'手册公式',none:'未生成'};
+const states={located:'原文已定位',leads:'有来源待核查',not_found:'未找到可用来源',no_identifier:'缺公开型号或料号',error:'服务未完成',reused:'复用本机审核库',off:'未启用'};
+const labels={typ:'典型值',max:'上限',min:'下限',test:'测试条件',nominal:'标称',unknown:'未分列',range:'范围'};
+const count=f=>rows.filter(f).length;
+const added=count(r=>r.added);
+const numProjects=new Set(s.projects.map(x=>x.file)).size;
+$('intro').textContent=`${numProjects} 个工程，${s.projects.length} 组图纸，共 ${s.projects.reduce((a,x)=>a+x.parts,0)} 个元件实例。以下仅统计导入后待补模型或待核脚序的器件。`;
+function metric(title,n,description){return `<div class="metric"><b>${esc(title)}</b><strong>${esc(n)}</strong><small>${esc(description)}</small></div>`}
+$('stats').innerHTML=metric('有来源的候选',s.with_parameters+' / '+s.identities,data.baseline===null?'含型号、系列资料及厂商模型':`基线 ${data.baseline} 组，新增 ${added} 组`)+metric('已执行 AI 联网检索',s.public_searches+' 组','按公开型号和料号查找，含缓存回执')+metric('独立试算通过',s.passed+' 组',`其中 ${s.evidence.default||0} 组仅作默认演示`)+metric('可进入本人审核',s.awaiting_review+' 组',s.instance_summary?`逐位号通过 ${s.instance_summary.passed} / ${s.instance_summary.total}，批准 0 项`:'尚未执行整图功能验证');
+const buckets=['有来源候选','仅待核线索','仅原图标称','仅默认演示','未生成'];
+$('breakdown').textContent='按来源互斥统计　'+buckets.map(k=>k+' '+count(r=>r.group===k)).join('　·　')+'。有来源表示至少一个候选有资料依据，可能还要核对型号和工况。独立试算只检验本页列出的模型行为。';
+for(const key of [...buckets,'本轮新增来源','可送审','需核对','有复核曲线']){
+ const opt=document.createElement('option');opt.value=key;opt.textContent=key;$('filter').append(opt);
+}
+for(const key of new Set(rows.flatMap(r=>Object.keys(r.locations)))){
+ const opt=document.createElement('option');opt.value=key;opt.textContent=key;$('project').append(opt);
+}
+let selected=Number(location.hash.slice(1))||rows.find(r=>r.checks.some(v=>v.waveform?.columns[0]==='frequency_Hz'))?.n||1;
+function paint(){
+ const q=$('search').value.toUpperCase().trim(),key=$('filter').value,project=$('project').value;
+ const matches=rows.filter(r=>(!project||Object.hasOwn(r.locations,project))&&(!q||[r.mpn,r.brand,r.sku,r.kind,...Object.values(r.locations).flat()].join(' ').toUpperCase().includes(q))&&
+    (!key||r.group===key||key==='本轮新增来源'&&r.added||key==='可送审'&&r.state==='awaiting_review'||key==='需核对'&&r.state==='blocked'||key==='有复核曲线'&&r.checks.some(c=>c.waveform)));
+ $('total').textContent=matches.length+' / '+rows.length+' 组';
+ if(!matches.some(r=>r.n===selected))selected=matches[0]?.n;
+ $('list').innerHTML=matches.map(r=>`<button class="item" data-n="${r.n}" aria-pressed="${r.n===selected}"><span class="index">${String(r.n).padStart(2,'0')}</span><span><b title="${esc(r.mpn)}">${esc(r.mpn)}</b><small>${esc(Object.values(r.locations).flat().slice(0,2).join('、'))}${r.pins?.length&&r.pins.length<=5?' ('+esc(r.pins.map(p=>p[0]).join('/'))+')':''} · ${esc(grade[r.grade])}</small></span>${r.added?'<em>新增</em>':''}</button>`).join('')||'<div class="empty">没有匹配项</div>';
+ for(const b of $('list').querySelectorAll('button'))b.onclick=()=>{const y=$('list').scrollTop;selected=+b.dataset.n;location.hash=selected;paint();$('list').scrollTop=y;if(innerWidth<=740)$('part').scrollIntoView({block:'start'})};
+ const r=matches.find(r=>r.n===selected);
+ if(r)render(r);else $('part').innerHTML='<div class="empty">请调整搜索词或筛选条件。</div>';
+}
+$('search').oninput=paint;$('filter').onchange=paint;$('project').onchange=paint;
+
+function render(r){
+ const title=r.state==='blocked'?'绑定受阻':r.state==='awaiting_review'?'可提交审核':'尚无草稿';
+ const pinHint=r.pins?.length&&r.pins.length<=8?' · '+r.pins.map(([n])=>n).join('/')+' 脚':'';
+ const pt=Object.entries(r.locations).map(([label,refs])=>esc(label)+'　'+esc(refs.join('、'))).join('<br>');
+ let content=`<div class="head"><div><small>${esc(r.kind||'待核装配')}　/　${esc(grade[r.grade])}${r.added?'　/　本轮新增来源':''}</small><h2>${esc(r.mpn)}</h2></div><span class="badge ${r.state==='awaiting_review'?'':'wait'}">${title}</span></div>
+ <p class="sub">${esc([r.brand,r.sku,r.package].filter(Boolean).join('　/　')||'原图未列完整厂商和封装')}</p><p class="sub">${pt}${esc(pinHint)}</p>`;
+ if(r.product?.mpn&&r.product.mpn.toUpperCase()!==r.mpn.toUpperCase()){
+  content+=`<div class="notice warn">料号 ${esc(r.product.sku)} 对应的商城型号是 ${url(r.product.url,r.product.mpn)}，需确认与原图是否一致。</div>`;
+ }
+ if(r.passed){
+  content+=`<div class="notice"><b>独立试算已完成</b>　${esc(r.source)}<p>${esc(r.scope)}</p></div>`;
+  const alt=r.checks.find(c=>c.waveform);
+  const comparison=alt?.criteria?.reference_s;
+  if(comparison){
+   const x=alt.criteria;
+   content+=`<p class="sub">供电 ${num(x.bus_V)} V，忽略工作电流。升至 ${num(x.threshold_V)} V 时，所选电容用时 ${num(x.selected_s*1000)} ms，手册建议电容用时 ${num(x.reference_s*1000)} ms。仅比较 RC 充电。</p>`;
+  }
+  content+=`<div class="dual"><div><div class="row"><h3>台架曲线</h3>${alt?'<select id="view" aria-label="选择曲线"><option value="ac">'+(comparison?'去耦电容对照':'交流频响')+'</option><option value="dc">'+(comparison?'完整上电过程':'直流扫描')+'</option></select>':''}</div><div id="curve" class="plot"></div></div>
+   <div><h3>草稿参数</h3>${table(['参数','采用值','依据'],r.params.map(x=>[esc(x.label),esc(x.v),esc(x.source)+(x.bound?'<br><small>边界工况</small>':'')]))}</div></div>`;
+  if(r.checks.length)content+='<h3>数值复核</h3>'+table(['项目','观测值','依据','结果'],r.checks.map(c=>[esc(c.name),esc(num(c.observed)+' '+c.unit),c.criteria?.independent?'手册独立范围':'同参数回代',c.passed?'通过':'偏离']));
+  content+='<p class="sub">'+esc(r.comments)+'</p>';
+ }
+ if(r.error)content+='<div class="notice warn">'+esc(r.error)+'</div>';
+ if(r.blocked.length)content+='<div class="notice warn"><b>目前不能直接绑定的原因</b>'+list(r.blocked)+'</div>';
+ if(r.warnings.length||r.notes.length)content+='<details open><summary>工况与假设</summary>'+list([...new Set([...r.warnings,...r.notes])])+'</details>';
+ if(r.conflicts.length)content+='<details><summary>全部候选的差异与缺口</summary>'+list(r.conflicts)+'</details>';
+ content+='<h3>资料核对</h3><p class="sub">'+esc(states[r.research]||r.research)+'　'+esc(r.search_model||'')+(r.actions?' · '+r.actions+' 次网页操作':'')+(r.more?' · 另查公开来源':'')+(r.reread?' · 复读公开手册':'')+'</p>';
+ if(r.scan)content+='<p class="sub">'+esc(r.scan)+'</p>';
+ if(r.source_url)content+='<p>'+url(r.source_url,'查看草稿引用的资料')+'</p>';
+ for(const s of r.sources){
+  content+='<section class="proof">'+url(s.url,[s.brand,s.name].filter(Boolean).join(' · ')||'公开来源')+'<small>'+esc(s.detail||(s.identity?'本机找到完整型号或料号':'需核对型号或参数'))+'</small>';
+  if(s.facts.length)content+=table(['字段','资料值','工况或未采用原因','原文位置'],s.facts.map(f=>{
+   const where=f.page?'第 '+f.page+' 页，第 '+f.line+' 行':'待核';
+   return [esc(f.key||'—'),esc(f.token||'—')+'<br><small>'+esc(labels[f.column]||'未采用')+(f.table?' · 列已查':'')+'</small>',
+   esc(f.rejected||f.condition||'—'),f.other?url(f.other+'#page='+f.page,where):esc(where)];
+  }));
+  content+='</section>';
+ }
+ if(r.next.length)content+='<h3>还可怎样补齐</h3><ol>'+r.next.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+ content+=`<div class="links">${r.lib?`<a href="草稿与试算/${esc(r.lib)}" download>下载未批准的 .lib</a>`:''}<a href="草稿与试算/${esc(r.file)}" download>完整试算与检索记录</a></div>`;
+ if(r.version)content+='<p class="sub">本次版本　'+esc(r.version.slice(0,20))+'　·　可在 RC Lab 修改参数及重新试算</p>';
+ $('part').innerHTML=content;
+ if(r.passed){
+  const alt=r.checks.find(c=>c.waveform),draw=()=>plot($('curve'),$('view')?.value==='ac'?alt.waveform:r.curve);
+  if($('view'))$('view').onchange=draw;
+  draw();
+ }
+}
+function plot(root,wave){
+ if(!wave?.rows?.length){root.textContent='该台架没有可画曲线的扫描点。';return}
+ const ac=wave.columns[0]==='frequency_Hz';
+ const a=wave.rows.map(v=>ac?[Math.log10(v[0]),20*Math.log10(Math.max(v[1],1e-16))]:v);
+ const scale=wave.columns[0]==='time_s'?(a.at(-1)[0]<.0001?1e6:1e3):1;
+ const axis=ac?'频率 / Hz':scale===1e6?'时间 / µs':scale===1e3?'时间 / ms':wave.columns[0]==='battery_V'?'电池端电压 / V':'输入 / V';
+ const label=ac?'增益 / dB':wave.columns[1]==='output_code'?'输出码值':wave.columns[1]==='charge_A'?'充电电流 / A':'输出 / V';
+ const W=580,H=278,L=78,R=21,T=19,B=39;
+ let lo=Infinity,hi=-Infinity;for(const v of a){for(const y of v.slice(1)){lo=Math.min(lo,y);hi=Math.max(hi,y)}}
+ let width=hi-lo||1;lo-=width*.08;hi+=width*.08;
+ const min=a[0][0],max=a.at(-1)[0],X=x=>L+(x-min)/(max-min||1)*(W-L-R),Y=y=>T+(hi-y)/(hi-lo)*(H-T-B);
+ let lines='';
+ for(let i=0;i<=4;i++){
+  const x=min+(max-min)*i/4,y=lo+(hi-lo)*i/4;
+  const xt=ac?Number((10**x).toPrecision(3)):Number((x*scale).toPrecision(4));
+  lines+=`<path d="M${L} ${Y(y)}H${W-R} M${X(x)} ${T}V${H-B}" stroke="#d5e3e6"/><g fill="#526875" font-size="14"><text text-anchor="end" x="${L-9}" y="${Y(y)+5}">${Number(y.toPrecision(4))}</text><text text-anchor="${i===4?'end':i===0?'start':'middle'}" x="${X(x)}" y="${H-15}">${xt}</text></g>`;
+ }
+ const colors=['#007c73','#b9571e','#4567b2'];
+ const paths=wave.columns.slice(1).map((_,j)=>{
+  const p=a.map((v,i)=>(i?'L':'M')+X(v[0]).toFixed(2)+' '+Y(v[j+1]).toFixed(2)).join('');
+  return `<path d="${p}" fill="none" stroke="${colors[j%3]}" stroke-width="2.6"/>`;
+ }).join('');
+ const legends=wave.columns.length>2?'<div class="legend">'+wave.columns.slice(1).map((col,i)=>`<span style="--line-color:${colors[i%3]}">${esc(col)}</span>`).join('')+'</div>':'';
+ root.innerHTML=`<p class="sub">纵轴　${label}　·　横轴　${axis}${ac?'（对数）':''}</p>
+ ${legends}<svg viewBox="0 0 ${W} ${H}" aria-label="${label}"><g>${lines}</g>${paths}<path id="cursor" d="M0 ${T}V${H-B}" stroke="#af4d22" stroke-width="1.5" stroke-dasharray="5 3"/><circle id="dot" r="4" fill="#af4d22"/></svg>
+ <input id="idx" type="range" aria-label="选择采样点" min="0" max="${a.length-1}"><output id="point"></output><small>共 ${a.length} 个采样点，可拖动游标读数。</small>`;
+ function mark(n){
+  const [x,y]=a[n];$('idx').value=n;
+  $('cursor').setAttribute('transform','translate('+X(x)+',0)');$('dot').setAttribute('cx',X(x));$('dot').setAttribute('cy',Y(y));
+  const readings=wave.columns.length>2?wave.columns.slice(1).map((title,j)=>title+' '+num(a[n][j+1])).join('　'):label+'　'+num(y);
+  $('point').textContent=axis+'　'+num(wave.rows[n][0]*scale)+'　　 '+readings;
+ }
+ $('idx').oninput=()=>mark(+$('idx').value);
+ root.querySelector('svg').onpointermove=e=>{
+  const box=e.currentTarget.getBoundingClientRect();
+  const px=min+((e.clientX-box.left)/box.width*W-L)/(W-L-R)*(max-min);
+  let l=0,h=a.length-1;while(l<h){const m=(l+h)>>1;if(a[m][0]<px)l=m+1;else h=m}mark(l);
+ };
+ let k=ac?a.findIndex(x=>x[1]<=-3):Math.floor(a.length/2);
+ mark(k<0?0:k);
+}
+paint();
+const active=$('list').querySelector('[aria-pressed=true]');if(active)$('list').scrollTop=active.offsetTop-$('list').offsetTop-20;
+</script></body></html>
