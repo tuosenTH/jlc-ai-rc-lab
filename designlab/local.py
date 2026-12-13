@@ -78,6 +78,8 @@ def run(g,req):
     if req.get('supply'):
         task.update(supply=req['supply'],supply_V=positive(req.get('supply_V',5),-100,100))
     cases=[]
+    if 'operating_conditions' in req:
+        task['operating_conditions']=req['operating_conditions']
     for factor in ([1,2] if mode=='tran' else [1]):
         if mode=='tran':
             task['tran_step']=1/(task['hz']*200*factor)
@@ -87,6 +89,7 @@ def run(g,req):
         case=dict(name='选区 '+('瞬态' if mode=='tran' else '扫频' if mode=='ac' else '直流')+(' · 半步长' if factor==2 else ''),
                   waveform=dict(columns=columns,rows=rows),metrics=dict(samples=len(rows),cutoff_Hz=result.get('cutoff')),
                   log=result['log'],netlist=result['netlist'],settings={k:v for k,v in task.items() if k!='graph'})
+        case['operating']=result.get('operating',[])
         cases.append(case)
     status='measured'
     checks=[]
@@ -98,7 +101,10 @@ def run(g,req):
             status='blocked'
         checks.append(dict(name='输出节点最大步长复核',status='pass' if status=='measured' else 'blocked',
                  detail=f'插值到相同时刻后，最大差异 {error:.5g} V，开发阈值 {goal:.5g} V。',cases=[0,1]))
-    return dict(title='自选原图支路',task=desc,status=status,cases=cases,checks=checks,
+    warnings=cases[-1].get('operating',[])
+    if status=='measured' and any(x['severity'] in ('critical','high') for x in warnings):
+        status='review'
+    return dict(title='自选原图支路',task=desc,status=status,cases=cases,checks=checks,operating=warnings,
         diagnosis='对 '+'、'.join(desc['refs'])+f" 运行 {mode}，测量 {task['output']} 相对 {task['ground']}。"
                   +('减半步长后输出偏差偏大，保持阻断。' if status=='blocked' else ''),
         scope=['只使用所选实例已绑定的模型。所有未选器件的外部支路断开。需额外供电的器件必须显式指定电源。',

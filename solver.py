@@ -403,6 +403,11 @@ def run(task, *, build_ac_only=False):
         if source.type=='voltage' and source.kind=='dc' and not source.ac and source.id!=task.get('sweep_source'):
             if source.minus==ground:rails[source.plus]=source.dc
             elif source.plus==ground:rails[source.minus]=-source.dc
+    from designlab.operating import identify_all,from_nets,ORDER,LDO,ZENER
+    requirements=task.get('operating_conditions',{})
+    if not isinstance(requirements,dict) or set(requirements)-{p['id'] for p in graph['parts']}:
+        raise ValueError('工况要求中的位号实例不存在。')
+    watched=[]
     models={}
     bound_pins={}
     currents=[]
@@ -507,10 +512,20 @@ def run(task, *, build_ac_only=False):
                 parameters+=' PRESSED='+setting
         else:raise ValueError('缺少模型 '+p['ref'])
         spice_pins=[nodes[n] for n in pins]
+        actual=p if not p.get('pending_roles') else dict(p,nets=pins,pin_roles=p['pending_roles'])
+        specs=identify_all(actual,requirements.get(p['id'])) if mode!='ac' else []
+        monitor=None
+        if specs:
+            watched.extend(specs)
+            spec=specs[0]
+            if spec['kind'] in ZENER:
+                monitor=spec['pins']['positive']
+            elif spec['kind'] in LDO:
+                monitor=spec['pins']['output']
         for j,original in enumerate(physical_order):
             implicit=kind in ('D','M') and j==0 and mode!='ac'
             meter_key=(p['id'],original)
-            if not implicit and meter_key not in probes:continue
+            if not implicit and meter_key not in probes and monitor!=j:continue
             # Put only one zero-volt meter source in series with each selected terminal.
             # This leaves its original node voltage and any existing sensor unchanged.
             sense=f'vsense{i+1}' if implicit else f'vamm{i+1}p{j+1}'
@@ -519,6 +534,8 @@ def run(task, *, build_ac_only=False):
             spice_pins[j]=terminal_node
             if implicit:currents.append((p['ref']+'.ID',sense+'#branch'))
             if meter_key in probes:probes[meter_key]=sense+'#branch'
+            if monitor==j:
+                spec['current_vector']=sense+'#branch'
         if overrides and kind in ('U','M'):
             from dynamic_models import enhanced
             models[name],caps=enhanced(model,name,overrides,spice_pins)
@@ -554,6 +571,10 @@ def run(task, *, build_ac_only=False):
         if m['type']=='voltage' or (m['type']=='power' and mode!='ac'):
             names.extend(nodes[n] for n in (m['plus'],m['minus']) if nodes[n]!='0')
         elif m['type']=='supply' and supply and mode!='ac':names.extend([nodes[supply],'vsupply#branch'])
+    for spec in watched:
+        names.extend(nodes[n] for n in spec['nets'].values() if n is not None and n!=ground)
+        if spec.get('current_vector'):
+            names.append(spec['current_vector'])
     names.extend(probes.values())
     names.extend(source_vectors[name] for name in placed_probes)
     if build_ac_only and mode=='ac':
@@ -575,6 +596,18 @@ def run(task, *, build_ac_only=False):
             result['meters']=meter_values(meters,mode,nodes,supply,any(p['kind']=='U' for p in graph['parts']),
                                            probes,vectors,lines,drive,axis_name,axis_vector,wire_plans,source_vectors)
         if axis_name=='drive_A':result['axis_unit']='A'
+        if watched:
+            output=[];axis=[x.real for x in axis_values]
+            unit='s' if mode=='tran' else 'A' if axis_name=='drive_A' else 'V'
+            for spec in watched:
+                values={n:([0.]*len(axis) if n==ground else [x.real for x in vector(nodes[n])])
+                        for n in spec['nets'].values() if n is not None}
+                sign=-1 if spec['kind'] in LDO else 1
+                measured=[sign*z.real for z in vector(spec['current_vector'])] if spec.get('current_vector') else None
+                output.extend(from_nets(spec,axis,values,current=measured,axis_unit=unit,
+                    scope='直流扫描工作点' if mode=='dc' else '瞬态实际采样'))
+            result['operating']=sorted(output,key=lambda r:ORDER[r['severity']])
+            result['operating_count']=len(watched)
         return result
     if mode!='ac':
         axis=vector(axis_vector)

@@ -46,6 +46,9 @@ def infer(part):
     pins={norm(x) for x in part.get('pin_roles',[])}
     if {'G1','S1','D1','G2','S2','D2'}<=pins:
         return 'DUAL_NMOS' if 'N沟道' in norm((part.get('sourceMetadata') or {}).get('description')) else 'MODULE'
+    if len(part.get('nets',[]))==2 and (re.match(r'^(?:BZX|BZT52|MMSZ|MMBZ52|1N47\d{2})',mpn)
+            or re.search(r'稳压二极管|ZENER',norm((part.get('sourceMetadata') or {}).get('description')))):
+        return 'ZENER'
     if mpn=='BAV99S' and len(part.get('nets',[]))==6:
         return 'DIODE_ARRAY'
     if {'VOP','VON','CTRL','BYPASS','INP','INN','VP','GND'}<=pins:

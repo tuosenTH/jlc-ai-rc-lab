@@ -78,9 +78,15 @@ const numProjects=new Set(s.projects.map(x=>x.file)).size;
 $('intro').textContent=`${numProjects} 个工程，${s.projects.length} 组图纸，共 ${s.projects.reduce((a,x)=>a+x.parts,0)} 个元件实例。以下仅统计导入后待补模型或待核脚序的器件。`;
 function metric(title,n,description){return `<div class="metric"><b>${esc(title)}</b><strong>${esc(n)}</strong><small>${esc(description)}</small></div>`}
 $('stats').innerHTML=metric('有来源的候选',s.with_parameters+' / '+s.identities,data.baseline===null?'含型号、系列资料及厂商模型':`基线 ${data.baseline} 组，新增 ${added} 组`)+metric('已执行 AI 联网检索',s.public_searches+' 组','按公开型号和料号查找，含缓存回执')+metric('独立试算通过',s.passed+' 组',`其中 ${s.evidence.default||0} 组仅作默认演示`)+metric('可进入本人审核',s.awaiting_review+' 组',s.instance_summary?`逐位号通过 ${s.instance_summary.passed} / ${s.instance_summary.total}，批准 0 项`:'尚未执行整图功能验证');
+const qualityLabels={deviation:'精度复核有偏差',incomplete:'有工况未验证',reference:'仅有典型值对照',self_check:'模型自检',checked_points:'通过所列独立点',solver_only:'仅求解完成'};
+if(rows.some(r=>r.accuracy)){
+ $('stats').children[2].outerHTML=metric('独立台架已求解',count(r=>r.curve?.rows?.length)+' 组',
+    '偏差 '+count(r=>r.accuracy?.status==='deviation')+' 组 · 工况不完整 '+count(r=>r.accuracy?.status==='incomplete')+' 组');
+ $('stats').children[3].outerHTML=metric('可进入本人审核',s.awaiting_review+' 组','另有默认演示 '+(s.evidence.default||0)+' 组，均未批准');
+}
 const buckets=['有来源候选','仅待核线索','仅原图标称','仅默认演示','未生成'];
 $('breakdown').textContent='按来源互斥统计　'+buckets.map(k=>k+' '+count(r=>r.group===k)).join('　·　')+'。有来源表示至少一个候选有资料依据，可能还要核对型号和工况。独立试算只检验本页列出的模型行为。';
-for(const key of [...buckets,'封装组合','原图支路','参数差异','本轮新增来源','可送审','需核对','有复核曲线']){
+for(const key of [...buckets,'有偏差或缺工况','工作状态提示','封装组合','原图支路','参数差异','本轮新增来源','可送审','需核对','有复核曲线']){
  const opt=document.createElement('option');opt.value=key;opt.textContent=key;$('filter').append(opt);
 }
 for(const key of new Set(rows.flatMap(r=>Object.keys(r.locations)))){
@@ -93,7 +99,7 @@ let selected=Number(location.hash.slice(1))||rows.find(r=>r.circuit)?.n||rows.fi
 function paint(){
  const q=$('search').value.toUpperCase().trim(),key=$('filter').value,project=$('project').value;
  const matches=rows.filter(r=>(!project||Object.hasOwn(r.locations,project))&&(!q||[r.mpn,r.brand,r.sku,r.kind,...Object.values(r.locations).flat()].join(' ').toUpperCase().includes(q))&&
-    (!key||r.group===key||key==='封装组合'&&r.assembly||key==='原图支路'&&r.circuit||key==='参数差异'&&Object.values(r.suggestions).some(x=>x.conflict)||key==='本轮新增来源'&&r.added||key==='可送审'&&r.state==='awaiting_review'||key==='需核对'&&r.state==='blocked'||key==='有复核曲线'&&r.checks.some(c=>c.waveform)));
+    (!key||r.group===key||key==='有偏差或缺工况'&&['deviation','incomplete'].includes(r.accuracy?.status)||key==='工作状态提示'&&r.operating?.length||key==='封装组合'&&r.assembly||key==='原图支路'&&r.circuit||key==='参数差异'&&Object.values(r.suggestions).some(x=>x.conflict)||key==='本轮新增来源'&&r.added||key==='可送审'&&r.state==='awaiting_review'||key==='需核对'&&r.state==='blocked'||key==='有复核曲线'&&r.checks.some(c=>c.waveform)));
  $('total').textContent=matches.length+' / '+rows.length+' 组';
  if(!matches.some(r=>r.n===selected))selected=matches[0]?.n;
  $('list').innerHTML=matches.map(r=>`<button class="item" data-n="${r.n}" aria-pressed="${r.n===selected}"><span class="index">${String(r.n).padStart(2,'0')}</span><span><b title="${esc(r.mpn)}">${esc(r.mpn)}</b><small>${esc(Object.values(r.locations).flat().slice(0,2).join('、'))}${r.pins?.length&&r.pins.length<=5?' ('+esc(r.pins.map(p=>p[0]).join('/'))+')':''} · ${esc(r.circuit?'原图支路':r.assembly?'封装组合':grade[r.grade])}</small></span>${r.added?'<em>新增</em>':''}</button>`).join('')||'<div class="empty">没有匹配项</div>';
@@ -115,8 +121,17 @@ function render(r){
  if(r.product?.mpn&&r.product.mpn.toUpperCase()!==r.mpn.toUpperCase()){
   content+=`<div class="notice warn">料号 ${esc(r.product.sku)} 对应的商城型号是 ${url(r.product.url,r.product.mpn)}，需确认与原图是否一致。</div>`;
  }
- if(r.passed){
+ if(r.curve?.rows?.length){
   content+=`<div class="notice"><b>独立试算已完成</b>　${esc(r.source)}<p>${esc(r.scope)}</p></div>`;
+  if(r.accuracy){
+   const q=r.accuracy;
+   content+='<div class="notice '+(['deviation','incomplete'].includes(q.status)?'warn':'')+'"><b>'+esc(qualityLabels[q.status])+'</b>　'+esc(q.advice)+' 不自动修改参数。'+
+     r.checks.filter(c=>c.note).map(c=>'<p>'+esc(c.name+'　'+c.note)+' '+url(c.criteria?.source,'手册依据')+'</p>').join('')+'</div>';
+  }
+  for(const w of r.operating||[]){
+   content+='<div class="notice warn"><b>'+esc(w.refs.join('、')+' · '+w.scope)+'</b>　'+esc(w.reason)+'<p>'+esc(w.fix)+'</p><small>'+
+     esc((w.windows||[]).slice(0,4).map(x=>x.map(num).join(' – ')+' '+w.axis_unit).join('，')+' '+(w.basis||''))+' '+url(w.source,'依据')+'</small></div>';
+  }
   const alt=r.checks.find(c=>c.waveform);
   if(r.assembly){
    content+='<div class="legend">'+r.assembly.blocks.map(x=>'<span style="--line-color:#007c73">'+esc(x.label)+'</span>').join('')+'</div>';
@@ -135,7 +150,7 @@ function render(r){
   }
   content+=`<div class="dual"><div><div class="row"><h3>试算曲线</h3>${alt||r.circuit?'<select id="view" aria-label="选择曲线">'+(r.circuit?'<option value="local">原图支路</option>':'')+r.checks.map((c,j)=>c.waveform?'<option value="'+j+'">'+esc(c.name)+'</option>':'').join('')+'<option value="dc">独立台架</option></select>':''}</div><div id="curve" class="plot"></div></div>
    <div><h3>草稿参数</h3>${table(['参数','采用值','依据'],r.params.map(x=>[esc(x.label),esc(x.v),esc(x.source)+(x.bound?'<br><small>边界工况</small>':'')]))}</div></div>`;
-  if(r.checks.length)content+='<h3>数值复核</h3>'+table(['项目','观测值','依据','结果'],r.checks.map(c=>[esc(c.name),esc(num(c.observed)+' '+c.unit),c.criteria?.independent?'手册独立范围':'同参数回代',c.passed?'通过':'偏离']));
+  if(r.checks.length)content+='<h3>数值复核</h3>'+table(['项目','观测值','依据','结果'],r.checks.map(c=>[esc(c.name),esc(num(c.observed)+' '+c.unit),c.criteria?.independent?'手册独立范围':c.criteria?.specification?'手册条件':'同参数回代',c.unavailable?'未验证':c.reference_only?'仅对照':c.passed?'通过':'偏离']));
   content+='<p class="sub">'+esc(r.comments)+'</p>';
  }
  if(r.audit){
@@ -189,7 +204,7 @@ function render(r){
    }
   };
  }
- if(r.passed){
+ if(r.curve?.rows?.length){
   const draw=()=>{const v=$('view')?.value;plot($('curve'),v==='local'?r.circuit.waveform:v&&v!=='dc'?r.checks[+v].waveform:r.curve)};
   if($('view'))$('view').onchange=draw;
   draw();

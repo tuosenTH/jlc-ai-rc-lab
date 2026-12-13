@@ -24,6 +24,7 @@ class Store:
                 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, design TEXT, version TEXT,
                         action TEXT, scope TEXT, created TEXT, actor TEXT, details TEXT);
                 CREATE INDEX IF NOT EXISTS by_design ON events(design, id);
+                CREATE INDEX IF NOT EXISTS by_version ON events(version, id);
                 CREATE TABLE IF NOT EXISTS library (identity TEXT PRIMARY KEY, version TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS search (identity TEXT PRIMARY KEY, created REAL, report TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS prepared (design TEXT NOT NULL, part TEXT NOT NULL, revision TEXT NOT NULL,
@@ -63,6 +64,32 @@ class Store:
                             [design,limit]).fetchall()
         return [dict(id=n,version=v,action=a,scope=json.loads(scope),time=t,actor=actor,details=json.loads(d))
                 for n,v,a,scope,t,actor,d in rows]
+
+    def validation_history(self,part,limit=12,*,design=None):
+        # Only immutable observations are reused. History never alters a candidate or grants an approval.
+        ident=identity(part)
+        key=digest(ident)
+        with closing(self.connect()) as db:
+            records=db.execute("""SELECT o.id,o.body,e.action,e.details,e.created,l.version
+                FROM objects o LEFT JOIN events e ON e.id=(
+                    SELECT MAX(id) FROM events WHERE version=o.id AND action IN ('approve','reject','defer','rollback'))
+                LEFT JOIN library l ON l.identity=?
+                WHERE o.kind='version' AND json_extract(o.body,'$.identity')=json(?)
+                ORDER BY o.rowid DESC LIMIT ?""",(key,json.dumps(ident,ensure_ascii=False),max(1,min(25,limit)))).fetchall()
+        summaries=[]
+        for version,raw,action,details,created,saved in records:
+            d=json.loads(raw)
+            if digest(d['identity'])!=key or digest(['version',d])!=version:
+                continue
+            result=self.get('run',d['run'])['result']
+            from .operating import revise_summary
+            summaries.append(dict(version=version,kind=d['kind'],model=d['model']['name'],replacement=d.get('replacement'),
+                last_decision=action,decision_time=created,in_library=saved==version,
+                note=json.loads(details or '{}').get('reason','') if d['design']==design else '',
+                findings=[x['reason'] for x in result.get('operating',[])],
+                accuracy=result.get('accuracy') or revise_summary(result),conditions=len(result.get('operating',[])),
+                params=d['params'],blocked=bool(d['blocked']),evidence=d.get('evidence')))
+        return summaries
 
     def reusable(self,part):
         ident=identity(part)
@@ -296,14 +323,25 @@ class Store:
                 tests.extend(check_package(model,entry))
                 from .package_circuit import solve_slice
                 result['circuit']=solve_slice(model,neighborhood_data)
+            from .model_validation import validate_points
+            tests.extend(validate_points(p,model,entry,replacement))
             result['checks']=tests
-            if any(not x['passed'] for x in tests):
+            if any(not x['passed'] and not x.get('unavailable') for x in tests):
                 risks.append('模型在指定工况下偏离已给出的数值或范围。请核对单位、工作点或改用其他资料。')
                 result['passed']=False
-            if any(t.get('criteria',{}).get('independent') and t['passed'] for t in tests):
+            if any(x.get('unavailable') for x in tests):
+                risks.append('部分手册工作点没有得到可用结果，暂时不能验证这些指标。请复核测试条件、模型限流或结构。')
+            if not result['passed']:
+                result['qualification']='有数值复核未通过，保留原始参数与偏差，不能据此判断实际电路达标。'
+            elif any(x.get('unavailable') for x in tests):
+                result['qualification']='基础台架已求解，但手册条件未完全覆盖。'
+            elif any(t.get('criteria',{}).get('independent') and t['passed'] for t in tests):
                 result['qualification']='通过已列出的独立留出点，不外推到其他工况。'
             elif tests:
                 result['qualification']='已回代指定工作点或等效模型公式。尚无独立型号精度验证。'
+        from .operating import revise_summary,check_slice
+        result['accuracy']=revise_summary(result)
+        result['operating']=check_slice(p,kind,model,result) if not replacement else []
         params=model['params']
         sources={k:('用户覆盖' if k in supplied else '特性修订' if k in special else '工作点假设' if k in entry.get('assumed',[]) else entry.get('source','资料')
                     if k in entry.get('params',{}) else '模板假设') for k in params}
@@ -365,6 +403,8 @@ class Store:
             return g
         if req.get('ack')!=version or draft['blocked'] or not self.get('run',draft['run'])['result']['passed']:
             raise ValueError('缺少对应版本的本人确认或候选仍有阻断项。')
+        if 'accuracy' not in self.get('run',draft['run'])['result']:
+            raise ValueError('此草稿在精度检查升级前生成，请保留原版本并重新试算后再审核。')
         current=dict(g.get('review_bindings',{}))
         current.update(dict.fromkeys(ids,version))
         new=self.materialize(original,base,current)
@@ -375,7 +415,8 @@ class Store:
                 raise ValueError('只有身份完整、非替代的可编辑模型可加入个人库。可单独绑定本工程。')
             with closing(self.connect()) as db,db:
                 db.execute('INSERT OR REPLACE INTO library VALUES (?,?)',[digest(ident),version])
-        self.record(base,version,'approve',ids,dict(refs=draft['refs'],library=saved,bindings=current),actor)
+        self.record(base,version,'approve',ids,dict(refs=draft['refs'],library=saved,bindings=current,
+                    reason=str(req.get('note',''))[:600]),actor)
         return new
 
     def materialize(self,original,base,bindings):
@@ -485,6 +526,9 @@ class Store:
             return None
         if not draft['model'].get('vendor') and compile_model(draft['kind'],draft['params'],network=draft['model'].get('network'))!=draft['model']:
             return None
+        if 'accuracy' not in self.get('run',draft['run'])['result']:
+            report['prepared']['status']='blocked'
+            report.setdefault('warnings',[]).append('历史草稿未运行新精度复核，请载入并重新试算。')
         return report|dict(restored=True)
 
     def context(self,g):

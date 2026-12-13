@@ -129,7 +129,7 @@ def create(folder,out,baseline=None):
                        for filename in (link,lib,fixture) if filename}
         circuit=tr.get('circuit')
         pin_plan=next(iter(draft.get('plans',{}).values()),{})
-        item.update(assembly=entry.get('assembly'),network=entry.get('network'),audit=pin_plan.get('audit'),
+        item.update(accuracy=tr.get('accuracy'),operating=tr.get('operating',[]),assembly=entry.get('assembly'),network=entry.get('network'),audit=pin_plan.get('audit'),
              pin_proof=report.get('pin_proof'),suggestions=entry.get('recommendations',{}),
              circuit=({k:val for k,val in circuit.items() if k not in ('log','netlist')} if circuit else None))
         if circuit:
@@ -144,15 +144,26 @@ def create(folder,out,baseline=None):
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
     template=Path(__file__).with_name('research_report.html').read_text('utf8')
     (out/'器件审核与波形.html').write_text(template.replace('/*LOCAL_DATA*/',payload),'utf8')
-    headers=['序号','完整型号或原图值','厂商','公开料号','封装','工程与位号','覆盖分层','较基线新增来源','主草稿类别','选用来源','试算通过',
+    levels={'deviation':'存在偏差','incomplete':'工况未验证完整','reference':'仅典型值对照','self_check':'仅模型自检',
+            'checked_points':'通过所列独立点','solver_only':'仅求解完成'}
+    headers=['序号','完整型号或原图值','厂商','公开料号','封装','工程与位号','覆盖分层','较基线新增来源','主草稿类别','选用来源','模型复核结论',
              '可进入本人审核','参数与出处','仍需核对','后续操作','查询回执中的网页操作数','资料链接','版本摘要','记录文件']
     write_csv(out/'逐组核对.csv',headers,([v['n'],v['mpn'],v['brand'],v['sku'],v['package'],
        ' / '.join(label+' '+'、'.join(refs) for label,refs in v['locations'].items()),v['group'],'是' if v['added'] else '',
-       v['kind'],v['source'],'是' if v['passed'] else '否','是' if v['state']=='awaiting_review' else '否',
+       v['kind'],v['source'],levels.get((v.get('accuracy') or {}).get('status'),'历史试算未分级' if v['version'] else '未生成'),
+       '是' if v['state']=='awaiting_review' else '否',
        ' / '.join(x['label']+' '+x['v']+'（'+x['source']+'）' for x in v['params']),
        ' / '.join(v['blocked']+v['notes']+([v['error']] if v['error'] else [])),' / '.join(v['next']),v['actions'],
        ' / '.join(dict.fromkeys([x['url'] for x in v['sources']]+([v['source_url']] if v['source_url'] else []))),
        v['version'],'草稿与试算/'+v['file']] for v in detail))
+    if any(v.get('accuracy') for v in detail):
+        write_csv(out/'精度与工作条件.csv',['序号','型号','模型复核','项目','观测值','单位','判定','说明','来源'],
+            ([v['n'],v['mpn'],(v.get('accuracy') or {}).get('status'),c.get('name'),c.get('observed'),c.get('unit'),
+              '未验证' if c.get('unavailable') else '典型值对照' if c.get('reference_only') else '通过' if c.get('passed') else '偏差',
+              c.get('note',''),(c.get('criteria') or {}).get('source','')] for v in detail for c in v['checks']))
+        write_csv(out/'原图支路工况提示.csv',['序号','型号','位号','级别','现象','建议','采样区间','单位','来源'],
+            ([v['n'],v['mpn'],'、'.join(w['refs']),w['severity'],w['reason'],w['fix'],str(w.get('windows','')),
+              w.get('axis_unit',''),w.get('source','')] for v in detail for w in v['operating']))
     if index.get('pin_ai'):
         write_csv(out/'引脚核对.csv',['序号','型号','脚号','符号名','原图网络','板上网络','留空','手册名','手册页','行号','核对结果','手册来源'],
             ([v['n'],v['mpn'],pin['number'],pin['symbol'],pin['net'],pin['board'],pin['no_wire'],
@@ -167,7 +178,7 @@ def create(folder,out,baseline=None):
         refs={r['key']:r for r in detail}
         write_csv(out/'逐位号试算.csv',['序号','工程','图纸组','位号','型号','主草稿类型','求解及检查','审核状态','说明','版本','实例 ID'],
              ([refs[x['key']]['n'],x['file'],x.get('group') or '',x['ref'],refs[x['key']]['mpn'],x['grade'],
-               '通过' if x['passed'] else '未运行',{'blocked':'需核对','awaiting_review':'可送审'}.get(x.get('status'),'未生成'),
+               '有偏差' if x['version'] and not x['passed'] else '待补工况' if (refs[x['key']].get('accuracy') or {}).get('status')=='incomplete' else '已求解' if x['passed'] else '未运行',{'blocked':'需核对','awaiting_review':'可送审'}.get(x.get('status'),'未生成'),
                x.get('error') or '',x.get('version'),x['part']] for x in sorted(every,key=lambda r:(refs[r['key']]['n'],r['ref']))))
     return data['summary']
 

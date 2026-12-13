@@ -53,6 +53,9 @@ def _operate(action,g,req,store):
         return describe(g,req)
     if action=='history':
         return store.inspect(g,req['version'])
+    if action=='quality':
+        return dict(history=store.validation_history(target(original,req['part']),design=base),
+                    scope='按器件身份列出最近 12 个版本。仅展示本工程的审核备注。历史决定不代表本次授权，复用前仍需重新试算和审核。')
     if action in ('find','prepare'):
         part=target(original,req['part'])
         if action=='find' and req.get('restore') is True and not req.get('query') and not req.get('online'):

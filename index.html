@@ -52,6 +52,11 @@ aside h2{font-size:13px}aside input,aside select{min-width:0;min-height:31px;pad
 #outArea #plot{height:232px}
 #runMeta:not(:empty){display:block;padding:3px 12px 0;color:#b4c9c3;font-variant-numeric:tabular-nums}
 details.readout summary{padding:8px 10px}
+#regionSetup{padding:8px;margin:8px 0;border:1px solid #a5b8c7;border-radius:5px}
+#regionSetup summary{cursor:pointer;font-weight:600}
+#regionSetup .fields{grid-template-columns:minmax(0,1fr)}
+#regionSetup input,#regionSetup select{width:100%;min-width:0}
+#regionAlerts small{display:block;overflow-wrap:anywhere}
 details.readout pre{padding:0 10px 8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:1120px){.layout{grid-template-columns:168px minmax(0,1fr) 252px}.layout[data-nav="off"]{grid-template-columns:minmax(0,1fr) 252px}}
@@ -446,8 +451,13 @@ body.eda-workbench,body.eda-editor{display:flex;flex-direction:column;width:100%
 <div id="sampleMeta" hidden><p id="sampleNote" class="key" hidden></p><a id="sampleDownload" class="key" download hidden>下载此 .eprj</a></div>
 <section id="missingGuide" hidden aria-labelledby="guideTitle"><h2 id="guideTitle">仿真前，先处理缺少的模型</h2><p>从下方元件进入资料实验室，查看单项测试和绑定条件；绑定后回到此页运行电路。</p><div id="guideActions"></div></section>
 <div class="layout" id="workspaceLayout"><nav id="projectPane" class="projectPane" aria-label="工程"><div class="panelBar"><h2>工程</h2></div><div id="projectState">未打开图纸<small>从下方选样例，或导入 .eprj</small></div><div id="sampleTree"></div></nav><div class="workspace"><section><div class="heading"><h2 id="title">仿真原理图</h2><div class="actions toolbar"><button id="viewMinus" type="button" aria-label="缩小原理图" disabled>−</button><button id="viewPlus" type="button" aria-label="放大原理图" disabled>＋</button><button id="viewFit" type="button" disabled>适合画布</button><button id="benchOpen" type="button" aria-controls="benchDock" aria-expanded="false">虚拟仪器</button><button id="meterQuickProbe" type="button" title="添加可拖动的电压表笔" disabled>电压表笔</button><button id="meterQuickCurrent" type="button" title="添加可拖到导线或器件引脚的电流表笔" disabled>电流表笔</button><button id="meterJump" type="button" aria-controls="meterPanel" aria-expanded="false" disabled>测量仪表</button><label>走线指定 <select id="role" style="width:auto"><option value="output">输出探针</option><option value="input">输入信号源</option><option value="ground">参考地</option></select></label></div></div><details id="simGuide" hidden aria-label="仿真就绪检查"><summary id="simGuideTitle">仿真就绪检查</summary><div id="simGuideItems"></div></details><div id="stageJump" class="toolbar" hidden aria-label="原理图分区"></div><div class="sheet"><div id="benchSourcePick" role="status" hidden><span id="benchPickWords"></span><button id="benchPickCancel" type="button">取消</button></div><div id="probeHint" role="status" aria-live="polite" hidden></div><div id="meterPickNotice" role="status" hidden><span id="meterPickText"></span><button id="meterCancelPick" type="button">取消选点</button></div><svg id="schematic" aria-label="仿真原理图" tabindex="-1"></svg></div><div id="canvasMeters" aria-label="画布测量读数" role="region" hidden></div><div class="canvasFoot">滚轮缩放 · 按住鼠标中键拖动画布 · 双击恢复视图</div></section>
-<section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><small id="runMeta" role="status"></small><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
+<section id="outArea"><div class="heading"><h2 id="chartTitle">幅频响应</h2><select id="channel" aria-label="观测量" hidden></select><output id="result">待运行</output></div><small id="runMeta" role="status"></small><div id="regionAlerts" role="status" hidden></div><svg id="plot" viewBox="0 0 720 220" aria-label="对数频率增益曲线"></svg><div id="legend" class="key"></div><small id="cursor"></small></section>
 <details class="readout"><summary>网表与求解日志</summary><pre id="deck"></pre></details></div><aside><div id="runDock"><button class="primary" id="run" disabled>运行扫频</button><small>保留最近两次成功运行的曲线供比较</small></div><div class="panelBar"><h2>仿真设置</h2></div><label>分析方式<select id="analysis"><option value="ac">交流扫频</option><option value="tran">瞬态波形</option><option value="dc">直流扫描</option></select></label><div class="fields"><label>输入节点<select id="input"></select></label><label>输出节点<select id="output"></select></label></div><label>参考地<select id="ground"></select></label>
+<details class="regionPanel" id="regionSetup"><summary>器件工作条件 · 仅用于诊断</summary>
+<div style="padding:12px"><p>直流、瞬态求解后自动核对已知的供电和稳压条件。可按位号补充要求，空白表示未知。这里的数值不改变模型或网表。</p>
+<label>目标器件<select id="regionTarget"></select></label>
+<div id="regionForm" class="fields"></div>
+<small>最低稳压电流需由手册曲线或设计要求给出。保护用稳压管请选择“过压钳位”。时间窗仅用于瞬态检查，绝对上限仍全程检查。</small></div></details>
 <div id="analysisPlan" hidden>
  <strong>识别到的电路</strong>
  <select id="planType" aria-label="电路模块"></select>
@@ -746,7 +756,7 @@ function el(tag,attrs={},str){let n=document.createElementNS(ns,tag);for(let [k,
 function line(s,x1,y1,x2,y2,color,width=1){let n=el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});s.append(n);return n}
 function label(s,x,y,msg,color='#cbdbd8',sz=6){s.append(el('text',{x,y,fill:color,'font-size':sz,'font-family':'Consolas, sans-serif'},msg))}
 function status(s,bad=false){$('status').textContent=s;$('status').className=bad?'error':''}
-function clearRun(){clearMatrixResult();simUX.error='';meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;simUXRefresh();$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent='';if(history.length&&!plotStale){plotStale=true;drawPlot()}}
+function clearRun(){clearRegion();clearMatrixResult();simUX.error='';meterDirty();if(window.RCBench){benchState.lastResult=null;benchState.lastCapture=null;benchEvent('dirty');}epoch++;simUXRefresh();$('result').textContent=history.length?'参数已更改 · 待复跑':'待运行';$('deck').textContent='';if(history.length&&!plotStale){plotStale=true;drawPlot()}}
 async function api(path,body){let res=await fetch(path,{method:'POST',body});let out=await res.json();if(!res.ok)throw Error(out.error);return out}
 
 const simUX={graph:null,error:'',focus:null,signature:''};
@@ -1141,7 +1151,7 @@ async function loadFile(blob,name,updated=null,sample=null){
  note.hidden=!sample?.measure;note.textContent=sample?.measure||'';
  $('guideActions').replaceChildren();$('missingGuide').hidden=true;simUX.error='';simUX.focus=null;simUX.graph=null;
  const ticket=++epoch;graph=null;renderMeters();simUXRefresh();history=[];drawPlot();$('schematic').replaceChildren();$('values').replaceChildren();$('deck').textContent='';$('run').disabled=true;$('result').textContent='待运行';for(let k of ['input','output','ground'])$(k).replaceChildren();
- try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;$('pinCheck').hidden=!!g.pcb;
+ try{const g=updated||await api('/import',blob);if(ticket!==epoch)return;graph=g;setupRegions(g);$('pinCheck').hidden=!!g.pcb;
  $('agentEntry').href='/agent?project='+encodeURIComponent(g.project);
  $('designEntry').href='/design?project='+encodeURIComponent(g.project);
  $('designEntry').hidden=Boolean(g.pcb);
@@ -2186,14 +2196,68 @@ function drawPlot(){
  for(let i=min;i<=max;i++){const f=10**i;line(s,X(f),16,X(f),184,'#334247');label(s,X(f)-8,205,f>=1e3?(f/1e3)+'k':String(f),'#abbab8',11)}
  label(s,7,12,'dB','#a2b5b0',10);label(s,698,205,'Hz','#a2b5b0',11);
  history.forEach((r,i)=>{let color=colors[history.length===1?1:i];s.append(el('polyline',{points:r.samples.map(p=>X(p[0])+','+Y(p[1])).join(' '),stroke:color,'stroke-width':2.5,fill:'none'}));let span=document.createElement('span');span.style.borderColor=color;span.textContent=r.name;$('legend').append(span)})}
+let regionValues=new Map();
+function clearRegion(){
+ $('regionAlerts').hidden=true;$('regionAlerts').replaceChildren();
+}
+function setupRegions(g){
+ clearRegion();regionValues=new Map();$('regionForm').replaceChildren();
+ const picker=$('regionTarget');picker.replaceChildren(new Option('选择位号以设置额外判据',''));
+ $('regionSetup').hidden=!!g.pcb;
+ for(const p of g.parts||[])if(p.kind!=='TERMINAL'&&p.kind!=='R'&&p.kind!=='C'){
+  picker.add(new Option(p.ref+' · '+(p.value||p.kind),p.id));
+ }
+}
+$('regionTarget').onchange=()=>{
+ const id=$('regionTarget').value,form=$('regionForm');form.replaceChildren();if(!id)return;
+ const fields={mode:'预期状态',supply_min_V:'供电下限 / V',supply_max_V:'供电上限 / V',absolute_max_V:'绝对上限 / V',
+  target_V:'目标输出 / V',drop_V:'所需压差 / V',max_load_A:'负载上限 / A',output_min_V:'输出下限 / V',output_max_V:'输出上限 / V',
+  vz_min_V:'稳压下限 / V',vz_max_V:'稳压或钳位上限 / V',iz_min_A:'最低稳压电流 / A',iz_test_A:'手册测试电流 / A',
+  iz_max_A:'反向电流上限 / A',power_W:'耗散上限 / W',start_s:'检查开始 / s',end_s:'检查结束 / s',note:'要求来源与工况'};
+ const values=regionValues.get(id)||{};
+ for(const [k,title] of Object.entries(fields)){
+  const label=document.createElement('label');label.textContent=title;
+  const input=document.createElement(k==='mode'?'select':'input');input.dataset.region=k;
+  if(k==='mode'){
+   for(const [value,text] of Object.entries({auto:'自动识别',regulate:'持续稳压',clamp:'过压钳位',on:'应当工作',off:'预期关闭'}))input.add(new Option(text,value));
+   input.value=values[k]||'auto';
+  }else{
+   input.type=k==='note'?'text':'number';if(k!=='note'){input.min='0';input.step='any'}
+   input.value=values[k]??'';
+  }
+  input.oninput=()=>{
+   if(input.value==='')delete values[k];else values[k]=input.type==='number'?Number(input.value):input.value;
+   if(Object.keys(values).length)regionValues.set(id,values);else regionValues.delete(id);
+   clearRun();
+  };
+  label.append(input);form.append(label);
+ }
+};
+function renderRegions(r){
+ clearRegion();const box=$('regionAlerts');
+ if(!r.operating_count&&!r.operating?.length)return;
+ box.hidden=false;box.style.cssText='max-height:220px;overflow:auto;padding:8px 12px;text-align:left;font-size:13px;line-height:1.5';
+ const title=document.createElement('strong');title.textContent='器件工作条件 · '+r.operating_count+' 项检查，'+r.operating.length+' 条提示';box.append(title);
+ if(!r.operating.length)box.append(document.createTextNode('。所查项目未触发告警，未覆盖的指标仍需核实。'));
+ for(const f of r.operating){
+  const item=document.createElement('div'),severe=['high','critical'].includes(f.severity);
+  item.style.cssText='margin:6px 0;padding:6px 10px;border-left:3px solid '+(severe?'#ba3049':'#c3822d')+';background:'+(severe?'#fff0f2':'#fff7e9')+';color:#482e24';
+  const text=document.createElement('b');text.textContent=f.refs.join('、')+' · '+f.reason;item.append(text);
+  const body=document.createElement('div');body.textContent=f.fix;item.append(body);
+  const detail=document.createElement('small');
+  detail.textContent=[f.basis,f.user_conditions?.note,f.windows?.slice(0,3).map(w=>w.map(x=>Number(x.toPrecision(5))).join(' – ')+' '+f.axis_unit).join('，')].filter(Boolean).join(' · ');
+  item.append(detail);box.append(item);
+ }
+}
 $('run').onclick=async()=>{
  if(!graph||simUXIssues().some(i=>i.block))return;
  if(matrixMode()){$('applyPlan').click();return}
  clearMatrixResult();simUX.error='';simUXRefresh(false);
- let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
+ clearRegion();let token=++epoch;$('run').disabled=true;$('deck').textContent='';status('ngspice 正在计算…');meterPending();
  let values=Object.fromEntries([...$('values').querySelectorAll('input')].map(n=>[n.dataset.part,n.value]));
  try{let t={project:graph.project,values,param_overrides:activeModelOverrides(),pin_mapping:Object.fromEntries(graph.parts.filter(p=>p.mapping).map(p=>[p.id,p.mapping]))};for(const k of sweepFields)t[k]=$(k).value;benchSourcesInto(t);const ms=meterPayload();if(ms.length)t.meters=ms;
- let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;meterSuccess(r);plotStale=false;r.runSettings={legacy:t.source_mode!=='replace',hz:Number(t.hz),cycles:Number(t.cycles),customStop:t.tran_stop!=null};benchState.lastResult=r;benchEvent('run',r);
+ if(regionValues.size)t.operating_conditions=Object.fromEntries(regionValues);
+ let r=await api('/sweep',JSON.stringify(t));if(token!==epoch)return;renderRegions(r);meterSuccess(r);plotStale=false;r.runSettings={legacy:t.source_mode!=='replace',hz:Number(t.hz),cycles:Number(t.cycles),customStop:t.tran_stop!=null};benchState.lastResult=r;benchEvent('run',r);
  const changed=graph.parts.filter(p=>p.value!==values[p.id]).map(p=>p.ref+' '+values[p.id]);
  r.name='#'+(++serial)+' '+t.output+' / '+t.input+(changed.length?' · '+changed.slice(0,4).join(' · ')+(changed.length>4?' 等':''):'');if(t.analysis==='ac'){history.push(r);history=history.slice(-2)}else{history=[r];const ch=$('channel');const old=ch.value;ch.replaceChildren(new Option('输入与输出电压','both'));r.channels.slice(2).forEach((v,i)=>ch.add(new Option(v.name+' / '+v.unit,String(i+2))));ch.value=[...ch.options].some(o=>o.value===old)?old:'both'}drawPlot();
  $('deck').textContent=r.netlist+'\n\n'+JSON.stringify(r.nodes)+'\n\n'+r.log.join('\n');$('result').textContent=t.analysis!=='ac'?('输出 '+rangeText(r.samples.map(p=>p[2]))+' V'):activeDemo?.advanced?acPeak(r.samples):r.cutoff===null?'未检出单一低通截止点':r.cutoff.toFixed(2)+' Hz';

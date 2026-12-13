@@ -121,3 +121,9 @@ dialog::backdrop{background:#142e4380}
 #recommendations td:first-child{font-variant-numeric:tabular-nums;min-width:84px}
 #recommendations td:last-child{min-width:80px}
 #pins td{overflow-wrap:anywhere}
+
+.working{margin:12px 0;overflow-wrap:anywhere}
+.working p{margin:5px 0}
+.working small{display:block;margin-top:5px}
+.working .critical,.working .problem,.working .notice{padding:10px 12px}
+.working details{margin-top:5px}

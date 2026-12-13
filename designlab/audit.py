@@ -313,6 +313,9 @@ def audit(graph,*,traces=None,assumptions=None):
                 req=1/sum(1/magnitude(x['value'],'R') for x in pull)
                 findings.append(issue('parallel_pull','review',[x['ref'] for x in pull],f'多个上拉并联，等效 {req:.5g} Ω。','核对各电源是否相同并计算低电平电流。',net=pin))
     findings.extend(power_checks(regs))
+    from .operating import preflight
+    operating=preflight(graph,traces)
+    findings.extend(operating['findings'])
     from .consistency import compare
     conflicts=compare(graph)
     for row in conflicts:
@@ -354,6 +357,6 @@ def audit(graph,*,traces=None,assumptions=None):
     for s in modules['unmatched']:
         findings.append(issue('topology','review',[s.split()[0]],s,'核对正负反馈、共用供电、未装配支路及端口绑定。'))
     findings.sort(key=lambda row:SEVERITY[row['severity']])
-    return dict(**modules,findings=findings,value_conflicts=conflicts,severity=dict(Counter(x['severity'] for x in findings)),regulators=regs,
+    return dict(**modules,operating=operating,findings=findings,value_conflicts=conflicts,severity=dict(Counter(x['severity'] for x in findings)),regulators=regs,
                 status='blocked' if any(x['severity']=='critical' for x in findings) else 'review',
                 scope='覆盖率按原图实例计算。网络名仅作为标称值线索，缺额定值或实测时不推断安全。')

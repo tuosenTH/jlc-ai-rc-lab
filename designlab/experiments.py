@@ -92,6 +92,9 @@ def tasks(g):
         description='拟合与验收须提供不同的测量记录。保留原始采样和未经对齐的误差。支持另读逻辑事件。')
     add('fault','反接、漏装与过载对照',fields=dict(input_V=3.3,load_ohm=1000),category='fixture',
         description='独立二极管与 RC 台架，检测最早超过 50 mV 的偏差。')
+    from .operating_bench import defaults
+    for kind,(label,conditions,meaning) in defaults().items():
+        add('operating',label,kind,fields=conditions,description=meaning,category='fixture')
     add('vendor','TL072 三种模型对照',category='fixture',description='首次运行从 TI 下载原厂模型至本机。±15 V 跟随器共用直流、交流台架。')
     return out
 
@@ -137,7 +140,24 @@ def run(g,key,params=None,*,current=None,store=None):
             return audio(select(audio_paths(g),item),params)
         m=select(inspect(g)['modules'],item)
         if mode=='supply' and m['mode']=='regulated_rc':
-            return radio_power(m,params)
+            from chip_models import LIB
+            result=radio_power(m,params)
+            from .operating import identify,evaluate,check_loads,ORDER
+            device=next((p for p in g['parts'] if p['ref']==m['ref'] and m['input'] in p['nets']),None)
+            if device:
+                spec=identify(device)
+                if spec:
+                    v=float(params.get('vin_V',4.2))
+                    spec['params'].update(target=LIB[m['model']]['target_V'],drop=LIB[m['model']]['drop_V'])
+                    rows=result['cases'][-1]['waveform']['rows']
+                    signals=dict(voltage=[v]*len(rows),output=[x[1] for x in rows],current=[x[3] for x in rows])
+                    result['operating']=evaluate(spec,[x[0] for x in rows],signals,scope='稳压后支路 · 输入固定且假设已使能')
+                    result['load_rails'],extra=check_loads(g,m,rows)
+                    result['operating'].extend(extra)
+                    result['operating'].sort(key=lambda x:ORDER[x['severity']])
+                    if any(x['severity'] in ('critical','high','review') for x in result['operating']) and result['status']=='measured':
+                        result['status']='review'
+            return result
         if m['mode']=='buck_program' and mode in ('buck','switching'):
             return buck_scan(m,params) if mode=='buck' else buck_transient(g,m,params)
         raise ValueError('所选电路与试验台架不符。')
@@ -185,6 +205,9 @@ def run(g,key,params=None,*,current=None,store=None):
         return continuity(params)
     if mode=='fault' and not set(params)-{'input_V','load_ohm'}:
         return fault_bench(params)
+    if mode=='operating':
+        from .operating_bench import run as operating_bench
+        return operating_bench(item,params)
     if mode=='vendor' and not params:
         from .vendor import comparison,fetch
         result=comparison(fetch('TL072'))
@@ -244,7 +267,8 @@ def summary(result):
 
 def diagnosis(result,question,ai=False):
     evidence=[row.get('detail') or row.get('name') for row in result.get('checks',[]) if isinstance(row,dict)]
-    evidence=[x for x in evidence if x][:18]
+    warnings=[f"{'、'.join(w['refs'])} {w['reason']} {w['fix']}" for w in result.get('operating',[])]
+    evidence=[x for x in [*warnings,*evidence] if x][:18]
     case=result.get('cases',[])
     controls=[f"{c.get('name')} {str({k:c['metrics'][k] for k in ('min_adc_V','max_adc_V','rising','falling','last_V') if k in c.get('metrics',{})})}"
               for c in case if c.get('metrics') and any(k in c['metrics'] for k in ('min_adc_V','last_V'))]
@@ -268,6 +292,7 @@ def operate(action,g,req,store):
             # Preserve original limits and add findings introduced by the reviewed work copy.
             keys={digest(x) for x in result['findings']}
             result['after_review']=[f for f in current['findings'] if digest(f) not in keys]
+            result['current_operating']=current['operating']
         return result
     if action=='experiments':
         return dict(tasks=tasks(original),runs=records(store,base),current=source_revision(g))

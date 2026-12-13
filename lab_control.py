@@ -168,7 +168,8 @@ def solve(payload):
                       evidence=args.get('evidence'),params=params,feature=args.get('feature','')))
             d=result['draft']
             return dict(status=result['status'],task=dict(version=result['version'],refs=d['refs'],
-                      mapping=d['plans'],parameters=d['params'],blocked=d['blocked'],warnings=d['warnings']),
+                      mapping=d['plans'],parameters=d['params'],blocked=d['blocked'],warnings=d['warnings'],
+                      accuracy=result['result'].get('accuracy'),operating=result['result'].get('operating',[])),
                       metrics=result['result']['case']['metrics'],scope='仅生成试算草稿，请用户在网页中确认版本和作用范围。')
         if action=='run':
             spec=next((t for t in tasks(graph) if t['key']==args['key']),None)
@@ -179,7 +180,9 @@ def solve(payload):
             params={k:(v if isinstance(spec['fields'][k],list) else float(v)) for k,v in values.items()}
             result=run(graph,args['key'],params)
             return dict(status=result['status'],scope=result.get('scope',[]),task=dict(key=args['key'],params=params),
-                        metrics=dict(conclusions=result.get('checks',[]),probe_delta_V=result.get('probe_delta_V')),
+                        metrics=dict(conclusions=result.get('checks',[]),probe_delta_V=result.get('probe_delta_V'),
+                                     operating=result.get('operating',[]),observed=result.get('observed',{}),
+                                     load_rails=result.get('load_rails',[])),
                         checks=[dict(title=result['title'],diagnosis=result['diagnosis'],status=result['status'],
                                      changes=[],cases=result.get('cases',[]))],blocked=[])
         raise ValueError('只读工具不接受该操作')
