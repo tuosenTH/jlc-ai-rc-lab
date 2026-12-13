@@ -113,3 +113,11 @@ dialog::backdrop{background:#142e4380}
 .remedy{display:block;text-align:left;width:100%;white-space:normal;margin:4px 0}
 .fieldAck{font-size:12px;min-height:26px;padding:2px 5px}
 @media(max-width:680px){.asideFoot{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px}.asideFoot a,.asideFoot #indexed{display:none}}
+
+.assembly{border:1px solid #c0dad7;background:#f5fbfa;padding:12px;border-radius:9px;margin:12px 0}
+.assembly h3{margin-top:0}
+.assembly .unit{border-left:3px solid #00786f;padding:4px 10px;margin:8px 0;background:white}
+.assembly small,#recommendations small,#pins small{display:block;overflow-wrap:anywhere}
+#recommendations td:first-child{font-variant-numeric:tabular-nums;min-width:84px}
+#recommendations td:last-child{min-width:80px}
+#pins td{overflow-wrap:anywhere}

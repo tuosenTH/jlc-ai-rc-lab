@@ -47,6 +47,8 @@
     <p id="searchStatus">先检查已审核的个人库、随附器件库和公开资料索引。</p>
     <div class="row"><button class="primary" id="research">AI 联网补模并试算</button><button id="online">查公开资料</button><button id="requery">重新检索</button></div>
     <p class="hint">AI 联网会向所选 Codex 服务发送公开型号、厂商、C 料号和候选类别字段。必要时再查一次公开来源或复读最多 78 行公开手册，可能消耗额度。不会发送原图、网络、位号或附件。仅生成草稿。</p>
+    <label class="check"><input type="checkbox" id="pinAI" checked>复读公开手册脚表，生成封装组合建议</label>
+    <p class="hint">对 3–64 脚器件，必要时再发送最多 108 行公开资料。原图引脚、焊盘和网络只在本机比对。</p>
     <div id="findResults"></div>
    </section>
    <section id="uploadPath" hidden>
@@ -74,7 +76,9 @@
    <h2>等效模型</h2>
    <label>元件类别<select id="kind"></select></label>
    <p id="scope" class="hint"></p>
+   <div id="packageSummary"></div>
    <div id="params"></div>
+   <div id="recommendations"></div>
    <label>特殊性质<textarea id="feature" placeholder="例如，内部稳压仅供内核，或输出为开漏"></textarea></label>
    <button id="analyzeFeature">分析特性</button>
    <div id="specialResult"></div>
@@ -106,6 +110,7 @@
  <p id="batchCount"></p>
  <label class="check"><input type="checkbox" id="onlyUnprepared" checked>跳过已有未处理草稿的位号，接着上次的进度</label>
  <label class="check"><input type="checkbox" id="batchAI" checked>启用 Astra 轻度逐组联网补模。只发送公开型号、厂商、C 料号、候选类别字段及最多 78 行公开手册。每组最多两次模型请求，可能消耗额度并用时几分钟。</label>
+ <label class="check"><input type="checkbox" id="batchPins" checked>另用一次 AI 请求核对最多 108 行公开引脚表，按位号组合功能</label>
  <form method="dialog" class="row"><button value="cancel">取消</button><button class="primary" value="ok">开始检索</button></form>
 </dialog>
 <dialog id="confirm">

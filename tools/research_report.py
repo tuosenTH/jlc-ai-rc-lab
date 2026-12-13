@@ -127,6 +127,17 @@ def create(folder,out,baseline=None):
         # Browser file:// policies vary. Embed the exact bytes as an offline download, keeping sidecars too.
         item['files']={filename:base64.b64encode(gzip.compress((drafts/filename).read_bytes(),mtime=0)).decode('ascii')
                        for filename in (link,lib,fixture) if filename}
+        circuit=tr.get('circuit')
+        pin_plan=next(iter(draft.get('plans',{}).values()),{})
+        item.update(assembly=entry.get('assembly'),network=entry.get('network'),audit=pin_plan.get('audit'),
+             pin_proof=report.get('pin_proof'),suggestions=entry.get('recommendations',{}),
+             circuit=({k:val for k,val in circuit.items() if k not in ('log','netlist')} if circuit else None))
+        if circuit:
+            filename=name+'-local.cir'
+            item['slice_file']=filename
+            content=(circuit['netlist'].rstrip()+'\n').encode('ascii')
+            (drafts/filename).write_bytes(content)
+            item['files'][filename]=base64.b64encode(gzip.compress(content,mtime=0)).decode('ascii')
         detail.append(item)
     data=dict(rows=detail,baseline=sum(prior.values()) if prior else None,
           summary={k:v for k,v in index.items() if k!='parts'})
@@ -142,6 +153,15 @@ def create(folder,out,baseline=None):
        ' / '.join(v['blocked']+v['notes']+([v['error']] if v['error'] else [])),' / '.join(v['next']),v['actions'],
        ' / '.join(dict.fromkeys([x['url'] for x in v['sources']]+([v['source_url']] if v['source_url'] else []))),
        v['version'],'草稿与试算/'+v['file']] for v in detail))
+    if index.get('pin_ai'):
+        write_csv(out/'引脚核对.csv',['序号','型号','脚号','符号名','原图网络','板上网络','留空','手册名','手册页','行号','核对结果','手册来源'],
+            ([v['n'],v['mpn'],pin['number'],pin['symbol'],pin['net'],pin['board'],pin['no_wire'],
+              (pin.get('manual') or {}).get('name'),(pin.get('manual') or {}).get('page'),(pin.get('manual') or {}).get('line'),
+              pin['state'],(v.get('pin_proof') or {}).get('url')] for v in detail for pin in (v.get('audit') or {}).get('rows',[])))
+        write_csv(out/'参数推荐与工况.csv',['序号','型号','字段','候选值','来源','建议','依据','工况','与当前供电的差异','手册页','链接'],
+            ([v['n'],v['mpn'],item['label'],option['display'],option['source'],item['mode'] if i==0 else '其他候选',
+               ' / '.join(option['reason']),option['condition'],option.get('application_gap'),option.get('page'),option.get('url')]
+             for v in detail for item in v['suggestions'].values() for i,option in enumerate(item['choices'])))
     if index.get('instance_summary'):
         every=json.loads((folder/'instances.json').read_text('utf8'))
         refs={r['key']:r for r in detail}

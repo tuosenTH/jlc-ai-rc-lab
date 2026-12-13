@@ -107,7 +107,8 @@ function remember(){
  if(!part)return;
  buffers.set(part.id,{feature:$('feature').value,text:$('sourceText').value,substitute:$('substitute').value,
   resolution:$('resolution').value,kind:$('kind').value,values:currentValues(),entry,path:activePath,
-  edited:all('[data-param]').filter(el=>el.dataset.user==='yes').map(el=>el.dataset.param)});
+  edited:all('[data-param]').filter(el=>el.dataset.user==='yes').map(el=>el.dataset.param),
+  picks:Object.fromEntries(all('[data-param][data-choice]').map(el=>[el.dataset.param,el.dataset.choice]))});
 }
 async function choosePart(id){
  remember();
@@ -128,7 +129,10 @@ async function choosePart(id){
  $('kind').value=buf?.kind||part.kind;
  path(buf?.path||'find');
  useEntry(buf?.entry||null,buf?.values);
- for(const el of all('[data-param]'))if(buf?.edited?.includes(el.dataset.param))el.dataset.user='yes';
+ for(const el of all('[data-param]'))if(buf?.edited?.includes(el.dataset.param)){
+  el.dataset.user='yes';
+  if(Object.hasOwn(buf?.picks||{},el.dataset.param))el.dataset.choice=buf.picks[el.dataset.param];
+ }
  if(tab!=='review')await go('review');
  const r=sourceQueue.get(id)||await api('find',{part:id,restore:true});
  if(seq!==token)return;
@@ -195,6 +199,8 @@ function renderSources(report,id){
   html+=note(label+' '+v.version.slice(0,12)+' · '+(v.passed?'求解完成':'数值复核未通过')+' · '+(v.status==='blocked'?'绑定受阻':'待本人审核'),v.status==='blocked'?'problem':'ok')+
     '<button class="plain" data-draft>载入草稿并重新试算</button>';
  }
+ if(report.pin_proof?.state==='error')html+=note(report.pin_proof.message,'problem');
+ if(report.assembly)html+=note('已根据封装与功能生成组合草稿，原有局部模型保留在来源列表。');
  html+=researchPanel(report.research);
  if(report.scanned)html+=details('扫描件 · 需手动核对的原页',note(report.scanned.warning,'problem')+
      safeLink(report.scanned.url,'查看公开图纸')+report.scanned.rows.map(r=>'<p>第 '+r.page+' 页第 '+r.line+' 行　'+esc(r.quote)+'</p>').join(''),true);
@@ -229,6 +235,7 @@ function useEntry(ev,restore){
   html+=details('证据、摘要与 AI 记录',pre(ev));
  }
  show('evidence',html);
+ show('packageSummary',assemblyPanel(ev));
  $('resolutionLabel').hidden=!ev?.conflicts?.length&&!ev?.identity_conflict&&$('kind').value!=='DIODE_ARRAY';
  $('scope').textContent=t.scope+(t.fixture_only?' 本类别仅开放独立台架。':'');
  const needsCheck=new Set([...(ev?.bound_fields||[]),...(ev?.unlocated_fields||[]),...(ev?.conflict_fields||[])]);
@@ -238,23 +245,83 @@ function useEntry(ev,restore){
     `<input type="number" data-param="${k}" data-origin="${base}" aria-label="${esc(f.label)}" min="${f.min}" max="${f.max}" step="${f.integer?'1':'any'}" value="${esc(v)}">`+(needsCheck.has(k)?`<button class="plain fieldAck" data-ack-field="${k}">已核对此值</button>`:'')];
  });
  show('params',ev?.vendor?note('原厂子电路按下载原件试算。可切换到填写参数，建立可编辑等效版本。'):table(['字段','默认','资料','试算值'],inputs));
- all('[data-param]').forEach(el=>el.oninput=()=>{el.dataset.user='yes';el.closest('td').className='edited';invalid()});
+ all('[data-param]').forEach(el=>el.oninput=()=>{el.dataset.user='yes';delete el.dataset.choice;el.closest('td').className='edited';invalid()});
  all('[data-ack-field]').forEach(b=>b.onclick=()=>{
   const input=b.closest('td').querySelector('input');
   if(!input.value.trim()||!input.validity.valid){input.reportValidity();return}
   input.oninput();b.textContent='已核对';b.disabled=true;
  });
+ parameterChoices(ev);
  refreshPins().catch(error);
+}
+function pinAudit(plan,ev){
+ const audit=plan.audit,proof=ev?.pin_proof;
+ if(!audit)return '';
+ const labels={row:'原文行',matched:'名称同脚',symbol:'待查手册',columns:'需核对列',group:'仅确认同组',
+               board_check:'板图差异',conflict:'不一致',document:'手册建议'};
+ const body=audit.rows.map(p=>{
+  const m=p.manual,where=m?'第 '+m.page+' 页 · '+m.line+' 行':'';
+  return [esc(p.number),esc(p.symbol)+(p.no_wire?'<br><small>图中留空</small>':''),
+   m?esc(m.name)+'<br>'+safeLink(proof?.url?proof.url+'#page='+m.page:'',where):'—',
+   esc(p.net)+'<br><small>焊盘　'+esc(p.board||'无独立记录')+'</small>',esc(labels[p.state]||p.state)];
+ });
+ return details('引脚核对 · '+audit.matched+' / '+audit.total+' 脚名称与原文一致',
+   (proof?.package?note('手册封装建议　'+proof.package+'。请核对订货后缀和脚位图。'):'')+
+   (proof?.message?note(proof.message):'')+table(['脚号','符号','手册','网络与板图','核对'],body)+
+   [...audit.issues,...audit.warnings,...(proof?.rejected||[])].map(x=>note(x,'problem')).join('')+
+   (proof?.receipt?details('公开手册、页码及回执',safeLink(proof.url,'打开手册')+pre(proof)):''),
+   !!audit.issues.length);
+}
+function assemblyPanel(ev){
+ const a=ev?.assembly,proof=ev?.pin_proof;
+ if(!a&&!proof?.blocks?.length)return '';
+ let s='';
+ if(a){
+  s+='<section class="assembly"><h3>封装内的功能</h3>'+a.blocks.map(b=>
+   `<div class="unit"><b>${esc(b.label)}</b><small>${esc(b.basis)} · ${esc(b.elements.join(' / '))}</small></div>`).join('');
+  if(a.incomplete.length)s+=note('以下端口只参与局部电气试算，功能尚未完整实现。'+a.incomplete.join('、'),'problem');
+  if(a.bench_fields.length)s+=note('仅在外部台架使用，绑定时由原图提供。'+a.bench_fields.map(k=>ctx.types[ev.kind].fields[k]?.label||k).join('、'));
+  if(ev.network?.origins?.length)s+=note('AI 建议的附加负载　'+ev.network.origins.map(x=>x.port+'（'+x.number+' 脚）').join('、')+
+    (ev.kind==='SENSOR_BUS9'?'。含输入阻抗、假设电容及有依据的开漏开关。':'。可将附加电容设为 0 关闭。'));
+  s+='</section>';
+ }
+ if(proof?.blocks?.length)s+=details('AI 功能建议与手册依据 · '+proof.blocks.length+' 项',
+    note('以下为资料解释，已实现的功能以组合模型及网表为准。')+
+    proof.blocks.map(b=>'<p><b>'+esc(b.name)+'</b>　'+esc(b.description)+'<br><small>'+esc(b.pins.join('、'))+' 脚 · 第 '+esc(b.page)+' 页，第 '+esc(b.line)+' 行　'+esc(b.quote)+'</small></p>').join('')+
+    note(proof.limitations||'暂未核对完整功能。','problem'));
+ return s;
+}
+function parameterChoices(ev){
+ const options=Object.entries(ev?.recommendations||{});
+ show('recommendations','');
+ if(!options.length||ev.vendor)return;
+ const cards=options.map(([k,r])=>{
+  const rows=r.choices.map((x,i)=>[esc(x.display),esc(x.source)+'<br><small>'+esc(x.reason.join('、'))+
+     (x.condition?'<br>'+esc(x.condition):'')+'</small>'+(x.application_gap?note(x.application_gap,'problem'):'')+'<br>'+safeLink(x.url,x.page?'第 '+x.page+' 页':'来源')+
+     (x.revision?'<br><small>资料指纹 '+esc(x.revision.slice(0,10))+'</small>':''),
+     `<button class="plain select-value" data-field="${esc(k)}" data-index="${i}">填入试算</button>`]);
+  return details(r.label+' · '+r.mode+' '+r.choices[0].display,
+    (r.coupled.length?note('请同时核对相同工况的对应参数。'+r.coupled.join('、'),'problem'):'')+table(['候选值','来源和适用条件',''],rows),r.conflict);
+ }).join('');
+ show('recommendations','<h3>参数选择依据</h3>'+note('仅填入当前草稿。修改后请核对脚序、工作条件和差异依据，再重新试算。')+cards);
+ for(const button of all('.select-value',$('recommendations')))button.onclick=()=>{
+  const k=button.dataset.field,option=ev.recommendations[k].choices[+button.dataset.index];
+  const input=all('[data-param]').find(x=>x.dataset.param===k);
+  if(!input)return;
+  input.value=String(option.value);input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dataset.choice=button.dataset.index;
+  message('已填入 '+ev.recommendations[k].label+' '+option.display+'，尚未重测。');
+ };
 }
 async function refreshPins(){
  const n=++pinSeq,kind=$('kind').value;
- const plan=await api('pins',{part:part.id,kind,replacement:activePath==='replace'?$('substitute').value:''});
+ const plan=await api('pins',{part:part.id,kind,evidence:entry?.id,replacement:activePath==='replace'?$('substitute').value:''});
  if(n!==pinSeq)return;
  const inputs=plan.ports.map(role=>{
   const chosen=entry?.mapping?.[role]||plan.suggested[role];
   return [esc(role),`<select data-role="${role}" aria-label="端口 ${role}"><option value="">请选择</option>${Object.values(plan.physical).map(p=>`<option value="${esc(p.number)}" ${p.number===chosen?'selected':''}>${esc(p.number+' · '+p.role+' · '+p.net+(p.nc?' (NC)':''))}</option>`).join('')}</select>`];
  });
- show('pins','<h3>端口与符号引脚</h3>'+table(['模型端口','物理脚 · 符号名 · 网络'],inputs)+plan.warnings.map(s=>note(s)).join('')+plan.problems.map(s=>note(s,'problem')).join('')+
+ show('pins','<h3>端口与符号引脚</h3>'+pinAudit(plan,entry)+table(['模型端口','物理脚 · 符号名 · 网络'],inputs)+plan.warnings.map(s=>note(s)).join('')+plan.problems.map(s=>note(s,'problem')).join('')+
   details('焊盘与原图坐标',table(['脚号','焊盘','原图坐标'],Object.values(plan.physical).map(p=>[esc(p.number),esc(p.pad||'待核对'),esc((p.position||[]).join(', '))]))));
  all('[data-role]').forEach(el=>el.onchange=invalid);
  const same=ctx.instances.filter(r=>r.key===part.key&&r.state===part.state);
@@ -332,10 +399,22 @@ function renderDraft(d,historical=false){
   (d.result.comparison?details('同台架三个模型对照',table(['模型','截止频率 / Hz','最大直流偏差 / V'],d.result.comparison.cases.map(x=>[esc(x.name),num(x.metrics.cutoff_Hz),num(x.metrics.max_error_V)])),true):'')+
   `<div class="row"><button id="saveModel">导出模型</button><button id="saveTest">下载试算记录</button></div>`);
  graphPlot($('trialWave'),c.waveform);
+ if(d.result.circuit){
+  const circuit=d.result.circuit,ctxPart=circuit.context;
+  const box=document.createElement('section');box.className='assembly';box.id='packageCircuit';
+  box.innerHTML='<h3>原图支路试算</h3>'+note(circuit.scope)+
+    '<p>'+ctxPart.components.map(x=>esc(x.ref+' '+x.value+(x.changed?' → '+num(x.applied)+' '+({L:'H',C:'F',R:'Ω'})[x.device]:''))).join(' · ')+'</p>'+
+    '<div id="circuitWave" class="plot"></div>'+
+    ctxPart.assumptions.map(x=>note(x,'problem')).join('')+
+    details('引脚与外接元件、未纳入支路和网表',pre(ctxPart)+pre(circuit.netlist))+
+    '<button type="button" id="exportSlice">下载支路网表</button>';
+  $('trialWave').after(box);graphPlot($('circuitWave'),circuit.waveform);
+  $('exportSlice').onclick=()=>download('local-'+d.version.slice(0,12)+'.cir',circuit.netlist+'\n','text/plain');
+ }
  for(const t of d.result.checks||[]){
   if(!t.waveform?.rows?.length)continue;
   const mount=document.createElement('div');
-  mount.className='plot';mount.id='checkWave';
+  mount.className='plot';mount.id=$('checkWave')?'checkWave-'+d.result.checks.indexOf(t):'checkWave';
   const title=document.createElement('h3');title.textContent=t.name+' · '+num(t.observed,7)+' '+t.unit;
   $('trialWave').after(title,mount);
   const data={...t.waveform};
@@ -357,7 +436,8 @@ async function preview(){
  const token=seq,values=readForm(),kind=$('kind').value;
  const ids=all('[data-scope]:checked').map(x=>x.dataset.scope);
  const mapping=Object.fromEntries(all('[data-role]').map(x=>[x.dataset.role,x.value]));
- const request={kind,part:part.id,params:values,ids:ids.length?ids:[part.id],evidence:entry?.id,
+ const selected_options=Object.fromEntries(all('[data-param][data-choice]').map(el=>[el.dataset.param,+el.dataset.choice]));
+ const request={kind,part:part.id,params:values,selected_options,ids:ids.length?ids:[part.id],evidence:entry?.id,
   feature:$('feature').value,resolution:$('resolution').value,mapping:Object.keys(mapping).length?mapping:undefined};
  if(activePath==='replace'&&!entry?.id){
   if(!$('substitute').value.trim())throw Error('请填写替代件型号。');
@@ -394,7 +474,7 @@ function readBase64(file){
 }
 async function find(query='',online=true,refresh=false,ai=$('ai').checked){
  const token=seq,revision=formRevision;
- const r=await api('prepare',{part:part.id,online,query,refresh,ai});
+ const r=await api('prepare',{part:part.id,online,query,refresh,ai,pin_ai:ai&&online&&!query&&$('pinAI').checked});
  if(!query&&seq===token){
   sourceQueue.set(part.id,r);
   reportCache[part.id]=r.prepared?.grade==='default'?'default':r.prepared?.status||r.status;
@@ -901,7 +981,7 @@ $('batchDialog').onclose=async()=>{
    const item=byId(id);
    $('batchStatus').textContent=`${n} / ${pending.length}　${item.ref}`;
    try{
-    const d=await api('prepare',{part:id,online:true,ai});
+    const d=await api('prepare',{part:id,online:true,ai,pin_ai:ai&&$('batchPins').checked});
     if(d.research?.state==='located')located++;
     if(d.research?.state==='error')failed++;
     if(d.prepared?.grade==='default')demos++;
@@ -938,14 +1018,20 @@ async function loadPrepared(version,retest){
  $('substitute').value=old.replacement||'';
  useEntry(ev,old.params);
  const inputs=all('[data-param]');
- for(const el of inputs)if(Object.hasOwn(old.requested||{},el.dataset.param))el.dataset.user='yes';
+ for(const el of inputs)if(Object.hasOwn(old.requested||{},el.dataset.param)){
+  el.dataset.user='yes';
+  if(Object.hasOwn(old.selected_options||{},el.dataset.param)){
+   el.dataset.choice=String(old.selected_options[el.dataset.param]);
+   el.value=String(old.requested[el.dataset.param]);
+  }
+ }
  const id=part.id,readyRevision=formRevision;
  const map=old.plans[id]?.mapping||old.plans[old.ids[0]]?.mapping;
  await refreshPins();
  if(token!==seq||formRevision!==readyRevision)return;
  for(const el of all('[data-role]'))el.value=map[el.dataset.role]||'';
  if(retest||old.current!==ctx.current||!old.ids.includes(id)){
-  const result=await api('preview',{part:id,kind:old.kind,params:old.requested||{},evidence:old.evidence,
+  const result=await api('preview',{part:id,kind:old.kind,params:old.requested||{},selected_options:old.selected_options||{},evidence:old.evidence,
       feature:old.feature?.text||'',resolution:old.resolution||'',mapping:map,replacement:old.replacement||undefined});
   if(seq===token&&readyRevision===formRevision)renderDraft(result);
  }else{
