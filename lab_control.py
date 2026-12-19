@@ -142,7 +142,7 @@ def solve(payload):
             offset=args.get('offset',0)
             return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
                         scope='只返回耗流候选，不改变原图、场景或模型。')
-        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles','static_select','static_supply'):
+        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles','static_select','static_supply','static_meter'):
             offset=args.get('offset',0)
             if action=='static_plan':
                 data=operate(action,graph,{})
@@ -150,6 +150,9 @@ def solve(payload):
             scenario=json.loads(args.get('scenario','{}'))
             if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
             data=operate(action,graph,scenario)
+            if action=='static_meter':
+                return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
+                            task=dict(sheet=data['sheet'],origin=data['origin'],rows=data['rows'][offset:offset+12]))
             if action=='static_supply':
                 return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(revision=data['revision'],blocked=data['blocked'],rows=data['rows'][offset:offset+6]))

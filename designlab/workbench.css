@@ -444,3 +444,100 @@ dialog::backdrop{background:#142e4380}
  .supItem>summary>span:nth-child(4){grid-area:1/3}
  .supBody{padding:10px 2px}.supCheck{padding:8px}
 }
+
+/* DC readings keep the controls and the export actions reachable on long sheets. */
+body:has(.meterDialog[open]){overflow:hidden}
+.meterDialog{width:min(1220px,96vw);max-width:none;height:min(94dvh,1050px);max-height:100dvh;border:0;padding:0;box-shadow:0 16px 90px #12344746}
+.meterDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.meterDialog::backdrop{background:#112d3d88}
+.meterHead,.meterActions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px}
+.meterHead{background:var(--ink);color:#fff}.meterHead small{color:#a5d9d8;letter-spacing:.045em}
+.meterHead h2{font-size:18px}.meterHead button{color:white;background:none;border-color:#709399}
+.meterHead button:hover:enabled{color:var(--ink)}
+.meterBody{padding:16px 22px 20px;overflow:auto;min-width:0;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:50px 20px}
+.meterBody>*{min-width:0;overflow-wrap:anywhere}
+.meterTop,.meterInputs,.meterFilter,.meterProbe,.meterProbe>div{display:grid;gap:10px;align-items:end}
+.meterDialog label{min-width:0;margin:0}
+.meterTop{grid-template-columns:minmax(130px,215px) repeat(3,max-content)}
+.meterInputs{grid-template-columns:minmax(150px,220px) 1fr auto;padding-block:6px}
+.meterFilter{grid-template-columns:1fr minmax(145px,210px);margin:12px 0}
+.meterConfig{margin:10px 0;padding:12px;background:#f3f7f9;border:1px solid var(--line)}
+.meterConfig h3{margin:0}.meterConfig .row{margin-top:10px}
+.meterProbe{grid-template-columns:155px minmax(0,1fr) auto;margin-top:6px}
+.meterProbe>div{align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.meterProbe select:only-child{grid-column:1/-1}
+.meterBody [role=status],.meterBody [data-meter-foot]{font-size:13px;color:var(--muted);margin-block:6px}
+.meterBody [role=status]:empty{display:none}
+.meterCounts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;color:var(--muted);font-size:13px;padding:9px 12px;background:#edf5f5;font-variant-numeric:tabular-nums}
+.meterCounts b{color:var(--ink);font-size:17px;vertical-align:baseline}
+.meterCounts .meterOrigin{font-weight:600;color:#125e69}.meterCounts .exercise{color:#85501c}
+.meterGrid table{table-layout:fixed;font-variant-numeric:tabular-nums}
+.meterGrid th{position:sticky;inset-block-start:-16px;z-index:1;border:0;background:#e5eef1}
+.meterGrid th:nth-child(1){width:15%}.meterGrid th:nth-child(2){width:24%}
+.meterGrid th:nth-child(3){width:12%}.meterGrid th:nth-child(6){width:17%}
+.meterGrid td,.meterGrid th{padding:9px 7px}
+.meterGrid tr:focus-within,.meterGrid tr:hover{background:#f2f8f9}
+.meterGrid input{min-width:0;font-size:13px}.meterGrid input+input{margin-top:5px}
+.meterGrid small{display:block;margin-top:4px}
+.meterGrid td:nth-child(3) b{font-family:Consolas,monospace;font-size:15px}
+.meterGrid details{margin:3px 0 0;padding:0;border:0;font-size:12px;color:var(--muted)}
+.meterGrid summary{color:var(--teal);padding:1px 0}
+.meter-outside,.meterCounts .meter-outside b{color:var(--red)}.meter-inside{color:var(--teal)}
+.meter-unrated,.meter-absolute_needed,.meter-unavailable{color:var(--warn)}.meter-pending{color:var(--muted);font-weight:400}
+.meterActions{border-top:1px solid #cddde1;background:#f4f8f9;flex-wrap:wrap}
+.meterActions>span{color:var(--muted);font-size:13px}.meterActions [data-meter-json]{border-color:var(--teal);color:var(--teal)}
+@media(max-width:920px){
+ .meterHead,.meterActions{padding:10px 14px}.meterBody{padding:12px 14px}
+ .meterGrid th{inset-block-start:-12px}
+ .meterGrid td,.meterGrid th{padding:8px 5px}
+ .meterActions{gap:5px}
+}
+@media(max-width:760px){
+ .meterDialog{width:100%;height:100dvh;border-radius:0;margin:0}
+ .meterHead{padding-block:8px}.meterHead h2{font-size:16px}.meterHead small{font-size:11px}
+ .meterTop,.meterInputs,.meterFilter{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .meterInputs>label:nth-child(2){grid-row:2;grid-column:1/-1}
+ .meterBody,.meterActions{padding:10px 12px}.meterBody{scrollbar-gutter:auto}
+ .meterDialog button,.meterDialog input,.meterDialog select{font-size:13px;padding:5px 7px;min-height:36px}
+ .meterCounts{gap:3px 12px}.meterCounts b{font-size:15px}
+ .meterConfig{padding:8px}.meterProbe{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .meterProbe>div{grid-column:1/-1;grid-row:2;gap:5px}
+ .meterGrid table,.meterGrid tbody{display:block}
+ .meterGrid thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .meterGrid tr{border-top:2px solid #bcd2d6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;padding:8px 0 14px}
+ .meterGrid td{display:block;border:none;padding:0;min-width:0}
+ .meterGrid td:before{content:attr(data-caption);display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+ .meterGrid td:nth-child(2),.meterGrid td:last-child{grid-column:1/-1}
+ .meterGrid td:nth-child(3){grid-area:1/2;text-align:right}
+ .meterGrid td:nth-child(3) small{display:inline}
+ .meterGrid td:last-child:before{display:inline;margin-right:10px}
+ .meterActions .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+ .meterActions button{padding:4px 2px;font-size:12px}.meterActions>span{font-size:12px}
+}
+@media(max-width:360px){.meterBody,.meterActions,.meterHead{padding:8px}.meterBody p,.meterDialog label{font-size:12px}}
+@media(max-height:520px){.meterHead small,.meterActions>span{display:none}.meterHead,.meterActions{padding-block:5px}}
+
+.meterGrid [data-probe-map]{display:block;color:var(--teal);font-size:12px;min-height:25px;line-height:1.4;padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.meterMap{padding:0;border:0;width:min(1160px,95vw);max-width:none;max-height:96dvh;overflow:auto;background:#fff;box-shadow:0 14px 64px #0d293855}
+.meterMap::backdrop{background:#132c3bb8}
+.meterMap .meterHead>div{min-width:0;overflow-wrap:anywhere}.meterMap .meterHead>button{flex:none}
+.mapBody{padding:14px 20px}
+.mapPins{display:flex;gap:16px;flex-wrap:wrap}
+.mapPins label{margin:0;flex:1 1 246px;min-width:0;overflow-wrap:anywhere}
+.mapPins label span{display:inline-block;border-radius:50%;width:21px;height:21px;line-height:21px;text-align:center;color:#102733}
+.mapPins .pin-0{background:#ffba69}.mapPins .pin-1{background:#62ddff}
+.mapTools{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:10px 0}
+.mapTools [role=status],.mapNotes{overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.mapNotes{padding-top:10px}
+.meterCanvas{display:block;width:100%;height:clamp(260px,57dvh,660px);background:#182023;touch-action:none;user-select:none;cursor:grab;outline-offset:2px}
+.meterCanvas:focus-visible{outline:2px solid #218ca9}.meterCanvas:active{cursor:grabbing}
+.meterCanvas .wire{pointer-events:none}
+@media(max-width:720px){
+ .meterMap{width:100%;max-height:100dvh;border-radius:0}
+ .meterMap .meterHead small{font-size:11px}.meterMap h2{font-size:15px}
+ .mapBody{padding:8px 12px}.mapTools button{font-size:12px;padding:4px 7px}
+ .mapPins,.mapTools,.mapTools .row{gap:6px}
+ .mapPins label{flex-basis:100%;font-size:12px}.mapPins select{font-size:13px}
+ .meterCanvas{height:clamp(220px,45dvh,425px)}
+ .mapNotes{font-size:12px}
+}

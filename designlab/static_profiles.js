@@ -33,6 +33,16 @@ const RCProfiles=(()=>{
     cases=old.cases;targets=old.targets;restored=true;open=old.open??open
    }
   }catch{}
+  let startMeter=study?query.get('meter'):null;
+  function openMeter(r,side){
+   const focus_resistor=r.format==='rc-lab-static-selection-v1'?r.search.id:r.change?.resistor;
+   RCMeter.open(d,{matrix:RCMeter.matrix(r),focus_resistor},side)
+  }
+  function meterLink(r,auto){
+   if(auto&&['before','after'].includes(startMeter)&&typeof RCMeter!=='undefined'){
+    const side=startMeter;startMeter=null;openMeter(r,side)
+   }
+  }
   const original=study?.request,cloneDraft=restored&&study?{cases:copy(cases),targets:copy(targets)}:null;
   const previous=cloneDraft&&stable([cloneDraft.cases,cloneDraft.targets])!==stable([original.cases,original.targets])?cloneDraft:null;
   if(study){cases=copy(original.cases);targets=copy(original.targets);open=false}
@@ -369,6 +379,7 @@ const RCProfiles=(()=>{
     saveConfig(r.search);
     el('status').textContent='已核对 '+r.summary.candidates+' 个标准值、'+r.summary.total+' 个工作点。'+(dirtyDraft?'当前编辑区另有修改，结果仅对已保存工况有效。':'');
     RCMatrix.render(selectionOut,r,{
+     meter:typeof RCMeter==='undefined'?null:openMeter,
      pin,compare:proof=>run(null,false,null,proof),
      resetComparison:()=>{
       if(compareTicket!==generation)return;
@@ -377,6 +388,7 @@ const RCProfiles=(()=>{
      },
      html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
     });
+    meterLink(r,auto);
     if(!auto)selectionOut.scrollIntoView({block:'start'})
    }catch(e){if(alive(seq))showError(e)}
    finally{if(searchTicket===seq)searchTicket=null;if(alive(seq))el('run').disabled=cases.length<2}
@@ -405,8 +417,10 @@ const RCProfiles=(()=>{
     }
     el('status').textContent='已按清单复算 '+r.cases.length+' 组。'+(dirtyDraft?'当前编辑区另有修改，未保存到这些副本。':'');
     RCMatrix.render(result,r,{
+     meter:typeof RCMeter==='undefined'?null:openMeter,
      load,focus,pin,trial:invoke(x=>run(x)),html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
     });
+    meterLink(r,auto);
     if(!auto)result.scrollIntoView({block:'start'})
    }catch(e){
     if(alive(seq)){

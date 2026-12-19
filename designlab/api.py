@@ -51,6 +51,9 @@ def _operate(action,g,req,store):
     if action=='static_compare':
         from .static_loads import compare
         return compare(g,req,store)
+    if action=='static_meter':
+        from .static_meter import build
+        return build(g,req,store)
     if action=='static_supply':
         from .static_supply import report
         return report(g,req,store)

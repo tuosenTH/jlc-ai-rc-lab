@@ -20,7 +20,7 @@ DEFAULT_FILE = Path(os.environ.get('RC_LAB_STUDY_DIR') or ROOT/'work'/'static-st
 FORMAT = 'rc-lab-local-study-v1'
 PREFIX = 'study:'
 ACTIONS = {'study_save', 'study_list', 'study_open', 'study_peek', 'study_archive'}
-LOCAL = {'static_plan', 'static_run', 'static_loads', 'static_supply', 'static_compare', 'static_review',
+LOCAL = {'static_plan', 'static_run', 'static_loads', 'static_supply', 'static_meter', 'static_compare', 'static_review',
          'static_trial', 'static_profiles', 'static_select', 'static_matrix', 'study_save'}
 MAX_BYTES = 32 << 20
 PAGE = 50
@@ -263,8 +263,8 @@ class Shelf:
         g, info = self.load(project[len(PREFIX):])
         # Reuse the exact saved representation when unpacking equivalent browser input.
         # A fresh edit remains subject to the normal batch and finding checks.
-        packet = req.get('request') if action == 'study_save' else req
-        if isinstance(packet,dict) and action in ('study_save','static_matrix','static_select'):
+        packet = req.get('request') if action == 'study_save' else req.get('matrix') if action == 'static_meter' else req
+        if isinstance(packet,dict) and action in ('study_save','static_matrix','static_select','static_meter'):
             for field, original in info['request'].items():
                 if field in packet and same_input(packet[field],original):
                     packet[field] = original
