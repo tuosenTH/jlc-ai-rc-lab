@@ -98,8 +98,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in ('/schematic-view.js','/dc-overlay.js'):
             asset={'/schematic-view.js':'schematic_view.js','/dc-overlay.js':'dc_overlay.js'}[path]
             return self.reply(200,(ROOT/'designlab'/asset).read_bytes(),'text/javascript; charset=utf-8')
-        if path=='/static-dc.js':
-            return self.reply(200,(ROOT/'designlab'/'static_dc.js').read_bytes(),'text/javascript; charset=utf-8')
+        if path in ('/static-dc.js','/static-review.js'):
+            name='static_dc.js' if path=='/static-dc.js' else 'static_review.js'
+            return self.reply(200,(ROOT/'designlab'/name).read_bytes(),'text/javascript; charset=utf-8')
         if path in ('/design','/design.js','/design.css'):
             name,mime={'/design':('workbench.html','text/html'),'/design.js':('workbench.js','text/javascript'),
                        '/design.css':('workbench.css','text/css')}[path]

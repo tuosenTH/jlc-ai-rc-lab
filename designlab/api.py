@@ -30,6 +30,9 @@ def _operate(action,g,req,store):
         return feature(req['feature'],ai=req.get('ai') is True)
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
+    if action in ('static_review','static_trial','static_review_ai'):
+        from .static_review import operate as review_static
+        return review_static(action,g,req,store)
     if action=='static_purpose':
         from .static_purpose import advice
         return advice(g,req)

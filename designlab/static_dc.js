@@ -13,29 +13,31 @@ async function renderStatic(){
  const d=await api('static_plan');
 
  if(ticket!==dcGeneration||tab!=='static')return;
- const box=$('static'),key='rc.dc.v1.'+d.revision;
+ const reviewExample=d.demo&&query.get('example')==='review';
+ const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
- scenario.gpio??={};scenario.purposes??={};
+ scenario.gpio??={};scenario.purposes??={};scenario.logic??={};
+ if(reviewExample&&!restored)scenario.purposes.Q1={role:'switch',expect:'on'};
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
  if(ticket!==dcGeneration||tab!=='static')return;
- let active='',result=null,epoch=0,compareSeq=0;
+ let active='',result=null,epoch=0,compareSeq=0,reviewSeq=0;
  const names=new Map(d.items.map(r=>[r.id,r.ref]));
  const options=(values,current)=>values.map(n=>`<option value="${esc(n)}" ${n===current?'selected':''}>${esc(n)}</option>`).join('');
  const edits=id=>Object.hasOwn(scenario.edits,id)?scenario.edits[id]:{};
  const patch=(id,edit)=>{scenario.edits={...scenario.edits,[id]:{...edits(id),...edit}};dirty()};
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
  function dirty(){
-  dcClearOverlay();epoch++;compareSeq++;show('dcComparison','');result=null;$('dcExport').disabled=true;
+  dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
  }
  show('static',`<div class="lead"><div><h1>简化静态仿真</h1><p>按原图分区查看直流负载。切换分组不会切断跨区连接。</p></div>
- <div class="row"><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
+ <div class="row"><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
  <section class="paper"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>选定的输出按理想电压源计算。分压反馈在求解时按场景阻值重算，手动指定的电压优先。请核对使能和负载。</p>
  <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
@@ -53,7 +55,12 @@ async function renderStatic(){
  <p>切换场景只更新建议。批量填入仅限有唯一典型值的空白项，已填值保留。点击位号可手填，运行时只计算接入所选电源的支路。</p>
  <small>联网查找会向所选 Codex 服务发送公开型号、厂商和料号并读取公开手册，可能消耗额度。AI 候选需逐项核对。</small>
  <div id="dcLoadRows"></div><div id="dcComparison"></div></details>
- <div class="dcAction"><span>${esc(count())}</span><button id="dcRun" class="primary">求解直流工作点</button></div></section>
+ <details id="dcCriteria"><summary>审查条件 · LED 限流与接收门限</summary>
+ <p>留空时只检查已知条件。LED 上限适用于本场景的指示灯，有原图电流额定值时取较小值。接收门限按与 GPIO 共地计算，仅用于审查。</p>
+ <div class="row"><label>LED 正向电流上限 / mA<input id="dcLedLimit" type="number" min="0" step="any" placeholder="未指定" value="${esc(scenario.led_limit_mA??'')}"></label></div>
+ <div id="dcLogic"></div></details>
+ <div class="dcAction"><span>${esc(count())}</span><div class="row">${d.demo&&!reviewExample?'<a href="/design?tab=static&example=review" target="_blank" rel="noopener">体验 Q1 开关审查 ↗</a>':''}<button id="dcReview">审查电路</button><button id="dcRun" class="primary">求解直流工作点</button></div></div></section>
+ <div id="dcReviewResult" aria-live="polite"></div>
  <div id="dcResult" aria-live="polite"></div>
  <section class="paper"><div class="line"><h2>分区与器件假设</h2><input id="dcFind" type="search" placeholder="筛选位号、型号或分区" aria-label="筛选静态元件"></div>
  <p>原图框优先，标题推断和自动补分可修正。编辑模块名可移动元件，同名手动分组会合并。未提供参数的负载列入缺口。</p>
@@ -137,7 +144,25 @@ async function renderStatic(){
    '<small>来自原图的候选供电关系。仅选输出可先算负载需求，同时接入上游后可检查输入余量。请核对以网络名推测的电压。</small>':'');
   all('[data-add-stage]',box).forEach(b=>b.onclick=()=>{scenario.sources.push({...d.sources[+b.dataset.addStage]});sources();dirty()})
  }
+ $('dcLedLimit').oninput=e=>{
+  if(e.target.value==='')delete scenario.led_limit_mA;else scenario.led_limit_mA=Number(e.target.value);
+  dirty()
+ };
+ function drawLogic(){
+  const selected=d.gpio_pins.filter(p=>Object.hasOwn(scenario.gpio,p.key));
+  show('dcLogic',selected.length?table(['接收端对应信号','VIL 上限 / V','VIH 下限 / V'],selected.map(p=>[
+   esc(p.ref+' / '+p.role+' · '+p.net),...['vil','vih'].map(k=>
+    `<input type="number" step="any" data-logic="${k}" data-pin="${esc(p.key)}" aria-label="${esc(p.role+' '+k.toUpperCase())}" placeholder="未指定" value="${esc(scenario.logic[p.key]?.[k]??'')}">`)
+  ])):'<small>选择 GPIO 静态状态后，可在此填写对应的接收端门限。</small>');
+  all('[data-logic]',box).forEach(el=>el.oninput=()=>{
+   const k=el.dataset.pin,rec=scenario.logic[k]??={};
+   if(el.value==='')delete rec[el.dataset.logic];else rec[el.dataset.logic]=Number(el.value);
+   if(!Object.keys(rec).length)delete scenario.logic[k];
+   dirty()
+  })
+ }
  function drawPins(){
+  drawLogic();
   const panel=$('dcGPIO');
   if(!d.gpio_pins.length){panel.hidden=true;return}
   const q=$('dcPinFilter').value.toUpperCase();
@@ -152,7 +177,7 @@ async function renderStatic(){
   })));
   all('[data-pin-mode]',panel).forEach(el=>el.onchange=()=>{
    const k=el.dataset.pinMode;
-   if(!el.value)delete scenario.gpio[k];else scenario.gpio[k]={ohm:10,...scenario.gpio[k],mode:el.value};
+   if(!el.value){delete scenario.gpio[k];delete scenario.logic[k]}else scenario.gpio[k]={ohm:10,...scenario.gpio[k],mode:el.value};
    dirty();drawPins()
   });
   for(const [attr,key] of [['data-pin-ohm','ohm'],['data-pin-limit','limit_mA']]){
@@ -294,6 +319,25 @@ async function renderStatic(){
   all('[data-show-on-map]',box).forEach(b=>b.onclick=()=>{dcOverlay?.locate(b.dataset.showOnMap);$('dcDrawing').scrollIntoView({block:'center'})});
   $('dcResult').scrollIntoView({block:'start'})
  }
+ async function reviewCircuit(){
+  const seq=++reviewSeq,valid=()=>seq===reviewSeq&&ticket===dcGeneration&&tab==='static';
+  const holder=$('dcReviewResult');
+  show('dcReviewResult',note('正在检查接线并求解工作点…'));
+  try{
+   const report=await api('static_review',{...scenario});
+   if(!valid())return;
+   RCReview.render(holder,report,{
+    focus, valid, trial:finding=>api('static_trial',{...scenario,finding}),
+    ai:finding=>api('static_review_ai',{...scenario,finding,ai:true}),
+    save:v=>download('RC-Lab-review-'+d.revision.slice(0,10)+'.json',v)
+   });
+   holder.scrollIntoView({block:'start'})
+  }catch(e){
+   if(valid())show('dcReviewResult',note(e.message,'critical'));
+   throw e
+  }
+ }
+ $('dcReview').onclick=$('dcReviewTop').onclick=task(reviewCircuit,'审查连接与直流工作点…');
  $('dcFind').oninput=populate;
  $('dcExport').onclick=()=>{if(result)download('RC-Lab-static-'+d.revision.slice(0,10)+'.json',result)};
  $('dcRun').onclick=task(async()=>{
@@ -303,7 +347,13 @@ async function renderStatic(){
    const v=await api('static_run',{...scenario,drawing:true});
    if(t!==epoch||dcGeneration!==ticket)return;
    result=v;display(v);$('dcExport').disabled=false
-  }catch(e){if(t===epoch)show('dcResult',note(e.message,'critical'));throw e}
+  }catch(e){
+   if(t===epoch&&ticket===dcGeneration){
+    show('dcResult',note(e.message,'critical')+'<button id="dcCheckBlocked">查看接线与审查建议</button>');
+    $('dcCheckBlocked').onclick=$('dcReview').onclick
+   }
+   throw e
+  }
  },'计算直流工作点…');
  $('dcPinFilter').oninput=drawPins;drawPins();sources();populate();
  const currentData=loadCatalog;
@@ -401,6 +451,5 @@ async function renderStatic(){
   populate();currentPanel()
  };
  currentPanel();
-
-
+ if(reviewExample)await reviewCircuit()
 }

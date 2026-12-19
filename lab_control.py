@@ -142,7 +142,7 @@ def solve(payload):
             offset=args.get('offset',0)
             return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
                         scope='只返回耗流候选，不改变原图、场景或模型。')
-        if action in ('static_plan','static_run'):
+        if action in ('static_plan','static_run','static_review','static_trial'):
             offset=args.get('offset',0)
             if action=='static_plan':
                 data=operate(action,graph,{})
@@ -150,6 +150,16 @@ def solve(payload):
             scenario=json.loads(args.get('scenario','{}'))
             if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
             data=operate(action,graph,scenario)
+            if action=='static_review':
+                return dict(status=data['status'],scope=data['scope'],metrics=data['counts'],static_result=data,
+                            task=dict(blocked=data['blocked'],findings=data['findings'][offset:offset+12],
+                                      total=len(data['findings']),missing=data['missing'][offset:offset+12],
+                                      warnings=data['warnings'][:12]))
+            if action=='static_trial':
+                return dict(status=data['status'],scope=data['scope'],static_result=data,
+                            metrics={k:data[k] for k in ('target_met','summary','change')},
+                            task={k:{key:v for key,v in data[k].items() if key not in ('netlist','node_map')}
+                                  for k in ('before','after')}|dict(added=data['added'][:12]))
             return dict(status=data['status'],scope=data['scope'],metrics=dict(rails=data['rails'],complete=data['complete'],loads=data['loads'][:24],
                 power_tree=data['power_tree'],gpio=data['gpio'][:32],purposes=data['purposes'][offset:offset+24],
                 conditions=data['conditions'],missing=len(data['missing'])),task=dict(alerts=data['alerts'][:12],

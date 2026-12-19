@@ -12,7 +12,8 @@ def number(x,low=-1000,high=1000):
     return float(x)
 
 
-def prepare(g,req,store=None):
+def prepare_rows(g,req,store=None):
+    """Apply component edits independently of boundary validity for pre-solve review."""
     data=plan(g)
     if data['revision']!=req.get('revision'):raise ValueError('原图或模型发生变化，请刷新分区。')
     ground=req.get('ground')
@@ -65,6 +66,14 @@ def prepare(g,req,store=None):
             if any(i['kind']!='R' for i in (up,down)):raise ValueError('反馈电阻已被替代，无法沿用原分压设定。')
             ratio=down['value']/up['value']
             r['expected_target']=r['params']['reference']*(1+(ratio if r['kind']=='ADJ' else 1/ratio))
+    return data,rows,ground
+
+
+def prepare(g,req,store=None):
+    return prepare_sources(*prepare_rows(g,req,store),req)
+
+
+def prepare_sources(data,rows,ground,req):
     sources=req.get('sources')
     if not isinstance(sources,list) or not 1<=len(sources)<=32:raise ValueError('请选择 1 至 32 路独立电源或信号。')
     drives={};owners={}
@@ -73,7 +82,7 @@ def prepare(g,req,store=None):
         n=s.get('net');owner=s.get('owner')
         if not isinstance(n,str) or n not in data['nets'] or n==ground:raise ValueError('电源网络不存在或与地重合。')
         if n in drives:raise ValueError('同一网络存在多个理想驱动，请核对并联电源。')
-        drives[n]=number(s['volts'])
+        drives[n]=number(s.get('volts'))
         if not owner and any(r['kind'] in REGS and r['ports'].get('out')==n and r['params']['enable']!='off' for r in rows.values()):
             raise ValueError('请关联稳压器输出位号，或明确将对应器件设为开路。')
         if owner:
@@ -93,10 +102,15 @@ def prepare(g,req,store=None):
 
 
 def run(g,req,*,store=None):
-    data,rows,ground,drives,owners=prepare(g,req,store)
-    from .static_power import drivers,check_cycles
     from .static_purpose import settings
-    settings(data,req)
+    prepared=prepare(g,req,store)
+    settings(prepared[0],req)
+    return run_prepared(g,req,*prepared)
+
+
+def run_prepared(g,req,data,rows,ground,drives,owners):
+    """Run a validated boundary with purpose settings already applied to the plan."""
+    from .static_power import drivers,check_cycles
     check_cycles(rows,owners)
     gpio=drivers(data,rows,req,drives,ground)
     raw={p['id']:p for p in g['parts']}
@@ -124,6 +138,9 @@ def run(g,req,*,store=None):
     while queue:
         for n in returns[queue.pop()]-grounded-set(drives):
             grounded.add(n);queue.append(n)
+    # A released pin with a passive return is observable even with no path to a positive rail.
+    # Do not turn a truly floating input into an artificial zero.
+    reached.update(pin['net'] for pin in gpio if not pin['active'] and pin['net'] in grounded and pin['net']!=ground)
     while True:
         old=len(reached)
         for node in list(reached):reached.update(links[node])
@@ -299,8 +316,8 @@ def run(g,req,*,store=None):
 def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flows,balance,
               states,history,deck,log,node,extra):
     alerts=[];rails=[];limits=[];modules=defaultdict(float)
-    def flag(r,why,level='review'):
-        alerts.append(dict(ref=r['ref'],id=r['id'],severity=level,reason=why))
+    def flag(r,why,level='review',**details):
+        alerts.append(dict(ref=r['ref'],id=r['id'],severity=level,reason=why,**details))
     for n,i in amps.items():
         if abs(i)<1e-12:i=0.
         residual=abs(balance[n]-i)
@@ -333,6 +350,7 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
             flag(r,'场景电压与型号或反馈设定不一致。','high')
         if p.get('limit_mA') is not None and amps[out]*1000>p['limit_mA']+1e-6:flag(r,'负载超过给定电流上限。','high')
         if q.get('enable') and q['enable'] not in volts:flag(r,'使能有效为场景假设，未取得控制电压。','unknown')
+    comparators={x['id'] for x in data['purposes'] if x['role']=='comparator'}
     for r in used:
         q=r['ports'];p=r['params'];k=r['kind']
         if k=='REF' and states[r['id']]=='off':
@@ -340,7 +358,7 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
         if k=='COMP' and states[r['id']]=='uncertain':
             flag(r,'比较器处于临界点，按释放输出试算，实际状态未知。','unknown')
         if k=='COMP' and states[r['id']]=='off' and q['out'] not in volts:
-            flag(r,'开集电极已释放，缺少上拉或外部驱动，输出浮空。','unknown')
+            flag(r,'开集电极已释放，缺少上拉或外部驱动，输出浮空。','unknown',code='collector_floating')
         if k=='INV' and q.get('in') in volts:
             level=volts[q['in']]-volts[q['return']]
             span=volts[q['supply']]-volts[q['return']]
@@ -368,11 +386,12 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
             if k=='OP':
                 hi=volts[q['supply']];lo=volts[q['return']]
                 if not lo<=volts[q['plus']]<=hi or not lo<=volts[q['minus']]<=hi:flag(r,'输入超出供电轨。','high')
-                if min(hi-volts[q['out']],volts[q['out']]-lo)<=p['headroom']+1e-6:flag(r,'运放输出达到摆幅限制。','high')
+                if r['id'] not in comparators and min(hi-volts[q['out']],volts[q['out']]-lo)<=p['headroom']+1e-6:
+                    flag(r,'运放输出达到摆幅限制。','high')
         if k=='LED' and states.get(r['id'])=='off':
             reverse=volts[q['k']]-volts[q['a']]
             if reverse>0.05:
-                flag(r,f"LED 反向偏置 {reverse:.5g} V（阴极减阳极），本工况未点亮。请核对 A/K、上拉方向、控制电平与允许反压。")
+                flag(r,f"LED 反向偏置 {reverse:.5g} V（阴极减阳极），本工况未点亮。请核对 A/K、上拉方向、控制电平与允许反压。",code='reverse_bias')
     from .static_purpose import evaluate
     purposes=evaluate({a['id']:a for a in data['purposes']},rows,used,volts,flows,states,alerts)
     for pid in [*owners,*(r['id'] for r in used if r['kind'] in LOADS|{'OP','COMP'})]:
