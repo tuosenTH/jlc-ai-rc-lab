@@ -95,6 +95,12 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/studies/instance':
+            return self.json_reply(dict(study_server=getattr(self.server,'study_server',None)))
+        if path in ('/studies','/studies.js','/studies.css'):
+            name,mime={'/studies':('studies.html','text/html'),'/studies.js':('studies.js','text/javascript'),
+                       '/studies.css':('studies.css','text/css')}[path]
+            return self.reply(200,(ROOT/'designlab'/name).read_bytes(),mime+'; charset=utf-8')
         if path in ('/schematic-view.js','/dc-overlay.js'):
             asset={'/schematic-view.js':'schematic_view.js','/dc-overlay.js':'dc_overlay.js'}[path]
             return self.reply(200,(ROOT/'designlab'/asset).read_bytes(),'text/javascript; charset=utf-8')
@@ -409,7 +415,21 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('请使用本机设计验证页')
         action=self.path.removeprefix('/design/')
         req=json.loads(raw)
+        if not isinstance(req,dict):
+            raise ValueError('请提供有效的项目设置。')
         key=req.get('project')
+        if key is not None and not isinstance(key,str):
+            raise ValueError('工程标识无效。')
+        from designlab.static_studies import ACTIONS, PREFIX, Shelf
+        snapshot=isinstance(key,str) and key.startswith(PREFIX)
+        if action in ACTIONS:
+            confirmed=self.headers.get('X-RC-Study')=='confirm'
+            if action!='study_save':
+                return self.json_reply(Shelf().action(action,req,confirmed=confirmed))
+            if not confirmed:
+                raise ValueError('请在本机确认保存复算副本。')
+        if snapshot:
+            saved_graph=Shelf().project(key,action,req)
         if action in WRITES and self.headers.get('X-RC-Review')!='confirm':
             raise ValueError('请在模型预览页确认本次操作。')
         if action=='live':
@@ -452,8 +472,11 @@ class Handler(BaseHTTPRequestHandler):
                     projects[key]=result.pop('graph')
                     result['bound']={'project':key,**projects[key]}
             else:
-                with post_lock:
-                    graph=projects.get(key)
+                if snapshot:
+                    graph=saved_graph
+                else:
+                    with post_lock:
+                        graph=projects.get(key)
                 result=send(graph)
             return self.json_reply(result)
         finally:

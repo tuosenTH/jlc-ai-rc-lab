@@ -28,17 +28,12 @@ def demo_geometry():
     return coords,wires
 
 
-def drawing(g,result):
-    by_id={r['id']:r for r in result['applied']}
-    flows=defaultdict(list);warnings=defaultdict(list);omitted={r['id']:r for r in result['missing']}
-    for f in result['flows']:flows[f['id']].append(f)
-    for w in result['alerts']:
-        if w.get('id'):warnings[w['id']].append(w)
-    stages={s['id']:s for s in result['power_tree']['stages'] if s['id']}
+def layout(g):
+    """Physical symbols and page coordinates, independent of all operating points."""
     geometry,wires=demo_geometry() if g.get('static_demo') else ({},g.get('wires',[]))
     parts=[];unplaced=[]
     for p in g['parts']:
-        pid=p['id'];r=by_id[pid]
+        pid=p['id']
         q={k:p[k] for k in ('id','ref','kind','value','x','y','pageId','instance','pins','nets','pin_roles',
             'pin_numbers','model_label','model_type','labelLayout') if k in p}
         meta=p.get('sourceMetadata') or {}
@@ -57,9 +52,27 @@ def drawing(g,result):
         if q['kind']=='Q' and len(pins)==3 and set(q.get('pin_roles',[]))=={'B','C','E'}:
             # The shared drawing primitive expects C/B/E; preserve electrical order.
             q['symbol_order']=[q['pin_roles'].index(role) for role in ('C','B','E')]
-        if q['kind']=='R' and 'ohm' in r.get('edited',[]):q['value']=f"{r['value']:g} Ω"
         if len(pins)<2 or q['kind']=='Q' and len(pins)!=3:q['kind']='UNSUPPORTED'
         if q['kind'] in ('R','C','D') and len(pins)!=2:q['kind']='UNSUPPORTED'
+        parts.append(q)
+    return dict(sheet=g.get('sheet') or '静态分析',parts=parts,wires=wires,unplaced=unplaced,
+                editorPageNames=g.get('editorPageNames',{}),editorDrawing=g.get('editorDrawing'),
+                wire_named_anchors=g.get('wire_named_anchors',{}),demo=bool(g.get('static_demo')),
+                source=g.get('source_sha256'),bindings=g.get('review_bindings',{}))
+
+
+def drawing(g,result):
+    by_id={r['id']:r for r in result['applied']}
+    flows=defaultdict(list);warnings=defaultdict(list);omitted={r['id']:r for r in result['missing']}
+    for f in result['flows']:flows[f['id']].append(f)
+    for w in result['alerts']:
+        if w.get('id'):warnings[w['id']].append(w)
+    stages={s['id']:s for s in result['power_tree']['stages'] if s['id']}
+    page=layout(g)
+    originals={p['id']:p for p in g['parts']}
+    for q in page['parts']:
+        pid=q['id'];r=by_id[pid];p=originals[pid]
+        if q['kind']=='R' and 'ohm' in r.get('edited',[]):q['value']=f"{r['value']:g} Ω"
         stage=stages.get(pid)
         details=[]
         for f in flows[pid]:
@@ -79,9 +92,5 @@ def drawing(g,result):
         state=result['states'].get(pid)
         q['dc']=dict(flow=details,loss=loss,stage=stage,level=level,state=state,missing=omitted.get(pid),
                      alerts=warnings[pid],group=r['group'],group_name=r['group_name'])
-        parts.append(q)
-    return dict(sheet=g.get('sheet') or '静态分析',parts=parts,wires=wires,unplaced=unplaced,
-                editorPageNames=g.get('editorPageNames',{}),editorDrawing=g.get('editorDrawing'),
-                wire_named_anchors=g.get('wire_named_anchors',{}),demo=bool(g.get('static_demo')),
-                source=g.get('source_sha256'),bindings=g.get('review_bindings',{}),
-                revision=result['scenario']['revision'],stamp=digest(result['scenario']))
+    page.update(revision=result['scenario']['revision'],stamp=digest(result['scenario']))
+    return page

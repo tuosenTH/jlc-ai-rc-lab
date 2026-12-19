@@ -400,3 +400,13 @@ dialog::backdrop{background:#142e4380}
 .selRule small{display:block}.selRule b{font-weight:600}
 .selRule:last-of-type{margin-bottom:8px}
 @media(max-width:680px){.selRule{grid-template-columns:1fr;gap:5px}}
+
+#studyHome{color:#ddf6f1;text-decoration:none;border-bottom:1px solid #6ca5a7;white-space:nowrap}
+.studyMode [data-ai],.studyMode [data-check-role],.studyMode [data-lookup-load],.studyMode [data-locate],.studyMode [data-ai-check],.studyMode .dcOnline,.studyMode #batchSearch{display:none!important}
+.studyInfo,.studyPrior{background:#e1f2ef;border-left:3px solid #08766f;padding:12px 16px;margin-bottom:14px;overflow-wrap:anywhere}
+.studyPrior{background:#fff4db;border-color:#c08d25}.studyInfo p{margin:3px 0}.studyPrior button{margin-left:8px}
+.studyDialog{padding:24px;border:1px solid #acbec8;border-radius:10px;width:min(465px,92vw);color:var(--ink)}
+.studyDialog::backdrop{background:#11263866}.studyDialog form{display:grid;gap:14px}
+.studyDialog label{display:grid;gap:4px}.studyDialog input{width:100%}
+.studyDialog .row{justify-content:flex-end}.studyDialog [role=status]{overflow-wrap:anywhere;color:#08665d}.studyDialog a{margin-left:8px}
+@media(max-width:760px){#studyHome{font-size:12px}.studyDialog{padding:18px}.studyInfo{padding:10px 12px}.studyMode header{gap:12px}}

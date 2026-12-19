@@ -11,7 +11,7 @@ const safeLink=(u,title)=>/^https:\/\/[a-z0-9.-]+\//i.test(u||'')?`<a href="${es
 const statusNames={missing:'缺模型',unknown:'型号待确认',reviewed:'已审核',bound:'已有模型',terminal:'外部端子',assembly:'核对装配',pending_pins:'脚序待确认'};
 const results={prepared:'有试算草稿',awaiting_review:'待本人审核',blocked:'绑定受阻',default:'仅默认演示',nominal:'原图标称值',unavailable:'资料不足',found:'已找到候选',family:'仅有系列资料',not_found:'未找到可用资料',network:'部分站点未能访问',offline:'本机未命中',conflict:'来源或型号待核对',hit:'命中',miss:'无匹配',ambiguous:'不唯一',restricted:'访问受限',unconfirmed:'未确认'};
 const query=new URLSearchParams(location.search);
-let project=query.get('project'),ctx,part,entry=null,activePath='find',filter='missing',draft=null,seq=0,tab='review',busy=0,reportCache={},pinSeq=0;
+let project=query.get('project'),study=null,ctx,part,entry=null,activePath='find',filter='missing',draft=null,seq=0,tab='review',busy=0,reportCache={},pinSeq=0;
 const sourceQueue=new Map();let searching=false,stopSearch=false;
 const buffers=new Map(), byId=id=>ctx.instances.find(x=>x.id===id);
 function message(text){$('progress').textContent=text}
@@ -19,6 +19,7 @@ function error(e){$('error').hidden=!e;$('error').textContent=e?.message||e||''}
 async function api(action,data={}){
  const h={'Content-Type':'application/json','X-RC-Lab':'design'};
  if(data.ai===true)data.configured=$('profile').value==='configured';
+ if(action==='study_save')h['X-RC-Study']='confirm';
  if(['decide','undo'].includes(action))h['X-RC-Review']='confirm';
  const res=await fetch('/design/'+action,{method:'POST',headers:h,body:JSON.stringify({project,...data})});
  const obj=await res.json();
@@ -45,6 +46,7 @@ function press(group,key,value){
 }
 function paintList(){
  if(tab==='static'&&dcSidebar){dcSidebar.paint();return}
+ if(!ctx)return;
  const s=$('filter').value.trim().toUpperCase();
  let rows=ctx.instances.filter(r=>(filter==='all'||filter==='reviewed'&&r.state==='reviewed'||filter==='missing'&&['missing','unknown','pending_pins','assembly'].includes(r.state))&&
    [r.ref,r.identity.mpn,r.identity.sku,r.value,...r.nets].join(' ').toUpperCase().includes(s));
@@ -597,7 +599,23 @@ $('locate').onclick=()=>{window.opener?.postMessage({locate:part.id,project},loc
 all('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
 all('[data-path]').forEach(b=>b.onclick=()=>path(b.dataset.path));
 all('[data-tab]').forEach(b=>b.onclick=task(()=>go(b.dataset.tab)));
+window.addEventListener('hashchange',()=>{
+ const id=new URLSearchParams(location.hash.slice(1)).get('study');
+ if(id!==(study?.id||null))location.reload()
+});
 async function init(){
+ const links=new URLSearchParams(location.hash.slice(1));
+ if(links.has('study')){
+  if(project||query.get('tab')!=='static')throw Error('请从本机复算项目页打开已保存的副本。');
+  document.body.classList.add('studyMode');
+  const out=await api('study_open',{id:links.get('study')});
+  project=out.project;study=out.study;
+  document.title=study.title+' · RC Lab';
+  $('projectName').textContent=study.title+'　/　保存时的图纸副本　'+study.revision.slice(0,10);
+  $('export').hidden=true;
+  for(const el of all('[data-tab]'))el.hidden=el.dataset.tab!=='static';
+  await go('static');return
+ }
  if(!project){project=(await api(query.get('tab')==='static'?'static_demo':'demo',{example:query.get('example')})).project}
  await refresh(query.get('part'));
  const requested=query.get('tab');

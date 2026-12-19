@@ -2,6 +2,8 @@
 // The editor owns a list of deep snapshots. It never writes to a drawing or the model store.
 const RCProfiles=(()=>{
  const copy=v=>JSON.parse(JSON.stringify(v));
+ const stable=v=>JSON.stringify(v,(key,x)=>x&&typeof x==='object'&&!Array.isArray(x)?
+  Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
  const metricTypes={
   node_V:['节点电压 / V','net'],rail_mA:['边界电流 / mA','net'],margin_mA:['电流余量 / mA','net'],
   input_mW:['外部供电功率 / mW',''],load_V:['负载端电压 / V','id'],part_mW:['支路净功率 / mW','id'],
@@ -21,7 +23,7 @@ const RCProfiles=(()=>{
   }
   return labels.join('　·　')
  };
- function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample}){
+ function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample,study}){
   const storage='rc.matrix.v1.'+key,rev=d.revision;
   let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false,searchTicket=null,compareTicket=null;
   let restored=false,open=example;
@@ -31,10 +33,14 @@ const RCProfiles=(()=>{
     cases=old.cases;targets=old.targets;restored=true;open=old.open??open
    }
   }catch{}
+  const original=study?.request,cloneDraft=restored&&study?{cases:copy(cases),targets:copy(targets)}:null;
+  const previous=cloneDraft&&stable([cloneDraft.cases,cloneDraft.targets])!==stable([original.cases,original.targets])?cloneDraft:null;
+  if(study){cases=copy(original.cases);targets=copy(original.targets);open=false}
   host.innerHTML=`<section class="paper mxSetup">
    <div class="line"><div><h2>多工况对比 <span class="mxCount" data-mx-count></span></h2>
     <p>保存电源、负载、GPIO 和预期，比较同一改动在不同条件下的效果。</p></div>
     <div class="row"><button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
+   <div data-mx-prior class="studyPrior" ${previous?'':'hidden'}>上次编辑的工况清单与保存版本不同。<button data-mx-restore>载入上次草稿</button></div>
    <div data-mx-editor ${open?'':'hidden'}>
     <div class="mxDraft">
      <div class="mxLabel">保存当前设置</div>
@@ -58,16 +64,61 @@ const RCProfiles=(()=>{
    </div>
    <div data-mx-resistor class="mxSweeper" hidden></div>
    <div data-mx-status role="status" aria-live="polite"></div>
-   </section><div data-mx-selection></div><div data-mx-result></div>`;
+   </section><div data-mx-selection></div><div data-mx-result></div>
+   <dialog data-mx-pin class="studyDialog" aria-labelledby="pinTitle"><form method="dialog">
+     <h2 id="pinTitle">保存为本机复算项目</h2><p data-mx-about></p>
+     <label>项目名称<input data-mx-title required maxlength="72" autocomplete="off"></label>
+     <label>说明（可选）<input data-mx-description maxlength="520" autocomplete="off"></label>
+     <small>将在这台电脑的项目库保存解析后的图纸、位号、网络和本次计算条件。本机项目页可查看。不会保存登录信息或自动读取原文件。重开时重新计算。</small>
+     <div data-mx-saved role="status" aria-live="polite"></div>
+     <div class="row"><button type="button" data-mx-close-save>关闭</button><button value="save" data-mx-save class="primary">保存到本机</button></div>
+   </form></dialog>`;
   const el=s=>host.querySelector('[data-mx-'+s+']'),result=el('result');
   const alive=seq=>seq===generation&&valid()&&host.isConnected;
+  let pendingStudy=null,saveSequence=0;
+  const pin=r=>{
+   const selection=r.format==='rc-lab-static-selection-v1';
+   pendingStudy=selection?copy(r.request):{...RCMatrix.replay(r),...(r.trial?{trial:r.trial}:{}),...(r.selection?{selection:r.selection}:{})};
+   const kind=selection?r.ref+' 选值':r.change?'工况与试算':'工况对比';
+   el('title').value=(study?.title||((d.demo||d.protection_demo?'教学电路':$('projectName').textContent.split(' / ')[1]?.split(' · ')[0]||'原理图')+' · '+kind)).slice(0,72);
+   el('description').value=study?.description||'';
+   el('about').textContent=d.items.length+' 个器件，'+pendingStudy.cases.length+' 个工况，'+pendingStudy.targets.length+' 项读数要求。'+(r.change?r.change.label:'');
+   el('saved').replaceChildren();el('save').disabled=false;
+   el('title').readOnly=el('description').readOnly=false;
+   el('pin').showModal();el('title').select()
+  };
+  el('close-save').onclick=()=>el('pin').close();
+  el('pin').querySelector('form').onsubmit=async event=>{
+   event.preventDefault();
+   if(!pendingStudy||el('save').disabled)return;
+   const seq=++saveSequence;
+   el('save').disabled=true;el('title').readOnly=el('description').readOnly=true;el('saved').textContent='正在核对图纸和工况…';
+   try{
+    const item=await api('study_save',{title:el('title').value,description:el('description').value,request:pendingStudy});
+    if(!valid()||seq!==saveSequence||!el('pin').open)return;
+    const a=document.createElement('a');a.href='/studies#view='+item.id;a.textContent='查看项目';a.target='_blank';a.rel='noopener';
+    el('saved').replaceChildren(item.new?'已保存。':item.archived?'相同副本已在归档中。':'相同副本已保存。',a);
+    el('save').textContent='已保存'
+   }catch(e){
+    if(seq===saveSequence&&valid()){el('saved').textContent=e.message;el('save').disabled=false;el('title').readOnly=el('description').readOnly=false}
+   }
+  };
+  el('pin').onclose=()=>{saveSequence++;pendingStudy=null;el('save').textContent='保存到本机'};
+  el('restore').onclick=()=>{
+   if(previous&&loadDraft(previous,true)){el('prior').hidden=true;openSearch(false)}
+  };
+  let preservePrior=Boolean(previous);
   const local=()=>{
+   if(preservePrior){
+    el('local').textContent='上次编辑的清单仍保留。修改本次工况时会更新本机草稿。';return
+   }
    try{
     localStorage.setItem(storage,JSON.stringify({revision:rev,cases,targets,open:!el('editor').hidden}));
     el('local').textContent='工况副本已保存在本机浏览器，按图纸版本区分。'
    }catch{el('local').textContent='浏览器存储已满或不可用，工况仅保留在当前页面。'}
   };
   function invalidate(msg='工况已更新，请重新运行。'){
+   preservePrior=false;el('prior').hidden=true;
    generation++;RCMatrix.dispose(result);result.replaceChildren();selectionOut.replaceChildren();estimateSearch();
    el('status').textContent=msg;el('status').className='mxMessage';
    el('run').disabled=cases.length<2;el('count').textContent=cases.length+' / 16';local()
@@ -310,13 +361,14 @@ const RCProfiles=(()=>{
     const r=await api('static_select',{revision:rev,cases:q.cases,targets:q.targets,search:cfg});
     if(!alive(seq))return;
     if(packet){
+     if(!auto){preservePrior=false;el('prior').hidden=true}
      cases=copy(r.request.cases);targets=copy(r.request.targets);showCases();showTargets();local();
      renderConfig(r.search);openSearch(true);RCMatrix.dispose(result);result.replaceChildren()
     }
     saveConfig(r.search);
     el('status').textContent='已核对 '+r.summary.candidates+' 个标准值、'+r.summary.total+' 个工作点。'+(dirtyDraft?'当前编辑区另有修改，结果仅对已保存工况有效。':'');
     RCMatrix.render(selectionOut,r,{
-     compare:proof=>run(null,false,null,proof),
+     pin,compare:proof=>run(null,false,null,proof),
      resetComparison:()=>{
       if(compareTicket!==generation)return;
       generation++;RCMatrix.dispose(result);result.replaceChildren();el('run').disabled=cases.length<2;
@@ -341,20 +393,26 @@ const RCProfiles=(()=>{
    try{
     let r=await api('static_matrix',{...input,drawings:true});
     if(!alive(seq))return;
-    if(auto&&r.choices.length===1){
+    if(auto&&!packet&&r.choices.length===1){
      const {batch,name,finding}=r.choices[0];
      r=await api('static_matrix',{...input,trial:{batch,name,finding},drawings:true});
      if(!alive(seq))return
     }
     if(packet){
+     if(!auto){preservePrior=false;el('prior').hidden=true}
      cases=copy(input.cases);targets=copy(input.targets);showCases();showTargets();local();selectionOut.replaceChildren();estimateSearch()
     }
     el('status').textContent='已按清单复算 '+r.cases.length+' 组。'+(dirtyDraft?'当前编辑区另有修改，未保存到这些副本。':'');
     RCMatrix.render(result,r,{
-     load,focus,trial:invoke(x=>run(x)),html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
+     load,focus,pin,trial:invoke(x=>run(x)),html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
     });
     if(!auto)result.scrollIntoView({block:'start'})
-   }catch(e){if(alive(seq))showError(e)}
+   }catch(e){
+    if(alive(seq)){
+     showError(e);
+     if(auto&&packet&&(input.trial||input.selection))el('status').append(' 可点“运行全部工况”仅复算原工况，再选择新的改动。')
+    }
+   }
    finally{if(alive(seq))el('run').disabled=cases.length<2}
   }
   el('edit').onclick=()=>toggle(el('editor').hidden);
@@ -386,16 +444,21 @@ const RCProfiles=(()=>{
    if(search)await runSearch(p.search,p);else await run(null,false,p)
   });
   showCases();showTargets();toggle(open);
-  if(selectExample&&!restored)invoke(loadSelection)();
+  if(study){
+   if(original.search){
+    renderConfig(original.search);openSearch(true);runSearch(original.search,copy(original),true)
+   }else run(null,true,copy(original))
+  }
+  else if(selectExample&&!restored)invoke(loadSelection)();
   else if(selectExample&&cases.length>=2){openSearch(true);runSearch(readSelect(),null,true)}
   else if(protect&&!restored)invoke(()=>generate('protection',probeDefaults(),true))();
   else if(protect&&cases.length>=2)run();
   else if(example&&!restored)invoke(()=>generate('demo',{},true))();
   else if(example&&cases.length>=2)run(null,true);
   return {
-   changed(){
-    dirtyDraft=true;el('sweeper').hidden=true;
-    if(cases.length)el('status').textContent='当前设置已修改。清单和结果仍对应已保存的工况副本。'
+   changed(loaded=false){
+    dirtyDraft=!loaded;el('sweeper').hidden=true;
+    if(cases.length)el('status').textContent=loaded?'已载入单个场景。工况清单和对比结果保持不变。':'当前设置已修改。清单和结果仍对应已保存的工况副本。'
    },
    dispose(){generation++;RCMatrix.dispose(result)}
   }

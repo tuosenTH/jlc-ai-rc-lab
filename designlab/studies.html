@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>本机复算项目 · RC Lab</title>
+<link rel="stylesheet" href="/studies.css">
+</head>
+<body>
+<header><div class="top">
+ <a class="brand" href="/" aria-label="原理图工作台"><svg viewBox="0 0 38 28" width="38" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="2.5" d="M1 15H9L13 4L20 24L25 10L28 15H37"/><circle cx="3" cy="15" r="2" fill="currentColor"/></svg>RC Lab</a>
+ <nav aria-label="工作台"><a href="/studies" aria-current="page">复算项目</a><a href="/design?tab=static&amp;example=selection">教学示例</a><a href="/">导入原理图</a></nav>
+ <span class="local">本机保存</span>
+</div></header>
+<main>
+ <aside>
+  <div class="sideHead">
+   <div class="line"><h1>复算项目</h1><button id="refresh" class="subtle" title="刷新本机列表">刷新</button></div>
+   <label class="finder"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="6.2"/><path d="M14 14l6 6"/></svg>
+     <input type="search" id="filter" placeholder="查找工程、位号、网络或说明" autocomplete="off" aria-label="查找工程、位号、网络或说明"></label>
+   <div class="filterBar" aria-label="筛选复算项目">
+    <button aria-pressed="true" data-filter="all">全部</button>
+    <button aria-pressed="false" data-filter="matrix">工况</button>
+    <button aria-pressed="false" data-filter="selection">选值</button>
+    <button aria-pressed="false" data-filter="archive">归档</button>
+   </div>
+  </div>
+  <div class="listArea" id="list" aria-label="项目列表"></div>
+  <div class="sideFooter"><span id="count" role="status"></span><button class="subtle" id="help">如何保存</button></div>
+ </aside>
+ <section id="detail" aria-label="项目预览" aria-live="polite" aria-busy="true"></section>
+</main>
+<dialog id="guide"><form method="dialog"><div class="line"><h2>保存复算项目</h2><button>关闭</button></div></form>
+ <ol>
+  <li>在原理图工作台导入图纸，进入“静态仿真”。</li>
+  <li>保存两个或更多工况，运行全部工况或筛选标准电阻。</li>
+  <li>在结果上方选择“保存复算项目”或“保存选值项目”，核对名称和用途后保存。</li>
+ </ol>
+ <p>每个项目保留解析后的图纸副本、工况和读数要求。原文件变化不会同步到这里，重开时会重新计算。手动修订后可另存一份。</p>
+ <p>图纸预览支持拖动平移。按住 Ctrl 并滚动可在光标处缩放。输入网络名后，点“下一处”可依次查看相关元件。</p>
+ <p>归档只收起条目，仍可在“归档”中恢复。本机项目库包含图纸内容，请按原工程的分享范围保管。</p>
+ <a href="/design?tab=static&amp;example=selection">用教学电路试一次</a>
+</dialog>
+<script src="/schematic-view.js"></script><script src="/studies.js"></script>
+</body>
+</html>

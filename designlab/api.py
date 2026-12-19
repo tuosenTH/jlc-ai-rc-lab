@@ -30,6 +30,12 @@ def _operate(action,g,req,store):
         return feature(req['feature'],ai=req.get('ai') is True)
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
+    if isinstance(req.get('project'),str) and req['project'].startswith('study:'):
+        from .static_studies import StudyEvidence
+        store=StudyEvidence(g)
+    if action=='study_save':
+        from .static_studies import Shelf
+        return Shelf().action(action,req,g,confirmed=True,store=store)
     if action=='static_select':
         from .static_select import search
         return search(g,req,store)

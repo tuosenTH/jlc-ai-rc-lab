@@ -47,16 +47,17 @@ async function renderStatic(loaded=null){
  const d=await api('static_plan');
 
  if(ticket!==dcGeneration||tab!=='static')return;
- const reviewExample=d.demo&&query.get('example')==='review';
- const matrixExample=d.demo&&query.get('example')==='matrix';
- const selectExample=d.demo&&query.get('example')==='selection';
- const protectExample=d.protection_demo&&query.get('example')==='protection';
- const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
+ const reviewExample=!study&&d.demo&&query.get('example')==='review';
+ const matrixExample=!study&&d.demo&&query.get('example')==='matrix';
+ const selectExample=!study&&d.demo&&query.get('example')==='selection';
+ const protectExample=!study&&d.protection_demo&&query.get('example')==='protection';
+ const box=$('static'),key='rc.dc.v1.'+d.revision+(study?'.study.'+study.id:reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  if(d.protection_demo)scenario.edits.J1={open:true};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
+ if(study&&!restored)scenario=structuredClone(study.request.cases[0].scenario);
  if(loaded?.revision===d.revision){scenario=structuredClone(loaded);restored=true}
  scenario.edits??={};scenario.gpio??={};scenario.purposes??={};scenario.logic??={};
  if(reviewExample&&!restored)scenario.purposes.Q1={role:'switch',expect:'on'};
@@ -69,21 +70,24 @@ async function renderStatic(loaded=null){
  const edits=id=>Object.hasOwn(scenario.edits,id)?scenario.edits[id]:{};
  const patch=(id,edit)=>{scenario.edits={...scenario.edits,[id]:{...edits(id),...edit}};dirty()};
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
- function dirty(){
-  dcMatrix?.changed();dcSidebar?.paint();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
+ function dirty(loaded=false){
+  if(!loaded&&$('dcEditorState'))$('dcEditorState').textContent='单个场景有本机修改，工况清单和图纸副本未改变。';
+  dcMatrix?.changed(loaded);dcSidebar?.paint();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
  }
  show('static',`<div class="lead"><div><h1>简化静态仿真</h1><p>按原图分区查看直流负载。切换分组不会切断跨区连接。</p></div>
  <div class="row"><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
+ ${study?`<div class="studyInfo"><div class="line"><b>${esc(study.title)}</b><a href="/studies#view=${esc(study.id)}">回到项目预览</a></div>
+ <p>${esc(study.description)}</p><small>按本机保存的图纸和工况复算。原文件后续更改不会自动更新到这个副本。<span id="dcEditorState">单个场景编辑区${restored?'使用本机草稿':'初始载入第一组工况'}。</span></small></div>`:''}
  <div id="dcMatrix"></div>
  <section class="paper" id="dcBoundary"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>电源按理想电压源计算，反馈分压按场景阻值重算，手动电压优先。外部信号可填开路电压和源内阻，内阻为 0 Ω 时按理想源计算。</p>
  <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
  <details id="dcPurposes"><summary id="dcPurposeInfo">用途与预期</summary>
  <p>本地按原图连接推测用途。可指定本次要求，修改用途只影响判读，不改变网表、负载和驱动。需要改变电平时请设置 GPIO 或电源。</p>
- <small>AI 复核仅发送器件类别和匿名连接特征。建议需手动采用，无法读取作者的真实意图。</small>
+ <small class="dcOnline">AI 复核仅发送器件类别和匿名连接特征。建议需手动采用，无法读取作者的真实意图。</small>
  <div id="dcPurposeRows"></div></details>
  <details id="dcGPIO"><summary id="dcPinSummary">GPIO 静态状态</summary>
  <p>按引脚选择高、低、高阻或开漏。推挽高通过输出电阻接到 I/O 电源，拉低接到地。10 Ω 仅为场景假设。请先添加对应 I/O 电源。芯片自身耗流请排除已单独建模的外围负载。</p>
@@ -93,7 +97,7 @@ async function renderStatic(loaded=null){
  <div class="line"><label>建议场景 <select id="dcMode"><option value="active">工作</option><option value="idle">待机</option><option value="sleep">低功耗</option></select></label>
  <button id="dcApplyLoads" disabled>仅填入未设置的建议</button></div>
  <p>切换场景只更新建议。批量填入仅限有唯一典型值的空白项，已填值保留。点击位号可手填，运行时只计算接入所选电源的支路。</p>
- <small>联网查找会向所选 Codex 服务发送公开型号、厂商和料号并读取公开手册，可能消耗额度。AI 候选需逐项核对。</small>
+ <small class="dcOnline">联网查找会向所选 Codex 服务发送公开型号、厂商和料号并读取公开手册，可能消耗额度。AI 候选需逐项核对。</small>
  <div id="dcLoadRows"></div><div id="dcComparison"></div></details>
  <details id="dcCriteria"><summary>审查条件 · LED 限流与接收门限</summary>
  <p>留空时只检查已知条件。LED 上限适用于本场景的指示灯，有原图电流额定值时取较小值。接收门限按与 GPIO 共地计算，仅用于审查。</p>
@@ -356,7 +360,7 @@ async function renderStatic(loaded=null){
   try{
    dcOverlay=RCOverlay.mount($('dcDrawing'),v,focus);
    let parentView=null;try{parentView=window.opener?.rcDCHome}catch{}
-   if(parentView&&!window.opener.closed&&!v.drawing?.demo){
+   if(!study&&parentView&&!window.opener.closed&&!v.drawing?.demo){
     const push=$('dcReturnSheet');push.hidden=false;
     push.onclick=task(async()=>{
      const accepted=await window.opener?.rcDCHome?.apply(window,project,v);
@@ -379,7 +383,7 @@ async function renderStatic(loaded=null){
    if(!valid())return;
    RCReview.render(holder,report,{
     focus, valid, trial:finding=>api('static_trial',{...scenario,finding}),
-    ai:finding=>api('static_review_ai',{...scenario,finding,ai:true}),
+    ai:study?null:finding=>api('static_review_ai',{...scenario,finding,ai:true}),
     save:v=>download('RC-Lab-review-'+d.revision.slice(0,10)+'.json',v)
    });
    holder.scrollIntoView({block:'start'})
@@ -504,12 +508,22 @@ async function renderStatic(loaded=null){
  currentPanel();
  dcSidebar=dcNavigation(d,scenario,focus);
  dcMatrix=RCProfiles.mount($('dcMatrix'),{
-  d,key,loads,focus,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
+  d,key,loads,focus,study,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
   valid:()=>ticket===dcGeneration&&tab==='static',
   load:async q=>{
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;
-   try{localStorage.setItem(key,JSON.stringify(q))}catch{}
-   await renderStatic(q);$('dcBoundary')?.scrollIntoView({block:'start'})
+   if(ticket!==dcGeneration)return;
+   // Keep the case list, trial, comparison plots and pending browser draft intact.
+   const next=structuredClone(q);
+   for(const k of ['edits','gpio','purposes','logic'])next[k]??={};
+   for(const k of Object.keys(scenario))delete scenario[k];
+   Object.assign(scenario,next);
+   pending.clear();active='';aiRoles.clear();
+   $('dcGround').value=scenario.ground;$('dcLedLimit').value=scenario.led_limit_mA??'';
+   $('dcFind').value=$('dcPinFilter').value='';
+   purposePanel();drawPins();sources();populate();dirty(true);
+   if($('dcEditorState'))$('dcEditorState').textContent='单个场景已从工况清单载入，清单和结果未改变。';
+   $('dcBoundary')?.scrollIntoView({block:'start'})
   }
  });
  if(reviewExample&&!loaded)await reviewCircuit()

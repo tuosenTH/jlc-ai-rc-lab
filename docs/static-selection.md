@@ -4,7 +4,7 @@
 
 ## 先试一遍
 
-在仓库运行 `python -X utf8 launch_preview.py --port 8843`，打开[四工况选值示例](http://127.0.0.1:8843/design?tab=static&example=selection)。若浏览器已经保存了其他条件，展开“标准电阻选值”并点击“载入选值示例”。
+在仓库运行 `python -X utf8 -B launch_studies.py --no-open`，打开[四工况选值示例](http://127.0.0.1:8845/design?tab=static&example=selection)。若浏览器已经保存了其他条件，展开“标准电阻选值”并点击“载入选值示例”。
 
 示例中，Q1 要饱和导通，集电极电阻 R4 要提供至少 1.5 mA，3V3 供电上限设为 17 mA，VLOAD 要在 3.15 至 3.35 V。四种负载为 2、0.25、8 和 14 mA。标称取 1 至 3.3 kΩ 的 E24，偏差取 ±5%。13 个标称值各有 12 个工作点。
 

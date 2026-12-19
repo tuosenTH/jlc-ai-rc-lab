@@ -78,7 +78,7 @@ const RCReview=(()=>{
     ${f.fix?'<p>'+esc(f.fix)+'</p>':''}
     ${f.basis?'<small>'+esc(f.basis)+' '+source+'</small>':''}
     <div class="row">${f.trial?`<b>${esc(f.trial.label)}</b>${live?'<button class="revTest" data-try>试算并对比</button>':''}`:''}
-    ${live&&f.ai?'<button class="plain" data-ai-check>AI 复核建议</button>':''}</div>
+    ${ops.ai&&f.ai?'<button class="plain" data-ai-check>AI 复核建议</button>':''}</div>
     <div data-reply>${ai?advice(ai):''}</div><div data-outcome>${t?comparison(t):''}</div>
    </div>`
   }
@@ -93,7 +93,7 @@ const RCReview=(()=>{
    ${report.floating?.length?'<p>缺少直流参考，已保留未知　'+report.floating.map(esc).join('、')+'</p>':''}
    ${report.warnings.length?detail('原图电气检查 · '+report.warnings.length+' 项需核实',report.warnings.map(x=>'<p>'+esc(x)+'</p>').join('')):''}
    ${report.blocked?'<div class="problem">'+esc(report.blocked)+'</div>':''}
-   <small>${esc(report.scope)}${live?' AI 复核仅发送预设的匿名现象和候选建议，使用所选服务。':''}</small>
+   <small>${esc(report.scope)}${ops.ai?' AI 复核仅发送预设的匿名现象和候选建议，使用所选服务。':''}</small>
    ${findings.map(row).join('')||'<p>'+esc(empty)+'</p>'}
    ${gaps.length?detail('依据不足 · '+gaps.length+' 项',gaps.map(row).join('')):''}
    ${report.missing.length?detail('未计入的元件 · '+report.missing.length,report.missing.map(r=>'<div class="revMissing">'+jump(r.id,r.ref)+'　'+esc(r.reason)+'</div>').join('')):''}

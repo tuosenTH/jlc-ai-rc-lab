@@ -62,7 +62,7 @@ const RCMatrix=(()=>{
   const trialText=r.change?`<div class="mxNotice"><b>${h(r.change.label)}</b>　${h(r.change.basis)}</div>`:'';
   root.innerHTML=`<section class="paper mxReport">
    <div class="line"><div><h2>工况对比结果</h2><small>${paired?'原工况 → 同一改动的试算副本':'各工况独立运行 ngspice'}　·　参考地 ${h(r.cases[0].before.scenario.ground)}</small></div>
-    <div class="row"><button data-mx-json>导出 JSON</button><button data-mx-csv>导出 CSV</button>${ops.html?'<button data-mx-html>离线报告</button>':''}</div></div>
+    <div class="row">${ops.pin?'<button data-pin-study>保存复算项目</button>':''}<button data-mx-json>导出 JSON</button><button data-mx-csv>导出 CSV</button>${ops.html?'<button data-mx-html>离线报告</button>':''}</div></div>
    <div class="mxStats">${stat('已求解','solved')}${stat('有审查风险','risk')}${stat('读数越界','outside')}${stat('负载有缺口','missing')}</div>
    ${trialText}
    ${riskNames.length?'<div class="mxAlert"><b>新增风险或待核项</b>　'+riskNames.map(h).join('、')+'</div>':''}
@@ -193,6 +193,7 @@ const RCMatrix=(()=>{
   const name='RC-Lab-'+r.batch.slice(0,10);
   one('[data-mx-json]').onclick=()=>save(name+'.json',JSON.stringify(r,null,2),'application/json');
   one('[data-mx-csv]').onclick=()=>save(name+'.csv',csv(r),'text/csv;charset=utf-8');
+  if(ops.pin)one('[data-pin-study]').onclick=()=>ops.pin(r);
   if(ops.html)one('[data-mx-html]').onclick=()=>ops.html(r)
  }
  function archive(root,entries){
@@ -255,7 +256,7 @@ const RCMatrix=(()=>{
   const good=r.candidates.filter(c=>c.qualified).map(c=>ohms(c.ohm));
   const head=`<div class="line"><div><h2>标准电阻选值 · ${h(r.ref)}</h2>
        <small>${h(cfg.series)}　·　${ohms(cfg.min_ohm)} 至 ${ohms(cfg.max_ohm)}　·　${cfg.tolerance_pct?'±'+fmt(cfg.tolerance_pct)+'% · 标称与两端':'仅标称值'}　·　${s.total} 个工作点</small></div>
-    <div class="row"><button data-sel-json>导出选值 JSON</button><button data-sel-csv>导出逐点 CSV</button>${ops.html?'<button data-sel-html>离线选值报告</button>':''}</div></div>`;
+    <div class="row">${ops.pin?'<button data-pin-study>保存选值项目</button>':''}<button data-sel-json>导出选值 JSON</button><button data-sel-csv>导出逐点 CSV</button>${ops.html?'<button data-sel-html>离线选值报告</button>':''}</div></div>`;
   root.innerHTML=`<section class="paper mxReport selReport">${head}
     <div class="selSummary ${chosen?'':'selNone'}">
      <div><small>原场景 ${ohms(r.old_ohm)}</small><strong>${chosen?ohms(chosen.ohm):'无共同候选'}</strong>
@@ -319,6 +320,7 @@ const RCMatrix=(()=>{
   const name='RC-Lab-selection-'+r.key.slice(0,10);
   one('[data-sel-json]').onclick=()=>save(name+'.json',JSON.stringify(r,null,2),'application/json');
   one('[data-sel-csv]').onclick=()=>save(name+'.csv',selectionCSV(r),'text/csv;charset=utf-8');
+  if(ops.pin)one('[data-pin-study]').onclick=()=>ops.pin(r);
   if(ops.html)one('[data-sel-html]').onclick=()=>ops.html(r);
   paint();
   const grid=one('.selGrid'),active=one('[data-sel-id][aria-pressed=true]');
