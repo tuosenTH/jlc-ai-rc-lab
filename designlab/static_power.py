@@ -44,7 +44,7 @@ def boundary_plan(g,items):
 
 
 def num(value,lo,hi):
-    if type(value) not in (int,float) or not math.isfinite(value) or not lo<=value<=hi:
+    if type(value) not in (int,float) or not lo<=value<=hi or not math.isfinite(value):
         raise ValueError(f'电阻或电流上限应在 {lo:g} 至 {hi:g} 之间。')
     return float(value)
 
@@ -55,6 +55,7 @@ def drivers(plan,rows,scenario,drives,ground):
     if not isinstance(settings,dict) or len(settings)>128 or settings.keys()-by.keys():
         raise ValueError('GPIO 选择已失效或超过 128 脚，请重新核对。')
     selected=[];nets=defaultdict(list)
+    signals={s['net'] for s in scenario['sources'] if s.get('role')=='signal'}
     for key,values in settings.items():
         pin=by[key];r=rows[pin['id']]
         if not isinstance(values,dict) or values.keys()-{'mode','ohm','limit_mA'}:
@@ -64,7 +65,7 @@ def drivers(plan,rows,scenario,drives,ground):
         active=mode not in ('z','release')
         if pin['input_only'] and mode!='z':raise ValueError(pin['role']+' 为仅输入引脚。')
         if active:
-            if pin['supply'] not in drives or pin['ground']!=ground or drives[pin['supply']]<=0:
+            if pin['supply'] not in drives or pin['supply'] in signals or pin['ground']!=ground or drives[pin['supply']]<=0:
                 raise ValueError(pin['ref']+' 的 GPIO 需显式选择正向 I/O 电源和对应参考地。')
             if pin['net'] in drives or pin['net']==ground:
                 raise ValueError(pin['role']+' 与所选电源、地或外部驱动冲突。')
@@ -121,7 +122,7 @@ def budget(rows,raw,scenario,owners,rails,volts,flows,missing,extra,alerts,groun
     for f in flows:
         a,b=f['a'],f['b']
         if ground in (a,b) or f['label'] in ('关断','工作负载','上游回算'):continue
-        if rows[f['id']]['kind'] not in ('L','R','SW','M','PMOS','D','LED','ZENER'):continue
+        if rows[f['id']]['kind'] not in ('L','R','SW','M','PMOS','D','LED','ZENER','D_ARRAY'):continue
         links[a].add(b);links[b].add(a)
     reaches=defaultdict(set)
     for n in by:
@@ -165,12 +166,14 @@ def budget(rows,raw,scenario,owners,rails,volts,flows,missing,extra,alerts,groun
         else:roots.append(n)
         if limit is None and role=='power':reason.append('缺少电流上限')
         margin=None if limit is None else limit-abs(r['mA'])
-        if r['mW']< -1e-6:reason.append('存在反灌，余量不适用');margin=None
+        if r['mW']< -1e-6 and role=='power':reason.append('存在反灌，余量不适用');margin=None
+        if role=='signal' and r['mW']< -1e-6:reason.append('信号端吸收功率，按电流幅值核对限值')
         if margin is not None and margin < -1e-6:
             alerts.append(dict(ref=ref+' '+n,id=pid,severity='high',reason=f'已计入需求超过电流上限 {-margin:.5g} mA。'))
         stages.append(dict(net=n,id=pid,ref=ref,role=role,parent=parent,input=supply,input_V=volts.get(supply),
             input_mA=up,loss_mW=loss,volts=r['volts'],mA=r['mA'],mW=r['mW'],limit_mA=limit,
-            margin_mA=margin,notes=reason))
+            margin_mA=margin,notes=reason,open_V=r['open_V'],series_ohm=r['series_ohm'],
+            series_mW=r['series_mW'],source_mW=r['source_mW']))
     for s in stages:
         path=[];net=s['net']
         while net:

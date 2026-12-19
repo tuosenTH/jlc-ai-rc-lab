@@ -9,7 +9,7 @@ from .operating_limits import profile
 from .dc_layout import partition
 
 TITLES={'R':'电阻','C':'电容 · 直流开路','L':'电感 · 直流短路','D':'二极管','LED':'发光二极管',
-        'ZENER':'稳压管','Q':'NPN 三极管','PNP':'PNP 三极管','M':'N 沟道开关','PMOS':'P 沟道开关',
+        'D_ARRAY':'双串保护二极管','ZENER':'稳压管','Q':'NPN 三极管','PNP':'PNP 三极管','M':'N 沟道开关','PMOS':'P 沟道开关',
         'SW':'开关','LDO':'理想稳压输出','BUCK':'降压输出','OP':'运放','COMP':'开集电极比较器',
         'load':'芯片耗流','open':'明确开路','unknown':'功能待核','MONITOR':'电流监测','MCU':'主控供电',
         'SENSOR':'传感器供电','INTERFACE':'接口 / 存储供电','REF':'分流基准','INV':'施密特反相器',
@@ -85,6 +85,15 @@ def describe(p):
     if k in ('Q','PNP') and not {'base','e','c'}<=q.keys():k='unknown'
     if k in ('M','PMOS') and not {'d','s','gate'}<=q.keys():k='unknown'
     params=dict(PARAMS.get(k,{}));source='简化模板假设'
+    array=None
+    if mpn=='BAV99S':
+        from .static_clamps import recognize,ASSUMPTIONS
+        array=recognize(p)
+        if array:
+            k='D_ARRAY';params=dict(ASSUMPTIONS);q={}
+            source='手册第 1 页脚序 1→6→2、4→3→5，导通压降和电阻为可编辑假设'
+        else:
+            k='unknown';params={};q={};source='阵列的厂商、料号、封装、脚序或未连接标记待核'
     if k=='R':params=dict(ohm=value)
     if k in LOADS:params=dict(load_mA=None);source='待指定工作模式耗流'
     if k in REGS:
@@ -104,7 +113,8 @@ def describe(p):
         source='已有稳压管模型的反向电压，测试电流不作为最低工作电流'
     if k in ('R','C','L'):source='原图标称' if k!='L' else '直流内阻假设'
     return dict(id=p['id'],ref=p['ref'],mpn=mpn,kind=k,function='零欧跳线' if jumper else TITLES[k],nets=n,ports=q,params=params,
-                value=value,source=source,page_id=p.get('pageId',''),datasheet=spec.get('url',''))
+                value=value,source=source,page_id=p.get('pageId',''),datasheet=array['sheet']['url'] if array else spec.get('url',''),
+                **({'array':array} if array else {}))
 
 
 def plan(g):
@@ -160,6 +170,9 @@ def plan(g):
     from .static_power import boundary_plan
     from .static_purpose import infer_all
     boundary=boundary_plan(g,items)
+    from .static_clamps import probes
+    boundary['probes']=probes(items,boundary['gpio_pins'],ground,g.get('quarantine',{}).get('nets',()))
+    boundary['protection_demo']=bool(g.get('protection_demo'))
     purposes=infer_all(items,ground,boundary['gpio_pins'])
     return dict(**boundary,purposes=purposes,demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
         revision=digest([source_revision(g),items]),origins=dict(Counter(r['origin'] for r in items)),
@@ -174,7 +187,7 @@ def advise(g,request):
     part=next(p for p in g['parts'] if p['id']==row['id'])
     question='选择最合适的直流等效功能。只根据型号和引脚判断，不确定请放弃。'+str({
         '型号':row['mpn'][:90],'角色':[str(r)[:24] for r in part.get('pin_roles',[])[:50]]})
-    choices={v:k for k,v in TITLES.items() if k not in ('open','unknown')}
+    choices={v:k for k,v in TITLES.items() if k not in ('open','unknown','D_ARRAY')}
     result=choose(question,list(choices))
     return dict(kind=choices.get(result['selected']),title=result['selected'],receipt=result['codex'])
 

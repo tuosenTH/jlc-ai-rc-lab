@@ -5,11 +5,11 @@ const RCProfiles=(()=>{
  const metricTypes={
   node_V:['节点电压 / V','net'],rail_mA:['边界电流 / mA','net'],margin_mA:['电流余量 / mA','net'],
   input_mW:['外部供电功率 / mW',''],load_V:['负载端电压 / V','id'],part_mW:['支路净功率 / mW','id'],
-  branch_mA:['单支路电流幅值 / mA','id'],gpio_mA:['主动驱动电流幅值 / mA','pin']
+  clamp_mA:['最大单结钳位电流 / mA','net'],branch_mA:['单支路电流幅值 / mA','id'],gpio_mA:['主动驱动电流幅值 / mA','pin']
  };
  const options=(rows,v)=>rows.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
  const caption=(q,d)=>{
-  const labels=q.sources.map(s=>s.net+' '+num(s.volts)+' V');
+  const labels=q.sources.map(s=>s.net+' '+num(s.volts)+' V'+(s.series_ohm?' / '+num(s.series_ohm)+' Ω':''));
   const names=new Map(d.items.map(p=>[p.id,p.ref]));
   for(const [id,p] of Object.entries(q.edits||{})){
    if(p.open)labels.push(names.get(id)+' 开路');
@@ -21,7 +21,7 @@ const RCProfiles=(()=>{
   }
   return labels.join('　·　')
  };
- function mount(host,{d,key,get,load,focus,valid,loads,example}){
+ function mount(host,{d,key,get,load,focus,valid,loads,example,protect}){
   const storage='rc.matrix.v1.'+key,rev=d.revision;
   let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false;
   let restored=false,open=example;
@@ -44,6 +44,8 @@ const RCProfiles=(()=>{
      </div>
      <div class="mxLabel">批量生成</div><div class="row">
       <button data-mx-sweep>参数扫描</button><button data-mx-modes>按手册模式生成</button>
+      ${d.probes?.length?'<button data-mx-protection>输入保护检查</button>':''}
+      ${d.demo?'<a href="/design?tab=static&example=protection" target="_blank" rel="noopener">体验输入钳位 ↗</a>':''}
       ${d.demo?'<button data-mx-demo>加载四工况示例</button>':''}
      </div></div>
     <small>批量生成以当前设置为起点。手册模式只补入唯一且无待核提示的典型值，保留手填负载。上电后的工作点不含启动浪涌。</small>
@@ -103,7 +105,8 @@ const RCProfiles=(()=>{
     row.querySelector('[data-remove-case]').onclick=()=>{cases.splice(i,1);showCases();invalidate()}
    }
   }
-  const choices=type=>{
+  const choices=(type,metric)=>{
+   if(metric==='clamp_mA')return [...new Set(d.items.flatMap(r=>r.array?.paths.map(p=>p.mid)||[]))].map(n=>[n,n]);
    if(type==='net')return d.nets.map(n=>[n,n]);
    if(type==='id')return d.items.map(p=>[p.id,p.ref+' · '+(p.mpn||p.function)+' · '+p.nets.slice(0,2).join(' / ')]);
    if(type==='pin')return d.gpio_pins.map(p=>[p.key,p.ref+' / '+p.role+' · '+p.net]);
@@ -112,9 +115,9 @@ const RCProfiles=(()=>{
   function showTargets(){
    el('add-target').disabled=targets.length>=12;el('clear').disabled=!cases.length&&!targets.length;
    el('target-list').innerHTML=targets.map((t,i)=>{
-    const type=metricTypes[t.metric][1],values=choices(type);
+    const type=metricTypes[t.metric][1],values=choices(type,t.metric);
     return `<div class="mxTarget" data-index="${i}">
-     <select data-metric aria-label="第 ${i+1} 项读数类型">${options(Object.entries(metricTypes).filter(([,v])=>v[1]!=='pin'||d.gpio_pins.length).map(([k,v])=>[k,v[0]]),t.metric)}</select>
+     <select data-metric aria-label="第 ${i+1} 项读数类型">${options(Object.entries(metricTypes).filter(([k,v])=>(v[1]!=='pin'||d.gpio_pins.length)&&(k!=='clamp_mA'||choices('net',k).length)).map(([k,v])=>[k,v[0]]),t.metric)}</select>
      ${type?`<select data-object aria-label="第 ${i+1} 项读数对象">${options(values,t[type])}</select>`:'<span>已选独立电源</span>'}
      <input data-min type="number" step="any" placeholder="下限" aria-label="第 ${i+1} 项下限" value="${esc(t.min??'')}">
      <input data-max type="number" step="any" placeholder="上限" aria-label="第 ${i+1} 项上限" value="${esc(t.max??'')}">
@@ -124,7 +127,7 @@ const RCProfiles=(()=>{
     const i=+row.dataset.index,t=targets[i];
     row.querySelector('[data-metric]').onchange=e=>{
      const metric=e.target.value,type=metricTypes[metric][1];
-     targets[i]={metric,...(type?{[type]:choices(type)[0][0]}:{})};showTargets();invalidate()
+     targets[i]={metric,...(type?{[type]:choices(type,metric)[0][0]}:{})};showTargets();invalidate()
     };
     const obj=row.querySelector('[data-object]');
     if(obj)obj.onchange=()=>{t[metricTypes[t.metric][1]]=obj.value;invalidate()};
@@ -135,7 +138,7 @@ const RCProfiles=(()=>{
    }
   }
   function loadDraft(p,replaceTargets=false){
-   if(cases.length&&!confirm('用新清单替换这 '+cases.length+' 组工况副本？当前原理图设置保持不变。'))return false;
+   if((cases.length||replaceTargets&&targets.length)&&!confirm('替换这 '+cases.length+' 组工况副本'+(replaceTargets?'和读数要求':'')+'？原理图和单个场景保持不变。'))return false;
    cases=copy(p.cases);
    if(replaceTargets)targets=copy(p.targets||[]);
    el('sweeper').hidden=true;
@@ -145,12 +148,37 @@ const RCProfiles=(()=>{
    const seq=++generation;
    const p=await api('static_profiles',{revision:rev,mode,...(mode==='demo'?{}:{scenario:copy(get())}),...extra});
    if(!alive(seq))return;
-   if(loadDraft(p,mode==='demo')&&auto){toggle(false);await run(null,true)}
+   if(loadDraft(p,mode==='demo'||mode==='protection')&&auto){toggle(false);await run(null,true)}
   }
+  const probeDefaults=()=>({probe:d.probes[0].key,values:[0,3.3,5,-1.2],series_ohm:1000,limit_mA:1,include_float:true});
+  function buildProtection(){
+   const box=el('sweeper');box.hidden=false;
+   box.innerHTML=`<div class="line"><b>输入保护检查</b><button class="plain" data-close-sweep>收起</button></div>
+    <p>选定测试位置，在副本中接入带内阻的外部信号。关联 GPIO 未指定时暂按高阻。已主动驱动的端口会停止生成。</p>
+    <div class="mxProbeOptions"><label>保护端与外接位置<select data-probe>${options(d.probes.map(p=>[p.key,p.label]),d.probes[0].key)}</select></label>
+    <label>开路电压 / V，逗号分隔<input type="text" data-stimulus value="0, 3.3, 5, -1.2"></label>
+    <label>信号源内阻 / Ω<input type="number" min="0.001" step="any" value="1000" data-impedance></label>
+    <label>单结限值 / mA<input type="number" min="0.000001" step="any" data-cap placeholder="未指定" value="${d.protection_demo?'1':''}"></label>
+    <label><input type="checkbox" data-float checked> 加入断开外部驱动</label></div>
+    <small>预填电压、内阻和示例限值仅供试算。电压与已选供电范围对比，不替代芯片耐压检查。请核对连接器和串阻后再运行。</small>
+    <div class="row"><button class="primary" data-make-probes>生成保护工况和读数要求</button></div>`;
+   const val=selector=>box.querySelector('[data-'+selector+']');
+   val('close-sweep').onclick=()=>box.hidden=true;
+   val('make-probes').onclick=invoke(async()=>{
+    const list=val('stimulus').value.trim().split(/[,，、\s]+/).filter(Boolean);
+    if(!list.length||list.some(v=>!isNumber(v)))throw Error('请按伏特填写有效的开路电压。');
+    const cap=val('cap').value;
+    if(!val('impedance').value||!val('impedance').checkValidity()||!val('cap').checkValidity())throw Error('请核对源内阻和单结电流限值。');
+    await generate('protection',{probe:val('probe').value,values:list.map(Number),series_ohm:+val('impedance').value,
+      limit_mA:cap===''?null:+cap,include_float:val('float').checked})
+   })
+  }
+  const isNumber=v=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)&&Number.isFinite(Number(v));
   function axisChoices(){
    const groups=[],q=get();
    const push=(label,items)=>{if(items.length)groups.push({label,items})};
    push('电源与信号',q.sources.filter(s=>s.net).map(s=>({kind:'source',target:s.net,title:s.net+' · 电压 / V',placeholder:'例如 3.0, 3.3, 3.6'})));
+   push('外部信号内阻',q.sources.filter(s=>s.net&&s.role==='signal'&&!s.owner).map(s=>({kind:'source_ohm',target:s.net,title:s.net+' · 内阻 / Ω',placeholder:'例如 50, 1000, 10000'})));
    const params=[],chips=[];
    for(const r of d.items){
     const p=q.edits?.[r.id];
@@ -242,6 +270,7 @@ const RCProfiles=(()=>{
   el('add-target').onclick=()=>{targets.push({metric:'node_V',net:get().sources[0]?.net||d.nets[0]});showTargets();invalidate()};
   el('clear').onclick=()=>{if(confirm('清空工况副本和读数要求？不会修改单个场景或原图。')){cases=[];targets=[];showCases();showTargets();invalidate('已清空工况清单。')}};
   el('sweep').onclick=invoke(buildSweep);el('modes').onclick=invoke(()=>generate('modes'));
+  if(el('protection'))el('protection').onclick=invoke(buildProtection);
   if(el('demo'))el('demo').onclick=invoke(()=>generate('demo'));
   el('run').onclick=()=>run();
   el('import').onclick=()=>el('file').click();
@@ -257,7 +286,9 @@ const RCProfiles=(()=>{
    await run(null,false,p)
   });
   showCases();showTargets();toggle(open);
-  if(example&&!restored)invoke(()=>generate('demo',{},true))();
+  if(protect&&!restored)invoke(()=>generate('protection',probeDefaults(),true))();
+  else if(protect&&cases.length>=2)run();
+  else if(example&&!restored)invoke(()=>generate('demo',{},true))();
   else if(example&&cases.length>=2)run(null,true);
   return {
    changed(){

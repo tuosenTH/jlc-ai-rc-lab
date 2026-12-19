@@ -23,7 +23,7 @@ def original(data, value):
             isinstance(s, dict) and isinstance(s.get('net'), str) for s in sources):
         raise ValueError('每个工况需要 1 至 32 路边界源。')
     for s in sources:
-        if s.keys() - {'net', 'volts', 'owner', 'source', 'role', 'manual', 'limit_mA'}:
+        if s.keys() - {'net', 'volts', 'owner', 'source', 'role', 'manual', 'limit_mA', 'series_ohm'}:
             raise ValueError('存在未知的边界源字段。')
         if ('manual' in s and type(s['manual']) is not bool
                 or any(not isinstance(s.get(k, ''), str) for k in ('owner', 'source', 'role'))):
@@ -85,6 +85,8 @@ def mode_cases(g, base, rows):
                 notes.append(f"{ref} · {datum['label']} · {datum['token']}，仅作典型值试算。")
         if applied:
             notes.insert(0, f'按本地索引补入 {applied} 个未填负载。其他已设负载和 GPIO 保持原值。')
+            if len(notes) > 512:
+                notes = notes[:511] + [f'另有 {len(notes)-511} 项，请在工况参数和未计入清单中逐项核对。']
             cases.append(dict(name=title, scenario=scenario, notes=notes))
     if not cases:
         raise ValueError('没有可自动补入的唯一典型值。可改用参数扫描或保存手动工况。')
@@ -104,13 +106,23 @@ def axis_values(g, data, base, rows, axis, store):
         raise ValueError('该扫描轴不使用器件参数名。')
     axis_id = (kind, target, param)
     choices = []
-    if kind == 'source':
+    if kind in ('source', 'source_ohm'):
         hits = [i for i, s in enumerate(base['sources']) if s['net'] == target]
         if len(hits) != 1 or target == base['ground']:
             raise ValueError('电压扫描需选择当前场景的唯一边界源。')
+        if kind == 'source_ohm':
+            src = base['sources'][hits[0]]
+            if src.get('role') != 'signal' or src.get('owner'):
+                raise ValueError('源内阻扫描只适用于外部信号。')
         for v in values:
-            v = number(v)
-            choices.append((f'{target} {v:.9g} V', dict(index=hits[0], volts=v)))
+            if kind == 'source_ohm':
+                v = number(v, 0, 1e9)
+                if 0 < v < .001:
+                    raise ValueError('请使用 0 或至少 0.001 Ω 的源内阻。')
+                choices.append((f'{target} 内阻 {v:.9g} Ω', dict(index=hits[0], series_ohm=v)))
+            else:
+                v = number(v)
+                choices.append((f'{target} {v:.9g} V', dict(index=hits[0], volts=v)))
     elif kind == 'gpio':
         found = next((p for p in data['gpio_pins'] if p['key'] == target), None)
         if not found:
@@ -155,6 +167,8 @@ def set_axis(scenario, axis, change):
     kind, target, param = axis
     if kind == 'source':
         scenario['sources'][change['index']].update(volts=change['volts'], manual=True, source='工况指定电压')
+    elif kind == 'source_ohm':
+        scenario['sources'][change['index']]['series_ohm'] = change['series_ohm']
     elif kind == 'gpio':
         scenario.setdefault('gpio', {}).setdefault(target, {}).update(change)
     else:
@@ -183,6 +197,9 @@ def profiles(g, req, store=None):
         _, rows, _ = prepare_rows(g, base, store)
         if mode == 'modes':
             cases = mode_cases(g, base, rows)
+        elif mode == 'protection':
+            from .static_clamps import cases as protection_cases
+            cases, targets = protection_cases(data, rows, base, req)
         elif mode == 'sweep':
             from itertools import product
             axes = req.get('axes')
@@ -212,6 +229,6 @@ def profiles(g, req, store=None):
                 name = ' · '.join(labels)
                 cases.append(dict(name=f'{i+1:02d}　{name[:54]}', scenario=scenario, notes=labels))
         else:
-            raise ValueError('请选择教学示例、手册模式或参数扫描。')
+            raise ValueError('请选择教学示例、手册模式、输入保护检查或参数扫描。')
     return dict(revision=data['revision'], cases=cases, targets=targets,
                 scope='工况清单仅供核对。各工况分别求直流工作点，不推断程序时序或瞬态峰值。')

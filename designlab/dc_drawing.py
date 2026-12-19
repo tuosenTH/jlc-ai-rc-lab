@@ -68,6 +68,10 @@ def drawing(g,result):
             # A net may reach multiple package pins. Do not invent one current arrow per duplicate.
             unique=all(p['nets'].count(n)==1 for n in (a,b))
             indices=[p['nets'].index(a),p['nets'].index(b)] if unique and a!=b and abs(f['mA'])>1e-8 else None
+            if r['kind']=='D_ARRAY' and f['label'].startswith('阵列 ') and f['mA']>1e-8:
+                # Both pairs share the rail nets but use separate physical pins.
+                numbers=[str(x) for x in p['pin_numbers']]
+                indices=[numbers.index(num) for num in f['label'][3:].split('→')]
             details.append(dict(start=a,end=b,mA=abs(f['mA']),mW=f['mW'],label=f['label'],arrow=indices))
         level=next((k for k in ('critical','high','review','unknown','info')
                     if any(w['severity']==k for w in warnings[pid])),None)

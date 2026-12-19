@@ -12,6 +12,8 @@
 
 ## 简化静态仿真预览
 
+[输入保护示例](http://127.0.0.1:8842/design?tab=static&example=protection)可对照过压、负压和断开信号时的读数，区分信号源内阻、板上串阻与钳位电流。参见[操作步骤及手册依据](docs/static-protection.md)。
+
 [四工况对比示例](http://127.0.0.1:8842/design?tab=static&example=matrix)可对照上电后、待机、正常工作和满载，查看同一改动何时引起新的电源超限。支持两项参数组合扫描、逐工况原理图标注、离线报告与 JSON 复算。详见[使用说明](docs/static-matrix.md)。
 
 运行 `python -X utf8 launch_preview.py --port 8842` 后打开[静态示例](http://127.0.0.1:8842/design?tab=static)，或在主工作台导入自己的原理图后选择“静态仿真”。保留原图分区，核对理想供电、模式耗流和器件参数后计算直流工作点。界面单列未建模负载和超出适用范围的结果。详见[操作说明、假设及验收样例](docs/static-module-simulation.md)。

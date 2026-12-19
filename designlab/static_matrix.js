@@ -26,11 +26,11 @@ const RCMatrix=(()=>{
   const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
  }
  function csv(r){
-  const rows=[['工况','版本','求解','风险数','读数越界数','未计入数','参考地','外部供电 / mW','边界网络','用途','电压 / V','电流 / mA','电流上限 / mA','电流余量 / mA','停算原因',...r.targets.map(t=>t.label+' / '+t.unit)]];
+  const rows=[['工况','版本','求解','风险数','读数越界数','未计入数','参考地','外部供电 / mW','边界网络','用途','端电压 / V','电流 / mA','开路电压 / V','内阻 / Ω','内阻损耗 / mW','端口功率 / mW','电流上限 / mA','电流余量 / mA','停算原因',...r.targets.map(t=>t.label+' / '+t.unit)]];
   for(const row of r.cases)for(const key of sideKeys(r)){
    const p=row[key],list=p?.stages.length?p.stages:[{}];
    for(const s of list)rows.push([row.name,sideName(key),p?.solved?'已求解':'未求解',p?.counts.risk,p?.counts.outside,p?.counts.missing,
-    p?.scenario.ground,p?.input_mW,s.net,s.role,s.volts,s.mA,s.limit_mA,s.margin_mA,p?.blocked||row.trial_blocked||'',...(p?.checks||[]).map(x=>x.value)])
+    p?.scenario.ground,p?.input_mW,s.net,s.role,s.volts,s.mA,s.open_V,s.series_ohm,s.series_mW,s.mW,s.limit_mA,s.margin_mA,p?.blocked||row.trial_blocked||'',...(p?.checks||[]).map(x=>x.value)])
   }
   const cell=v=>{
    const s=String(v??'').replaceAll('"','""');
@@ -48,6 +48,10 @@ const RCMatrix=(()=>{
   let selected=rails.findIndex(s=>s.margin?.value<0);
   if(selected<0)selected=Math.max(0,rails.findIndex(s=>s.id||s.role==='power'));
   let active=Math.max(0,r.cases.findIndex(c=>r.summary.new_risks?.includes(c.name)||r.summary.lost?.includes(c.name)));
+  if(!paired){
+   const forward=r.cases.findIndex(c=>c.before.arrays?.some(a=>a.junctions.some(d=>d.state==='forward')));
+   if(forward!==-1)active=forward
+  }
   let side=paired?'after':'before';
   const stat=(title,key)=>`<div><small>${title}</small><strong>${a[key]}${b?' <span>→</span> '+b[key]:''}</strong><small> / ${a.total} 组</small></div>`;
   const riskNames=r.summary.new_risks||[],lost=r.summary.lost||[];
@@ -86,9 +90,9 @@ const RCMatrix=(()=>{
        <i class="mxFill ${k==='after'?'mxSecond':''}" style="left:${left}%;width:${width}%"></i>
        <i class="mxZero" style="left:${px(0)}%"></i>
        ${s.limit_mA==null?'':`<i class="mxLimit" style="left:${px(s.limit_mA)}%"></i>`}</span>
-       <b>${fmt(s.mA)}</b><span>${s.mW< -1e-6?'反灌':fmt(s.margin_mA)}</span></div>`
+       <b>${fmt(s.mA)}</b><span>${s.mW< -1e-6&&s.role!=='signal'?'反灌':fmt(s.margin_mA)}</span></div>`
    }
-   one('[data-mx-chart]').innerHTML=`<div class="mxLegend"><span><i></i>原工况</span>${paired?'<span><i class="mxSecond"></i>试算副本</span>':''}${values.length?'<span class="mxTick">虚线为指定上限</span>':''}</div>
+   one('[data-mx-chart]').innerHTML=`<div class="mxLegend"><span><i></i>原工况</span>${paired?'<span><i class="mxSecond"></i>试算副本</span>':''}${r.cases.some(c=>sides.some(k=>rail&&stage(c[k],rail)?.limit_mA!=null))?'<span class="mxTick">虚线为指定上限</span>':''}</div>
     <div class="mxChart"><div class="mxChartRow mxColumns"><span>工况</span><div class="mxReading"><span>${rail?h(rail.net):'没有已求解边界'}</span><span>电流 / mA</span><span>余量 / mA</span></div><span>审查与读数</span></div>
     ${r.cases.map((row,i)=>`<button class="mxChartRow" data-mx-row="${i}" aria-pressed="${i===active}">
      <span class="mxCaseName">${h(row.name)}</span>
@@ -110,7 +114,7 @@ const RCMatrix=(()=>{
    }
    let body=rows.length?'<h3>读数要求</h3>'+table(['读数与要求','版本','最小值','最大值','最小余量','有读数'],rows):'';
    const ranges=sides.flatMap(k=>r.summary[k].stages.map(s=>[h(s.net),sideName(k),extremes(s.low),extremes(s.high),extremes(s.margin),
-     h(s.samples+' / '+a.total)+(s.reverse.length?'<small class="mxBad">反灌　'+s.reverse.map(h).join('、')+'</small>':'')]));
+     h(s.samples+' / '+a.total)+(s.reverse.length?'<small class="mxBad">'+(s.role==='signal'?'端口吸收　':'反灌　')+s.reverse.map(h).join('、')+'</small>':'')]));
    const inputs=sides.flatMap(k=>r.summary[k].inputs.map(s=>[s.roots.map(h).join(' + '),sideName(k),extremes(s.low),extremes(s.high),h(s.samples+' / '+a.total)]));
    if(ranges.length)body+=details('全部电源与信号的范围',table(['边界','版本','最小 / mA','最大 / mA','最小余量 / mA','已计算'],ranges)+
     (inputs.length?'<h3>外部供电功率</h3>'+table(['合计的独立电源','版本','最小 / mW','最大 / mW','已计算'],inputs):'')+
@@ -133,6 +137,11 @@ const RCMatrix=(()=>{
    for(const rail of rails){
     if(!stage(c.before,rail)&&!stage(c.after,rail))continue;
     measure(rail.net+' / mA',x=>stage(x,rail)?.mA);
+    if(rail.role==='signal'){
+     measure(rail.net+' 开路 / V',x=>stage(x,rail)?.open_V);
+     measure(rail.net+' 端电压 / V',x=>stage(x,rail)?.volts);
+     measure(rail.net+' 内阻损耗 / mW',x=>stage(x,rail)?.series_mW)
+    }
     if([stage(c.before,rail),stage(c.after,rail)].some(s=>s?.margin_mA!=null))measure(rail.net+' 余量 / mA',x=>stage(x,rail)?.margin_mA)
    }
    r.targets.forEach((t,i)=>measure(t.label+' / '+t.unit,x=>x.checks[i].value));

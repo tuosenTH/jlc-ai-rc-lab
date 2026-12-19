@@ -91,6 +91,12 @@ def connections(ctx):
                             f'直接跨接理想源，A 对 K 为 {v:.5g} V。模型将导通且没有串联限流路径。',
                             '核对限流电阻或恒流驱动。' + ('填写 LED 电流上限后可试算串阻。' if k == 'LED' and not change else ''),
                             net=a, trial=change, origin=BOUNDARY)
+        elif k == 'D_ARRAY':
+            from .static_clamps import direct
+            for contact in direct(r, ctx.fixed):
+                ctx.add('array_direct', 'high', r, contact['key'] + ' 正向跨接两个理想电位，缺少外部限流路径。',
+                        '核对实际源内阻或串联电阻后再计算注入电流。', net=contact['mid'], origin=BOUNDARY,
+                        source=r['datasheet'], basis='手册第 1 页脚序，正向压降为场景假设。')
         elif k == 'COMP' and q.get('plus') != q.get('minus') and q.get('supply') in ctx.power:
             released = ctx.result and ctx.result['states'].get(pid) == 'off'
             pullup(r, q.get('out'), q['supply'], released)
@@ -257,5 +263,5 @@ def electrical(ctx):
         if duplicate and any(x['code'] == duplicate and x['id'] == pid for x in ctx.entries):
             continue
         ctx.add(code, level, row, alert['reason'], alert.get('fix', ''), ref=alert['ref'],
-                net=(event.get('terminals') or {}).get('positive') or '', origin=DC,
-                source=event.get('source', ''), basis=event.get('basis', ''))
+                net=(event.get('terminals') or {}).get('positive') or alert.get('net', ''), origin=DC,
+                source=event.get('source', alert.get('source', '')), basis=event.get('basis', alert.get('basis', '')))

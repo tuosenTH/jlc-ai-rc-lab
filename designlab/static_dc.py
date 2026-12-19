@@ -4,10 +4,11 @@ from math import isfinite
 from solver import solve_deck
 from .static_plan import plan,REGS,LOADS,OPTIONS
 from .operating import identify_all,from_nets,ORDER
+from . import static_clamps as clamps
 
 
 def number(x,low=-1000,high=1000):
-    if type(x) not in (int,float) or not isfinite(x) or not low<=x<=high:
+    if type(x) not in (int,float) or not low<=x<=high or not isfinite(x):
         raise ValueError(f'工况数值须在 {low:g} 到 {high:g} 之间。')
     return float(x)
 
@@ -25,6 +26,7 @@ def prepare_rows(g,req,store=None):
     for pid,patch in patches.items():
         row=rows[pid]
         if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load','current_key'}:raise ValueError('未知实例设置。')
+        if 'open' in patch and type(patch['open']) is not bool:raise ValueError('开路状态必须明确选择。')
         if patch.get('open') and 'load' in patch:raise ValueError('开路和等效负载不能同时启用。')
         if 'group' in patch:
             group=patch['group']
@@ -47,6 +49,7 @@ def prepare_rows(g,req,store=None):
                 lower=1e-6 if key in ('efficiency','beta','ron','gain','reference','vz','target','ohm') else 0
                 x=number(x,lower,100 if key=='efficiency' else 1e12 if key=='ohm' else 1e7)
             row['params'][key]=x
+        if row['kind']=='D_ARRAY':clamps.validate(row)
         if 'current_key' in patch:
             from .static_loads import resolve
             if row['kind'] not in LOADS or 'load' in patch or 'open' in patch:
@@ -81,7 +84,14 @@ def prepare_sources(data,rows,ground,req):
         if not isinstance(s,dict):raise ValueError('边界源格式无效。')
         n=s.get('net');owner=s.get('owner')
         if not isinstance(n,str) or n not in data['nets'] or n==ground:raise ValueError('电源网络不存在或与地重合。')
-        if n in drives:raise ValueError('同一网络存在多个理想驱动，请核对并联电源。')
+        if n in drives:raise ValueError('同一网络存在多个理想驱动或信号边界，请核对并联电源。')
+        if owner is not None and not isinstance(owner,str):raise ValueError('输出位号必须是实例 ID。')
+        role=s.get('role','power')
+        if role not in ('power','signal') or owner and role!='power':raise ValueError('请核对电源或信号边界的用途。')
+        if 'series_ohm' in s:
+            resistance=number(s['series_ohm'],0.,1e9)
+            if resistance and (resistance<.001 or role!='signal' or owner):
+                raise ValueError('仅外部信号可设置非零源内阻，范围为 0.001 Ω 至 1 GΩ。')
         drives[n]=number(s.get('volts'))
         if not owner and any(r['kind'] in REGS and r['ports'].get('out')==n and r['params']['enable']!='off' for r in rows.values()):
             raise ValueError('请关联稳压器输出位号，或明确将对应器件设为开路。')
@@ -113,6 +123,8 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
     from .static_power import drivers,check_cycles
     check_cycles(rows,owners)
     gpio=drivers(data,rows,req,drives,ground)
+    series=clamps.drives_with_resistance(req)
+    fixed=clamps.fixed_potentials(drives,ground,series)
     raw={p['id']:p for p in g['parts']}
     excluded={};used=[];reached=set(drives);links=defaultdict(set)
     driven={pin['net'] for pin in gpio if pin['active']}
@@ -146,6 +158,10 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
         for node in list(reached):reached.update(links[node])
         for r in rows.values():
             q=r['ports']
+            if r['kind']=='D_ARRAY':
+                for path in r['array']['paths']:
+                    ends={path[key] for key in ('low','mid','high')}
+                    if reached & ends:reached.update((ends & grounded)-{ground})
             if (r['kind'] in LOADS and r['params'].get('load_mA') is not None and q.get('supply') in reached
                     and q.get('return') in grounded and q['return']!=ground):
                 reached.add(q['return'])
@@ -153,6 +169,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
                 reached.add(q['out'])
         if len(reached)==old:break
     relevant=reached|{ground}
+    anchored=clamps.anchored(returns,reached,set(drives)|driven,ground)
     if reached&set(g.get('quarantine',{}).get('nets',[])):raise ValueError('选中网络含未确认的连线，请先核对原图。')
     if len(reached)>1800:raise ValueError('求解网络过大，请减少同时选择的电源。')
     covered_coils=coil_ids
@@ -174,7 +191,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
             if q.get('supply') not in reached or q.get('return') not in grounded or q['supply']==q['return']:
                 omit(r,'未确认供电或回流路径');continue
         if k=='unknown' or raw[r['id']].get('pending_roles'):
-            omit(r,'功能、引脚或装配待确认');continue
+            omit(r,r['source'] if r['mpn']=='BAV99S' else '功能、引脚或装配待确认');continue
         if k in ('D','LED','ZENER') and q['a']==q['k']:
             omit(r,'二极管两端同网，未计入导通电流');continue
         if k=='ZENER' and not p.get('vz'):omit(r,'缺少稳压值');continue
@@ -190,8 +207,12 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
             if k in ('INV','TIMER','DRIVER') and p['state']=='unknown':omit(r,'需要指定输出或开关状态');continue
             if k=='DRIVER' and p['state']=='off':continue
             if k in ('OP','INV','TIMER') and q['out'] in drives:raise ValueError(r['ref']+' 与理想源同时驱动输出。')
-        if k in ('D','LED','ZENER') and set(ns)<=set(drives)|{ground}:
-            v=drives.get(q['a'],0)-drives.get(q['k'],0)
+        if k=='D_ARRAY':
+            reason=clamps.prepare(r,anchored,fixed)
+            if reason:omit(r,reason)
+            if not any(d['observable'] for d in r['junctions']):continue
+        if k in ('D','LED','ZENER') and set(ns)<=fixed.keys():
+            v=fixed[q['a']]-fixed[q['k']]
             if v>p['vf'] or k=='ZENER' and -v>p['vz']:raise ValueError(r['ref']+' 直接跨接理想源，缺少限流路径。')
         used.append(r)
     # Internal node names are generated, including when original net names contain Unicode.
@@ -201,7 +222,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
     for r in used:
         k=r['kind']
         if k in ('Q','PNP'):states[r['id']]='active'
-        if k in ('D','LED','ZENER','COMP','REF'):states[r['id']]='off'
+        if k in ('D','LED','ZENER','D_ARRAY','COMP','REF'):states[r['id']]='off'
     for iteration in range(32):
         snapshot=(dict(states),dict(extra))
         if snapshot in history:raise ValueError('工作区反复切换，请核对偏置、反馈及限流路径。')
@@ -217,7 +238,9 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
             pins.update((a,b))
             return name
         for j,(n,v) in enumerate(drives.items()):
-            deck.append(f'vs{j} {node[n]} 0 {v:.14g}');vectors.add(f'vs{j}#branch')
+            terminal=f'src{j}' if n in series else node[n]
+            deck.append(f'vs{j} {terminal} 0 {v:.14g}');vectors.add(f'vs{j}#branch')
+            if n in series:deck.append(f'Rsig{j} {terminal} {node[n]} {series[n]:.14g}')
         for r in used:
             k=r['kind'];q=r['ports'];p=r['params'];ns=r['nets'];pid=r['id'];state=states.get(pid)
             if k in ('R','L','SW','M','PMOS'):
@@ -226,6 +249,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
                 branch(r,a,b,'R{i} {a} {b} '+str(resistance) if resistance else 'Vlink{i} {a} {b} 0')
             elif k in LOADS:
                 branch(r,q['supply'],q['return'],'I{i} {a} {b} '+str(p['load_mA']/1000),'工作负载')
+            elif k=='D_ARRAY':clamps.stamp(r,state,branch)
             elif k in ('D','LED','ZENER'):
                 a,b=q['a'],q['k']
                 if state=='off':branch(r,a,b,'R{i} {a} {b} 1e12','关断')
@@ -279,7 +303,8 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
             return volts[n]
         for r in used:
             k=r['kind'];q=r['ports'];p=r['params'];pid=r['id'];state=states.get(pid)
-            if k in ('D','LED','ZENER'):
+            if k=='D_ARRAY':states[pid]=clamps.next_state(r,volts)
+            elif k in ('D','LED','ZENER'):
                 delta=v(q['a'])-v(q['k'])
                 states[pid]='forward' if delta>p['vf']+1e-10 else 'reverse' if k=='ZENER' and delta<-p['vz']-1e-10 else 'off'
             elif k in ('Q','PNP'):
@@ -315,9 +340,12 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
 
 def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flows,balance,
               states,history,deck,log,node,extra):
+    from .static_observable import screen
+    used,flows,floating=screen(rows,used,ground,set(amps),volts,flows,states,excluded,owners)
     alerts=[];rails=[];limits=[];modules=defaultdict(float)
     def flag(r,why,level='review',**details):
         alerts.append(dict(ref=r['ref'],id=r['id'],severity=level,reason=why,**details))
+    sources={s['net']:s for s in req['sources']}
     for n,i in amps.items():
         if abs(i)<1e-12:i=0.
         residual=abs(balance[n]-i)
@@ -326,8 +354,17 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
         for f in flows:
             if n in (f['a'],f['b']):
                 groups[f['module']]+=f['mA']*(1 if f['a']==n else -1)
-        rails.append(dict(net=n,volts=volts[n],mA=i*1000,mW=i*volts[n]*1000,kcl_A=residual,modules=dict(groups)))
-        if i*volts[n]<-1e-9:alerts.append(dict(ref=n,severity='high',reason='理想源正在吸收功率，请检查反灌或外部驱动。'))
+        src=sources[n];rs=src.get('series_ohm',0.)
+        open_v=src['volts'] if rs else volts[n]
+        if rs and abs(open_v-volts[n]-i*rs)>max(1e-7,abs(open_v)*1e-7):
+            raise ValueError('信号端压降和源内阻电流不一致，请核对 '+n)
+        rails.append(dict(net=n,volts=volts[n],mA=i*1000,mW=i*volts[n]*1000,kcl_A=residual,modules=dict(groups),
+                          open_V=open_v,series_ohm=rs,series_mW=i*i*rs*1000,source_mW=i*open_v*1000))
+        if i*volts[n]<-1e-9:
+            signal=src.get('role')=='signal'
+            alerts.append(dict(ref=n,net=n,severity='review' if signal else 'high',
+                code='signal_sink' if signal else 'supply_sink',
+                reason='外部信号端吸收功率，请核对驱动器灌电流和耗散能力。' if signal else '理想源正在吸收功率，请检查反灌或外部驱动。'))
     for f in flows:
         if f['label']!='上游回算':modules[f['module']]+=f['mW']
     # Reflected input power includes downstream loads, so attribute only conversion loss.
@@ -402,15 +439,16 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
                       current=current,axis_unit='point',scope='简化静态工作点'))
     for w in limits:alerts.append(dict(id=w['part'],ref=w['refs'][0],severity=w['severity'],reason=w['reason'],fix=w['fix']))
     from .static_power import gpio_results,budget
+    arrays=clamps.report(rows,volts,flows,states,flag)
     pins=gpio_results(gpio,flows,volts,alerts)
     power_tree=budget(rows,raw,req,owners,rails,volts,flows,list(excluded.values()),extra,alerts,ground)
     alerts.sort(key=lambda x:ORDER[x['severity']])
     severe=any(a['severity'] in ('critical','high') for a in alerts)
     incomplete=bool(excluded or data['warnings'] or any(a['severity']=='unknown' for a in alerts))
     power_tree['partial']=bool(incomplete or severe or power_tree['unresolved'] or not power_tree['roots'])
-    return dict(purposes=purposes,power_tree=power_tree,gpio=pins,status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
+    return dict(purposes=purposes,power_tree=power_tree,gpio=pins,arrays=arrays,status='review' if incomplete or alerts else 'measured',solved=True,complete=not incomplete,
         conditions='存在超限或失效假设' if severe else '有待核条件' if alerts or incomplete else '所查条件未触发异常',
-        rails=rails,volts=volts,flows=flows,modules=dict(modules),states=states,iterations=len(history),
+        rails=rails,volts=volts,floating=floating,flows=flows,modules=dict(modules),states=states,iterations=len(history),
         history=history,alerts=alerts,operating=limits,missing=list(excluded.values()),warnings=data['warnings'],
         loads=[dict(id=r['id'],ref=r['ref'],mpn=r['mpn'],module=r['group_name'],supply=r['ports']['supply'],
                     volts=volts[r['ports']['supply']]-volts[r['ports']['return']],mA=r['params']['load_mA'],

@@ -31,6 +31,30 @@ const RCReview=(()=>{
    ${detail('查看两次网表与节点映射','<h3>原场景</h3>'+raw(a)+'<h3>试算副本</h3>'+raw(b))}
    <small>${esc(t.scope)}</small></div>`
  }
+ function protection(report){
+  const signals=(report.rails||[]).filter(a=>a.series_ohm>0);
+  const parts=[...(report.arrays||[])];
+  if(!parts.length&&!signals.length)return '';
+  const count=a=>a.junctions.filter(x=>x.state==='forward').length;
+  parts.sort((a,b)=>count(b)-count(a)||b.known-a.known);
+  const states={off:'截止',forward:'正向导通',unknown:'无读数'};
+  const on=parts.reduce((s,a)=>s+count(a),0),known=parts.reduce((s,a)=>s+a.known,0);
+  const list=parts.map(a=>{
+   const link=/^https:\/\/[a-z0-9.-]+\//i.test(a.sheet.url)?`<a href="${esc(a.sheet.url)}" target="_blank" rel="noreferrer noopener">手册第 1 页 ↗</a>`:'';
+   const title=`${a.ref}　${a.sku}　·　${count(a)} 结导通　·　${a.known} / 4 有读数`;
+   return `<details ${count(a)?'open':''}><summary>${esc(title)}</summary>
+    <p>${esc(a.sheet.maker)} BAV99S　${link}　<span>假设 VF ${fmt(a.params.vf)} V，导通电阻 ${fmt(a.params.ron)} Ω</span></p>
+    <div class="scroll"><table><thead><tr><th>引脚</th><th>阳极 → 阴极</th><th>状态</th><th>VAK / V</th><th>电流 / mA</th><th>功耗 / mW</th></tr></thead>
+    <tbody>${a.junctions.map(d=>`<tr class="${d.state==='forward'?'dcForward':d.state==='unknown'?'dcUnknown':''}"><td>${esc(d.key)}</td>
+     <td>${esc(d.a)} → ${esc(d.k)}</td><td>${esc(states[d.state])}</td><td>${fmt(d.VAK_V)}</td><td>${fmt(d.mA)}</td><td>${fmt(d.mW)}</td></tr>`).join('')}</tbody></table></div>
+    <small>已计算支路功耗 ${fmt(a.mW)} mW${a.known<4?'，缺少部分支路，不能作为整件功耗':''}。${esc(a.scope)}</small>
+    </details>`
+  }).join('');
+  return `<section class="dcClamp">${signals.map(a=>`<h3>外部信号 · ${esc(a.net)}</h3>
+   <div class="dcSourcesRead"><span>开路 ${fmt(a.open_V)} V</span><span>端电压 ${fmt(a.volts)} V</span><span>内阻 ${fmt(a.series_ohm)} Ω</span>
+   <span>电流 ${fmt(a.mA)} mA</span><span>内阻损耗 ${fmt(a.series_mW)} mW</span><span>端口功率 ${fmt(a.mW)} mW</span></div>`).join('')}
+   ${parts.length?`<h3>保护二极管 · ${on} 结导通</h3><small>${known} / ${4*parts.length} 个结可判定。没有直流参考的端子保留未知。</small>${list}`:''}</section>`
+ }
  function render(holder,report,ops={}){
   const c=report.counts,live=Boolean(ops.trial);
   const readings=report.rails.length?report.rails.map(r=>r.net+'　'+fmt(r.volts)+' V').join('　·　'):'';
@@ -65,6 +89,8 @@ const RCReview=(()=>{
    <div class="revCounts"><span><b>${esc(c.risk)}</b> 风险</span><span><b>${esc(c.review)}</b> 需复核</span><span><b>${esc(c.unknown)}</b> 依据不足</span><span><b>${esc(c.missing)}</b> 未计入</span></div>
    ${readings?'<p>'+esc(readings)+'</p>':''}
    ${pins.length?'<div class="revPins">'+pins.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>':''}
+   ${protection(report)}
+   ${report.floating?.length?'<p>缺少直流参考，已保留未知　'+report.floating.map(esc).join('、')+'</p>':''}
    ${report.warnings.length?detail('原图电气检查 · '+report.warnings.length+' 项需核实',report.warnings.map(x=>'<p>'+esc(x)+'</p>').join('')):''}
    ${report.blocked?'<div class="problem">'+esc(report.blocked)+'</div>':''}
    <small>${esc(report.scope)}${live?' AI 复核仅发送预设的匿名现象和候选建议，使用所选服务。':''}</small>
@@ -100,5 +126,5 @@ const RCReview=(()=>{
  function advice(ai){
   return '<div class="notice">AI 复核　'+esc(ai.advice||'现有信息不足，未选择建议。')+detail('请求回执',pre(ai.receipt))+'</div>'
  }
- return {render}
+ return {render,protection}
 })();

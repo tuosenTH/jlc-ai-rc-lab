@@ -418,7 +418,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_reply(live_sessions.apply(graph,req))
         if action in ('demo','static_demo'):
             if action=='static_demo':
-                from designlab.static_plan import demo
+                if req.get('example')=='protection':
+                    from designlab.static_clamps import demo
+                else:
+                    from designlab.static_plan import demo
                 graph=demo()
             else:
                 sample=ROOT/'examples'/'Datasheet-rectifier.eprj'

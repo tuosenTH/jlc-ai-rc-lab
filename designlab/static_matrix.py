@@ -15,6 +15,7 @@ SCOPE = ('各工况为独立的简化直流计算。电源电流保留方向，�
 METRICS = {
     'node_V': ('net', '节点电压', 'V'),
     'rail_mA': ('net', '电源或信号电流', 'mA'),
+    'clamp_mA': ('net', '最大单结钳位电流', 'mA'),
     'margin_mA': ('net', '电流余量', 'mA'),
     'input_mW': ('', '外部供电功率', 'mW'),
     'load_V': ('id', '负载端电压', 'V'),
@@ -39,6 +40,10 @@ def checked_targets(data, items):
         if item.keys() - ({'metric', 'min', 'max'} | ({attr} if attr else set())):
             raise ValueError('读数要求字段与类型不符。')
         value = item.get(attr)
+        if metric == 'clamp_mA' and isinstance(value, str) and value not in {
+                p['mid'] for r in data['items'] if r['kind'] == 'D_ARRAY' for p in r['array']['paths']
+        }:
+            raise ValueError('请为钳位电流选择有手册脚序依据的阵列中点。')
         if attr:
             eligible = {'net': data['nets'], 'id': parts, 'pin': pins}[attr]
             if not isinstance(value, str) or value not in eligible:
@@ -60,6 +65,11 @@ def reading(result, spec):
     metric, net = spec['metric'], spec.get('net')
     if metric == 'node_V':
         return result['volts'].get(net)
+    if metric == 'clamp_mA':
+        contacts = [d for part in result['arrays'] for d in part['junctions'] if d['mid'] == net]
+        if contacts and all(d['mA'] is not None for d in contacts):
+            return max(abs(d['mA']) for d in contacts)
+        return None
     if metric == 'input_mW':
         return result['power_tree']['input_mW']
     if metric in ('rail_mA', 'margin_mA'):
@@ -69,6 +79,9 @@ def reading(result, spec):
         return next((l['volts'] for l in result['loads'] if l['id'] == spec['id']), None)
     if metric == 'gpio_mA':
         return next((abs(p['mA']) for p in result['gpio'] if p['key'] == spec['pin'] and p['active']), None)
+    array = next((r for r in result['arrays'] if r['id'] == spec['id']), None)
+    if array:
+        return array['mW'] if metric == 'part_mW' and array['known'] == 4 else None
     flows = [f for f in result['flows'] if f['id'] == spec['id'] and f['label'] != '上游回算']
     if metric == 'part_mW':
         return sum(f['mW'] for f in flows) if flows else None
@@ -173,7 +186,7 @@ def differences(a, b):
     """Track persistent issues by evidence and location; changing digits alone is not a new defect."""
     import re
     def signature(f):
-        wording = re.sub(r'(?<![\w.])[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?', '#', f['reason'])
+        wording = re.sub(r'(?<![a-zA-Z0-9_.])[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?', '#', f['reason'])
         return (f['code'], f['id'], f['ref'], f['net'], f['severity'], wording)
 
     def new(first, last):

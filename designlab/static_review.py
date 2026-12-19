@@ -75,7 +75,8 @@ class Review:
             self.result = run_prepared(graph, self.req, *prepared)
         except ValueError as exc:
             self.blocked = str(exc)[:750]
-        self.fixed = {**self.drives, self.ground: 0.}
+        from .static_clamps import drives_with_resistance, fixed_potentials
+        self.fixed = fixed_potentials(self.drives, self.ground, drives_with_resistance(self.req) if self.drives else {})
         self.volts = self.result['volts'] if self.result else self.fixed
         self.power = {s['net'] for s in self.req.get('sources', [])
                       if s.get('role', 'power') == 'power' and self.drives[s['net']] > 0} if self.drives else set()
@@ -110,7 +111,7 @@ class Review:
         if not result:
             for r in self.rows.values():
                 if r['kind'] == 'unknown' or self.raw[r['id']].get('pending_roles'):
-                    gaps.append(dict(id=r['id'], ref=r['ref'], reason='功能或引脚待核对'))
+                    gaps.append(dict(id=r['id'], ref=r['ref'], reason=r['source'] if r['mpn']=='BAV99S' else '功能或引脚待核对'))
                 elif r['kind'] != 'open' and any(v is None for v in r['params'].values()):
                     gaps.append(dict(id=r['id'], ref=r['ref'], reason='场景参数尚未补齐'))
         counts = Counter(x['severity'] for x in self.entries)
@@ -118,7 +119,8 @@ class Review:
                     revision=self.req['revision'], scenario=self.req, scope=SCOPE, findings=self.entries,
                     warnings=self.warnings, missing=gaps, rails=result['rails'] if result else [],
                     refs={pid: self.rows[pid]['ref'] for entry in self.entries for pid in entry['ids']},
-                    gpio=result['gpio'] if result else [],
+                    gpio=result['gpio'] if result else [], arrays=result['arrays'] if result else [],
+                    floating=result['floating'] if result else [],
                     counts=dict(risk=counts['critical'] + counts['high'], review=counts['review'],
                                 unknown=counts['unknown'], trials=sum('trial' in x for x in self.entries),
                                 missing=len(gaps), total=len(self.rows),

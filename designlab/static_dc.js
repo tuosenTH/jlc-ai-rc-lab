@@ -1,14 +1,47 @@
 'use strict';
 // The static view owns only its scenario. Model approval and original netlists are out of scope.
 const dcOrigins={frame:'原图分区',title:'原图标题推断',overlap:'边界待核',hierarchy:'层次图纸',auto:'自动补分',user:'手动分区'};
-const dcStates={uncertain:'临界待核',sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
-let dcGeneration=0,dcOverlay=null,dcMatrix=null;
+const dcStates={unknown:'电位未定',uncertain:'临界待核',sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
+let dcGeneration=0,dcOverlay=null,dcMatrix=null,dcSidebar=null;
+function dcNavigation(d,scenario,focus){
+ let mode='all',selected='',lastSearch=$('filter').value;
+ const titles={missing:'待补充',reviewed:'有规则',all:'全部'};
+ const idle={missing:'待处理',reviewed:'已审核',all:'全部'};
+ const switchTitles=names=>all('[data-filter]').forEach(b=>b.textContent=names[b.dataset.filter]);
+ function summary(r){
+  const e=scenario.edits?.[r.id]||{},p={...r.params,...e.params};
+  if(e.open)return {title:'指定开路',missing:false};
+  if(e.load)return {title:'手填负载',missing:!e.load[0]||!e.load[1]||p.load_mA==null};
+  if(r.kind==='unknown')return {title:'功能或引脚待核',missing:true};
+  if('load_mA' in p&&(!r.ports.supply||!r.ports.return||p.load_mA==null))return {title:'耗流待填',missing:true};
+  if(p.state==='unknown'||p.enable==='unknown')return {title:'状态待定',missing:true};
+  if(r.kind==='ZENER'&&p.vz==null)return {title:'稳压值待填',missing:true};
+  return {title:r.function,missing:false}
+ }
+ function paint(){
+  const search=$('filter').value.trim().toUpperCase(),allRows=d.items.map(r=>({r,...summary(r)}));
+  const rows=allRows.filter(({r,missing,title})=>(mode==='all'||(mode==='missing')===missing)
+   &&[r.ref,r.mpn,r.group_name,title,...r.nets].join(' ').toUpperCase().includes(search));
+  press($('filters'),'data-filter',mode);
+  $('counts').textContent='静态规则 · '+allRows.filter(x=>x.missing).length+' 项待补充，共 '+allRows.length+' 项';
+  $('indexed').textContent='按简化规则分类，点击位号可编辑。';
+  $('batchSearch').hidden=true;
+  show('parts',rows.map(({r,title})=>`<button class="part" data-dc-nav="${esc(r.id)}" aria-pressed="${selected===r.id}"><strong>${esc(r.ref)}</strong><span>${esc(r.mpn||r.function)}<small>${esc(title)}</small></span></button>`).join('')||note('没有匹配元件。'));
+  all('[data-dc-nav]',$('parts')).forEach(b=>b.onclick=()=>{selected=b.dataset.dcNav;press($('parts'),'data-dc-nav',selected);focus(selected)})
+ }
+ $('filter').value='';switchTitles(titles);paint();
+ return {paint,filter:f=>{mode=f;paint()},dispose(){
+  $('filter').value=lastSearch;switchTitles(idle);$('batchSearch').hidden=false;
+  $('indexed').textContent='模型审核 · 本机资料索引';
+  press($('filters'),'data-filter',filter)
+ }}
+}
 function dcClearOverlay(){
  dcOverlay?.dispose();dcOverlay=null;
  try{window.opener?.rcDCHome?.invalidate(window)}catch{}
 }
 async function renderStatic(loaded=null){
- dcMatrix?.dispose();dcMatrix=null;
+ dcMatrix?.dispose();dcMatrix=null;dcSidebar?.dispose();dcSidebar=null;
  dcClearOverlay();
  const ticket=++dcGeneration;
  const d=await api('static_plan');
@@ -16,9 +49,11 @@ async function renderStatic(loaded=null){
  if(ticket!==dcGeneration||tab!=='static')return;
  const reviewExample=d.demo&&query.get('example')==='review';
  const matrixExample=d.demo&&query.get('example')==='matrix';
+ const protectExample=d.protection_demo&&query.get('example')==='protection';
  const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':matrixExample?'.matrix':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
+ if(d.protection_demo)scenario.edits.J1={open:true};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
  if(loaded?.revision===d.revision){scenario=structuredClone(loaded);restored=true}
@@ -34,7 +69,7 @@ async function renderStatic(loaded=null){
  const patch=(id,edit)=>{scenario.edits={...scenario.edits,[id]:{...edits(id),...edit}};dirty()};
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
  function dirty(){
-  dcMatrix?.changed();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
+  dcMatrix?.changed();dcSidebar?.paint();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
@@ -43,7 +78,7 @@ async function renderStatic(loaded=null){
  <div class="row"><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
  <div id="dcMatrix"></div>
  <section class="paper" id="dcBoundary"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
- <p>选定的输出按理想电压源计算。分压反馈在求解时按场景阻值重算，手动指定的电压优先。请核对使能和负载。</p>
+ <p>电源按理想电压源计算，反馈分压按场景阻值重算，手动电压优先。外部信号可填开路电压和源内阻，内阻为 0 Ω 时按理想源计算。</p>
  <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
  <details id="dcPurposes"><summary id="dcPurposeInfo">用途与预期</summary>
  <p>本地按原图连接推测用途。可指定本次要求，修改用途只影响判读，不改变网表、负载和驱动。需要改变电平时请设置 GPIO 或电源。</p>
@@ -212,16 +247,25 @@ async function renderStatic(loaded=null){
  function sources(){
   drawPowerPlan();
   show('dcSources',scenario.sources.map((s,i)=>`<div class="dcSource"><label>输出网络<select data-net="${i}">${options(['',...d.nets],s.net)}</select></label>
-  <label>电压 / V<input type="number" step="any" data-volts="${i}" value="${esc(s.volts??'')}"></label>
+  <label>${s.role==='signal'?'开路电压':'电压'} / V<input type="number" step="any" data-volts="${i}" value="${esc(s.volts??'')}"></label>
   <label>边界用途<select data-source-role="${i}" ${s.owner?'disabled':''}><option value="power">电源</option><option value="signal" ${s.role==='signal'?'selected':''}>外部信号</option></select></label>
   <label>电流上限 / mA<input type="number" step="any" min="0" data-source-limit="${i}" placeholder="未指定" value="${esc(s.limit_mA??'')}"></label>
+  ${s.role==='signal'?`<label>源内阻 / Ω<input type="number" step="any" min="0" max="1000000000" data-source-ohm="${i}" value="${esc(s.series_ohm??0)}"></label>`:''}
   <span>${esc([names.get(s.owner),s.source||'用户指定'].filter(Boolean).join(' · '))}</span><button class="plain" data-remove="${i}">移除</button></div>`).join(''));
   all('[data-net]',box).forEach(el=>el.onchange=()=>{
    const s=d.sources.find(s=>s.net===el.value);
    scenario.sources[+el.dataset.net]=s?{...s}:{net:el.value,volts:null,owner:''};sources();dirty()
   });
   all('[data-volts]',box).forEach(el=>el.oninput=()=>{const source=scenario.sources[+el.dataset.volts];source.volts=el.value===''?null:Number(el.value);source.source='手动设定';source.manual=true;el.closest('.dcSource').querySelector('span').textContent=[names.get(source.owner),source.source].filter(Boolean).join(' · ');dirty()});
-  all('[data-source-role]',box).forEach(el=>el.onchange=()=>{scenario.sources[+el.dataset.sourceRole].role=el.value;dirty()});
+  all('[data-source-role]',box).forEach(el=>el.onchange=()=>{
+   const s=scenario.sources[+el.dataset.sourceRole];
+   s.role=el.value;if(el.value!=='signal')delete s.series_ohm;
+   sources();dirty()
+  });
+  all('[data-source-ohm]',box).forEach(el=>el.oninput=()=>{
+   const s=scenario.sources[+el.dataset.sourceOhm];
+   s.series_ohm=el.value===''?null:Number(el.value);dirty()
+  });
   all('[data-source-limit]',box).forEach(el=>el.oninput=()=>{scenario.sources[+el.dataset.sourceLimit].limit_mA=el.value===''?null:Number(el.value);dirty()});
   all('[data-remove]',box).forEach(el=>el.onclick=()=>{scenario.sources.splice(+el.dataset.remove,1);sources();dirty()});
  }
@@ -263,7 +307,7 @@ async function renderStatic(loaded=null){
   <label>处理方式<select data-use><option value="normal">应用简化规则</option><option value="open" ${e.open?'selected':''}>明确开路</option><option value="load" ${e.load?'selected':''}>指定等效负载</option></select></label>
   ${e.load?['供电','回流'].map((s,i)=>`<label>${s}<select data-load="${i}">${options(['',...new Set(r.nets)],e.load[i])}</select></label>`).join(''):''}${e.open?'':fields}</div>
   <p>${esc(r.source)} · ${esc(r.page)}　${safeLink(r.datasheet,'型号资料')}</p>
-  <p>${esc(Object.entries(r.ports).map(([k,n])=>k+' → '+n).join('　')||r.nets.join(' / '))}</p>
+  <p>${r.array&&!e.open&&!e.load?esc(r.array.paths.map(p=>p.numbers.join('→')+'　'+[p.low,p.mid,p.high].join(' → ')).join('　 /　 '))+'<br><small>'+esc(r.array.scope)+'</small>':esc(Object.entries(r.ports).map(([k,n])=>k+' → '+n).join('　')||r.nets.join(' / '))}</p>
   <div class="row"><button data-back>恢复本件</button><button data-locate ${window.opener?'':'disabled'}>定位原图</button><button data-ai>AI 建议功能</button>
   <small>仅发送型号及引脚角色，使用所选 Codex 服务，不自动替换。</small></div><div data-advice></div>`;
   el.querySelector('[data-group-name]').onchange=ev=>{patch(r.id,{group:ev.target.value.trim()||r.group_name});active='';populate()};
@@ -296,8 +340,10 @@ async function renderStatic(loaded=null){
   show('dcResult',`<section class="paper"><div class="line"><h2>直流工作点 · 已求解</h2><span class="badge ${v.complete?'':'wait'}">${v.complete?'所选范围已计算':'负载或条件不完整'} · ${esc(v.conditions)}</span></div><div class="dcRails">${report}</div>${note(v.scope,v.complete?'notice':'problem')}
   <div class="line"><h3>原理图读数</h3><button id="dcReturnSheet" class="plain" hidden>标到主工作台</button></div>
   <div id="dcDrawing"></div>
+  ${v.floating?.length?note('仅经关断支路得到的电位已隐藏　'+v.floating.join('、')):''}
   ${purposeReport(v,jump)}
   ${renderBudget(v,fmt)}
+  ${RCReview.protection(v)}
   ${v.alerts.map(a=>note(a.ref+' · '+a.reason+(a.fix?' '+a.fix:''),['critical','high'].includes(a.severity)?'critical':'notice')).join('')}
   ${v.missing.length?details('未计入的器件 · '+v.missing.length,table(['定位','原因'],v.missing.map(x=>[jump(x),esc(x.reason)])),true):''}
   ${v.warnings.length?details('原图电气检查 · '+v.warnings.length,v.warnings.map(x=>note(x,'problem')).join('')):''}
@@ -455,8 +501,9 @@ async function renderStatic(loaded=null){
   populate();currentPanel()
  };
  currentPanel();
+ dcSidebar=dcNavigation(d,scenario,focus);
  dcMatrix=RCProfiles.mount($('dcMatrix'),{
-  d,key,loads,focus,example:matrixExample&&!loaded,get:()=>scenario,
+  d,key,loads,focus,example:matrixExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
   valid:()=>ticket===dcGeneration&&tab==='static',
   load:async q=>{
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;

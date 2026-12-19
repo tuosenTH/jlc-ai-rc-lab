@@ -3,7 +3,7 @@
 window.RCOverlay=(()=>{
  const ns='http://www.w3.org/2000/svg';
  const colors={voltage:'#63dbff',current:'#8cf2c1',power:'#f8d58d',critical:'#ff8890',high:'#ff8890',review:'#ffcb77',unknown:'#bdc8d1',focus:'#fff6c4'};
- const states={sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',uncertain:'临界待核',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
+ const states={unknown:'电位未定',sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',uncertain:'临界待核',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
  const pageKey=p=>JSON.stringify(p.instance||[p.pageId||'']);
  const short=n=>String(n).replace(/^s_[a-f0-9]{24,}:/i,'');
  const read=(v,unit)=>!Number.isFinite(v)?'待定':(Math.abs(v)<1e-8?0:Number(v.toPrecision(5)))+' '+unit;
@@ -142,7 +142,7 @@ window.RCOverlay=(()=>{
     const entries=[...byNet].sort(([a,x],[b,y])=>Number(b===selected.net)-Number(a===selected.net)||y.priority-x.priority);
     for(const [n,{pt}] of entries){
      const title=n===result.scenario.ground?short(n)+' · 0 V':voltage(result.volts[n]);
-     badge(pt,(badNets.has(n)?'超限 · ':'')+title,badNets.has(n)?'high':'voltage','net',n,n===selected.net||badNets.has(n))
+     badge(pt,(badNets.has(n)?(result.alerts.some(a=>a.code==='supply_sink'&&a.net===n)?'反灌 · ':'风险 · '):'')+title,badNets.has(n)?'high':'voltage','net',n,n===selected.net||badNets.has(n))
     }
    }
    for(const p of priority)if(p.id!==selected.id&&rank(p)>0&&(magnitude(p)>1e-7||p.dc.level||p.dc.state||p.dc.missing||p.dc.stage||shown.length<14))addPart(p)
@@ -171,6 +171,7 @@ window.RCOverlay=(()=>{
    if(net!==short(net))card('原始网络',net);
    const rail=result.rails.find(a=>a.net===net);
    if(rail)card('边界源 · 已计入',amps(rail.mA)+' / '+watts(rail.mW));
+   if(rail?.series_ohm)card('外部信号','开路 '+voltage(rail.open_V)+'　源内阻 '+rail.series_ohm+' Ω　损耗 '+watts(rail.series_mW));
    for(const a of result.alerts.filter(a=>!a.id&&(a.ref===net||a.ref.endsWith(' '+net))))card('电源提示',a.reason,a.severity);
    const rows=result.flows.filter(f=>f.a===net||f.b===net);
    html('h4','相连的已求解支路 · '+rows.length,panel);
@@ -197,7 +198,12 @@ window.RCOverlay=(()=>{
   }
   card(dc.group_name,stateText(p)+(dc.loss==null?'':'　'+watts(dc.loss)));
   for(const w of dc.alerts.filter(w=>!intent||!w.code?.startsWith('purpose_')))card(({high:'不满足',critical:'超限',review:'复核',unknown:'依据不足',info:'提示'})[w.severity]||'提示',w.reason+(w.fix?' '+w.fix:''),w.severity);
-  if(dc.missing)card(dc.flow.length?'其余耗流未计入':'未计入',dc.missing.reason,'unknown');
+  if(dc.missing)card(dc.flow.length?'其余支路未计入':'未计入',dc.missing.reason,'unknown');
+  const protection=result.arrays?.find(a=>a.id===p.id);
+  if(protection)for(const j of protection.junctions){
+   const title=j.key+'　'+short(j.a)+' → '+short(j.k);
+   card(title,j.mA==null?'直流参考未知':(j.state==='forward'?'导通　':'截止　')+voltage(j.VAK_V)+'　'+amps(j.mA),j.mA==null?'unknown':'')
+  }
   if(dc.stage)card('稳压输出 · 已计入',voltage(dc.stage.volts)+'　'+amps(dc.stage.mA)+'　'+watts(dc.stage.mW));
   for(const f of dc.flow){
    card((states[f.label]||f.label||'支路')+'　'+short(f.start)+' → '+short(f.end),amps(f.mA)+'　'+watts(f.mW));

@@ -161,6 +161,7 @@ def solve(payload):
                 return dict(status=data['status'],scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(blocked=data['blocked'],findings=data['findings'][offset:offset+12],
                                       total=len(data['findings']),missing=data['missing'][offset:offset+12],
+                                      arrays=data['arrays'][offset:offset+4],floating=data['floating'][:24],
                                       warnings=data['warnings'][:12]))
             if action=='static_trial':
                 return dict(status=data['status'],scope=data['scope'],static_result=data,
@@ -170,7 +171,8 @@ def solve(payload):
             return dict(status=data['status'],scope=data['scope'],metrics=dict(rails=data['rails'],complete=data['complete'],loads=data['loads'][:24],
                 power_tree=data['power_tree'],gpio=data['gpio'][:32],purposes=data['purposes'][offset:offset+24],
                 conditions=data['conditions'],missing=len(data['missing'])),task=dict(alerts=data['alerts'][:12],
-                missing=data['missing'][offset:offset+24],flows=data['flows'][offset:offset+24]),static_result=data)
+                missing=data['missing'][offset:offset+24],flows=data['flows'][offset:offset+24],
+                arrays=data['arrays'][offset:offset+4],floating=data['floating'][:24]),static_result=data)
         if action=='overview':
             report=audit(graph)
             start=args.get('offset',0)

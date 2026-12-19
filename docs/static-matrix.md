@@ -64,4 +64,6 @@ python -X utf8 -m unittest verify_static_matrix
 ]
 ```
 
+参见[外部信号与输入保护检查](static-protection.md)，包括 `mode=protection`、`kind=source_ohm` 和最大单结电流 `clamp_mA`。
+
 其他 metric 包括按 net 选择的 rail_mA，按 id 选择的 load_V、part_mW、branch_mA，以及按 pin 选择的 gpio_mA。试算时仅从 choices 复制 batch、name、finding 三个字段到 trial，程序从原审查重新生成候选。更改清单或要求后旧标识失效。MCP 按 offset 返回四组摘要与候选，完整网表保存在本机报告的 static_result 中。两项操作均不写入图纸或模型库。

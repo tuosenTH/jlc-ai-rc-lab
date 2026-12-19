@@ -44,6 +44,7 @@ function press(group,key,value){
  all('button['+key+']',group).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(key)===value));
 }
 function paintList(){
+ if(tab==='static'&&dcSidebar){dcSidebar.paint();return}
  const s=$('filter').value.trim().toUpperCase();
  let rows=ctx.instances.filter(r=>(filter==='all'||filter==='reviewed'&&r.state==='reviewed'||filter==='missing'&&['missing','unknown','pending_pins','assembly'].includes(r.state))&&
    [r.ref,r.identity.mpn,r.identity.sku,r.value,...r.nets].join(' ').toUpperCase().includes(s));
@@ -51,7 +52,7 @@ function paintList(){
  show('parts',rows.map(r=>`<button data-part="${esc(r.id)}" aria-pressed="${part?.id===r.id}" class="part"><strong>${esc(r.ref)}</strong><span title="${esc(r.identity.mpn)}">${esc(r.identity.mpn||r.value||'未知型号')}<small>${esc(statusNames[r.state])}${reportCache[r.id]?' · '+esc(results[reportCache[r.id]]):''}</small></span></button>`).join('')||note('当前筛选没有匹配的元件。可切换到全部。'));
  all('[data-part]').forEach(b=>b.onclick=task(()=>choosePart(b.dataset.part),'读取元件资料…'));
 }
-function setFilter(f){filter=f;press($('filters'),'data-filter',f);paintList()}
+function setFilter(f){if(tab==='static'&&dcSidebar){dcSidebar.filter(f);return}filter=f;press($('filters'),'data-filter',f);paintList()}
 function path(name){
  if(activePath!==name)invalid();
  activePath=name;press($('paths'),'data-path',name);
@@ -533,7 +534,10 @@ async function upload(){
  useEntry(doc);
 }
 async function go(name){
- if(tab==='static'&&name!=='static'){dcGeneration++;dcClearOverlay()}
+ if(tab==='static'&&name!=='static'){
+  dcGeneration++;dcClearOverlay();dcSidebar?.dispose();dcSidebar=null;
+  paintList()
+ }
  tab=name;press(document.querySelector('nav'),'data-tab',name);
  for(const el of all('article'))el.hidden=el.id!==name;
  if(name==='review'&&part&&!$('partTitle').dataset.initialized){await choosePart(part.id)}
@@ -587,14 +591,14 @@ $('analyzeFeature').onclick=task(async()=>{
  }
  for(const [k,v] of Object.entries(f.changes)){const el=document.querySelector('[data-param="'+k+'"]');if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}}
 },'分析特性和所需证据…');
-$('refresh').onclick=task(()=>refresh(part?.id),'检查当前版本…');
+$('refresh').onclick=task(()=>tab==='static'?renderStatic():refresh(part?.id),'检查当前版本…');
 $('export').onclick=task(async()=>download('RC-Lab-reviews.json',await api('report')));
 $('locate').onclick=()=>{window.opener?.postMessage({locate:part.id,project},location.origin);window.opener?.focus()};
 all('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
 all('[data-path]').forEach(b=>b.onclick=()=>path(b.dataset.path));
 all('[data-tab]').forEach(b=>b.onclick=task(()=>go(b.dataset.tab)));
 async function init(){
- if(!project){project=(await api(query.get('tab')==='static'?'static_demo':'demo')).project}
+ if(!project){project=(await api(query.get('tab')==='static'?'static_demo':'demo',{example:query.get('example')})).project}
  await refresh(query.get('part'));
  const requested=query.get('tab');
  if(['static','audit','experiments','history'].includes(requested))await go(requested);
