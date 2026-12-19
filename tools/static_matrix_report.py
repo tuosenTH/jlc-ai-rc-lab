@@ -8,6 +8,16 @@ SCRIPTS = ('schematic_view.js', 'dc_overlay.js', 'static_review.js', 'static_mat
 
 
 def entry(data, title, note=''):
+    if isinstance(data, dict) and data.get('format') == 'rc-lab-static-selection-v1':
+        required = {'key', 'batch', 'revision', 'summary', 'targets', 'selection', 'points', 'cases',
+                    'ref', 'scope', 'request', 'conflict', 'search', 'old_ohm', 'order', 'baseline'}
+        if (not required <= data.keys() or not isinstance(data.get('candidates'), list)
+                or not 1 <= len(data['candidates']) <= 64 or not isinstance(data['points'],list)
+                or not 2 <= len(data['points']) <= 48 or any(
+                    not isinstance(c, dict) or not isinstance(c.get('points'), list)
+                    or len(c['points']) != len(data['points']) for c in data['candidates'])):
+            raise ValueError(str(title)+' 缺少有效的标准阻值或偏差点记录。')
+        return dict(title=str(title), note=str(note), data=data)
     if (not isinstance(data, dict) or data.get('format') != 'rc-lab-static-matrix-v1'
             or not isinstance(data.get('cases'), list) or not 2 <= len(data['cases']) <= 16
             or not {'batch', 'revision', 'targets', 'summary', 'scope', 'choices'} <= data.keys()

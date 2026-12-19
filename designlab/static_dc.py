@@ -13,9 +13,14 @@ def number(x,low=-1000,high=1000):
     return float(x)
 
 
-def prepare_rows(g,req,store=None):
+def prepare_rows(g,req,store=None,*,template=None):
     """Apply component edits independently of boundary validity for pre-solve review."""
-    data=plan(g)
+    if template is None:
+        data=plan(g)
+    else:
+        # A single search keeps its server-generated plan private. Only these entries are mutable.
+        from copy import deepcopy
+        data=dict(template,items=deepcopy(template['items']),purposes=deepcopy(template['purposes']))
     if data['revision']!=req.get('revision'):raise ValueError('原图或模型发生变化，请刷新分区。')
     ground=req.get('ground')
     if ground not in data['nets']:raise ValueError('请明确选择参考地。')
@@ -118,7 +123,7 @@ def run(g,req,*,store=None):
     return run_prepared(g,req,*prepared)
 
 
-def run_prepared(g,req,data,rows,ground,drives,owners):
+def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None):
     """Run a validated boundary with purpose settings already applied to the plan."""
     from .static_power import drivers,check_cycles
     check_cycles(rows,owners)
@@ -287,7 +292,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners):
             branch(rows[pid],rows[pid]['ports']['supply'],ground,'I{i} {a} {b} '+str(current),'上游回算')
         deck.extend(['.op','.end'])
         vectors.update(node[n] for n in pins if n!=ground)
-        rawvec,log=solve_deck(deck,sorted(vectors))
+        rawvec,log=(engine or solve_deck)(deck,sorted(vectors))
         z={n:v[-1].real for n,v in rawvec.items() if v}
         if len(z)!=len(vectors) or any(not isfinite(v) for v in z.values()):raise ValueError('求解未返回全部有效工作点。')
         volts={n:z[node[n]] for n in pins if n!=ground};volts[ground]=0.
@@ -373,7 +378,9 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
         modules[r['group_name']]+=(volts[vin]*current-volts[out]*amps[out])*1000
     for pid,out in owners.items():
         r=rows[pid];p=r['params'];q=r['ports'];vin=q.get('supply')
-        if p.get('limit_mA') is None:flag(r,'未提供允许负载电流，供电能力尚未核实。','unknown')
+        if p.get('limit_mA') is None:
+            flag(r,'仅按边界上限检查，稳压器本身的允许负载仍待核。' if sources[out].get('limit_mA') is not None
+                 else '未提供允许负载电流，供电能力尚未核实。','unknown')
         if r['kind']!='BUCK' and p.get('drop') is None and vin in volts:
             flag(r,'缺少所给负载下的确认压差，不能保证稳压。','unknown')
         if vin not in volts:flag(r,'只计算理想输出需求。上游输入电压未知，无法验证供电余量。','unknown')

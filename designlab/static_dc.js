@@ -49,8 +49,9 @@ async function renderStatic(loaded=null){
  if(ticket!==dcGeneration||tab!=='static')return;
  const reviewExample=d.demo&&query.get('example')==='review';
  const matrixExample=d.demo&&query.get('example')==='matrix';
+ const selectExample=d.demo&&query.get('example')==='selection';
  const protectExample=d.protection_demo&&query.get('example')==='protection';
- const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':matrixExample?'.matrix':'');
+ const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  if(d.protection_demo)scenario.edits.J1={open:true};
@@ -503,7 +504,7 @@ async function renderStatic(loaded=null){
  currentPanel();
  dcSidebar=dcNavigation(d,scenario,focus);
  dcMatrix=RCProfiles.mount($('dcMatrix'),{
-  d,key,loads,focus,example:matrixExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
+  d,key,loads,focus,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
   valid:()=>ticket===dcGeneration&&tab==='static',
   load:async q=>{
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;

@@ -32,6 +32,9 @@ const RCMatrix=(()=>{
    for(const s of list)rows.push([row.name,sideName(key),p?.solved?'已求解':'未求解',p?.counts.risk,p?.counts.outside,p?.counts.missing,
     p?.scenario.ground,p?.input_mW,s.net,s.role,s.volts,s.mA,s.open_V,s.series_ohm,s.series_mW,s.mW,s.limit_mA,s.margin_mA,p?.blocked||row.trial_blocked||'',...(p?.checks||[]).map(x=>x.value)])
   }
+  return csvRows(rows)
+ }
+ function csvRows(rows){
   const cell=v=>{
    const s=String(v??'').replaceAll('"','""');
    return '"'+(typeof v==='string'&&/^\s*[=+@-]/.test(s)?"'":'')+s+'"'
@@ -43,6 +46,7 @@ const RCMatrix=(()=>{
  }
  function render(root,r,ops={}){
   dispose(root);
+  if(r.format==='rc-lab-static-selection-v1')return selection(root,r,ops);
   const a=r.summary.before,b=r.summary.after,paired=!!b,sides=sideKeys(r);
   const rails=[...new Map(sides.flatMap(k=>r.summary[k].stages).map(s=>[railKey(s),s])).values()];
   let selected=rails.findIndex(s=>s.margin?.value<0);
@@ -215,7 +219,113 @@ const RCMatrix=(()=>{
   <title>RC Lab · 多工况电路审查</title><style>${css}</style></head><body><div class="mxArchive" id="archive"></div>
   <script type="application/json" id="records">${encoded}<\/script>
   <script>${schematic}\n${overlay}\n${review}\n${matrix}\nRCMatrix.archive(document.getElementById('archive'),JSON.parse(document.getElementById('records').textContent));<\/script></body></html>`;
-  save('RC-Lab-'+result.batch.slice(0,10)+'.html',html,'text/html;charset=utf-8')
+  save('RC-Lab-'+(result.key||result.batch).slice(0,10)+'.html',html,'text/html;charset=utf-8')
  }
- return {render,archive,portable,replay,csv,dispose}
+ const mark={failed:'不满足',met:'所查项满足',partial:'局部满足',blocked:'未求解',unknown:'读数不足'};
+ const cornerName={nominal:'标称',low:'负偏差',high:'正偏差'};
+ const ohms=x=>x==null?'—':x>=1e6?fmt(x/1e6)+' MΩ':x>=1000?fmt(x/1000)+' kΩ':fmt(x)+' Ω';
+ const statusOf=c=>c.qualified?(c.conditional?'partial':'met'):c.nominal_ok?'nominal':c.counts.failed?'failed':c.counts.blocked===c.counts.total?'blocked':'unknown';
+ const selectionMark=c=>c.nominal_ok&&!c.qualified?(c.counts.failed?'仅标称满足':'端点待核'):mark[statusOf(c)];
+ function selectionCSV(r){
+  const rows=[['位号','标称 / Ω','工况','偏差 / %','实际 / Ω','判定','电流幅值 / mA','功耗 / mW','未计入数','阻断原因','待核条件',
+      ...r.targets.flatMap(t=>[t.label+' / '+t.unit,t.label+' 余量 / '+t.unit])]];
+  for(const c of r.candidates)c.points.forEach((pt,i)=>{
+   const p=r.points[i];
+   rows.push([r.ref,c.ohm,p.name,p.offset_pct,pt.actual_ohm,mark[pt.state],pt.mA,pt.mW,pt.gaps,
+      pt.blockers.map(b=>b.message).join(' / '),(pt.caveats||[]).join(' / '),...pt.values.flatMap((v,j)=>[v,pt.margins[j]])])
+  });
+  return csvRows(rows)
+ }
+ function selection(root,r,ops){
+  const cfg=r.search,s=r.summary,chosen=r.candidates.find(c=>c.ohm===r.selection?.ohm);
+  let picked=chosen||r.candidates.slice().sort((a,b)=>b.counts.accepted-a.counts.accepted||Math.abs(r.old_ohm-a.ohm)-Math.abs(r.old_ohm-b.ohm))[0];
+  const result=chosen?chosen.conditional?'所查条件满足，仍有待核项':'所查项在全部采样点满足':r.inconclusive?.length||!r.inconclusive&&(s.blocked||s.unknown)?'有候选缺少读数或未能求解':'每个候选至少有一项已知不满足';
+  const peak=(c,key)=>c[key]?fmt(c[key].value):'—';
+  const issues=p=>p.blockers.map(t=>h(t.message)).join('<br>')+(p.blocker_count>p.blockers.length?'<small>另有 '+(p.blocker_count-p.blockers.length)+' 项，复算可查看全部。</small>':'');
+  const labels=r.targets.map(t=>t.label+' / '+t.unit);
+  const pointName=i=>i==null?'—':r.points[i].name+' · '+cornerName[r.points[i].corner];
+  const extra=[['branch_mA','mA'],['part_mW','mW']].filter(([metric])=>!r.targets.some(t=>t.spec.metric===metric&&t.spec.id===cfg.id));
+  const reasonText=p=>issues(p)||[p.gaps?'未计入 '+fmt(p.gaps)+' 项':'',p.notes?fmt(p.notes)+' 项待核':''].filter(Boolean).join('，')||(p.caveats?.length?'见待核条件':'—');
+  const describe=xs=>xs?.length?xs.map(ohms).join('、'):'无';
+  const criteria=(r.criteria||[]).map((line,i)=>`<div class="selRule">
+    <div><b>${h(labels[i])}</b><small>${h(range(r.targets[i]))}</small></div>
+    <div><b>${fmt(line.qualified.length)} 项满足${line.inconclusive.length?'，'+fmt(line.inconclusive.length)+' 项待核':''}</b>
+    <div>${describe(line.qualified)}</div></div></div>`);
+  const reason=chosen?'按“'+r.order+'”排序，优先列出没有已知缺口的候选。':'默认选中满足点数较多的一项，便于查看阻断原因。';
+  const good=r.candidates.filter(c=>c.qualified).map(c=>ohms(c.ohm));
+  const head=`<div class="line"><div><h2>标准电阻选值 · ${h(r.ref)}</h2>
+       <small>${h(cfg.series)}　·　${ohms(cfg.min_ohm)} 至 ${ohms(cfg.max_ohm)}　·　${cfg.tolerance_pct?'±'+fmt(cfg.tolerance_pct)+'% · 标称与两端':'仅标称值'}　·　${s.total} 个工作点</small></div>
+    <div class="row"><button data-sel-json>导出选值 JSON</button><button data-sel-csv>导出逐点 CSV</button>${ops.html?'<button data-sel-html>离线选值报告</button>':''}</div></div>`;
+  root.innerHTML=`<section class="paper mxReport selReport">${head}
+    <div class="selSummary ${chosen?'':'selNone'}">
+     <div><small>原场景 ${ohms(r.old_ohm)}</small><strong>${chosen?ohms(chosen.ohm):'无共同候选'}</strong>
+     <span>${h(result)}</span></div>
+     <div><b>${s.qualified} / ${s.candidates}</b> 个候选满足所查条件
+       <p>${s.nominal_only?'另有 '+fmt(s.nominal_only)+' 个标称值满足，容差端点未通过复核。':''}${h(reason)}</p>
+       ${r.conflict.length?'<p><b>需一起复核的工况</b>　'+r.conflict.map(h).join('、')+'</p>':''}
+       ${good.length?'<small>可选　'+good.slice(0,8).map(h).join('、')+(good.length>8?' 等 '+good.length+' 项':'')+'</small>':''}
+     </div>
+    </div>
+    ${criteria.length?details('单独看每项读数要求，哪些阻值满足？',criteria.join('')+
+      '<small>只统计本项在全部工况和所选偏差点的结果。全部要求还需同时满足用途、电流限制和风险检查。</small>'):''}
+    <div class="line"><h3>各个标准值</h3><small>点击阻值查看每个工况和偏差点</small></div>
+    <div class="selGrid">${r.candidates.map((c,i)=>`<button data-sel-id="${i}" class="sel-${statusOf(c)}" aria-pressed="${c===picked}">
+      <b>${ohms(c.ohm)}</b><span>${selectionMark(c)}</span>
+      <i><em style="width:${100*c.counts.accepted/c.counts.total}%"></em></i><small>${c.counts.accepted} / ${c.counts.total} 点</small></button>`).join('')}</div>
+    <div data-sel-focus></div>
+    ${details('各工况单独筛选的结果',table(['工况','待核数','满足的标称值，包含已设偏差点'],r.cases.map(c=>[h(c.name),fmt(c.inconclusive?.length),describe(c.qualified)]))+
+     '<small>多个工况取交集。证据不足的候选也会被排除，不能据此断定实际电路无法满足要求。</small>')}
+    ${details('原工况读数与筛选依据',table(['工况','判定',...labels,'未满足或未知原因'],r.baseline.map((p,i)=>[h(r.cases[i].name),mark[p.state],...p.values.map(fmt),reasonText(p)]))+pre(r.request))}
+    <div class="mxScope">${h(r.scope)} 已知高风险、读数越界及所需读数缺失都不能通过筛选。局部满足表示仍有未计入支路或待核条件。表中电流为幅值。</div>
+   </section>`;
+  const one=q=>root.querySelector(q),focus=one('[data-sel-focus]');
+  function paint(){
+   const c=picked;
+   const summary=c.worst.map((w,j)=>[h(labels[j])+'<small>'+h(range(r.targets[j]))+'</small>',fmt(w.margin),h(pointName(w.index)),w.known+' / '+c.points.length]);
+   const rows=c.points.map((p,i)=>{
+    const col=r.points[i];
+    return [h(col.name),cornerName[col.corner]+'<small>'+ohms(p.actual_ohm)+'</small>',
+      '<b class="selText-'+h(p.state)+'">'+h(mark[p.state])+'</b>',
+      ...p.values.map((v,j)=>'<span class="'+(p.margins[j]!=null&&p.margins[j]<-1e-9?'mxBad':'')+'">'+fmt(v)+'</span>'),
+      ...extra.map(([,key])=>fmt(p[key])),reasonText(p)]
+   });
+   const at=c.first_issue;
+   const pending=[...new Set(c.points.flatMap(p=>p.caveats||[]))];
+   const replay=ops.compare?`<div class="row"><select data-sel-corner aria-label="副本复算偏差点">
+      ${Object.entries(cornerName).filter(([k])=>k==='nominal'||cfg.tolerance_pct).map(([k,title])=>{
+      const i=r.points.findIndex(a=>a.corner===k);
+      return `<option value="${k}" ${at!=null&&r.points[at].corner===k?'selected':''}>${title}　${ohms(c.points[i].actual_ohm)}</option>`
+     }).join('')}</select><button class="primary" data-sel-compare>对照原工况复算</button></div>`:'';
+   focus.innerHTML=`<div class="line selFocusHead"><div><h3>${h(r.ref)} · ${ohms(c.ohm)}　${h(selectionMark(c))}</h3>
+      <small>有读数点的最大电流 ${peak(c,'peak_mA')} mA　·　最大功耗 ${peak(c,'peak_mW')} mW</small></div>${replay}</div>
+    ${at!=null?'<div class="mxAlert"><b>'+h(pointName(at))+'</b>　'+issues(c.points[at])+'</div>':''}
+    ${pending.length?details('待核条件与未计入项（节选）','<ul>'+pending.slice(0,12).map(s=>'<li>'+h(s)+'</li>').join('')+'</ul><small>完整清单可在所选偏差点复算后查看。</small>'):''}
+    ${summary.length?table(['读数要求','最小余量','发生条件','有读数'],summary):''}
+    ${table(['工况','偏差与实值','判定',...labels,...extra.map(([,unit])=>r.ref+' / '+unit),'原因或待核项'],rows)}
+    <small>所选值仅用于复算，原工程和已保存工况保持不变。</small>`;
+   const b=one('[data-sel-compare]');
+   if(b)one('[data-sel-corner]').onchange=()=>ops.resetComparison?.();
+   if(b)b.onclick=async()=>{
+    b.disabled=true;
+    try{await ops.compare({key:r.key,search:cfg,ohm:c.ohm,corner:one('[data-sel-corner]').value})}
+    finally{if(b.isConnected)b.disabled=false}
+   }
+  }
+  for(const b of root.querySelectorAll('[data-sel-id]'))b.onclick=()=>{
+   if(b.getAttribute('aria-pressed')==='true')return;
+   ops.resetComparison?.();picked=r.candidates[+b.dataset.selId];for(const n of root.querySelectorAll('[data-sel-id]'))n.setAttribute('aria-pressed',String(n===b));
+   paint();focus.scrollIntoView({block:'nearest'})
+  };
+  const name='RC-Lab-selection-'+r.key.slice(0,10);
+  one('[data-sel-json]').onclick=()=>save(name+'.json',JSON.stringify(r,null,2),'application/json');
+  one('[data-sel-csv]').onclick=()=>save(name+'.csv',selectionCSV(r),'text/csv;charset=utf-8');
+  if(ops.html)one('[data-sel-html]').onclick=()=>ops.html(r);
+  paint();
+  const grid=one('.selGrid'),active=one('[data-sel-id][aria-pressed=true]');
+  if(active&&grid.scrollHeight>grid.clientHeight){
+   const y=active.getBoundingClientRect().top-grid.getBoundingClientRect().top;
+   if(y<0||y+active.offsetHeight>grid.clientHeight)grid.scrollTop+=y-(grid.clientHeight-active.offsetHeight)/2
+  }
+ }
+ return {render,archive,portable,replay,csv,selectionCSV,dispose}
 })();

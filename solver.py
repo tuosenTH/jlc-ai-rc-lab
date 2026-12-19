@@ -6,6 +6,7 @@ import math
 import os
 import re
 import sys
+from threading import Lock
 from pathlib import Path
 from circuit import magnitude, CATALOG, EDUCATIONAL_MODELS, model_roles, model_kind, model_card_path
 from instrument_sources import build_sources
@@ -41,7 +42,14 @@ class Vector(c.Structure):
     _fields_=[('name',c.c_char_p),('type',c.c_int),('flags',c.c_short),
               ('real',c.POINTER(c.c_double)),('complex',c.POINTER(Complex)),('length',c.c_int)]
 
-def solve_deck(lines,names):
+# The DLL owns one process-wide callback. Keep it alive and never run an old
+# batch after another caller has reinitialised the native interpreter.
+_native_lock = Lock()
+_active_callback = None
+
+
+def _open_library():
+    global _active_callback
     path=Path(os.environ.get('NGSPICE_DLL',r'E:\KiCad\bin\ngspice.dll')).resolve()
     if not path.is_file(): raise ValueError('请用 NGSPICE_DLL 指定 ngspice 动态库')
     with os.add_dll_directory(str(path.parent)):
@@ -56,9 +64,32 @@ def solve_deck(lines,names):
     lib.ngGet_Vec_Info.argtypes=[c.c_char_p]
     lib.ngGet_Vec_Info.restype=c.POINTER(Vector)
     if lib.ngSpice_Init(message,None,None,None,None,None,None): raise ValueError('ngspice 初始化失败')
+    _active_callback=message
+    return lib,logs,message
+
+
+def solve_deck(lines,names):
+    with _native_lock:
+        lib,logs,callback=_open_library()
+        result=_run_deck(lib,logs,lines,names)
+        if lines and lines[0]=='RC Lab static operating point' and lines[-2:]==['.op','.end']:
+            _release_static(lib,logs)
+        return result
+
+
+def _release_static(lib,logs):
+    # Vectors have been copied to Python before destroying the single .op plot.
+    for command in (b'destroy $curplot', b'remcirc'):
+        start=len(logs)
+        if lib.ngSpice_Command(command) or any('stderr error' in s.lower() for s in logs[start:]):
+            raise ValueError('清理 ngspice 工作点失败，已停止复用该批次。')
+
+
+def _run_deck(lib,logs,lines,names):
     # KiCad ships SPICE2 polynomial controlled sources as a separate code model.
     # Load only the companion module from the installed solver, never from an upload.
     if any(re.search(r"\bpoly\s*\(", line, re.I) for line in lines):
+        path = Path(lib._name)
         choices = (path.parent.parent/'lib/ngspice/spice2poly.cm', path.parent/'spice2poly.cm')
         module = next((p for p in choices if p.is_file()), None)
         if module is None:
@@ -83,6 +114,40 @@ def solve_deck(lines,names):
     # Keep diagnostics, solver identity and row counts stable across repeatable review runs.
     logs=[s for s in logs if not re.fullmatch(r'\s*(?:stdout\s+)?Reference value\s*:\s*[-+0-9.eE]+\s*',s)]
     return {name:vector(name) for name in names}, logs
+
+class StaticBatch:
+    """Reuse one native interpreter in a serial DC-only worker. Retain no previous circuit or plot."""
+    def __init__(self):
+        with _native_lock:
+            self.lib,self.logs,self.callback=_open_library()
+        self.runs=0
+        self.closed=False
+
+    def __call__(self,lines,names):
+        with _native_lock:
+            if self.callback is not _active_callback:
+                self.closed=True
+            if self.closed:
+                raise ValueError('该批次已结束，请重新计算。')
+            return self._point(lines,names)
+
+    def _point(self,lines,names):
+        if (not isinstance(lines, list) or len(lines)<4 or lines[0]!='RC Lab static operating point'
+                or lines[-2:]!=['.op','.end'] or any(
+                    not isinstance(line,str) or not line or line[0] not in 'vVRIFBE'
+                    or not line.isascii() or not line.isprintable() for line in lines[1:-2])):
+            raise ValueError('该批次只接受内部生成的单点直流网表。')
+        self.logs.clear()
+        try:
+            data,log=_run_deck(self.lib,self.logs,lines,names)
+            _release_static(self.lib,self.logs)
+        except Exception:
+            # A failed load may have left ngspice on a prior circuit. Never recycle its vectors.
+            self.closed=True
+            raise
+        self.runs+=1
+        return data,log
+
 
 def parse_meters(raw,graph):
     """Validate one small explicit instrument list; never use user strings in SPICE cards."""

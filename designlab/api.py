@@ -30,6 +30,9 @@ def _operate(action,g,req,store):
         return feature(req['feature'],ai=req.get('ai') is True)
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
+    if action=='static_select':
+        from .static_select import search
+        return search(g,req,store)
     if action in ('static_matrix','static_profiles'):
         from .static_matrix import operate as matrix
         return matrix(action,g,req,store)

@@ -1,6 +1,6 @@
 # 多工况电路审查
 
-在仓库根目录运行 `python -X utf8 launch_preview.py --port 8842`，打开[四工况示例](http://127.0.0.1:8842/design?tab=static&example=matrix)。每个工况单独求直流工作点。示例的“上电后”指给定负载下已经稳定的工作点，无法描述启动浪涌和上电时序。
+在仓库根目录运行 `python -X utf8 launch_preview.py --port 8843`，打开[四工况示例](http://127.0.0.1:8843/design?tab=static&example=matrix)。每个工况单独求直流工作点。示例的“上电后”指给定负载下已经稳定的工作点，无法描述启动浪涌和上电时序。
 
 ## 先看一个容易漏掉的问题
 
@@ -63,6 +63,8 @@ python -X utf8 -m unittest verify_static_matrix
   {"metric":"input_mW","max":120}
 ]
 ```
+
+如需在相同工况下自动比较多个阻值，参见[标准电阻选值与容差端点](static-selection.md)。`static_select` 另传 `search`，返回的 `selection` 可交给 `static_matrix` 进行单点复算。
 
 参见[外部信号与输入保护检查](static-protection.md)，包括 `mode=protection`、`kind=source_ohm` 和最大单结电流 `clamp_mA`。
 

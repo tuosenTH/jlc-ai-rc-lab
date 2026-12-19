@@ -253,7 +253,7 @@ def summarize(rows, field, targets):
                 max_kcl_A=max((x['kcl_A'] for _, x in solved if x['kcl_A'] is not None), default=None))
 
 
-def analyze(g, req, store=None):
+def validated(g, req):
     data = plan(g)
     if req.get('revision') != data['revision']:
         raise ValueError('原图或模型发生变化，请重新建立工况。')
@@ -265,8 +265,15 @@ def analyze(g, req, store=None):
             raise ValueError('工况清单过大，请减少工况或备注。')
     except (TypeError, OverflowError) as exc:
         raise ValueError('工况不能包含无效数值。') from exc
-    key = digest(packet)[:24]
+    return data, cases, targets, packet, digest(packet)[:24]
+
+
+def analyze(g, req, store=None):
+    data, cases, targets, _, key = validated(g, req)
     selected = req.get('trial')
+    selection = req.get('selection')
+    if selected is not None and selection is not None:
+        raise ValueError('一次只能复算一项改动。')
     if selected is not None and (not isinstance(selected, dict) or set(selected) != {'batch', 'name', 'finding'}
                                  or selected['batch'] != key):
         raise ValueError('工况或读数要求已变化，请重新对比，再选择一项试算。')
@@ -275,7 +282,7 @@ def analyze(g, req, store=None):
     kinds = {p['id']: p['kind'] for p in data['items']}
     seen = set()
     for case in cases:
-        review = Review(g, case['scenario'], store)
+        review = Review(g, case['scenario'], store, template=data)
         reviews.append(review)
         row = dict(name=case['name'], notes=case['notes'], before=point(review, targets, geometry))
         rows.append(row)
@@ -290,12 +297,16 @@ def analyze(g, req, store=None):
                                     label=change['label'], basis=change['basis']))
     summary = dict(before=summarize(rows, 'before', targets))
     change = None
-    if selected is not None:
+    if selection is not None:
+        from .static_select import replay
+        change = replay(g, data, cases, reviews, key, selection)
+    elif selected is not None:
         source = next((x for x in choices if x['name'] == selected['name'] and x['finding'] == selected['finding']), None)
         if not source:
             raise ValueError('未找到该工况的可复算建议，不能直接传入改动。')
         index = next(i for i, row in enumerate(rows) if row['name'] == selected['name'])
         change = next(x['trial'] for x in reviews[index].entries if x['key'] == selected['finding'])
+    if change is not None:
         for row, before in zip(rows, reviews):
             try:
                 after = trial_copy(before, change, kinds, store)
@@ -312,7 +323,7 @@ def analyze(g, req, store=None):
     return dict(format='rc-lab-static-matrix-v1', batch=key, revision=data['revision'],
                 status='review' if summary['before']['solved'] or summary.get('after', {}).get('solved') else 'blocked',
                 scope=SCOPE, targets=targets, cases=rows, summary=summary, choices=choices,
-                trial=selected, change=change, geometry=geometry or None)
+                trial=selected, selection=selection, change=change, geometry=geometry or None)
 
 
 def preview(data, offset=0):

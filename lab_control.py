@@ -142,7 +142,7 @@ def solve(payload):
             offset=args.get('offset',0)
             return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
                         scope='只返回耗流候选，不改变原图、场景或模型。')
-        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles'):
+        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles','static_select'):
             offset=args.get('offset',0)
             if action=='static_plan':
                 data=operate(action,graph,{})
@@ -154,6 +154,9 @@ def solve(payload):
                 return dict(status='review',scope=data['scope'],static_result=data,
                             metrics={'count':len(data['cases'])},task=dict(revision=data['revision'],
                             cases=data['cases'][offset:offset+4],targets=data['targets']))
+            if action=='static_select':
+                from designlab.static_select import preview
+                return dict(status=data['status'],scope=data['scope'],static_result=data,**preview(data,offset))
             if action=='static_matrix':
                 from designlab.static_matrix import preview
                 return dict(status=data['status'],scope=data['scope'],static_result=data,**preview(data,offset))

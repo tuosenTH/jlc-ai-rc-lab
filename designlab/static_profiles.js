@@ -21,9 +21,9 @@ const RCProfiles=(()=>{
   }
   return labels.join('　·　')
  };
- function mount(host,{d,key,get,load,focus,valid,loads,example,protect}){
+ function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample}){
   const storage='rc.matrix.v1.'+key,rev=d.revision;
-  let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false;
+  let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false,searchTicket=null,compareTicket=null;
   let restored=false,open=example;
   try{
    const old=JSON.parse(localStorage.getItem(storage));
@@ -34,7 +34,7 @@ const RCProfiles=(()=>{
   host.innerHTML=`<section class="paper mxSetup">
    <div class="line"><div><h2>多工况对比 <span class="mxCount" data-mx-count></span></h2>
     <p>保存电源、负载、GPIO 和预期，比较同一改动在不同条件下的效果。</p></div>
-    <div class="row"><button data-mx-edit>管理工况</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
+    <div class="row"><button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
    <div data-mx-editor ${open?'':'hidden'}>
     <div class="mxDraft">
      <div class="mxLabel">保存当前设置</div>
@@ -56,8 +56,9 @@ const RCProfiles=(()=>{
     <small>上下限含端点，只需填写一侧。电源电流按供电方向为正，多支路器件的单支路电流不作猜测。</small>
     <div class="line mxFooter"><small data-mx-local></small><button class="plain" data-mx-clear>清空列表</button></div>
    </div>
+   <div data-mx-resistor class="mxSweeper" hidden></div>
    <div data-mx-status role="status" aria-live="polite"></div>
-   </section><div data-mx-result></div>`;
+   </section><div data-mx-selection></div><div data-mx-result></div>`;
   const el=s=>host.querySelector('[data-mx-'+s+']'),result=el('result');
   const alive=seq=>seq===generation&&valid()&&host.isConnected;
   const local=()=>{
@@ -67,7 +68,7 @@ const RCProfiles=(()=>{
    }catch{el('local').textContent='浏览器存储已满或不可用，工况仅保留在当前页面。'}
   };
   function invalidate(msg='工况已更新，请重新运行。'){
-   generation++;RCMatrix.dispose(result);result.replaceChildren();
+   generation++;RCMatrix.dispose(result);result.replaceChildren();selectionOut.replaceChildren();estimateSearch();
    el('status').textContent=msg;el('status').className='mxMessage';
    el('run').disabled=cases.length<2;el('count').textContent=cases.length+' / 16';local()
   }
@@ -234,11 +235,108 @@ const RCProfiles=(()=>{
     await generate('sweep',{axes:chosen})
    })
   }
-  async function run(chosen=null,auto=false,packet=null){
+  const isResistor=p=>p.kind==='R'&&p.value>0&&new Set(p.nets).size===2;
+  const resistors=d.items.filter(isResistor);
+  const selector=el('resistor'),selectionOut=el('selection');
+  const defaultConfig=id=>{
+   const p=resistors.find(r=>r.id===id)||resistors[0];if(!p)return null;
+   const v=cases[0]?.scenario?.edits?.[p.id]?.params?.ohm??p.value;
+   const bounds=d.demo&&p.id==='R4'?[1000,3300]:d.demo&&p.id==='R3'?[1e4,1.5e5]:[v/3,v*3];
+   return {id:p.id,series:'E24',min_ohm:Math.max(.1,+bounds[0].toPrecision(9)),max_ohm:Math.min(1e9,+bounds[1].toPrecision(9)),tolerance_pct:5,order:'nearest'}
+  };
+  const readSelect=()=>{
+   const read=k=>selector.querySelector('[data-res-'+k+']').value;
+   const numeric=k=>read(k)===''?null:Number(read(k));
+   return {id:read('part'),series:read('series'),min_ohm:numeric('min'),max_ohm:numeric('max'),tolerance_pct:numeric('tol'),order:read('order')}
+  };
+  const saveConfig=cfg=>{try{localStorage.setItem(storage+'.search',JSON.stringify(cfg))}catch{}};
+  function renderConfig(cfg){
+   if(!resistors.length){el('choose').hidden=true;return}
+   if(!cfg||!resistors.some(p=>p.id===cfg.id))cfg=defaultConfig(selectExample?'R4':null);
+   const fields=resistors.map(r=>[r.id,r.ref+' · '+r.value+' Ω · '+r.nets.join(' / ')]);
+   selector.innerHTML=`<div class="line"><h3>跨工况选标准电阻</h3><button class="plain" data-res-close>收起</button></div>
+    <p>只在副本中改一只电阻，逐组检查电流、功耗、读数要求和预期工作区。容差大于零时另算正、负偏差端点。</p>
+    ${selectExample?'<p class="selHint">示例要求 Q1 饱和，R4 支路至少 1.5 mA，3V3 不超过 17 mA，VLOAD 在 3.15 至 3.35 V 之间。可切换到 R3 对照。</p>':''}
+    <div class="selFields"><label>原图电阻<select data-res-part>${options(fields,cfg.id)}</select></label>
+     <label>系列<select data-res-series>${options([['E24','E24'],['E12','E12']],cfg.series)}</select></label>
+     <label>下限 / Ω<input type="number" min="0.1" max="1000000000" step="any" data-res-min value="${esc(cfg.min_ohm)}"></label>
+     <label>上限 / Ω<input type="number" min="0.1" max="1000000000" step="any" data-res-max value="${esc(cfg.max_ohm)}"></label>
+     <label>容差 / ±%<input type="number" min="0" max="50" step="any" data-res-tol value="${esc(cfg.tolerance_pct)}"></label>
+     <label>优先方式<select data-res-order>${options([['nearest','改动最小'],['coolest','最大功耗最低'],['largest','阻值最大'],['smallest','阻值最小']],cfg.order)}</select></label></div>
+    <div class="line"><small data-res-estimate></small><div class="row">
+    ${d.demo?'<button class="plain" data-res-demo>载入选值示例</button>':''}
+    <button class="primary" data-res-run>筛选标准阻值</button></div></div>`;
+   const pick=k=>selector.querySelector('[data-res-'+k+']');
+   pick('close').onclick=()=>{selector.hidden=true;el('choose').setAttribute('aria-expanded','false')};
+   pick('part').onchange=()=>{
+    const bounds=defaultConfig(pick('part').value);pick('min').value=bounds.min_ohm;pick('max').value=bounds.max_ohm;estimateSearch()
+   };
+   selector.oninput=()=>{
+    if(selectionOut.childElementCount||searchTicket===generation)invalidate('选值条件变化，请重新筛选。');
+    else estimateSearch()
+   };
+   pick('run').onclick=invoke(()=>runSearch(readSelect()));
+   if(pick('demo'))pick('demo').onclick=invoke(loadSelection);
+   estimateSearch()
+  }
+  function estimateSearch(){
+   if(!selector.querySelector('[data-res-estimate]'))return;
+   const cfg=readSelect(),digits=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+   let n=0;for(let power=-2;power<=8;power++)for(let i=0;i<digits.length;i++){
+    if(cfg.series==='E12'&&i%2)continue;
+    const v=+(digits[i]*10**power).toPrecision(9);if(v>=cfg.min_ohm&&v<=cfg.max_ohm)n++
+   }
+   const steps=n*cases.length*(cfg.tolerance_pct?3:1);
+   selector.querySelector('[data-res-estimate]').textContent=cases.length<2?'请先保存至少两个工况。':n+' 个标准值 × '+cases.length+' 个工况 × '+(cfg.tolerance_pct?3:1)+' 个偏差点，共 '+steps+' 点。'+(steps>1536||n>64?'请缩小范围。':'')
+  }
+  function openSearch(state){
+   selector.hidden=!state;el('choose').setAttribute('aria-expanded',String(state));if(state)estimateSearch()
+  }
+  async function loadSelection(){
+   const seq=++generation;
+   const p=await api('static_profiles',{revision:rev,mode:'demo'});
+   if(!alive(seq))return;
+   p.targets.push({metric:'branch_mA',id:'R4',min:1.5});
+   p.targets.push({metric:'margin_mA',net:'3V3',min:0});
+   if(!loadDraft(p,true))return;
+   toggle(false);renderConfig(defaultConfig('R4'));openSearch(true);await runSearch(readSelect(),null,true)
+  }
+  async function runSearch(cfg,packet=null,auto=false){
+   const seq=++generation,q=packet||{revision:rev,cases:copy(cases),targets:copy(targets)};
+   searchTicket=seq;
+   el('status').className='mxMessage';el('status').textContent='正在逐组求解标称值和容差点…';
+   if(!packet){RCMatrix.dispose(result);result.replaceChildren();selectionOut.replaceChildren()}
+   try{
+    const r=await api('static_select',{revision:rev,cases:q.cases,targets:q.targets,search:cfg});
+    if(!alive(seq))return;
+    if(packet){
+     cases=copy(r.request.cases);targets=copy(r.request.targets);showCases();showTargets();local();
+     renderConfig(r.search);openSearch(true);RCMatrix.dispose(result);result.replaceChildren()
+    }
+    saveConfig(r.search);
+    el('status').textContent='已核对 '+r.summary.candidates+' 个标准值、'+r.summary.total+' 个工作点。'+(dirtyDraft?'当前编辑区另有修改，结果仅对已保存工况有效。':'');
+    RCMatrix.render(selectionOut,r,{
+     compare:proof=>run(null,false,null,proof),
+     resetComparison:()=>{
+      if(compareTicket!==generation)return;
+      generation++;RCMatrix.dispose(result);result.replaceChildren();el('run').disabled=cases.length<2;
+      el('status').className='mxMessage';el('status').textContent='已切换阻值或偏差点，点“对照原工况复算”可查看该点的副本。'
+     },
+     html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
+    });
+    if(!auto)selectionOut.scrollIntoView({block:'start'})
+   }catch(e){if(alive(seq))showError(e)}
+   finally{if(searchTicket===seq)searchTicket=null;if(alive(seq))el('run').disabled=cases.length<2}
+  }
+  el('choose').onclick=()=>{openSearch(selector.hidden);if(!selector.hidden)selector.scrollIntoView({block:'nearest'})};
+  let oldConfig=null;try{oldConfig=JSON.parse(localStorage.getItem(storage+'.search'))}catch{}
+  renderConfig(oldConfig);
+  async function run(chosen=null,auto=false,packet=null,proof=null){
    const seq=++generation;
    const input=packet||{revision:rev,cases:copy(cases),targets:copy(targets)};
+   if(proof){input.selection=proof;compareTicket=seq;RCMatrix.dispose(result);result.replaceChildren()}
    if(chosen)input.trial={batch:chosen.batch,name:chosen.name,finding:chosen.finding};
-   el('status').className='mxMessage';el('status').textContent=chosen?'正在对每个工况应用同一项改动…':'正在逐组审查并求解工作点…';
+   el('status').className='mxMessage';el('status').textContent=chosen||proof?'正在对每个工况应用同一项改动…':'正在逐组审查并求解工作点…';
    el('run').disabled=true;
    try{
     let r=await api('static_matrix',{...input,drawings:true});
@@ -249,7 +347,7 @@ const RCProfiles=(()=>{
      if(!alive(seq))return
     }
     if(packet){
-     cases=copy(input.cases);targets=copy(input.targets);showCases();showTargets();local()
+     cases=copy(input.cases);targets=copy(input.targets);showCases();showTargets();local();selectionOut.replaceChildren();estimateSearch()
     }
     el('status').textContent='已按清单复算 '+r.cases.length+' 组。'+(dirtyDraft?'当前编辑区另有修改，未保存到这些副本。':'');
     RCMatrix.render(result,r,{
@@ -277,16 +375,20 @@ const RCProfiles=(()=>{
   el('file').onchange=invoke(async()=>{
    const file=el('file').files[0];el('file').value='';if(!file)return;
    if(file.size>64*1024*1024)throw Error('记录大于 64 MB，请分批导入。');
-   const seq=++generation;
+   const seq=generation;
    const data=JSON.parse((await file.text()).replace(/^\ufeff/,''));
    if(!alive(seq))return;
-   if(data?.format!=='rc-lab-static-matrix-v1'||data.revision!==rev)throw Error('请导入同一图纸版本的多工况 JSON 记录。');
-   const p=RCMatrix.replay(data);
+   const search=data?.format==='rc-lab-static-selection-v1';
+   if((!search&&data?.format!=='rc-lab-static-matrix-v1')||data.revision!==rev)throw Error('请导入同一图纸版本的工况或选值 JSON 记录。');
+   const p=search?data.request:RCMatrix.replay(data);
+   if(!p||p.revision!==rev||!Array.isArray(p.cases)||!Array.isArray(p.targets))throw Error('记录的图纸版本、工况或读数要求不完整。');
    if(cases.length&&!confirm('替换工况清单并重新计算？只读取原工况和要求，不采用文件中的读数。'))return;
-   await run(null,false,p)
+   if(search)await runSearch(p.search,p);else await run(null,false,p)
   });
   showCases();showTargets();toggle(open);
-  if(protect&&!restored)invoke(()=>generate('protection',probeDefaults(),true))();
+  if(selectExample&&!restored)invoke(loadSelection)();
+  else if(selectExample&&cases.length>=2){openSearch(true);runSearch(readSelect(),null,true)}
+  else if(protect&&!restored)invoke(()=>generate('protection',probeDefaults(),true))();
   else if(protect&&cases.length>=2)run();
   else if(example&&!restored)invoke(()=>generate('demo',{},true))();
   else if(example&&cases.length>=2)run(null,true);

@@ -1,6 +1,6 @@
 # 输入保护与外部信号
 
-运行 `python -X utf8 launch_preview.py --port 8842`，打开[输入保护示例](http://127.0.0.1:8842/design?tab=static&example=protection)。首次进入可查看四种外部电压和断开输入时的直流工作点。示例中 J1 表示外接位置，其本体按开路处理。信号仍经该网络和 R1 激励 A 点。
+运行 `python -X utf8 launch_preview.py --port 8843`，打开[输入保护示例](http://127.0.0.1:8843/design?tab=static&example=protection)。首次进入可查看四种外部电压和断开输入时的直流工作点。示例中 J1 表示外接位置，其本体按开路处理。信号仍经该网络和 R1 激励 A 点。
 
 ## 怎样读这五组数据
 
