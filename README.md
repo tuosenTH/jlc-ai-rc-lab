@@ -14,6 +14,8 @@
 
 双击 `start-static.cmd` 进入[本机复算项目](http://127.0.0.1:8845/studies)。可按位号、网络预览图纸，保存工况、试算或标准电阻选值，重启后从图纸副本重新求解。端口如有占用，以启动窗口显示的地址为准。参见[保存、重开与本机备份](docs/static-studies.md)。
 
+在静态页展开“芯片耗流”，点击“核对供电与缺项”。按位号、供电脚或网络跟踪正端和回流，查看已计入的负载、待核条件、分轨折算及 PCB 焊盘证据。参见[供电检查与手册依据](docs/static-supply.md)。
+
 [标准电阻选值示例](http://127.0.0.1:8845/design?tab=static&example=selection)可比较一只电阻在不同负载下的标称值和容差端点，追查阻值冲突与缺失读数。参见[选值步骤与复算方法](docs/static-selection.md)。
 
 [输入保护示例](http://127.0.0.1:8845/design?tab=static&example=protection)可对照过压、负压和断开信号时的读数，区分信号源内阻、板上串阻与钳位电流。参见[操作步骤及手册依据](docs/static-protection.md)。

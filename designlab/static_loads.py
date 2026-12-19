@@ -8,7 +8,7 @@ from .operating_limits import PROFILES
 from . import citations,web_reader
 
 MODES={'active':'工作','idle':'待机','sleep':'低功耗'}
-COLUMNS={'typ':'典型值','max':'上限','lower':'区间低端','upper':'区间高端','ref':'参考值'}
+COLUMNS={'typ':'典型值','max':'上限','lower':'区间低端','upper':'区间高端','ref':'参考值','avg_typ':'典型平均值之和','avg_max':'最大平均值之和'}
 ESP='https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf'
 SHT='https://sensirion.com/media/documents/213E6A3B/63A5A569/Datasheet_SHT3x_DIS.pdf'
 NS='https://atta.szlcsc.com/upload/public/pdf/source/20240709/1354AC44A684F9BAD0ED349C852936B6.pdf'
@@ -36,6 +36,11 @@ def catalog(part):
     maker=re.split(r'[(（]',ident['manufacturer'])[0].strip()
     if (part.get('review') or {}).get('replacement'):return []
     if mpn=='ESP32WROOM32D':mpn='ESP32-WROOM-32D'
+    from .static_supply import SHEETS,extra_options
+    if mpn in SHEETS:
+        items=extra_options(part)
+        for item in items:item['key']='local-'+digest([ident,item])[:24]
+        return items
     base=PROFILES.get(mpn,{})
     expected=base.get('brand') or {'CH340K':'WCH','RX8010SJ':'EPSON','NS4150C':'NSIWAY','ESP32-WROOM-32D':'ESPRESSIF','ESP32-S3R8':'ESPRESSIF'}.get(mpn)
     if not expected or maker and maker!=expected and not (expected=='TI' and maker in ('TEXAS INSTRUMENTS','德州仪器')):
@@ -140,10 +145,16 @@ def lookup(g,req,store):
             try:items.append(resolve(p,code,store))
             except ValueError:reason='已选来源不可用，请重新检索或改为手填。'
 
-        if not row['ports'].get('supply') or not row['ports'].get('return'):
+        binding=next((x.get('binding') for x in items if x.get('binding')),None)
+        if binding:
+            from .static_supply import validate_binding
+            try:validate_binding(p,dict(binding=binding),g,{})
+            except ValueError as exc:
+                reason=str(exc);items=[];binding=None
+        elif not row['ports'].get('supply') or not row['ports'].get('return') or row['ports']['supply']==row['ports']['return']:
             reason='供电对不唯一，请指定等效负载并核对各路电源。'
         if not items:reason+='本地无匹配的手册工况。'+FALLBACK
-        result.append(dict(id=row['id'],options=items,reason=reason,
+        result.append(dict(id=row['id'],options=items,reason=reason,binding=binding,
                            suggested=None if reason else suggest(items,mode)))
     if req.get('online'):
         if req.get('ai') is not True:raise ValueError('联网查找需明确选择 AI 服务。')

@@ -62,6 +62,11 @@ def prepare_rows(g,req,store=None,*,template=None):
             proof=resolve(originals[pid],patch['current_key'],store)
             if row['params']['load_mA']!=proof['mA']:
                 raise ValueError('填写值已偏离所选手册记录，请移除来源后按手填值试算。')
+            if 'binding' in proof:
+                from .static_supply import validate_binding
+                row['ports']=validate_binding(originals[pid],proof,g,req)
+            if not row['ports'].get('supply') or not row['ports'].get('return') or row['ports']['supply']==row['ports']['return']:
+                raise ValueError('手册工况需要明确且不同的供电端和回流端。')
             row['current_evidence']=proof
             row['source']=proof['source']+' · '+proof['label']
         elif row['kind'] in LOADS and 'load_mA' in params:
@@ -418,6 +423,10 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
             evidence=r.get('current_evidence')
             if evidence:
                 if evidence['caution']:flag(r,evidence['caution'],'unknown')
+                if evidence.get('required_prog_ohm'):
+                    from .static_supply import neighbours,prog_warning
+                    why=prog_warning(raw[r['id']],evidence,neighbours(rows),raw)
+                    if why:flag(r,why,'unknown',code='load_condition',source=evidence['url'])
                 expected=evidence.get('test_V')
                 if expected is not None and abs(power-expected)>1e-6:
                     flag(r,f'芯片端 {power:.5g} V 与耗流测试电压 {expected:g} V 不同，仅作近似估算。','unknown')

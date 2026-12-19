@@ -11,6 +11,19 @@ from .static_review import FIELDS
 MAX_CASES = 16
 
 
+def scenario_digest(value):
+    """Stamp new cross-client records without changing legacy review and batch identities."""
+    def canonical(item):
+        if isinstance(item, dict):
+            return {k: canonical(v) for k, v in item.items()}
+        if isinstance(item, list):
+            return [canonical(v) for v in item]
+        if type(item) is float and item.is_integer():
+            return int(item)
+        return item
+    return digest(canonical(value))
+
+
 def original(data, value):
     if not isinstance(value, dict) or value.keys() - set(FIELDS):
         raise ValueError('每个工况只能包含静态场景字段。')
@@ -49,8 +62,11 @@ def demo_cases(data):
     return cases, [dict(metric='node_V', net='VLOAD', min=3.15, max=3.35)]
 
 
-def mode_cases(g, base, rows):
+def mode_cases(g, base, rows, data):
     """Use only unambiguous local typical readings for previously unassigned loads."""
+    from .static_supply import feed_reason
+    from .static_dc import prepare_sources
+    drives = prepare_sources(data, rows, base['ground'], base)[3]
     candidates = []
     for part in g['parts']:
         pid = part['id']
@@ -69,14 +85,13 @@ def mode_cases(g, base, rows):
             pid, ports, ref = row['id'], row['ports'], row['ref']
             key = suggest(options, mode)
             datum = next((x for x in options if x['key'] == key), None)
-            voltage = next((s.get('volts') for s in scenario['sources'] if s['net'] == ports.get('supply')), None)
+            reason = feed_reason(ports, scenario, datum, drives)
             if not ports.get('supply') or not ports.get('return') or ports['supply'] == ports['return']:
                 notes.append(ref + ' 供电对待核。')
             elif not datum:
                 notes.append(ref + ' 无唯一且条件明确的典型值，保持未填。')
-            elif datum['test_V'] is not None and (ports['return'] != base['ground'] or voltage is None
-                    or abs(number(voltage) - datum['test_V']) > 1e-6):
-                notes.append(ref + ' 未确认测试电压与供电对相符，保持未填。')
+            elif reason:
+                notes.append(ref + ' ' + reason + '保持未填。')
             else:
                 patch = scenario.setdefault('edits', {}).setdefault(pid, {})
                 patch.setdefault('params', {})['load_mA'] = datum['mA']
@@ -146,6 +161,11 @@ def axis_values(g, data, base, rows, axis, store):
         else:
             if not isinstance(param, str) or param not in row['params']:
                 raise ValueError('要扫描的参数不适用于当前器件。')
+            if param == 'load_mA' and not base.get('edits', {}).get(target, {}).get('load'):
+                original_row = next(x for x in data['items'] if x['id'] == target)
+                pair = original_row['ports']
+                if not pair.get('supply') or not pair.get('return') or pair['supply'] == pair['return']:
+                    raise ValueError('多电源芯片请先指定等效负载的两个端口，或扫描有分轨依据的手册工况。')
             for v in values:
                 if param in OPTIONS:
                     if v not in OPTIONS[param]:
@@ -194,9 +214,9 @@ def profiles(g, req, store=None):
         cases, targets = demo_cases(data)
     else:
         base = original(data, req.get('scenario'))
-        _, rows, _ = prepare_rows(g, base, store)
+        prepared, rows, _ = prepare_rows(g, base, store, template=data)
         if mode == 'modes':
-            cases = mode_cases(g, base, rows)
+            cases = mode_cases(g, base, rows, prepared)
         elif mode == 'protection':
             from .static_clamps import cases as protection_cases
             cases, targets = protection_cases(data, rows, base, req)

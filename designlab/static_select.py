@@ -178,6 +178,8 @@ def sample(review, targets, pid, original=()):
                 obstacle(f['code']+'@'+f['ref'], f['ref']+' · '+f['reason'])
             elif f['code'] in ('logic_unknown','logic_level'):
                 obstacle(f['code']+'@'+f['ref'], f['ref']+' · '+f['reason'], 'unknown' if f['code']=='logic_unknown' else 'failed')
+            elif f['code'] == 'load_condition':
+                obstacle('load_condition@'+f['ref'], f['ref']+' · '+f['reason'], 'unknown')
             elif f['code'] == 'over_limit':
                 obstacle('rating@'+f['ref'], f['ref']+' · '+f['reason']+' 额定值来源待核。', 'unknown')
         for p in r['purposes']:

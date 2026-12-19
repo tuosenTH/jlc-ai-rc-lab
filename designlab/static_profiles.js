@@ -236,13 +236,14 @@ const RCProfiles=(()=>{
     const p=q.edits?.[r.id];
     if(p?.open)continue;
     for(const param of Object.keys(p?.load?{load_mA:null}:r.params)){
+     if(param==='load_mA'&&!p?.load&&(!r.ports.supply||!r.ports.return||r.ports.supply===r.ports.return))continue;
      const label=r.ref+' · '+(d.labels[param]||param);
      const states=d.options[param]?.map(v=>[v,{on:'导通 / 有效',off:'关闭',unknown:'未指定'}[v]]);
      const value=p?.params?.[param]??r.params[param];
      params.push({kind:'param',target:r.id,param,title:label,states,placeholder:value==null?'按标注单位输入，逗号分隔':'当前 '+value+'，输入至少两个值'})
     }
-    const opts=loads.get(r.id)?.options;
-    if(!p?.load&&opts?.length>=2)chips.push({kind:'evidence',target:r.id,title:r.ref+' · '+r.mpn,states:opts.map(x=>[x.key,x.label+' · '+x.token+' · '+x.column+(x.caution?'（待核）':'')])})
+    const entry=loads.get(r.id),opts=entry?.options.filter(x=>!entry.binding||x.binding);
+    if(!p?.load&&opts?.length>=2)chips.push({kind:'evidence',target:r.id,title:r.ref+' · '+r.mpn,states:opts.map(x=>[x.key,x.label+' · '+x.token+' · '+({avg_typ:'典型平均值之和',avg_max:'最大平均值之和',typ:'典型值',max:'上限',lower:'区间低端',upper:'区间高端',ref:'参考值'}[x.column]||x.column)+(x.caution?'（待核）':'')])})
    }
    push('芯片手册工况',chips);
    push('芯片耗流与器件参数',params);
