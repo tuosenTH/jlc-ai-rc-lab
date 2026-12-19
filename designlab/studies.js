@@ -218,7 +218,7 @@
     ${c.notes.length?`<details><summary>工况说明</summary><ul>${c.notes.map(n=>`<li>${h(n)}</li>`).join('')}</ul></details>`:''}</div>`).join('');
   pane.innerHTML=`<div class="heading"><div><h2>${h(s.title)}</h2>
    <div class="eyeline">${h(labels[s.mode])}　/　${s.demo?'教学电路':h(s.sheet||'原理图副本')}　/　${h(s.parts)} 个器件</div></div>
-   <div class="studyLaunchers"><a class="studyMeter" href="/design?tab=static&meter=before#study=${h(s.id)}">测点表</a>
+   <div class="studyLaunchers">${v.ldos?.length?`<a class="studyMeter" href="/design?tab=static&ldo=${encodeURIComponent(v.ldos[0])}#study=${h(s.id)}">稳压与压差</a>`:''}<a class="studyMeter" href="/design?tab=static&meter=before#study=${h(s.id)}">测点表</a>
     <a id="openStudy" class="launch" href="/design?tab=static#study=${h(s.id)}">${runIcon}打开并复算</a></div></div>
    <p class="intro">${h(s.description||'将重新求解保存时的直流工况。可在副本中调整参数再另存。')}</p>
    <div class="drawing" id="drawing"></div>

@@ -12,7 +12,7 @@ MAX_PROBES = 16
 SCOPE = ('差值为录入值减仿真值。绝对偏差不超过“绝对容差 + |仿真值| × 相对容差%”时记为偏差在限内。'
          '未设容差只列差值。零基准不计算相对偏差。浮空、未接入和停算保留为空。'
          '仅对照指定的简化直流工作点，不能据此判定整机通过。实物来源由录入者标注，软件不校准仪表。')
-SIDES = {'single': '单个场景', 'before': '原工况', 'after': '试算副本'}
+SIDES = {'single': '单个场景', 'before': '原工况', 'after': '试算副本', 'ldo': '压差模型'}
 
 
 def contexts(graph, data, request, store):
@@ -21,6 +21,15 @@ def contexts(graph, data, request, store):
     if single == ('matrix' in request):
         raise ValueError('请选择一个场景或一份工况清单。')
     side = request.get('side', 'single' if single else 'before')
+    if 'regulation' in request or side == 'ldo':
+        if side != 'ldo' or 'regulation' not in request or 'focus_resistor' in request:
+            raise ValueError('压差模型测点须指定位号和压差列，不能混合其他试算。')
+        from .static_regulation import run
+        item = 'scenario' if single else 'matrix'
+        result = run(graph, {item:request[item], 'model':request['regulation']}, store)
+        cases = [dict(name=c['name'], scenario=c['before']['scenario'], point=c['after'] or
+                      dict(solved=False, blocked=c['blocked'])) for c in result['cases']]
+        return side, cases, result['targets'], result['change']
     if single:
         if side != 'single':
             raise ValueError('单个场景不区分原工况和试算副本。')
@@ -191,7 +200,7 @@ def reference(probe, case, parts, pads):
 
 
 def build(graph, request, store=None):
-    allowed = {'project', 'matrix', 'scenario', 'side', 'probes', 'origin', 'source', 'csv', 'records', 'sheet', 'focus_resistor', 'locate'}
+    allowed = {'project', 'matrix', 'scenario', 'side', 'probes', 'origin', 'source', 'csv', 'records', 'sheet', 'focus_resistor', 'locate', 'regulation'}
     if not isinstance(request, dict) or request.keys() - allowed:
         raise ValueError('测点表存在未知字段，不能上传预设的仿真读数或求解结果。')
     if type(request.get('locate', False)) is not bool:
@@ -202,6 +211,18 @@ def build(graph, request, store=None):
     parts = {r['id']: r for r in data['items']}
     focus = request.get('focus_resistor')
     proposed = request['probes'] if 'probes' in request else defaults(data, cases, targets, pads, focus)
+    if side == 'ldo' and 'probes' not in request:
+        q = parts[change['part']]['ports']
+        pairs = [('supply','return'), ('out','return'), ('supply','out'), ('enable','return')]
+        head = []
+        for a, b in pairs:
+            if q.get(a) and q[a] != q[b]:
+                probe = dict(kind='voltage', a=q[a], b=q[b])
+                if probe not in head:
+                    head.append(probe)
+        if any(s['net']==q['out'] for c in cases for s in c['scenario']['sources']):
+            head.append(dict(kind='rail',net=q['out']))
+        proposed = (head+[p for p in proposed if p not in head])[:10]
     probes = validate_probes(data, cases, proposed)
     identity = dict(version=1, revision=data['revision'], side=side, change=change, probes=probes,
                     cases=[dict(name=c['name'], scenario=c['scenario']) for c in cases], targets=targets)
@@ -209,6 +230,8 @@ def build(graph, request, store=None):
     if 'sheet' in request and request['sheet'] != key:
         raise ValueError('图纸、工况或测点清单已改变，请核对后重新导出。')
     preferred = [p['id'] for p in probes if p['kind'] == 'resistor']
+    if side == 'ldo':
+        preferred.insert(0, change['part'])
     records, states, nets = [], [], set()
     for i, case in enumerate(cases):
         point = case['point']
@@ -223,13 +246,16 @@ def build(graph, request, store=None):
                 nets.add(details['a'])
             nets.add(details['b'])
             tag = 'P-' + scenario_digest([key, i, j, details['a'], details['b'], details['unit']])[:24]
-            records.append(dict(sheet=key, id=tag, case=case['name'], side_label=SIDES[side],
+            records.append(dict(sheet=key, id=tag, case=case['name'], side_label=change['label'] if side == 'ldo' else SIDES[side],
                                 case_index=i, probe_index=j, **details))
     actual = evaluate(records, request)
     if request.get('locate'):
         actual['drawing'] = static_contacts.drawing(graph, contacts, nets)
-    context = 'scenario' if side == 'single' else 'matrix'
+    context = 'scenario' if 'scenario' in request else 'matrix'
+    provenance = {context:request[context]}
+    if side == 'ldo':
+        provenance['regulation'] = request['regulation']
     return dict(format='rc-lab-dc-readings-v1', sheet=key, revision=data['revision'], side=side,
-                context={context: request[context]}, source_sha256=graph.get('source_sha256'),
-                side_label=SIDES[side], change=change, probes=probes, cases=states, status='review',
+                context=provenance, source_sha256=graph.get('source_sha256'),
+                side_label=change['label'] if side == 'ldo' else SIDES[side], change=change, probes=probes, cases=states, status='review',
                 scope=SCOPE, **actual)

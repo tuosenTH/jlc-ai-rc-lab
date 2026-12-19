@@ -42,7 +42,7 @@ def validate_limits(req, pins):
 
 
 class Review:
-    def __init__(self, graph, request, store=None, *, template=None, engine=None):
+    def __init__(self, graph, request, store=None, *, template=None, engine=None, regulation=None):
         self.graph = graph
         self.req = {k: request[k] for k in FIELDS if k in request}
         data, self.rows, self.ground = prepare_rows(graph, self.req, store, template=template)
@@ -72,7 +72,7 @@ class Review:
         try:
             prepared = prepare_sources(data, self.rows, self.ground, self.req)
             self.drives = prepared[3]
-            self.result = run_prepared(graph, self.req, *prepared, engine=engine)
+            self.result = run_prepared(graph, self.req, *prepared, engine=engine, regulation=regulation)
         except ValueError as exc:
             self.blocked = str(exc)[:750]
         from .static_clamps import drives_with_resistance, fixed_potentials

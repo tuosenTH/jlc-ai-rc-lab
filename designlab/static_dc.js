@@ -104,7 +104,7 @@ async function renderStatic(loaded=null){
  <p>留空时只检查已知条件。LED 上限适用于本场景的指示灯，有原图电流额定值时取较小值。接收门限按与 GPIO 共地计算，仅用于审查。</p>
  <div class="row"><label>LED 正向电流上限 / mA<input id="dcLedLimit" type="number" min="0" step="any" placeholder="未指定" value="${esc(scenario.led_limit_mA??'')}"></label></div>
  <div id="dcLogic"></div></details>
- <div class="dcAction"><span>${esc(count())}</span><div class="row">${d.demo&&!reviewExample?'<a href="/design?tab=static&example=review" target="_blank" rel="noopener">体验 Q1 开关审查 ↗</a>':''}<button id="dcMeter">测点与实测对照</button><button id="dcReview">审查电路</button><button id="dcRun" class="primary">求解直流工作点</button></div></div></section>
+ <div class="dcAction"><span>${esc(count())}</span><div class="row">${d.demo&&!reviewExample?'<a href="/design?tab=static&example=review" target="_blank" rel="noopener">体验 Q1 开关审查 ↗</a>':''}${d.ldos?.some(x=>x.sheet)?'<button id="dcLDO">稳压与压差</button>':''}<button id="dcMeter">测点与实测对照</button><button id="dcReview">审查电路</button><button id="dcRun" class="primary">求解直流工作点</button></div></div></section>
  <div id="dcReviewResult" aria-live="polite"></div>
  <div id="dcResult" aria-live="polite"></div>
  <section class="paper"><div class="line"><h2>分区与器件假设</h2><input id="dcFind" type="search" placeholder="筛选位号、型号或分区" aria-label="筛选静态元件"></div>
@@ -395,6 +395,7 @@ async function renderStatic(loaded=null){
    throw e
   }
  }
+ if($('dcLDO'))$('dcLDO').onclick=()=>RCRegulation.open(d,{scenario});
  if(typeof RCMeter==='undefined')$('dcMeter').hidden=true;
  else $('dcMeter').onclick=()=>RCMeter.open(d,{scenario});
  $('dcReview').onclick=$('dcReviewTop').onclick=task(reviewCircuit,'审查连接与直流工作点…');
@@ -547,5 +548,12 @@ async function renderStatic(loaded=null){
    $('dcBoundary')?.scrollIntoView({block:'start'})
   }
  });
+ const requestedLdo=query.get('ldo');
+ if(!study&&requestedLdo&&typeof RCRegulation!=='undefined'&&d.ldos?.some(x=>x.ref===requestedLdo)){
+  const context=study
+   ?{matrix:{revision:d.revision,cases:structuredClone(study.request.cases),targets:structuredClone(study.request.targets||[])}}
+   :{scenario:structuredClone(scenario)};
+  queueMicrotask(()=>RCRegulation.open(d,context,{ref:requestedLdo,column:query.get('corner'),mode:query.get('view')}));
+ }
  if(reviewExample&&!loaded)await reviewCircuit()
 }

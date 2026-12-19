@@ -15,7 +15,7 @@ const RCMeter=(()=>{
   const input=copy(context),single=!!input.scenario,hasAfter=!!(input.matrix?.trial||input.matrix?.selection);
   const box=document.createElement('dialog');
   box.className='meterDialog';box.setAttribute('aria-labelledby','dcMeterHeading');
-  let data=null,drawing=null,seq=0,edited=false,hasResult=false,working=false,side=single?'single':hasAfter&&initialSide==='after'?'after':'before',custom=false;
+  let data=null,drawing=null,seq=0,edited=false,hasResult=false,working=false,side=input.regulation?'ldo':single?'single':hasAfter&&initialSide==='after'?'after':'before',custom=false;
   const sources=[...new Set((single?[input.scenario]:input.matrix.cases.map(c=>c.scenario)).flatMap(q=>q.sources.map(s=>s.net)))];
   const resistance=d.items.filter(x=>x.kind==='R'&&x.nets[0]!==x.nets[1]);
   const nets=d.nets.map(n=>[n,n]),origin=single?'单个场景':input.matrix.cases.length+' 个工况';
@@ -23,7 +23,7 @@ const RCMeter=(()=>{
   box.innerHTML=`<div class="meterHead"><div><small>RC LAB　/　直流工作点　·　${esc(origin)}</small>
    <h2 id="dcMeterHeading">测点与实测对照</h2></div><button data-meter-close>关闭</button></div>
    <div class="meterBody">
-   <div class="meterTop"><label>对照版本<select data-meter-side ${hasAfter?'':'disabled'}>${single?'<option value="single">当前场景</option>':
+   <div class="meterTop"><label>对照版本<select data-meter-side ${hasAfter?'':'disabled'}>${input.regulation?'<option value="ldo">压差模型</option>':single?'<option value="single">当前场景</option>':
     '<option value="before">原工况</option>'+(hasAfter?'<option value="after">试算副本</option>':'')}</select></label>
     <button data-meter-adjust aria-expanded="false">选择测点</button><button data-meter-template>下载空白 CSV</button>
     <button data-meter-import>导入读数</button><input data-meter-file type="file" hidden accept=".csv,.json,text/csv,application/json"></div>
@@ -124,6 +124,7 @@ const RCMeter=(()=>{
    $m('side').value=side;$m('origin').value=r.origin;$m('source').value=r.source;
    $m('hint').textContent=r.probes.length+' 项 × '+r.cases.length+' 个工况　'+r.sheet+'　'+(r.change?.label||'');
    $m('info').innerHTML=`<p>电压为正端减负端，电流沿箭头方向为正。可填 3280 mV 或 450 µA，留空表示未测。导入有读数的 CSV 前请先选择来源。</p>
+    ${r.side==='ldo'?note('当前按'+r.change.label+'重算。手册范围外和未接通的工况没有参考值。','problem'):''}
     ${r.side==='after'?note('当前对照试算副本。'+r.change.label+'。核对实物是否也做了相同改动，测点位号取自原图。','problem'):''}
     ${r.rows.some(x=>x.partial)?note('部分工作点含未建模支路或待核条件，边界电流仅覆盖已建模支路。','problem'):''}
     ${details('填写与判读说明',note(r.scope)+'<p>只填写模板最后四列，允许调整行序或删去未测的行。锁定列用于匹配图纸、工况和端点。'

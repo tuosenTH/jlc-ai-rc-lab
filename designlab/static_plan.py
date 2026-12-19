@@ -174,7 +174,8 @@ def plan(g):
     boundary['probes']=probes(items,boundary['gpio_pins'],ground,g.get('quarantine',{}).get('nets',()))
     boundary['protection_demo']=bool(g.get('protection_demo'))
     purposes=infer_all(items,ground,boundary['gpio_pins'])
-    return dict(**boundary,purposes=purposes,demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
+    from .ldo_curves import catalog
+    return dict(**boundary,ldos=catalog(g,items),purposes=purposes,demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,
         revision=digest([source_revision(g),items]),origins=dict(Counter(r['origin'] for r in items)),
         warnings=[e.get('message','') for e in g.get('erc',[]) if e.get('severity')=='error' and e.get('code')!='unsupported-model'])
 

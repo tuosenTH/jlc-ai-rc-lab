@@ -541,3 +541,89 @@ body:has(.meterDialog[open]){overflow:hidden}
  .meterCanvas{height:clamp(220px,45dvh,425px)}
  .mapNotes{font-size:12px}
 }
+
+/* Schematic-coupled LDO calculations and independent manufacturer-point sweeps. */
+.ldoDialog{width:min(1390px,97vw);color:var(--ink)}
+.ldoDialog .meterBody{background:#fbfcfd}
+.ldoControls{display:flex;flex-wrap:wrap;align-items:end;gap:9px 15px}
+.ldoControls label{display:grid;gap:4px;flex:1 1 150px;color:var(--muted);font-size:13px}
+.ldoControls label:first-child{flex:2 1 255px}
+.ldoControls label[hidden]{display:none}
+.ldoControls input,.ldoControls select{width:100%;min-width:0;color:var(--ink);font-size:14px}
+.ldoControls button{min-height:36px}
+.ldoBasis{margin:15px 0 13px;padding:12px 16px;background:#e8f4f3;border-left:3px solid var(--teal);font-size:13px;line-height:1.8}
+.ldoBasis span{margin-left:22px}
+.ldoBasis details{background:none;border:0;padding:0;margin:4px 0 0}
+.ldoBasis summary,.ldoBasis a{color:#07635e}
+.ldoDialog h3{font-size:15px}
+.ldoDialog p{margin:5px 0 8px;line-height:1.65;color:var(--muted);font-size:13px}
+.ldoStats,.ldoChips,.ldoLevels{display:flex;gap:9px;flex-wrap:wrap}
+.ldoStats{gap:5px 23px;padding:3px 0 12px;align-items:baseline;font-size:13px;font-variant-numeric:tabular-nums}
+.ldoStats b{font-size:16px}
+.ldoSplit{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:15px;align-items:start}
+.ldoSplit>*,.ldoBench>*,.ldoCase,.ldoCheck,.ldoGrid{min-width:0;background:white;border:1px solid var(--line);border-radius:6px}
+.ldoCase,.ldoCheck,.ldoBench section{padding:14px 16px}
+.ldoGrid{overflow:auto}
+.ldoGrid table{width:100%;margin:0;border:0;min-width:730px;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+.ldoGrid td,.ldoGrid th{padding:10px 7px;text-align:right;white-space:nowrap;vertical-align:middle}
+.ldoGrid th{font-size:12px;color:#526579}
+.ldoGrid th:first-child,.ldoGrid td:first-child{text-align:left;white-space:normal;min-width:100px;max-width:170px}
+.ldoGrid tr:last-child td{border-bottom:0}
+.ldoGrid tr.isSelected td{background:#e9f6f5}
+.ldoGrid .isSelected td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.ldoGrid button{display:block;background:none;border:none;color:#086c68;font-weight:600;text-align:left;padding:0 5px;min-height:23px;overflow-wrap:anywhere}
+.ldoGrid button:hover{text-decoration:underline}
+.ldoGrid small{display:block;color:var(--warn)}
+.ldoState{display:inline-block;background:#e8f4f3;color:#00665e;border-radius:4px;font-size:12px;padding:3px 7px;white-space:nowrap}
+.ldoState.knee{background:#eef4fb;color:#2e5791}
+.ldoState.dropout{background:#fff2df;color:#8d450d}
+.ldoState.blocked{background:#f3ebee;color:#8e2845}
+.ldoValue{font-size:24px;font-weight:650;color:var(--teal);margin:6px 0}
+.ldoValue small{font-weight:normal;font-size:13px;color:var(--muted)}
+.ldoFacts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 12px;margin:10px 0}
+.ldoCase .ldoFacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ldoFacts div{min-width:0}
+.ldoFacts dd{font-weight:600;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ldoFacts dt,.ldoLevels{font-size:12px;color:var(--muted)}
+.ldoLevels{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f7;padding:9px 11px}
+.ldoLevels b{display:block;color:var(--ink);font-size:14px}
+.ldoCase details{min-width:0;margin:8px 0}
+.ldoCase .scroll{overflow:auto}.ldoCase table{font-size:12px;min-width:0}.ldoCase td,.ldoCase th{padding:6px;min-width:54px}
+.ldoCase .row{margin-top:12px}.ldoCase .line{flex-wrap:wrap}.ldoCase h3{max-width:100%;overflow-wrap:anywhere}
+.ldoCase .problem{line-height:1.65;font-size:13px;margin:8px 0}
+.ldoDialog .ldoScope{padding-top:10px;border-top:1px solid var(--line);font-size:12px;margin-top:13px}
+.ldoBench{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.ldoPlot{display:block;width:100%;height:auto;cursor:crosshair;overflow:visible}
+.ldoPlot text{font-size:14px;fill:#485f72;font-variant-numeric:tabular-nums}
+.ldoPlot polyline{stroke:#08766f;stroke-width:2.25;fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ldoPlot line{stroke:#d6e1e6;stroke-width:1}
+.ldoPlot .threshold{stroke:#a65418;stroke-dasharray:7 4}
+.ldoPlot .cursor{stroke:#294e70;stroke-dasharray:3 3}
+.ldoPlot .ldoKnown{fill:#fff;stroke:var(--teal);stroke-width:2}
+.ldoPlot .ldoCursor{fill:#c55b16;stroke:white;stroke-width:1.6}
+.ldoDialog .ldoRead{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.ldoRead input{padding:0;min-width:60px;flex:1;accent-color:var(--teal)}
+.ldoRead output{color:var(--ink);font-weight:600;font-size:13px}
+.ldoChips button{flex:1;min-width:65px;padding:5px}
+.ldoChips button small{display:block;font-size:12px;font-weight:400}
+.ldoChips button[aria-pressed=true]{border-color:var(--teal);background:#e8f4f3;color:#075f5b}
+.ldoDialog .meterActions{border-top:1px solid var(--line)}
+.ldoDialog .meterActions>span{font-size:12px;color:var(--muted)}
+@media(max-width:1160px){.ldoSplit{grid-template-columns:1fr}.ldoCase .ldoFacts{grid-template-columns:repeat(3,minmax(0,1fr))}.ldoLevels b{display:inline;margin-left:8px}}
+@media(max-width:890px){.ldoBench{grid-template-columns:1fr}.ldoFacts{grid-template-columns:repeat(3,minmax(0,1fr))}.ldoDialog .meterActions>span{display:none}.ldoBasis span{display:block;margin-left:0}.ldoDialog .meterActions{justify-content:flex-end}}
+@media(max-width:770px){
+ .ldoGrid table,.ldoGrid tbody{display:block;min-width:0}.ldoGrid thead{display:none}
+ .ldoGrid tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+ .ldoGrid td,.ldoGrid td:first-child{display:block;border:0;max-width:none;min-width:0;font-size:13px;text-align:left;padding:5px 9px;white-space:normal;overflow-wrap:anywhere}
+ .ldoGrid td:first-child{grid-column:1/-1}
+ .ldoGrid td:last-child{grid-column:span 3;display:flex;align-items:center;gap:10px}
+ .ldoGrid td:not(:first-child):not(:last-child)::before{content:attr(data-title);display:block;font-size:11px;color:var(--muted)}
+ .ldoGrid .isSelected td:first-child{box-shadow:inset 3px 0 var(--teal)}
+ .ldoSplit .ldoGrid{max-height:min(56dvh,500px)}.ldoCase .ldoFacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ldoStats{gap:6px 12px}.ldoBasis,.ldoCase,.ldoCheck,.ldoBench section{padding:10px 12px}
+ .ldoDialog .ldoRead{flex-wrap:wrap;gap:6px}.ldoRead input{width:100%}.ldoRead output{flex-basis:100%}
+ .ldoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .ldoControls label:first-child{grid-column:1/-1}.ldoControls>button{grid-column:1/-1}
+ .ldoDialog .meterActions .row{gap:6px;flex-wrap:wrap}.ldoDialog .meterActions button{font-size:12px}
+}
+@media(max-width:520px){.ldoDialog{width:100%}.ldoFacts{grid-template-columns:repeat(2,minmax(0,1fr))}.ldoLevels b{display:block;margin:0}.ldoChips{gap:5px}.ldoCheck .line{flex-wrap:wrap}.ldoPlot text{font-size:18px}.ldoGrid td{padding:5px 6px}.ldoDialog .meterActions .row{width:100%}.ldoDialog .meterActions .row button{flex:1}}

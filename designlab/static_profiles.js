@@ -33,12 +33,21 @@ const RCProfiles=(()=>{
     cases=old.cases;targets=old.targets;restored=true;open=old.open??open
    }
   }catch{}
-  let startMeter=study?query.get('meter'):null;
+  let startMeter=study?query.get('meter'):null,ldoStart=study?query.get('ldo'):null;
+  const hasReg=typeof RCRegulation!=='undefined'&&d.ldos?.some(v=>v.sheet);
+  function runReg(ref){
+   if(!hasReg||cases.length<2)return;
+   RCRegulation.open(d,{matrix:{revision:rev,cases:copy(cases),targets:copy(targets)}},
+     ref?{ref,column:query.get('corner'),mode:query.get('view')}:{})
+  }
   function openMeter(r,side){
    const focus_resistor=r.format==='rc-lab-static-selection-v1'?r.search.id:r.change?.resistor;
    RCMeter.open(d,{matrix:RCMeter.matrix(r),focus_resistor},side)
   }
   function meterLink(r,auto){
+   if(auto&&hasReg&&ldoStart&&!startMeter){
+    const ref=ldoStart;ldoStart=null;runReg(ref)
+   }
    if(auto&&['before','after'].includes(startMeter)&&typeof RCMeter!=='undefined'){
     const side=startMeter;startMeter=null;openMeter(r,side)
    }
@@ -49,7 +58,7 @@ const RCProfiles=(()=>{
   host.innerHTML=`<section class="paper mxSetup">
    <div class="line"><div><h2>多工况对比 <span class="mxCount" data-mx-count></span></h2>
     <p>保存电源、负载、GPIO 和预期，比较同一改动在不同条件下的效果。</p></div>
-    <div class="row"><button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
+    <div class="row">${hasReg?'<button data-mx-reg>稳压与压差</button>':''}<button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
    <div data-mx-prior class="studyPrior" ${previous?'':'hidden'}>上次编辑的工况清单与保存版本不同。<button data-mx-restore>载入上次草稿</button></div>
    <div data-mx-editor ${open?'':'hidden'}>
     <div class="mxDraft">
@@ -149,6 +158,7 @@ const RCProfiles=(()=>{
    finally{if(button&&button.isConnected)button.disabled=button===el('run')&&cases.length<2}
   };
   function showCases(){
+   if(hasReg)el('reg').disabled=cases.length<2;
    el('count').textContent=cases.length+' / 16';el('run').disabled=cases.length<2;
    el('clear').disabled=!cases.length&&!targets.length;el('add').disabled=cases.length>=16;
    el('cases').innerHTML=cases.length?cases.map((c,i)=>`<div class="mxDraftCase" data-index="${i}">
@@ -444,6 +454,7 @@ const RCProfiles=(()=>{
   if(el('protection'))el('protection').onclick=invoke(buildProtection);
   if(el('demo'))el('demo').onclick=invoke(()=>generate('demo'));
   el('run').onclick=()=>run();
+  if(hasReg)el('reg').onclick=()=>runReg();
   el('import').onclick=()=>el('file').click();
   el('file').onchange=invoke(async()=>{
    const file=el('file').files[0];el('file').value='';if(!file)return;
