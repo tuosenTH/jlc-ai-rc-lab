@@ -68,7 +68,7 @@ function path(name){
 async function refresh(preferred){
  const data=await api('context');ctx=data;
  for(const id of ctx.prepared_ids||[])reportCache[id]='prepared';
- $('projectName').textContent=(query.get('project')?'原理图副本':'缺模型演示')+' / '+(typeof ctx.sheet==='string'?ctx.sheet:'已导入原理图')+' · '+(ctx.source||ctx.design).slice(0,10);
+ $('projectName').textContent=(query.get('project')?'原理图副本':query.get('tab')==='static'?'静态仿真示例':'缺模型演示')+' / '+(typeof ctx.sheet==='string'?ctx.sheet:'已导入原理图')+' · '+(ctx.source||ctx.design).slice(0,10);
  show('kind',Object.entries(ctx.types).map(([k,t])=>`<option value="${k}">${esc(t.title)} · ${k}</option>`).join(''));
  if(!ctx.missing_current)setFilter('all');
  const selected=byId(preferred)||ctx.instances.find(r=>['missing','pending_pins','unknown'].includes(r.state))||ctx.instances[0];
@@ -546,6 +546,7 @@ async function go(name){
     const restore=document.createElement('button');restore.textContent='以此版本重新试算';
     restore.onclick=task(()=>loadPrepared(b.dataset.read,true),'复核历史版本…');$('trialPanel').append(restore)}));
  }
+ if(name!=='static'&&dcMatrix){dcMatrix.dispose();dcMatrix=null}
  if(name==='static')await renderStatic();
  if(name==='audit')await renderAudit();
  if(name==='experiments')await renderExperiments();

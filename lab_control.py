@@ -142,7 +142,7 @@ def solve(payload):
             offset=args.get('offset',0)
             return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
                         scope='只返回耗流候选，不改变原图、场景或模型。')
-        if action in ('static_plan','static_run','static_review','static_trial'):
+        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles'):
             offset=args.get('offset',0)
             if action=='static_plan':
                 data=operate(action,graph,{})
@@ -150,6 +150,13 @@ def solve(payload):
             scenario=json.loads(args.get('scenario','{}'))
             if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
             data=operate(action,graph,scenario)
+            if action=='static_profiles':
+                return dict(status='review',scope=data['scope'],static_result=data,
+                            metrics={'count':len(data['cases'])},task=dict(revision=data['revision'],
+                            cases=data['cases'][offset:offset+4],targets=data['targets']))
+            if action=='static_matrix':
+                from designlab.static_matrix import preview
+                return dict(status=data['status'],scope=data['scope'],static_result=data,**preview(data,offset))
             if action=='static_review':
                 return dict(status=data['status'],scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(blocked=data['blocked'],findings=data['findings'][offset:offset+12],

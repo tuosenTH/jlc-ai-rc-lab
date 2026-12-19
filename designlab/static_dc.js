@@ -2,24 +2,27 @@
 // The static view owns only its scenario. Model approval and original netlists are out of scope.
 const dcOrigins={frame:'原图分区',title:'原图标题推断',overlap:'边界待核',hierarchy:'层次图纸',auto:'自动补分',user:'手动分区'};
 const dcStates={uncertain:'临界待核',sat:'饱和',active:'放大',off:'关断 / 释放',low:'下拉',forward:'正向导通',reverse:'反向钳位',regulate:'分流调节'};
-let dcGeneration=0,dcOverlay=null;
+let dcGeneration=0,dcOverlay=null,dcMatrix=null;
 function dcClearOverlay(){
  dcOverlay?.dispose();dcOverlay=null;
  try{window.opener?.rcDCHome?.invalidate(window)}catch{}
 }
-async function renderStatic(){
+async function renderStatic(loaded=null){
+ dcMatrix?.dispose();dcMatrix=null;
  dcClearOverlay();
  const ticket=++dcGeneration;
  const d=await api('static_plan');
 
  if(ticket!==dcGeneration||tab!=='static')return;
  const reviewExample=d.demo&&query.get('example')==='review';
- const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':'');
+ const matrixExample=d.demo&&query.get('example')==='matrix';
+ const box=$('static'),key='rc.dc.v1.'+d.revision+(reviewExample?'.review':matrixExample?'.matrix':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
- scenario.gpio??={};scenario.purposes??={};scenario.logic??={};
+ if(loaded?.revision===d.revision){scenario=structuredClone(loaded);restored=true}
+ scenario.edits??={};scenario.gpio??={};scenario.purposes??={};scenario.logic??={};
  if(reviewExample&&!restored)scenario.purposes.Q1={role:'switch',expect:'on'};
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
@@ -31,14 +34,15 @@ async function renderStatic(){
  const patch=(id,edit)=>{scenario.edits={...scenario.edits,[id]:{...edits(id),...edit}};dirty()};
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
  function dirty(){
-  dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
+  dcMatrix?.changed();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
  }
  show('static',`<div class="lead"><div><h1>简化静态仿真</h1><p>按原图分区查看直流负载。切换分组不会切断跨区连接。</p></div>
  <div class="row"><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
- <section class="paper"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
+ <div id="dcMatrix"></div>
+ <section class="paper" id="dcBoundary"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>选定的输出按理想电压源计算。分压反馈在求解时按场景阻值重算，手动指定的电压优先。请核对使能和负载。</p>
  <div id="dcStages"></div><div id="dcSources"></div><div class="row"><button id="dcAdd">＋ 添加边界源</button><small id="dcSaving">${restored?'已恢复本机场景':d.demo?'独立示例 · U2 假设 8 mA，可修改':'网络名与模板仅是建议，运行前请核对'}</small></div>
  <details id="dcPurposes"><summary id="dcPurposeInfo">用途与预期</summary>
@@ -451,5 +455,14 @@ async function renderStatic(){
   populate();currentPanel()
  };
  currentPanel();
- if(reviewExample)await reviewCircuit()
+ dcMatrix=RCProfiles.mount($('dcMatrix'),{
+  d,key,loads,focus,example:matrixExample&&!loaded,get:()=>scenario,
+  valid:()=>ticket===dcGeneration&&tab==='static',
+  load:async q=>{
+   if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;
+   try{localStorage.setItem(key,JSON.stringify(q))}catch{}
+   await renderStatic(q);$('dcBoundary')?.scrollIntoView({block:'start'})
+  }
+ });
+ if(reviewExample&&!loaded)await reviewCircuit()
 }

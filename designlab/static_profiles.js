@@ -1,0 +1,271 @@
+'use strict';
+// The editor owns a list of deep snapshots. It never writes to a drawing or the model store.
+const RCProfiles=(()=>{
+ const copy=v=>JSON.parse(JSON.stringify(v));
+ const metricTypes={
+  node_V:['节点电压 / V','net'],rail_mA:['边界电流 / mA','net'],margin_mA:['电流余量 / mA','net'],
+  input_mW:['外部供电功率 / mW',''],load_V:['负载端电压 / V','id'],part_mW:['支路净功率 / mW','id'],
+  branch_mA:['单支路电流幅值 / mA','id'],gpio_mA:['主动驱动电流幅值 / mA','pin']
+ };
+ const options=(rows,v)=>rows.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+ const caption=(q,d)=>{
+  const labels=q.sources.map(s=>s.net+' '+num(s.volts)+' V');
+  const names=new Map(d.items.map(p=>[p.id,p.ref]));
+  for(const [id,p] of Object.entries(q.edits||{})){
+   if(p.open)labels.push(names.get(id)+' 开路');
+   for(const [k,v] of Object.entries(p.params||{}))labels.push(names.get(id)+' '+(d.labels[k]||k)+' '+num(v,7))
+  }
+  for(const [k,v] of Object.entries(q.gpio||{})){
+   const pin=d.gpio_pins.find(p=>p.key===k);
+   if(pin)labels.push(pin.ref+' '+pin.role+' '+d.gpio_modes[v.mode])
+  }
+  return labels.join('　·　')
+ };
+ function mount(host,{d,key,get,load,focus,valid,loads,example}){
+  const storage='rc.matrix.v1.'+key,rev=d.revision;
+  let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false;
+  let restored=false,open=example;
+  try{
+   const old=JSON.parse(localStorage.getItem(storage));
+   if(old?.revision===rev&&Array.isArray(old.cases)&&Array.isArray(old.targets)){
+    cases=old.cases;targets=old.targets;restored=true;open=old.open??open
+   }
+  }catch{}
+  host.innerHTML=`<section class="paper mxSetup">
+   <div class="line"><div><h2>多工况对比 <span class="mxCount" data-mx-count></span></h2>
+    <p>保存电源、负载、GPIO 和预期，比较同一改动在不同条件下的效果。</p></div>
+    <div class="row"><button data-mx-edit>管理工况</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
+   <div data-mx-editor ${open?'':'hidden'}>
+    <div class="mxDraft">
+     <div class="mxLabel">保存当前设置</div>
+     <div class="row"><input data-mx-name placeholder="例如，待机" maxlength="64" aria-label="工况名称">
+      <button data-mx-add>加入当前工况</button>
+      <button class="plain" data-mx-import>导入对比记录</button><input data-mx-file type="file" hidden accept=".json,application/json">
+     </div>
+     <div class="mxLabel">批量生成</div><div class="row">
+      <button data-mx-sweep>参数扫描</button><button data-mx-modes>按手册模式生成</button>
+      ${d.demo?'<button data-mx-demo>加载四工况示例</button>':''}
+     </div></div>
+    <small>批量生成以当前设置为起点。手册模式只补入唯一且无待核提示的典型值，保留手填负载。上电后的工作点不含启动浪涌。</small>
+    <div data-mx-sweeper class="mxSweeper" hidden></div>
+    <div data-mx-cases></div>
+    <div class="line"><h3>读数要求</h3><button class="plain" data-mx-add-target>＋ 添加要求</button></div>
+    <div data-mx-target-list></div>
+    <small>上下限含端点，只需填写一侧。电源电流按供电方向为正，多支路器件的单支路电流不作猜测。</small>
+    <div class="line mxFooter"><small data-mx-local></small><button class="plain" data-mx-clear>清空列表</button></div>
+   </div>
+   <div data-mx-status role="status" aria-live="polite"></div>
+   </section><div data-mx-result></div>`;
+  const el=s=>host.querySelector('[data-mx-'+s+']'),result=el('result');
+  const alive=seq=>seq===generation&&valid()&&host.isConnected;
+  const local=()=>{
+   try{
+    localStorage.setItem(storage,JSON.stringify({revision:rev,cases,targets,open:!el('editor').hidden}));
+    el('local').textContent='工况副本已保存在本机浏览器，按图纸版本区分。'
+   }catch{el('local').textContent='浏览器存储已满或不可用，工况仅保留在当前页面。'}
+  };
+  function invalidate(msg='工况已更新，请重新运行。'){
+   generation++;RCMatrix.dispose(result);result.replaceChildren();
+   el('status').textContent=msg;el('status').className='mxMessage';
+   el('run').disabled=cases.length<2;el('count').textContent=cases.length+' / 16';local()
+  }
+  function toggle(show){
+   el('editor').hidden=!show;el('edit').textContent=show?'收起设置':'管理工况';
+   el('edit').setAttribute('aria-expanded',String(show));local()
+  }
+  function showError(e){
+   el('status').className='mxAlert';el('status').textContent=e.message||'操作未完成。'
+  }
+  const invoke=fn=>async function(...args){
+   const button=this?.tagName==='BUTTON'?this:null;
+   if(button?.disabled)return;
+   if(button)button.disabled=true;
+   const ticket=generation;
+   try{await fn(...args)}catch(e){if(valid()&&host.isConnected&&(generation===ticket||button?.isConnected))showError(e)}
+   finally{if(button&&button.isConnected)button.disabled=button===el('run')&&cases.length<2}
+  };
+  function showCases(){
+   el('count').textContent=cases.length+' / 16';el('run').disabled=cases.length<2;
+   el('clear').disabled=!cases.length&&!targets.length;el('add').disabled=cases.length>=16;
+   el('cases').innerHTML=cases.length?cases.map((c,i)=>`<div class="mxDraftCase" data-index="${i}">
+    <label><span>${String(i+1).padStart(2,'0')}</span><input data-rename maxlength="64" value="${esc(c.name)}" aria-label="第 ${i+1} 组名称"></label>
+    <details><summary>${esc(caption(c.scenario,d)||'查看设置')}</summary>${c.notes?.map(n=>note(n)).join('')||''}${pre(c.scenario)}</details>
+    <div class="row"><button class="plain" data-load-case>载入</button><button class="plain" data-replace-case>用当前值替换</button><button class="plain" data-remove-case>移除</button></div></div>`).join(''):
+    '<p class="mxEmptyList">尚无工况。可保存两组以上设置，也可以选择参数扫描。</p>';
+   for(const row of el('cases').querySelectorAll('[data-index]')){
+    const i=+row.dataset.index,c=cases[i];
+    row.querySelector('[data-rename]').oninput=e=>{c.name=e.target.value;invalidate()};
+    row.querySelector('[data-load-case]').onclick=()=>load(c.scenario);
+    row.querySelector('[data-replace-case]').onclick=()=>{
+     if(!confirm('用当前设置替换“'+c.name+'”的副本？'))return;
+     c.scenario=copy(get());c.notes=[];showCases();invalidate()
+    };
+    row.querySelector('[data-remove-case]').onclick=()=>{cases.splice(i,1);showCases();invalidate()}
+   }
+  }
+  const choices=type=>{
+   if(type==='net')return d.nets.map(n=>[n,n]);
+   if(type==='id')return d.items.map(p=>[p.id,p.ref+' · '+(p.mpn||p.function)+' · '+p.nets.slice(0,2).join(' / ')]);
+   if(type==='pin')return d.gpio_pins.map(p=>[p.key,p.ref+' / '+p.role+' · '+p.net]);
+   return []
+  };
+  function showTargets(){
+   el('add-target').disabled=targets.length>=12;el('clear').disabled=!cases.length&&!targets.length;
+   el('target-list').innerHTML=targets.map((t,i)=>{
+    const type=metricTypes[t.metric][1],values=choices(type);
+    return `<div class="mxTarget" data-index="${i}">
+     <select data-metric aria-label="第 ${i+1} 项读数类型">${options(Object.entries(metricTypes).filter(([,v])=>v[1]!=='pin'||d.gpio_pins.length).map(([k,v])=>[k,v[0]]),t.metric)}</select>
+     ${type?`<select data-object aria-label="第 ${i+1} 项读数对象">${options(values,t[type])}</select>`:'<span>已选独立电源</span>'}
+     <input data-min type="number" step="any" placeholder="下限" aria-label="第 ${i+1} 项下限" value="${esc(t.min??'')}">
+     <input data-max type="number" step="any" placeholder="上限" aria-label="第 ${i+1} 项上限" value="${esc(t.max??'')}">
+     <button class="plain" data-drop>移除</button></div>`
+   }).join('');
+   for(const row of el('target-list').querySelectorAll('[data-index]')){
+    const i=+row.dataset.index,t=targets[i];
+    row.querySelector('[data-metric]').onchange=e=>{
+     const metric=e.target.value,type=metricTypes[metric][1];
+     targets[i]={metric,...(type?{[type]:choices(type)[0][0]}:{})};showTargets();invalidate()
+    };
+    const obj=row.querySelector('[data-object]');
+    if(obj)obj.onchange=()=>{t[metricTypes[t.metric][1]]=obj.value;invalidate()};
+    for(const k of ['min','max'])row.querySelector('[data-'+k+']').oninput=e=>{
+     if(e.target.value==='')delete t[k];else t[k]=Number(e.target.value);invalidate()
+    };
+    row.querySelector('[data-drop]').onclick=()=>{targets.splice(i,1);showTargets();invalidate()}
+   }
+  }
+  function loadDraft(p,replaceTargets=false){
+   if(cases.length&&!confirm('用新清单替换这 '+cases.length+' 组工况副本？当前原理图设置保持不变。'))return false;
+   cases=copy(p.cases);
+   if(replaceTargets)targets=copy(p.targets||[]);
+   el('sweeper').hidden=true;
+   showCases();showTargets();toggle(true);invalidate('已生成工况副本，核对设置后可运行全部工况。');return true
+  }
+  async function generate(mode,extra={},auto=false){
+   const seq=++generation;
+   const p=await api('static_profiles',{revision:rev,mode,...(mode==='demo'?{}:{scenario:copy(get())}),...extra});
+   if(!alive(seq))return;
+   if(loadDraft(p,mode==='demo')&&auto){toggle(false);await run(null,true)}
+  }
+  function axisChoices(){
+   const groups=[],q=get();
+   const push=(label,items)=>{if(items.length)groups.push({label,items})};
+   push('电源与信号',q.sources.filter(s=>s.net).map(s=>({kind:'source',target:s.net,title:s.net+' · 电压 / V',placeholder:'例如 3.0, 3.3, 3.6'})));
+   const params=[],chips=[];
+   for(const r of d.items){
+    const p=q.edits?.[r.id];
+    if(p?.open)continue;
+    for(const param of Object.keys(p?.load?{load_mA:null}:r.params)){
+     const label=r.ref+' · '+(d.labels[param]||param);
+     const states=d.options[param]?.map(v=>[v,{on:'导通 / 有效',off:'关闭',unknown:'未指定'}[v]]);
+     const value=p?.params?.[param]??r.params[param];
+     params.push({kind:'param',target:r.id,param,title:label,states,placeholder:value==null?'按标注单位输入，逗号分隔':'当前 '+value+'，输入至少两个值'})
+    }
+    const opts=loads.get(r.id)?.options;
+    if(!p?.load&&opts?.length>=2)chips.push({kind:'evidence',target:r.id,title:r.ref+' · '+r.mpn,states:opts.map(x=>[x.key,x.label+' · '+x.token+' · '+x.column+(x.caution?'（待核）':'')])})
+   }
+   push('芯片手册工况',chips);
+   push('芯片耗流与器件参数',params);
+   push('GPIO 状态',d.gpio_pins.filter(p=>!p.input_only).map(p=>({kind:'gpio',target:p.key,title:p.ref+' · '+p.role+' → '+p.net,states:Object.entries(d.gpio_modes)})));
+   return groups
+  }
+  function buildSweep(){
+   const groups=axisChoices(),list=groups.flatMap(g=>g.items);
+   if(!list.length)throw Error('没有可扫描的边界源或器件参数，请先设置场景。');
+   const menu=groups.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(item=>`<option value="${list.indexOf(item)}">${esc(item.title)}</option>`).join('')}</optgroup>`).join('');
+   const host=el('sweeper');host.hidden=false;
+   host.innerHTML=`<div class="line"><b>参数扫描</b><button class="plain" data-close-sweep>收起</button></div>
+    <p>单项或两项取值组合，最多 16 组。按显示单位填数值，用逗号分开。手填电流会移除该项原有的手册标记。</p>
+    ${[0,1].map(i=>`<div class="mxAxis"><select aria-label="扫描条件 ${i+1}">${i?'<option value="">不添加第二项</option>':''}${menu}</select><div></div></div>`).join('')}
+    <div class="row"><button data-sweep-go>生成工况清单</button><small data-size></small></div>`;
+   axes=[...host.querySelectorAll('.mxAxis')].map(row=>{
+    const pick=row.querySelector('select'),box=row.querySelector('div');
+    function draw(){
+     const item=pick.value===''?null:list[+pick.value];
+     box.innerHTML=!item?'':item.states?item.states.map(([value,title])=>`<label><input type="checkbox" value="${esc(value)}"> ${esc(title)}</label>`).join(''):
+      `<input type="text" data-nums placeholder="${esc(item.placeholder)}" aria-label="${esc(item.title)} 扫描取值">`
+    }
+    function read(){
+     if(pick.value==='')return null;
+     const item=list[+pick.value],{kind,target,param}=item;
+     const nums=box.querySelector('[data-nums]');
+     const values=nums?nums.value.trim().split(/[,，、\s]+/).filter(Boolean).map(v=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)?Number(v):NaN):
+      [...box.querySelectorAll('input:checked')].map(n=>n.value);
+     return {kind,target,param,values}
+    }
+    pick.onchange=()=>{draw();estimate()};box.oninput=()=>estimate();draw();return read
+   });
+   function estimate(){
+    const a=axes.map(get=>get()).filter(Boolean),count=a.reduce((n,x)=>n*x.values.length,1);
+    host.querySelector('[data-size]').textContent='组合 '+count+' / 16 组'
+   }
+   estimate();host.querySelector('[data-close-sweep]').onclick=()=>host.hidden=true;
+   host.querySelector('[data-sweep-go]').onclick=invoke(async()=>{
+    const chosen=axes.map(get=>get()).filter(Boolean);
+    if(chosen.some(a=>a.values.length<2||a.values.some(x=>typeof x==='number'&&!Number.isFinite(x))))throw Error('每项至少选择两个状态，或填写两个有效数值。');
+    await generate('sweep',{axes:chosen})
+   })
+  }
+  async function run(chosen=null,auto=false,packet=null){
+   const seq=++generation;
+   const input=packet||{revision:rev,cases:copy(cases),targets:copy(targets)};
+   if(chosen)input.trial={batch:chosen.batch,name:chosen.name,finding:chosen.finding};
+   el('status').className='mxMessage';el('status').textContent=chosen?'正在对每个工况应用同一项改动…':'正在逐组审查并求解工作点…';
+   el('run').disabled=true;
+   try{
+    let r=await api('static_matrix',{...input,drawings:true});
+    if(!alive(seq))return;
+    if(auto&&r.choices.length===1){
+     const {batch,name,finding}=r.choices[0];
+     r=await api('static_matrix',{...input,trial:{batch,name,finding},drawings:true});
+     if(!alive(seq))return
+    }
+    if(packet){
+     cases=copy(input.cases);targets=copy(input.targets);showCases();showTargets();local()
+    }
+    el('status').textContent='已按清单复算 '+r.cases.length+' 组。'+(dirtyDraft?'当前编辑区另有修改，未保存到这些副本。':'');
+    RCMatrix.render(result,r,{
+     load,focus,trial:invoke(x=>run(x)),html:invoke(x=>RCMatrix.portable(x,$('projectName').textContent))
+    });
+    if(!auto)result.scrollIntoView({block:'start'})
+   }catch(e){if(alive(seq))showError(e)}
+   finally{if(alive(seq))el('run').disabled=cases.length<2}
+  }
+  el('edit').onclick=()=>toggle(el('editor').hidden);
+  el('add').onclick=invoke(()=>{
+   const q=get();
+   if(!q.ground||!q.sources.length||q.sources.some(s=>!s.net||s.volts==null))throw Error('请先确认参考地、边界网络和电压。');
+   const name=el('name').value.trim()||'工况 '+(cases.length+1);
+   if(cases.some(c=>c.name.trim()===name))throw Error('请填写不同的工况名。');
+   cases.push({name,scenario:copy(q),notes:[]});el('name').value='';showCases();invalidate()
+  });
+  el('add-target').onclick=()=>{targets.push({metric:'node_V',net:get().sources[0]?.net||d.nets[0]});showTargets();invalidate()};
+  el('clear').onclick=()=>{if(confirm('清空工况副本和读数要求？不会修改单个场景或原图。')){cases=[];targets=[];showCases();showTargets();invalidate('已清空工况清单。')}};
+  el('sweep').onclick=invoke(buildSweep);el('modes').onclick=invoke(()=>generate('modes'));
+  if(el('demo'))el('demo').onclick=invoke(()=>generate('demo'));
+  el('run').onclick=()=>run();
+  el('import').onclick=()=>el('file').click();
+  el('file').onchange=invoke(async()=>{
+   const file=el('file').files[0];el('file').value='';if(!file)return;
+   if(file.size>64*1024*1024)throw Error('记录大于 64 MB，请分批导入。');
+   const seq=++generation;
+   const data=JSON.parse((await file.text()).replace(/^\ufeff/,''));
+   if(!alive(seq))return;
+   if(data?.format!=='rc-lab-static-matrix-v1'||data.revision!==rev)throw Error('请导入同一图纸版本的多工况 JSON 记录。');
+   const p=RCMatrix.replay(data);
+   if(cases.length&&!confirm('替换工况清单并重新计算？只读取原工况和要求，不采用文件中的读数。'))return;
+   await run(null,false,p)
+  });
+  showCases();showTargets();toggle(open);
+  if(example&&!restored)invoke(()=>generate('demo',{},true))();
+  else if(example&&cases.length>=2)run(null,true);
+  return {
+   changed(){
+    dirtyDraft=true;el('sweeper').hidden=true;
+    if(cases.length)el('status').textContent='当前设置已修改。清单和结果仍对应已保存的工况副本。'
+   },
+   dispose(){generation++;RCMatrix.dispose(result)}
+  }
+ }
+ return {mount}
+})();

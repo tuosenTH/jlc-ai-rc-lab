@@ -12,8 +12,8 @@ INDEX={'type':'integer','minimum':0}
 PROJECT={'project':STR}
 VALUES={'type':'object','maxProperties':20,'additionalProperties':STR,'description':'只在本次仿真副本中按 R/C 位号改值，例如 {"R1":"4.7k","C1":"100nF"}'}
 TOOLS={
- 'design':('设计验证。static_plan 读取静态分区及边界源建议，static_loads 查询芯片耗流候选，联网需授权后指定 part 和 public_search，static_run 求解直流工作点，static_review 按场景审查连接与工作点，static_trial 在场景中传入 finding 键复算单项建议。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
-           PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run','static_plan','static_run','static_loads','static_review','static_trial']},'mode':{'type':'string','enum':['active','idle','sleep']},'part':STR,'key':STR,'scenario':{'type':'string','minLength':1,'maxLength':40000,'description':'静态场景 JSON，含 revision、ground、sources、edits 等。static_trial 另传审查结果的 finding 键。'},
+ 'design':('设计验证。static_plan 读取静态分区及边界源建议，static_loads 查询芯片耗流候选，联网需授权后指定 part 和 public_search，static_run 求解直流工作点，static_review 按场景审查连接与工作点，static_trial 在场景中传入 finding 键复算单项建议。static_profiles 生成手册模式或扫描清单，static_matrix 对比 2 至 16 个工况和同一项改动。overview 查看功能与风险，find 本机检索，research 明确授权后联网查公开型号和手册并试算，preview 生成草稿，run 运行局部任务。没有批准、回滚或写入个人库权限。',
+           PROJECT|{'action':{'type':'string','enum':['overview','find','research','preview','run','static_plan','static_run','static_loads','static_review','static_trial','static_profiles','static_matrix']},'mode':{'type':'string','enum':['active','idle','sleep']},'part':STR,'key':STR,'scenario':{'type':'string','minLength':1,'maxLength':40000,'description':'静态场景 JSON，含 revision、ground、sources、edits 等。static_trial 另传 finding。static_matrix 传 revision、cases、targets，可选 trial 仅含 batch、name、finding。'},
                     'pin_table':{'type':'string','enum':['public'],'description':'允许另读公开手册脚表，最多 108 行，不发送工程网络。'},
                     'public_search':{'type':'string','enum':['configured','independent'],
                         'description':'仅在用户授权联网补模时选择 Codex 服务。发送公开型号、厂商、料号、候选类别及必要的公开手册片段。'},

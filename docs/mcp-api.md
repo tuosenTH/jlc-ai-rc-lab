@@ -85,7 +85,7 @@ codex mcp add rc-lab --env RC_LAB_API_BASE=http://127.0.0.1:8814/v1 --env RC_LAB
 | rc_section | 指定 module，默认使用 1 V 理想源，可另设 voltage、load_ohm 和 load_pf。返回边界、误差、波形和网表文件 |
 | rc_sweep | 对预检通过的原理图传 input、output、ground 和 ac/dc/tran 分析方式。rc_section 和 rc_sweep 均可用 values 按位号改 R/C，例如 {"C1":"200nF"}，只作用于本次副本 |
 | rc_diagnose | 使用中文问题调用诊断和优化，默认 codex_astra，可选 rules，另行授权后可选 api |
-| rc_design | 查看原图盘点和模块风险、查本地证据、提交草稿、执行列出的局部验证。静态分析可用 static_plan、static_loads、static_run、static_review 和 static_trial，详见[场景参数及复算](static-module-simulation.md)。其他操作包括 overview、find、research、preview、run。缺模型审批保留给本机用户 |
+| rc_design | 查看原图盘点和模块风险、查本地证据、提交草稿、执行列出的局部验证。静态分析可用 static_plan、static_loads、static_run、static_review、static_trial，以及[多工况对比](static-matrix.md)的 static_profiles 和 static_matrix，详见[场景参数及复算](static-module-simulation.md)。其他操作包括 overview、find、research、preview、run。缺模型审批保留给本机用户 |
 | rc_experiment | 对独立芯片、工程有源支路、RP2040 测试固件或混合回路仿真，详见[模型与联合仿真](mixed-simulation.md) |
 | rc_waveform | 用 run_id、check、case、offset 和 limit 分页读当前会话报告。索引从 0 开始，每次最多 200 点 |
 

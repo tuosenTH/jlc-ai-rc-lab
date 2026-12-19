@@ -240,3 +240,99 @@ dialog::backdrop{background:#142e4380}
 .revCompare small{display:block;margin-top:9px}
 .revCompare details{margin-top:8px}
 @media(max-width:660px){.revCounts{grid-template-columns:repeat(2,minmax(0,1fr))}.revCounts span{padding:5px 9px}.revCounts b{font-size:18px}.revCompare{padding:10px}.revCompare td,.revCompare th{padding:6px 4px}.revTitle small{flex-basis:100%}}
+
+/* DC case editor and the same comparison view in an offline export. */
+.mxSetup,.mxReport,.mxArchive{overflow-wrap:anywhere;min-width:0}
+.mxSetup p{margin:3px 0 5px}
+.mxCount,.mxOverline{font-size:12px;letter-spacing:.06em;font-weight:650;color:var(--teal)}
+.mxCount{background:#e3f1f0;display:inline-block;border-radius:5px;padding:2px 8px;vertical-align:2px;margin-left:5px}
+.mxSetup [hidden],.mxReport [hidden]{display:none!important}
+.mxSetup [data-mx-editor]{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.mxDraft input[data-mx-name]{width:210px}
+.mxDraft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;align-items:center;margin-bottom:8px}
+.mxLabel{font-size:13px;font-weight:600}
+.mxDraftCase,.mxTarget,.mxAxis{display:grid;grid-template-columns:minmax(155px,1.1fr) minmax(110px,2fr) auto;align-items:center;gap:8px 16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mxDraftCase label{display:flex;align-items:center;gap:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mxDraftCase label>span{white-space:nowrap;flex:none}
+.mxDraftCase input,.mxTarget input,.mxTarget select,.mxAxis select,.mxAxis input[type=text]{min-width:0;width:100%}
+.mxDraftCase details{margin:0;border:0;padding:0;min-width:0;font-size:13px}
+.mxDraftCase details:not([open]) summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxDraftCase summary{font-weight:450}
+.mxDraftCase .row{gap:4px;font-size:13px}
+.mxTarget{grid-template-columns:minmax(130px,1fr) minmax(110px,1.5fr) minmax(70px,.55fr) minmax(70px,.55fr) auto}
+.mxFooter{margin-top:10px}
+.mxFooter button{color:var(--warn)}
+.mxEmptyList{padding:14px 0;border-bottom:1px solid var(--line)}
+.mxSweeper{background:#f1f7f8;border:1px solid #cbdfe3;border-radius:6px;padding:14px;margin-top:10px}
+.mxAxis{grid-template-columns:minmax(160px,1.1fr) minmax(160px,2fr)}
+.mxAxis div{display:flex;flex-wrap:wrap;gap:6px 12px}
+.mxAxis label{display:flex;align-items:center;gap:5px;font-size:13px}
+.mxAxis input[type=checkbox]{min-height:auto;accent-color:var(--teal)}
+.mxSweeper .row{margin-top:10px}
+.mxMessage:not(:empty){margin-top:9px;font-size:13px;color:#17665f}
+.mxStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 14px;background:#f3f7f8;border-block:1px solid var(--line)}
+.mxStats>div{padding:12px 16px;border-right:1px solid var(--line)}
+.mxStats>div:last-child{border:0}
+.mxStats small:first-child{display:block;color:#476574;font-size:13px}
+.mxStats strong{font-size:24px;font-variant-numeric:tabular-nums;color:#183e52;line-height:1.45}
+.mxStats strong span{font-size:16px;color:#708893;font-weight:400}
+.mxNotice,.mxAlert,.mxArchiveNote{padding:10px 14px;margin:10px 0;background:#e9f5f3;border-left:3px solid #08766f;color:#174d4a}
+.mxAlert{background:#fff1e7;border-color:#ca5c29;color:#8c3617}
+.mxTrial,.mxChartHead,.mxArchiveHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mxChartHead{margin:20px 0 10px}
+.mxChartHead h3,.mxFocus h3{margin:0;font-size:16px}
+.mxTrial{justify-content:flex-start;margin:14px 0}
+.mxTrial label,.mxChartHead label,.mxArchiveHead label{min-width:0;max-width:100%;font-size:13px;color:var(--muted)}
+.mxTrial select,.mxChartHead select,.mxArchiveHead select{color:var(--ink);max-width:min(100%,440px)}
+.mxChart{display:grid;border-block:1px solid #cbdde2;font-variant-numeric:tabular-nums}
+.mxLegend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:9px 0}
+.mxLegend i{display:inline-block;width:14px;height:8px;border-radius:2px;background:#5184a1;margin-right:6px}
+.mxLegend i.mxSecond,.mxFill.mxSecond{background:#0d8c7d}
+.mxTick:before{content:'';border-left:2px dashed #b95d25;margin-right:6px}
+.mxChartRow,.mxReading{display:grid;grid-template-columns:minmax(108px,1fr) minmax(240px,3.2fr) 92px;gap:15px;align-items:center}
+.mxChartRow{width:100%;padding:10px 12px;text-align:left;min-width:0;font-size:13px;border:0;border-radius:0;font-weight:450;border-bottom:1px solid #e2eaed}
+.mxChartRow:last-child{border-bottom:0}
+.mxChartRow[aria-pressed=true]{background:#edf7f5;box-shadow:inset 3px 0 var(--teal)}
+.mxChartRow.mxColumns{background:#f3f7f8;font-size:12px;color:var(--muted);padding-block:7px}
+.mxCaseName{font-weight:600}
+.mxSeries,.mxStates{display:grid;gap:5px}
+.mxStates{justify-items:start}
+.mxReading{grid-template-columns:minmax(40px,1fr) 78px 78px;text-align:right;gap:9px;font-variant-numeric:tabular-nums}
+.mxReading span:first-child{text-align:left}
+.mxTrack{position:relative;height:9px;border-radius:2px;background:#e2ecef}
+.mxFill{position:absolute;top:0;height:100%;background:#5184a1;border-radius:2px}
+.mxExceeded .mxFill{background:#c35437}
+.mxLimit,.mxZero{position:absolute;height:17px;top:-4px;border-left:1.5px dashed #b3541c}
+.mxZero{height:13px;top:-2px;border-left:1px solid #8da3ad}
+.mxBadge{display:inline-block;border-radius:4px;background:#edf0f3;color:#455f70;padding:2px 7px;font-size:12px;font-weight:550}
+.mxBadge.mx-checked{background:#dcf3eb;color:#146451}
+.mxBadge.mx-risk,.mxBadge.mx-blocked{background:#ffebe4;color:#9c371f}
+.mxBad,.mxReport .mxBad small,.mxExceeded>span:last-child{color:var(--red);font-weight:650}
+.mxEmpty{font-size:13px;color:var(--muted)}
+.mxScope{margin:10px 0 14px;color:var(--muted);font-size:12px}
+.mxReport td small{display:block}
+.mxReport table{font-variant-numeric:tabular-nums}
+.mxReport .scroll{max-height:440px}
+.mxFocus{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.mxToggle{margin-top:14px}
+.mxToggle button[aria-pressed=true]{background:#174457;border-color:#174457;color:#fff}
+.mxReport .revReport{border:0;border-top:1px solid var(--line);padding:14px 0 0;margin-bottom:4px;border-radius:0}
+.mxReport [data-mx-drawing]:not(:empty):not(.dcDrawing){color:var(--muted);font-size:13px;margin:14px 0}
+.mxArchive{max-width:1190px;margin:30px auto;padding:0 22px 24px}
+.mxArchive h1{font-size:26px;margin:4px 0 8px}
+.mxArchiveNote{font-size:14px}
+@media(max-width:970px){.mxDraftCase{grid-template-columns:minmax(160px,1fr) 1.5fr}.mxDraftCase .row{grid-column:1/-1}.mxReading{grid-template-columns:minmax(35px,1fr) 72px 72px}}
+@media(max-width:720px){
+ .mxStats{grid-template-columns:repeat(2,minmax(0,1fr))}.mxStats>div{padding:7px 11px}.mxStats strong{font-size:21px}.mxStats>div:nth-child(2){border-right:0}
+ .mxArchive{margin:15px auto;padding:0 9px}.mxArchive h1{font-size:22px}
+ .mxDraft,.mxDraftCase,.mxAxis{grid-template-columns:minmax(0,1fr);gap:6px}.mxTarget{grid-template-columns:1fr 1fr auto;gap:6px}.mxTarget select:first-child{grid-column:1/-1}.mxTarget select:nth-child(2),.mxTarget>span{grid-column:1/-1}
+ .mxChartRow{grid-template-columns:minmax(0,1fr) 76px;gap:4px 8px;padding:9px}
+ .mxChartRow>.mxCaseName,.mxColumns>span:first-child{grid-column:1/-1}
+ .mxColumns>span:first-child{display:none}.mxChartRow.mxColumns{font-size:11px}
+ .mxReading{font-size:12px;grid-template-columns:minmax(8px,1fr) 62px 62px;gap:4px}.mxReading b{font-weight:550}
+ .mxLegend{gap:8px}.mxBadge{font-size:11px;padding:2px 5px}
+ .mxTrial select,.mxChartHead select,.mxArchiveHead select{max-width:100%;display:block;margin-top:4px}
+ .mxReport .scroll table{min-width:395px}.mxReport .revReport .scroll table{min-width:320px}
+ .mxReport .line>*{min-width:0}.mxReport .row{gap:6px}.mxReport button:not(.mxChartRow){font-size:13px}
+}
+@media print{.mxArchive{margin:0;padding:0}.mxReport>.line .row,.mxSetup,.mxTrial{display:none}.mxChartRow{break-inside:avoid}.mxReport .scroll{max-height:none;overflow:visible}.mxChartRow,.mxStats,.mxFill,.mxTrack{print-color-adjust:exact}}
