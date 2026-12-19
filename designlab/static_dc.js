@@ -51,10 +51,12 @@ async function renderStatic(loaded=null){
  const matrixExample=!study&&d.demo&&query.get('example')==='matrix';
  const selectExample=!study&&d.demo&&query.get('example')==='selection';
  const protectExample=!study&&d.protection_demo&&query.get('example')==='protection';
+ const regulationExample=!study&&d.regulation_demo&&query.get('example')==='regulation';
  const box=$('static'),key='rc.dc.v1.'+d.revision+(study?'.study.'+study.id:reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  if(d.protection_demo)scenario.edits.J1={open:true};
+ if(d.regulation_demo)scenario.sources.push({net:'BAT',volts:3.4});
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
  if(study&&!restored)scenario=structuredClone(study.request.cases[0].scenario);
@@ -530,7 +532,7 @@ async function renderStatic(loaded=null){
  currentPanel();
  dcSidebar=dcNavigation(d,scenario,focus,loads);
  dcMatrix=RCProfiles.mount($('dcMatrix'),{
-  d,key,loads,focus,study,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,get:()=>scenario,
+  d,key,loads,focus,study,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,regulation:regulationExample&&!loaded,get:()=>scenario,
   valid:()=>ticket===dcGeneration&&tab==='static',
   load:async q=>{
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;
@@ -549,10 +551,8 @@ async function renderStatic(loaded=null){
   }
  });
  const requestedLdo=query.get('ldo');
- if(!study&&requestedLdo&&typeof RCRegulation!=='undefined'&&d.ldos?.some(x=>x.ref===requestedLdo)){
-  const context=study
-   ?{matrix:{revision:d.revision,cases:structuredClone(study.request.cases),targets:structuredClone(study.request.targets||[])}}
-   :{scenario:structuredClone(scenario)};
+ if(!study&&!regulationExample&&!loaded&&requestedLdo&&typeof RCRegulation!=='undefined'&&d.ldos?.some(x=>x.ref===requestedLdo)){
+  const context={scenario:structuredClone(scenario)};
   queueMicrotask(()=>RCRegulation.open(d,context,{ref:requestedLdo,column:query.get('corner'),mode:query.get('view')}));
  }
  if(reviewExample&&!loaded)await reviewCircuit()

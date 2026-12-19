@@ -9,7 +9,7 @@ from .operating_limits import profile
 # The electrical data themselves live in operating_limits.PROFILES. Order-code and
 # package checks here are deliberately stronger than the non-binding diagnostics.
 SHEETS = {
-    'ME6210A33M3G': dict(version='V05', pages=[3, 5, 6], table=5, definition=6, cap_uF=10,
+    'ME6210A33M3G': dict(version='V05', pages=[2, 3, 5, 6], table=5, definition=6, cap_uF=10,
         iq_uA=1.6, iq_max_uA=2.5, sku='C236680', packages=('SOT23', 'SOT233'),
         pins={'1': 'return', '2': 'out', '3': 'supply'}, dissipation_mW=300,
         sha256='5fcecab77b641617999291c69b9445a9d1a37afd661a5e033395911e8abbf25f'),
@@ -41,7 +41,9 @@ def qualification(part, row):
         return None, '封装与手册订货型号不匹配。'
     pairs = ident['pins']
     q = row['ports']
-    if len(pairs) != len(sheet['pins']) or len(pairs) != len(part['nets']) or set(dict(pairs)) != set(sheet['pins']):
+    if (len(pairs) != len(sheet['pins']) or len(pairs) != len(part['nets'])
+            or len(pairs) != len(part['pin_numbers']) or len(pairs) != len(part['pin_roles'])
+            or set(dict(pairs)) != set(sheet['pins'])):
         return None, '图纸脚号缺失、重复或与封装不符。'
     for (pin, role), net in zip(pairs, part['nets']):
         terminal = sheet['pins'][pin]

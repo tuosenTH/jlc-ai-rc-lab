@@ -77,6 +77,9 @@ class Review:
             self.blocked = str(exc)[:750]
         from .static_clamps import drives_with_resistance, fixed_potentials
         self.fixed = fixed_potentials(self.drives, self.ground, drives_with_resistance(self.req) if self.drives else {})
+        if regulation:
+            # A controlled output is not an independently fixed ideal voltage.
+            self.fixed.pop(self.rows[regulation.part]['ports']['out'], None)
         self.volts = self.result['volts'] if self.result else self.fixed
         self.power = {s['net'] for s in self.req.get('sources', [])
                       if s.get('role', 'power') == 'power' and self.drives[s['net']] > 0} if self.drives else set()

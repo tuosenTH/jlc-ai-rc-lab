@@ -1,13 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), all=(sel,base=document)=>Array.from(base.querySelectorAll(sel));
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=(id,markup)=>{$(id).innerHTML=markup};
-const note=(s,cls='notice')=>`<div class="${cls}">${esc(s)}</div>`;
-const details=(title,body,opened=false)=>`<details ${opened?'open':''}><summary>${esc(title)}</summary>${body}</details>`;
 const pre=v=>`<pre>${esc(typeof v==='string'?v:JSON.stringify(v,null,2))}</pre>`;
-const table=(titles,body)=>`<div class="scroll"><table><thead><tr>${titles.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
-const num=(v,n=5)=>typeof v==='number'?(Number.isFinite(v)?Number(v.toPrecision(n)).toString():'—'):String(v??'—');
-const safeLink=(u,title)=>/^https:\/\/[a-z0-9.-]+\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noreferrer noopener">${esc(title)} ↗</a>`:'';
 const statusNames={missing:'缺模型',unknown:'型号待确认',reviewed:'已审核',bound:'已有模型',terminal:'外部端子',assembly:'核对装配',pending_pins:'脚序待确认'};
 const results={prepared:'有试算草稿',awaiting_review:'待本人审核',blocked:'绑定受阻',default:'仅默认演示',nominal:'原图标称值',unavailable:'资料不足',found:'已找到候选',family:'仅有系列资料',not_found:'未找到可用资料',network:'部分站点未能访问',offline:'本机未命中',conflict:'来源或型号待核对',hit:'命中',miss:'无匹配',ambiguous:'不唯一',restricted:'访问受限',unconfirmed:'未确认'};
 const query=new URLSearchParams(location.search);
@@ -36,10 +30,6 @@ function task(fn,progress='处理中…'){
   catch(e){error(e);message('操作未完成')}
   finally{busy--;if(btn)btn.disabled=false;syncApproval()}
  };
-}
-function download(name,value,type='application/json'){
- const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type}));
- const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 function press(group,key,value){
  all('button['+key+']',group).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(key)===value));

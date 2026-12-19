@@ -627,3 +627,48 @@ body:has(.meterDialog[open]){overflow:hidden}
  .ldoDialog .meterActions .row{gap:6px;flex-wrap:wrap}.ldoDialog .meterActions button{font-size:12px}
 }
 @media(max-width:520px){.ldoDialog{width:100%}.ldoFacts{grid-template-columns:repeat(2,minmax(0,1fr))}.ldoLevels b{display:block;margin:0}.ldoChips{gap:5px}.ldoCheck .line{flex-wrap:wrap}.ldoPlot text{font-size:18px}.ldoGrid td{padding:5px 6px}.ldoDialog .meterActions .row{width:100%}.ldoDialog .meterActions .row button{flex:1}}
+.ldoArchive{width:min(1370px,100%);padding:24px 26px 48px;margin:auto;font-variant-numeric:tabular-nums}
+.ldoArchiveHead,.ldoArchiveTabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ldoArchiveHead{justify-content:space-between;margin-bottom:16px}
+.ldoArchiveHead h1{font-size:clamp(19px,2.2vw,26px);margin:0;overflow-wrap:anywhere}
+.ldoArchiveHead p{margin:2px 0 0}
+.ldoArchiveTabs{margin:18px 0 8px}
+.ldoArchiveTabs [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.ldoArchive .ldoBasis{margin-top:0}
+.ldoArchive .ldoCompare{border:1px solid var(--line);background:#fff;margin:12px 0 8px;border-radius:6px;overflow:hidden}
+.ldoCompareRow{display:grid;grid-template-columns:minmax(140px,21%) minmax(170px,1fr) repeat(3,minmax(105px,10%));align-items:center;gap:8px;
+ padding:0 18px;text-align:right;border:0;border-radius:0;width:100%;min-height:42px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink);font-weight:500}
+.ldoCompareRow>b{text-align:left;overflow-wrap:anywhere;padding:8px 0}
+.ldoCompareRow>span:nth-child(3){color:var(--teal);font-weight:650}
+.ldoCompareRow>span:nth-child(4){color:#9e4b14;font-weight:650}
+.ldoCompareRow:last-child{border-bottom:0}
+button.ldoCompareRow[aria-pressed=true]{background:#e3f4f3;box-shadow:inset 3px 0 var(--teal)}
+button.ldoCompareRow:hover{background:#f0f8f9}
+button.ldoCompareRow:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.ldoScale{position:relative;align-self:stretch;margin:0 16px}
+.ldoScale>*{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.ldoScale .cut,.ldoScale .target{height:100%;border-left:1px dashed #8a9caa}
+.ldoScale .target{border-left:1px solid #b9cbd3}
+.ldoScale>span{height:2px;background:#608393;transform:translateY(-50%)}
+.ldoScale .typ{height:9px;width:9px;border-radius:50%;background:var(--teal)}
+.ldoScale .max{height:11px;width:11px;border:2px solid #ab5418;transform:translate(-50%,-50%) rotate(45deg)}
+.ldoLegend{font-size:13px;min-height:37px;color:var(--muted);background:#f7fafb}
+.ldoLegend .ldoScale span{height:auto;white-space:nowrap;background:transparent;transform:translate(-50%,-50%)}
+.ldoLegend .ldoScale span:first-child{transform:translate(-15%,-50%)}
+.ldoLegend .ldoScale span:last-child{transform:translate(-85%,-50%)}
+@media(max-width:860px){
+ .ldoArchive{padding:14px 12px 36px}
+ .ldoCompareRow{grid-template-columns:minmax(95px,1fr) repeat(3,92px);font-size:13px;gap:4px;padding:2px 10px}
+ .ldoScale{display:none}
+}
+@media(max-width:525px){
+ .ldoCompareRow{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:0;padding:5px 7px 7px;text-align:left;overflow-wrap:anywhere}
+ .ldoCompareRow>b{grid-column:1/-1;font-size:13px;padding:0 0 3px}
+ .ldoLegend>b{display:none}.ldoLegend{min-height:32px}
+ .ldoArchive .ldoGrid{max-height:none}
+}
+@media print{
+ .ldoArchive{padding:0;width:100%}.ldoArchiveHead button,.ldoArchive .ldoCase .row,.ldoArchive .ldoCheck button{display:none}
+ .ldoArchive .ldoSplit{display:block}.ldoArchive .ldoGrid{max-height:none;overflow:visible}
+ .ldoArchive .ldoCompare,.ldoArchive .ldoCase,.ldoArchive .ldoGrid tr{break-inside:avoid}
+}

@@ -98,10 +98,11 @@ const RCRegulation=(()=>{
      <p>交点输入减去 98% 输出得到压差。这里的交点由相邻样本插值得出，图上游标显示最近的实际采样。</p>`;
    panel.querySelector('button').onclick=()=>download('RC-Lab-crossing-'+n(c.mA)+'mA-'+r.column+'.cir',c.netlist,'text/plain')
   }
+  for(const b of root.querySelectorAll('[data-cross]'))b.onclick=()=>show(+b.dataset.cross);
   show(0)
  }
 
- function circuit(root,r){
+ function circuit(root,r,selectedIndex=null,onSelect=null){
   const count=r.counts,p=r.device.ports;
   const badge=c=>`<span class="ldoState ${c.state}">${h(c.state_label)}</span>`;
   const columns=['工况','芯片 VIN','输出电流','模型压差','原输出','复算输出','稳压余量','工作状态'];
@@ -118,11 +119,12 @@ const RCRegulation=(()=>{
    <div class="ldoSplit"><div class="ldoGrid"><table><thead><tr>${columns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead>
    <tbody>${r.cases.map(line).join('')}</tbody></table></div>
    <section class="ldoCase" aria-live="polite"></section></div>
-   <p>选择工况查看计算过程。未采用模型的行仅显示原工况的输入、电流和原输出。稳压余量为 VIN 减标称输出再减模型压差。</p>
+   <p>选择工况查看计算过程。未采用模型的行仅显示原工况的输入、电流和原输出。稳压余量为 VIN 减标称输出再减模型压差。稳压时，实测端间电压 VIN − VOUT 可以大于模型压差。</p>
    <p class="ldoScope">${h(r.scope)}</p>`;
   const pane=root.querySelector('.ldoCase');
   const summary=(names,values)=>table(names,values.map(row=>row.map(v=>h(v))));
   function choose(index){
+   onSelect?.(index);
    for(const tr of root.querySelectorAll('[data-reg-row]')){
     const active=+tr.dataset.regRow===index;tr.classList.toggle('isSelected',active);
     tr.querySelector('button').setAttribute('aria-pressed',String(active))
@@ -156,14 +158,103 @@ const RCRegulation=(()=>{
    choose(+b.dataset.select);
    if(root.clientWidth<950)pane.scrollIntoView({block:'nearest'})
   };
-  choose(Math.max(0,r.cases.findIndex(c=>c.state==='dropout')))
+  choose(selectedIndex??Math.max(0,r.cases.findIndex(c=>c.state==='dropout')))
+ }
+ function compare(container,typ,maximum){
+  const target=typ.device.sheet.target_V, threshold=.98*target;
+  const rows=typ.cases.map((c,i)=>[c.name,c.coupled?.out_V,maximum.cases[i].coupled?.out_V]);
+  const readings=rows.flatMap(row=>row.slice(1)).filter(Number.isFinite);
+  const low=Math.min(threshold,...readings), pad=(target-low)*.09;
+  const x=v=>100*(v-low+pad)/(target-low+2*pad);
+  const marker=(v,cls)=>Number.isFinite(v)?`<i class="${cls}" style="left:${x(v)}%"></i>`:'';
+  const marks=rows.map(([name,a,b],index)=>{
+   const both=Number.isFinite(a)&&Number.isFinite(b);
+   const line=both?`<span style="left:${x(Math.min(a,b))}%;width:${Math.abs(x(a)-x(b))}%"></span>`:'';
+   return `<button class="ldoCompareRow" data-jump="${index}" aria-pressed="false">
+     <b>${h(name)}</b><span class="ldoScale" aria-hidden="true">${marker(threshold,'cut')}${marker(target,'target')}${line}${marker(a,'typ')}${marker(b,'max')}</span>
+     <span>${unit(a,'V',6)}</span><span>${unit(b,'V',6)}</span>
+     <span>${both?unit(stable((b-a)*1000),'mV',5):'未比较'}</span></button>`
+  });
+  container.innerHTML=`<div class="ldoCompare">
+    <div class="ldoCompareRow ldoLegend"><b>工况</b><span class="ldoScale">
+      <span style="left:${x(threshold)}%">98% · ${n(threshold)} V</span>
+      <span style="left:${x(target)}%">${n(target)} V</span></span>
+      <span>● 典型值</span><span>◇ 最大值列</span><span>输出差值</span></div>
+    ${marks.join('')}</div>
+    <p>同一组输入分别求解。差值为最大值列的输出减去典型列的输出。破折号表示该列未取得有效工作点。选择工况可查看下方明细。</p>
+    <p>最大值列只在手册测试点有对应规格。点间插值用于估算，未覆盖温度、批次或全部负载。</p>`
+ }
+ function archive(host,records){
+  const first=records[0],isBench=!!first.sweep;
+  const label=isBench?first.ref+' · '+first.sheet.mpn:title(first.device);
+  const pair=records.length===2;
+  host.innerHTML=`<div class="ldoArchiveHead"><div><h1>${h(label)} · ${isBench?'独立台架':'输出电压复算'}</h1>
+   <p>RC Lab　离线记录　·　图纸 ${h(first.revision.slice(0,12))}　·　条件化直流仿真，未经实测</p></div>
+   <button data-json>导出当前记录</button></div>
+   <div data-compare></div>
+   <div class="ldoArchiveTabs">${records.map((r,i)=>`<button data-tab="${i}">${columnName(r.column||r.change.column)}明细</button>`).join('')}</div>
+   <div data-basis></div><div data-content></div>`;
+  const el=s=>host.querySelector(s);
+  if(pair)compare(el('[data-compare]'),...records);
+  let index=null;
+  const setIndex=i=>{
+   index=i;
+   for(const row of host.querySelectorAll('[data-jump]'))row.setAttribute('aria-pressed',String(+row.dataset.jump===i))
+  };
+  function show(i){
+   const r=records[i],column=r.column||r.change.column;
+   for(const btn of host.querySelectorAll('[data-tab]'))btn.setAttribute('aria-pressed',String(+btn.dataset.tab===i));
+   el('[data-json]').onclick=()=>download('RC-Lab-ldo-'+column+'.json',r);
+   el('[data-basis]').innerHTML=evidence(isBench?{...r,mpn:r.sheet.mpn,ports:r.ports}:r.device,column);
+   const body=el('[data-content]');
+   if(isBench)bench(body,r);else circuit(body,r,index,setIndex)
+  }
+  for(const b of host.querySelectorAll('[data-tab]'))b.onclick=()=>show(+b.dataset.tab);
+  for(const row of host.querySelectorAll('[data-jump]'))row.onclick=()=>{
+   el('[data-select="'+row.dataset.jump+'"]').click();
+   el('.ldoCase').scrollIntoView({block:'nearest'})
+  };
+  show(0)
+ }
+ async function portable(result,context){
+  const records=[result],isBench=!!result.sweep;
+  if(!isBench&&result.device.sheet.columns.includes('max')){
+   const model={part:result.device.id,column:result.change.column==='typ'?'max':'typ'};
+   const other=await api('static_regulation',{...context,model});
+   if(other.revision!==result.revision||other.device.id!==model.part||other.change.column!==model.column||
+      JSON.stringify(other.device.sheet)!==JSON.stringify(result.device.sheet)||
+      JSON.stringify({...other.request,model:null})!==JSON.stringify({...result.request,model:null}))
+    throw Error('两列复算条件不同，请重新计算。');
+   if(model.column==='max')records.push(other);else records.unshift(other)
+  }
+  const [css,shared,script]=await Promise.all(['/design.css','/workbench-format.js','/static-regulation.js'].map(async path=>{
+   const res=await fetch(path);if(!res.ok)throw Error('离线报告资源未加载，请检查本机服务。');return res.text()
+  }));
+  const encoded=JSON.stringify(records).replaceAll('<','\\u003c');
+  const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+   <title>RC Lab · 稳压与压差</title><style>${css}</style></head><body>
+   <div id="archive" class="ldoDialog ldoArchive"></div>
+   <script id="records" type="application/json">${encoded}<\/script>
+   <script>${shared}\n${script}\nRCRegulation.archive(document.getElementById('archive'),JSON.parse(document.getElementById('records').textContent));<\/script>
+   </body></html>`;
+  return {html,name:'RC-Lab-'+(isBench?'bench-'+result.column:records.length===2?'compare':result.change.column)+'-'+result.revision.slice(0,10)+'.html'}
  }
  function open(data,context,initial={}){
   const input=structuredClone(context),list=data.ldos||[],isBatch=!!input.matrix;
   if(!list.length)return;
   const scenes=isBatch?input.matrix.cases.map(c=>c.scenario):[input.scenario];
   const active=id=>scenes.some(q=>q.sources.some(s=>s.owner===id));
-  const preferred=list.find(x=>x.ref===initial.ref)||list.find(x=>x.sheet&&active(x.id))||list.find(x=>x.sheet)||list[0];
+  const measured=new Set((input.matrix?.targets||[]).filter(t=>t.metric==='node_V').map(t=>t.net));
+  const inScope=x=>x.sheet&&active(x.id)&&measured.has(x.ports.out);
+  const preferred=list.find(x=>x.ref===initial.ref)
+   ||list.find(x=>inScope(x)&&!x.ports.enable)
+   ||list.find(inScope)
+   ||list.find(x=>x.sheet&&active(x.id)&&!x.ports?.enable)
+   ||list.find(x=>x.sheet&&active(x.id))
+   ||list.find(x=>x.sheet&&!x.ports?.enable)
+   ||list.find(x=>x.sheet)||list[0];
   const box=document.createElement('dialog');box.className='meterDialog ldoDialog';box.setAttribute('aria-labelledby','ldoHeading');
   const el=k=>box.querySelector('[data-ldo-'+k+']');
   const name=isBatch?'原图 · '+scenes.length+' 个工况':'原图 · 当前场景';
@@ -178,7 +269,8 @@ const RCRegulation=(()=>{
    <div data-ldo-view></div></div>
    <div class="meterActions"><span data-ldo-status>独立副本 · 保留原设置</span><div class="row">
     <button data-ldo-meter disabled>按压差模型生成测点</button>
-    <button data-ldo-load hidden>负载扫描网表</button><button data-ldo-export disabled>导出复算记录</button></div></div>`;
+    <button data-ldo-load hidden>负载扫描网表</button><button data-ldo-export disabled>导出 JSON</button>
+    <button data-ldo-report disabled>离线报告</button></div></div>`;
   document.body.append(box);box.showModal();
   let seq=0,result=null;
   el('part').value=preferred.id;
@@ -187,7 +279,8 @@ const RCRegulation=(()=>{
   const isBench=()=>el('mode').value==='bench';
   const reset=()=>{
    seq++;result=null;el('progress').textContent='';el('view').replaceChildren();el('go').disabled=!device().sheet;
-   el('export').disabled=el('meter').disabled=el('load').disabled=true;
+   el('report').disabled=el('export').disabled=el('meter').disabled=el('load').disabled=true;
+   el('report').textContent=!isBench()&&device().sheet?.columns.includes('max')?'导出双列报告':'离线报告';
    el('voltage').hidden=el('load').hidden=!isBench();el('meter').hidden=isBench();
    el('status').textContent=isBench()?'仅运行台架，未加载原图的外围与负载':'只对照原始工况 · 保留图纸和手填设置'
   };
@@ -196,12 +289,22 @@ const RCRegulation=(()=>{
    const sheet=device().sheet;
    el('column').innerHTML=(sheet?.columns||[]).map(x=>opt(x,columnName(x))).join('');
    if(sheet?.columns.includes(col))el('column').value=col;
-   el('column').disabled=!sheet||sheet.columns.length<2;
+   const unavailable=!!(sheet&&col&&!sheet.columns.includes(col));
+   if(unavailable){
+    el('column').insertAdjacentHTML('afterbegin',opt('','请选择压差列'));
+    el('column').value='';
+   }
+   el('column').disabled=!sheet||(!unavailable&&sheet.columns.length<2);
    if(sheet){el('vin').min=sheet.vin_min_V;el('vin').max=sheet.vin_max_V}
   }
   async function calculate(){
    reset();const cur=++seq,good=()=>cur===seq&&box.open;
    const target=device(),column=el('column').value,benchMode=isBench();
+   if(target.sheet&&!column){
+    el('evidence').innerHTML=note('该型号没有所选压差列。请重新选择手册中可用的列。','problem');
+    el('go').disabled=true;
+    return;
+   }
    el('evidence').innerHTML=evidence(target,column);
    if(!target.sheet)return;
    const q=benchMode?{mode:'bench',revision:data.revision,volts:el('vin').valueAsNumber}:input;
@@ -211,7 +314,7 @@ const RCRegulation=(()=>{
     if(!good())return;
     el('progress').textContent='';
     if(benchMode)bench(el('view'),r);else circuit(el('view'),r);
-    result=r;el('export').disabled=false;el('meter').disabled=benchMode;
+    result=r;el('report').disabled=el('export').disabled=false;el('meter').disabled=benchMode;
     el('load').disabled=!benchMode;
    }catch(e){if(good()){el('progress').textContent='';el('view').innerHTML=note(e.message,'critical')}}
    finally{if(good())el('go').disabled=false}
@@ -223,9 +326,19 @@ const RCRegulation=(()=>{
   el('vin').oninput=()=>{reset();el('progress').textContent='输入已更改，请重新计算。'};
   el('vin').onkeydown=e=>{if(e.key==='Enter')calculate()};
   el('export').onclick=()=>{if(result)download('RC-Lab-ldo-'+el('mode').value+'-'+el('column').value+'.json',result)};
+  el('report').onclick=async()=>{
+   if(!result)return;
+   const cur=seq,good=()=>cur===seq&&box.open,btn=el('report'),caption=btn.textContent;
+   btn.disabled=true;btn.textContent='正在生成…';el('progress').textContent='';
+   try{
+    const file=await portable(result,input);
+    if(good())download(file.name,file.html,'text/html;charset=utf-8')
+   }catch(e){if(good())el('progress').textContent=e.message}
+   finally{if(good()){btn.disabled=false;btn.textContent=caption}}
+  };
   el('load').onclick=()=>{if(result?.sweep)download('RC-Lab-load-'+n(result.volts)+'V-'+result.column+'.cir',result.sweep.netlist,'text/plain')};
   el('meter').onclick=()=>{if(result?.request)RCMeter.open(data,{...input,regulation:result.request.model},'ldo')};
   prepare(true);calculate()
  }
- return {open}
+ return {open,archive}
 })();

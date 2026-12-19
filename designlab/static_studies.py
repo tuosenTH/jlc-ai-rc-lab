@@ -26,7 +26,7 @@ MAX_BYTES = 32 << 20
 PAGE = 50
 GRAPH_FIELDS = frozenset(('sheet','nets','parts','wires','issues','erc','wire_named_anchors',
     'wire_power_anchors','board_evidence','source_sha256','simulation_sha256','quarantine',
-    'editorPageNames','editorDrawing','review_bindings','static_demo','protection_demo','teaching_fixture'))
+    'editorPageNames','editorDrawing','review_bindings','static_demo','protection_demo','teaching_fixture','regulation_demo'))
 
 
 def text(value, maximum, *, required=False):
@@ -292,7 +292,15 @@ class Shelf:
         pane.pop('bindings',None)
         data = plan(g)
         owners = {s.get('owner') for c in packet['cases'] for s in c['scenario']['sources']}
-        ldos = [r['ref'] for r in data['ldos'] if r['sheet'] and r['id'] in owners]
+        ldo_rows = [r for r in data['ldos'] if r['sheet'] and r['id'] in owners]
+        # Prefer a rail the user is checking, then a part that needs no CE bias.
+        # This is a preview hint only. Do not change stored metadata or IDs.
+        measured = {t['net'] for t in packet['targets'] if t['metric']=='node_V'}
+        ldo_rows.sort(key=lambda r: (r['ports']['out'] not in measured, bool(r['ports'].get('enable'))))
+        if (info['mode']=='matrix' and ldo_rows and ldo_rows[0]['ports']['out'] in measured
+                and not any('id' in t for t in packet['targets'])):
+            info.update(focus=ldo_rows[0]['id'], focus_ref=ldo_rows[0]['ref'])
+        ldos = [r['ref'] for r in ldo_rows]
         return dict(study=info,layout=pane,ldos=ldos,targets=checked_targets(data,packet['targets']),
                     search=packet.get('search'),selection=packet.get('selection'),cases=[
                         dict(name=c['name'],notes=c['notes'],sources=[

@@ -299,7 +299,7 @@ class Lab:
     def catalog(self):
         self.files={p.relative_to(self.folder).as_posix():p for p in sorted(self.folder.rglob('*'))
                     if p.suffix.lower() in FORMATS and p.is_file() and p.resolve().is_relative_to(self.folder)}
-        return dict(files=list(self.files),examples=list(PROMPTS),api_enabled=self.allow_api)
+        return dict(files=list(self.files),examples=[*PROMPTS,'regulation'],api_enabled=self.allow_api)
 
     def call(self,name,args):
         if name=='catalog':
@@ -310,9 +310,13 @@ class Lab:
             group=args.get('group')
             if key.startswith('demo:'):
                 demo=key[5:]
-                graph=example(demo)
-                digest=sha256(json.dumps(graph,sort_keys=True).encode()).hexdigest()
-                graph=graph|dict(source_sha256=digest)
+                if demo=='regulation':
+                    from designlab.ldo_example import demo as ldo_example
+                    graph=ldo_example()
+                else:
+                    graph=example(demo)
+                    digest=sha256(json.dumps(graph,sort_keys=True).encode()).hexdigest()
+                    graph=graph|dict(source_sha256=digest)
             else:
                 if key not in self.files:self.catalog()
                 if key not in self.files:raise ValueError('仅接受 catalog 返回的相对文件名')

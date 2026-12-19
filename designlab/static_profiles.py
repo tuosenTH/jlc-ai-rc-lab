@@ -212,6 +212,9 @@ def profiles(g, req, store=None):
     targets = []
     if mode == 'demo':
         cases, targets = demo_cases(data)
+    elif mode == 'regulation':
+        from .ldo_example import cases as regulation_cases
+        cases, targets = regulation_cases(data)
     else:
         base = original(data, req.get('scenario'))
         prepared, rows, _ = prepare_rows(g, base, store, template=data)

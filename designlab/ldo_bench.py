@@ -66,7 +66,7 @@ def stand(item, column, volts=3.4):
                           loss_mW=power, power_flag=power >= sheet['dissipation_mW']-1e-8))
     if len(rows) != round(end/.005)+1:
         raise ValueError('负载扫描不完整。')
-    return dict(format='rc-lab-ldo-bench-v1', ref=item['ref'], part=item['id'], sheet=sheet, column=column,
+    return dict(format='rc-lab-ldo-bench-v1', ref=item['ref'], part=item['id'], ports=item['ports'], sheet=sheet, column=column,
                 volts=volts, checks=checks, sweep=dict(points=trace, **data),
                 counts=dict(crossings=len(checks), voltages=sum(row['samples'] for row in checks), loads=len(rows)),
                 scope='独立 ngspice 台架。固定负载，从标称输出加 1 V 下扫 VIN，按初值的 98% 提取压差。'

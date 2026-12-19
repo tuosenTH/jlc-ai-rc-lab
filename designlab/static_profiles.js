@@ -23,7 +23,7 @@ const RCProfiles=(()=>{
   }
   return labels.join('　·　')
  };
- function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample,study}){
+ function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample,regulation,study}){
   const storage='rc.matrix.v1.'+key,rev=d.revision;
   let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false,searchTicket=null,compareTicket=null;
   let restored=false,open=example;
@@ -33,7 +33,7 @@ const RCProfiles=(()=>{
     cases=old.cases;targets=old.targets;restored=true;open=old.open??open
    }
   }catch{}
-  let startMeter=study?query.get('meter'):null,ldoStart=study?query.get('ldo'):null;
+  let startMeter=study?query.get('meter'):null,ldoStart=study?query.get('ldo'):regulation?'U1':null;
   const hasReg=typeof RCRegulation!=='undefined'&&d.ldos?.some(v=>v.sheet);
   function runReg(ref){
    if(!hasReg||cases.length<2)return;
@@ -71,6 +71,8 @@ const RCProfiles=(()=>{
       <button data-mx-sweep>参数扫描</button><button data-mx-modes>按手册模式生成</button>
       ${d.probes?.length?'<button data-mx-protection>输入保护检查</button>':''}
       ${d.demo?'<a href="/design?tab=static&example=protection" target="_blank" rel="noopener">体验输入钳位 ↗</a>':''}
+      ${d.demo?'<a href="/design?tab=static&example=regulation" target="_blank" rel="noopener">体验稳压与压差 ↗</a>':''}
+      ${d.regulation_demo?'<button data-mx-reg-demo>载入稳压示例</button>':''}
       ${d.demo?'<button data-mx-demo>加载四工况示例</button>':''}
      </div></div>
     <small>批量生成以当前设置为起点。手册模式只补入唯一且无待核提示的典型值，保留手填负载。上电后的工作点不含启动浪涌。</small>
@@ -218,9 +220,9 @@ const RCProfiles=(()=>{
   }
   async function generate(mode,extra={},auto=false){
    const seq=++generation;
-   const p=await api('static_profiles',{revision:rev,mode,...(mode==='demo'?{}:{scenario:copy(get())}),...extra});
+   const p=await api('static_profiles',{revision:rev,mode,...(['demo','regulation'].includes(mode)?{}:{scenario:copy(get())}),...extra});
    if(!alive(seq))return;
-   if(loadDraft(p,mode==='demo'||mode==='protection')&&auto){toggle(false);await run(null,true)}
+   if(loadDraft(p,['demo','protection','regulation'].includes(mode))&&auto){toggle(false);await run(null,true)}
   }
   const probeDefaults=()=>({probe:d.probes[0].key,values:[0,3.3,5,-1.2],series_ohm:1000,limit_mA:1,include_float:true});
   function buildProtection(){
@@ -453,6 +455,7 @@ const RCProfiles=(()=>{
   el('sweep').onclick=invoke(buildSweep);el('modes').onclick=invoke(()=>generate('modes'));
   if(el('protection'))el('protection').onclick=invoke(buildProtection);
   if(el('demo'))el('demo').onclick=invoke(()=>generate('demo'));
+  if(el('reg-demo'))el('reg-demo').onclick=invoke(()=>generate('regulation'));
   el('run').onclick=()=>run();
   if(hasReg)el('reg').onclick=()=>runReg();
   el('import').onclick=()=>el('file').click();
@@ -475,6 +478,8 @@ const RCProfiles=(()=>{
     renderConfig(original.search);openSearch(true);runSearch(original.search,copy(original),true)
    }else run(null,true,copy(original))
   }
+  else if(regulation&&!restored)invoke(()=>generate('regulation',{},true))();
+  else if(regulation&&cases.length>=2)run(null,true);
   else if(selectExample&&!restored)invoke(loadSelection)();
   else if(selectExample&&cases.length>=2){openSearch(true);runSearch(readSelect(),null,true)}
   else if(protect&&!restored)invoke(()=>generate('protection',probeDefaults(),true))();

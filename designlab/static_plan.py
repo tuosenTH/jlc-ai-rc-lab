@@ -173,6 +173,7 @@ def plan(g):
     from .static_clamps import probes
     boundary['probes']=probes(items,boundary['gpio_pins'],ground,g.get('quarantine',{}).get('nets',()))
     boundary['protection_demo']=bool(g.get('protection_demo'))
+    boundary['regulation_demo']=bool(g.get('regulation_demo'))
     purposes=infer_all(items,ground,boundary['gpio_pins'])
     from .ldo_curves import catalog
     return dict(**boundary,ldos=catalog(g,items),purposes=purposes,demo=bool(g.get('static_demo')),items=items,ground=ground,nets=g['nets'],sources=suggestions,labels=LABELS,options=OPTIONS,

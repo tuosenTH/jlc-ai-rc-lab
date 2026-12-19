@@ -2,6 +2,8 @@
 
 ## 设计验证新增入口
 
+通过 `rc_open(file="demo:regulation")` 打开稳压器教学电路。用 `rc_design` 的 `static_plan` 取得图纸版本，`static_regulation` 可复算当前场景、多工况或独立台架。使用 `static_meter` 时可选择压差模型的测点表。参见[示例、请求格式和使用边界](static-regulation.md)。
+
 网页可以选择 GPT-6.3-Astra 的本机配置模式或独立登录模式。原有的 API 提供方选择保留。详见[设计验证使用说明](design-verification.md)。
 
 ## 两条入口
