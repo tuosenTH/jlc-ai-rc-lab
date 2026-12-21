@@ -5,7 +5,7 @@ const RCRegulation=(()=>{
  const h=v=>esc(v);
  const clean=v=>String(v||'').replace(/^s_[0-9a-f]{24,}:/i,'');
  const opt=(id,text)=>`<option value="${h(id)}">${h(text)}</option>`;
- const columnName=v=>v==='typ'?'典型值':'最大值列';
+ const columnName=v=>v==='both'?'典型值和最大值列':v==='typ'?'典型值':'最大值列';
  const title=d=>d.ref+' · '+d.mpn;
  const facts=rows=>`<dl class="ldoFacts">${rows.map(([k,v])=>`<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join('')}</dl>`;
  const unit=(v,u,digits=7)=>v==null?'—':n(v,digits)+' '+u;
@@ -15,7 +15,8 @@ const RCRegulation=(()=>{
   if(!s)return note(d.reason,'problem');
   const root=s.url.split('#')[0];
   const pins=Object.entries(s.pins).map(([num,k])=>num+' 脚 '+(k==='nc'?'NC':clean(q[k]))).join('　·　');
-  const points=s.points.map(x=>h(n(x.mA)+' mA → '+n(x[col+'_mV'])+' mV')).join('　/　');
+  const points=(col==='both'?'典型 / 最大　':'')+s.points.map(x=>h(n(x.mA)+' mA → '+
+   (col==='both'?n(x.typ_mV)+' / '+n(x.max_mV):n(x[col+'_mV']))+' mV')).join('　　');
   return `<div class="ldoBasis"><div><strong>${h(title(d))}</strong><span>${h(pins)}</span></div>
    <div>${points}　${safeLink(s.url,'手册 '+s.version+' · 第 '+s.table+' 页')}</div>
    <details><summary>测试条件、适用范围与来源</summary>
@@ -186,6 +187,14 @@ const RCRegulation=(()=>{
  }
  function archive(host,records){
   const first=records[0],isBench=!!first.sweep;
+  if(first.format==='rc-lab-ldo-sweep-v1'){
+   host.innerHTML=`<div class="ldoArchiveHead"><div><h1>${h(title(first.device))} · 原图电源扫描</h1>
+    <p>RC Lab　离线记录　·　图纸 ${h(first.revision.slice(0,12))}　·　条件化直流仿真，未经实测</p></div>
+    <button data-json>导出扫描记录</button></div>${evidence(first.device,first.request.model.column)}<div data-content></div>`;
+   host.querySelector('[data-json]').onclick=()=>download('RC-Lab-sweep-'+first.fingerprint.slice(0,10)+'.json',first);
+   RCLdoSweep.render(host.querySelector('[data-content]'),first);
+   return
+  }
   const label=isBench?first.ref+' · '+first.sheet.mpn:title(first.device);
   const pair=records.length===2;
   host.innerHTML=`<div class="ldoArchiveHead"><div><h1>${h(label)} · ${isBench?'独立台架':'输出电压复算'}</h1>
@@ -218,7 +227,8 @@ const RCRegulation=(()=>{
  }
  async function portable(result,context){
   const records=[result],isBench=!!result.sweep;
-  if(!isBench&&result.device.sheet.columns.includes('max')){
+  const sweep=result.format==='rc-lab-ldo-sweep-v1';
+  if(!isBench&&!sweep&&result.device.sheet.columns.includes('max')){
    const model={part:result.device.id,column:result.change.column==='typ'?'max':'typ'};
    const other=await api('static_regulation',{...context,model});
    if(other.revision!==result.revision||other.device.id!==model.part||other.change.column!==model.column||
@@ -227,7 +237,9 @@ const RCRegulation=(()=>{
     throw Error('两列复算条件不同，请重新计算。');
    if(model.column==='max')records.push(other);else records.unshift(other)
   }
-  const [css,shared,script]=await Promise.all(['/design.css','/workbench-format.js','/static-regulation.js'].map(async path=>{
+  const assets=['/design.css','/workbench-format.js','/static-regulation.js'];
+  if(sweep)assets.push('/ldo-sweep.js');
+  const [css,...scripts]=await Promise.all(assets.map(async path=>{
    const res=await fetch(path);if(!res.ok)throw Error('离线报告资源未加载，请检查本机服务。');return res.text()
   }));
   const encoded=JSON.stringify(records).replaceAll('<','\\u003c');
@@ -237,9 +249,9 @@ const RCRegulation=(()=>{
    <title>RC Lab · 稳压与压差</title><style>${css}</style></head><body>
    <div id="archive" class="ldoDialog ldoArchive"></div>
    <script id="records" type="application/json">${encoded}<\/script>
-   <script>${shared}\n${script}\nRCRegulation.archive(document.getElementById('archive'),JSON.parse(document.getElementById('records').textContent));<\/script>
+   <script>${scripts.join('\n')}\nRCRegulation.archive(document.getElementById('archive'),JSON.parse(document.getElementById('records').textContent));<\/script>
    </body></html>`;
-  return {html,name:'RC-Lab-'+(isBench?'bench-'+result.column:records.length===2?'compare':result.change.column)+'-'+result.revision.slice(0,10)+'.html'}
+  return {html,name:'RC-Lab-'+(sweep?'sweep-'+result.fingerprint.slice(0,10):isBench?'bench-'+result.column:records.length===2?'compare':result.change.column)+'-'+result.revision.slice(0,10)+'.html'}
  }
  function open(data,context,initial={}){
   const input=structuredClone(context),list=data.ldos||[],isBatch=!!input.matrix;
@@ -261,68 +273,104 @@ const RCRegulation=(()=>{
   box.innerHTML=`<div class="meterHead"><div><small>RC LAB　/　直流工作点　·　线性稳压器</small>
    <h2 id="ldoHeading">稳压与压差</h2></div><button data-ldo-close>关闭</button></div>
    <div class="meterBody"><div class="ldoControls"><label>稳压器<select data-ldo-part>${list.map(x=>opt(x.id,title(x))).join('')}</select></label>
-   <label>计算范围<select data-ldo-mode>${opt('circuit',name)}${opt('bench','独立台架')}</select></label>
+   <label>计算范围<select data-ldo-mode>${opt('circuit',name)}${opt('sweep','原图电源扫描')}${opt('bench','独立台架')}</select></label>
    <label>压差依据<select data-ldo-column></select></label>
    <label data-ldo-voltage hidden>台架输入 / V<input data-ldo-vin type="number" value="3.4" min="0" max="18" step="any"></label>
    <button data-ldo-go class="primary">重新计算</button></div>
-   <div data-ldo-evidence></div><div role="status" data-ldo-progress></div>
+   <div data-ldo-scan hidden></div><div data-ldo-evidence></div><div role="status" data-ldo-progress></div>
    <div data-ldo-view></div></div>
    <div class="meterActions"><span data-ldo-status>独立副本 · 保留原设置</span><div class="row">
     <button data-ldo-meter disabled>按压差模型生成测点</button>
     <button data-ldo-load hidden>负载扫描网表</button><button data-ldo-export disabled>导出 JSON</button>
     <button data-ldo-report disabled>离线报告</button></div></div>`;
   document.body.append(box);box.showModal();
-  let seq=0,result=null;
+  let seq=0,result=null,readScan=null,selection=null,sample=null,priorColumn='typ',exportId=0;
   el('part').value=preferred.id;
-  el('mode').value=initial.mode==='bench'?'bench':'circuit';
+  el('mode').value=['bench','sweep'].includes(initial.mode)?initial.mode:'circuit';
   const device=()=>list.find(x=>x.id===el('part').value);
   const isBench=()=>el('mode').value==='bench';
+  const isSweep=()=>el('mode').value==='sweep';
   const reset=()=>{
-   seq++;result=null;el('progress').textContent='';el('view').replaceChildren();el('go').disabled=!device().sheet;
+   seq++;result=selection=sample=null;el('progress').textContent='';el('view').replaceChildren();el('go').disabled=!device().sheet;
    el('report').disabled=el('export').disabled=el('meter').disabled=el('load').disabled=true;
-   el('report').textContent=!isBench()&&device().sheet?.columns.includes('max')?'导出双列报告':'离线报告';
-   el('voltage').hidden=el('load').hidden=!isBench();el('meter').hidden=isBench();
-   el('status').textContent=isBench()?'仅运行台架，未加载原图的外围与负载':'只对照原始工况 · 保留图纸和手填设置'
+   el('report').textContent=isSweep()?'导出扫描报告':!isBench()&&device().sheet?.columns.includes('max')?'导出双列报告':'离线报告';
+   el('voltage').hidden=!isBench();el('load').hidden=!isBench()&&!isSweep();el('meter').hidden=isBench();
+   el('scan').hidden=!isSweep()||!device().sheet;
+   el('meter').textContent=isSweep()?'本点测点表':'按压差模型生成测点';
+   el('load').textContent=isSweep()?'本点网表':'负载扫描网表';
+   el('status').textContent=isSweep()?'按实际供电路径逐点求解 · 保留原工况':isBench()?'仅运行台架，未加载原图的外围与负载':'只对照原始工况 · 保留图纸和手填设置'
   };
-  function prepare(first=false){
-   const col=first?initial.column:el('column').value;
+  function prepare(first=false,modeChanged=false){
    const sheet=device().sheet;
-   el('column').innerHTML=(sheet?.columns||[]).map(x=>opt(x,columnName(x))).join('');
-   if(sheet?.columns.includes(col))el('column').value=col;
-   const unavailable=!!(sheet&&col&&!sheet.columns.includes(col));
+   const options=[...(sheet?.columns||[])];
+   if(isSweep()&&options.includes('max'))options.unshift('both');
+   const col=first?initial.column:modeChanged?(isSweep()?options[0]:priorColumn):el('column').value;
+   el('column').innerHTML=options.map(x=>opt(x,columnName(x))).join('');
+   if(options.includes(col))el('column').value=col;
+   const unavailable=!!(sheet&&col&&!options.includes(col));
    if(unavailable){
     el('column').insertAdjacentHTML('afterbegin',opt('','请选择压差列'));
     el('column').value='';
    }
-   el('column').disabled=!sheet||(!unavailable&&sheet.columns.length<2);
+   el('column').disabled=!sheet||(!unavailable&&options.length<2);
    if(sheet){el('vin').min=sheet.vin_min_V;el('vin').max=sheet.vin_max_V}
+   if(!modeChanged||!readScan)readScan=sheet?RCLdoSweep.form(el('scan'),input,device()):null;
   }
   async function calculate(){
    reset();const cur=++seq,good=()=>cur===seq&&box.open;
-   const target=device(),column=el('column').value,benchMode=isBench();
+   const target=device(),column=el('column').value,benchMode=isBench(),scanMode=isSweep();
+   if(!scanMode&&column)priorColumn=column;
    if(target.sheet&&!column){
     el('evidence').innerHTML=note('该型号没有所选压差列。请重新选择手册中可用的列。','problem');
     el('go').disabled=true;
     return;
    }
-   el('evidence').innerHTML=evidence(target,column);
+   el('evidence').innerHTML=scanMode&&target.sheet?details('手册依据 · '+title(target)+' · '+columnName(column),evidence(target,column)):evidence(target,column);
    if(!target.sheet)return;
-   const q=benchMode?{mode:'bench',revision:data.revision,volts:el('vin').valueAsNumber}:input;
-   el('go').disabled=true;el('progress').textContent=benchMode?'正在下扫输入电压并提取 98% 交点…':'正在重算理想工况和压差模型，核对输入电流与各支路…';
+   el('go').disabled=true;el('progress').textContent=scanMode?'正在逐点复算电压和电流，并缩小门限区间…':benchMode?'正在下扫输入电压并提取 98% 交点…':'正在重算理想工况和压差模型，核对输入电流与各支路…';
    try{
+    const q=scanMode?{...input,mode:'sweep',scan:readScan()}:benchMode?{mode:'bench',revision:data.revision,volts:el('vin').valueAsNumber}:input;
     const r=await api('static_regulation',{...q,model:{part:target.id,column}});
     if(!good())return;
     el('progress').textContent='';
-    if(benchMode)bench(el('view'),r);else circuit(el('view'),r);
-    result=r;el('report').disabled=el('export').disabled=false;el('meter').disabled=benchMode;
-    el('load').disabled=!benchMode;
+    if(scanMode)RCLdoSweep.render(el('view'),r,(s,p)=>{
+     if(!good())return;
+     exportId++;sample=p;selection=p.solved?RCLdoSweep.pointRequest(r,s,p):null;
+     el('meter').disabled=el('load').disabled=!selection;
+     el('status').textContent=clean(r.request.scan.source)+' '+unit(p.source_V,'V',9)+' · '+columnName(s.column)+(selection?'':' · 未采用')
+    });
+    else if(benchMode){bench(el('view'),r);el('load').disabled=false}
+    else{circuit(el('view'),r);el('meter').disabled=false}
+    result=r;el('report').disabled=el('export').disabled=false;return r
    }catch(e){if(good()){el('progress').textContent='';el('view').innerHTML=note(e.message,'critical')}}
    finally{if(good())el('go').disabled=false}
   }
   box.onclose=()=>{seq++;box.remove()};
   el('close').onclick=()=>box.close();
   el('part').onchange=()=>{prepare();calculate()};
-  el('column').onchange=el('mode').onchange=el('go').onclick=calculate;
+  el('mode').onchange=()=>{prepare(false,true);calculate()};
+  el('column').onchange=el('go').onclick=calculate;
+  el('scan').oninput=e=>{if(e.target.type!=='file'){reset();el('progress').textContent='扫描设置已更改，请重新计算。'}};
+  el('scan').onchange=async e=>{
+   const file=e.target.files?.[0];if(!file)return;
+   e.target.value='';const token=seq;
+   try{
+    if(file.size>32*1024*1024)throw Error('扫描记录过大，请使用原始导出的 JSON。');
+    const text=await file.text();
+    if(!box.open||token!==seq)return;
+    const record=JSON.parse(text.replace(/^\uFEFF/,''));
+    const {device:target,column,cfg}=RCLdoSweep.replay(record,input,list,data.revision);
+    el('part').value=target.id;prepare();el('column').value=column;
+    for(const [id,v] of Object.entries({source:cfg.source,low:cfg.low_V,high:cfg.high_V,minimum:cfg.minimum_V,count:cfg.points}))
+     el('scan').querySelector('[data-scan-'+id+']').value=v;
+    const recalculated=await calculate();
+    if(box.open&&recalculated&&result===recalculated)el('progress').textContent=result.fingerprint===record.fingerprint?
+      '已核对图纸、原工况和扫描设置，全部读数均由本机重新求解。':'记录摘要不一致，请核对手册和扫描设置。下方为本次重新计算的结果。'
+   }catch(err){
+    if(box.open&&token===seq)el('progress').textContent=err instanceof SyntaxError?'扫描记录不是有效的 JSON。':err.message
+   }
+  };
+  el('scan').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')calculate()};
   el('vin').oninput=()=>{reset();el('progress').textContent='输入已更改，请重新计算。'};
   el('vin').onkeydown=e=>{if(e.key==='Enter')calculate()};
   el('export').onclick=()=>{if(result)download('RC-Lab-ldo-'+el('mode').value+'-'+el('column').value+'.json',result)};
@@ -336,8 +384,27 @@ const RCRegulation=(()=>{
    }catch(e){if(good())el('progress').textContent=e.message}
    finally{if(good()){btn.disabled=false;btn.textContent=caption}}
   };
-  el('load').onclick=()=>{if(result?.sweep)download('RC-Lab-load-'+n(result.volts)+'V-'+result.column+'.cir',result.sweep.netlist,'text/plain')};
-  el('meter').onclick=()=>{if(result?.request)RCMeter.open(data,{...input,regulation:result.request.model},'ldo')};
+  el('load').onclick=async()=>{
+   if(result?.sweep)return download('RC-Lab-load-'+n(result.volts)+'V-'+result.column+'.cir',result.sweep.netlist,'text/plain');
+   if(!selection)return;
+   const id=++exportId,cur=seq,good=()=>cur===seq&&id===exportId&&box.open;
+   el('load').disabled=true;el('progress').textContent='';
+   try{
+    const r=await api('static_regulation',selection);
+    if(!good())return;
+    const c=r.cases[0],v=selection.scenario.sources.find(s=>s.net===result.request.scan.source).volts;
+    if(!c.solved)throw Error(c.blocked);
+    if(r.revision!==result.revision||JSON.stringify(r.device.sheet)!==JSON.stringify(result.device.sheet)||
+       ['vin_V','out_V','output_mA'].some(k=>Math.abs(c.coupled[k]-sample[k])>1e-7))
+     throw Error('网表复算与扫描点不一致，请重新扫描。');
+    download('RC-Lab-point-'+selection.model.column+'-'+n(v,9)+'V.cir',c.after.netlist,'text/plain')
+   }catch(e){if(good())el('progress').textContent=e.message}
+   finally{if(good())el('load').disabled=false}
+  };
+  el('meter').onclick=()=>{
+   if(selection)RCMeter.open(data,{scenario:selection.scenario,regulation:selection.model},'ldo');
+   else if(result?.request&&!isSweep())RCMeter.open(data,{...input,regulation:result.request.model},'ldo')
+  };
   prepare(true);calculate()
  }
  return {open,archive}

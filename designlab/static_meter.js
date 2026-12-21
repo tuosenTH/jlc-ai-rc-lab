@@ -123,6 +123,10 @@ const RCMeter=(()=>{
    data=r;side=r.side;
    $m('side').value=side;$m('origin').value=r.origin;$m('source').value=r.source;
    $m('hint').textContent=r.probes.length+' 项 × '+r.cases.length+' 个工况　'+r.sheet+'　'+(r.change?.label||'');
+   if(single&&r.side==='ldo'){
+    const supplies=r.cases[0].sources.filter(s=>!s.owner&&s.role!=='signal');
+    $m('hint').textContent+='　'+supplies.map(s=>short(s.net)+' '+num(s.volts,9)+' V').join('、')
+   }
    $m('info').innerHTML=`<p>电压为正端减负端，电流沿箭头方向为正。可填 3280 mV 或 450 µA，留空表示未测。导入有读数的 CSV 前请先选择来源。</p>
     ${r.side==='ldo'?note('当前按'+r.change.label+'重算。手册范围外和未接通的工况没有参考值。','problem'):''}
     ${r.side==='after'?note('当前对照试算副本。'+r.change.label+'。核对实物是否也做了相同改动，测点位号取自原图。','problem'):''}

@@ -132,10 +132,17 @@ class StaticBatch:
             return self._point(lines,names)
 
     def _point(self,lines,names):
+        # The LDO compiler appends exactly these two constant cards before .op.
+        # Keep arbitrary directives, additional analyses and misplaced cards out.
+        stop=-2
+        if isinstance(lines,list) and len(lines)>=6 and lines[-3]=='.temp 25':
+            from designlab.ldo_curves import DC_OPTIONS
+            if lines[-4]==DC_OPTIONS:
+                stop=-4
         if (not isinstance(lines, list) or len(lines)<4 or lines[0]!='RC Lab static operating point'
                 or lines[-2:]!=['.op','.end'] or any(
                     not isinstance(line,str) or not line or line[0] not in 'vVRIFBE'
-                    or not line.isascii() or not line.isprintable() for line in lines[1:-2])):
+                    or not line.isascii() or not line.isprintable() for line in lines[1:stop])):
             raise ValueError('该批次只接受内部生成的单点直流网表。')
         self.logs.clear()
         try:

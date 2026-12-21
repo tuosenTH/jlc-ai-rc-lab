@@ -99,9 +99,9 @@ def conditions(values, item, *, final):
     return errors
 
 
-def evaluate(graph, data, case, targets, item, curve, store):
+def evaluate(graph, data, case, targets, item, curve, store, *, engine=None):
     scenario = case['scenario']
-    first = Review(graph, scenario, store, template=data)
+    first = Review(graph, scenario, store, template=data, engine=engine)
     ideal = terminal_values(first, item)
     base = dict(name=case['name'], notes=case.get('notes', []), before=point(first, targets),
                 ideal=ideal, blocked='', solved=False, coupled=None, after=None,
@@ -117,7 +117,7 @@ def evaluate(graph, data, case, targets, item, curve, store):
             errors.append(str(exc))
         return dict(base, blocked=' '.join(errors))
     try:
-        changed = Review(graph, scenario, store, template=data, regulation=curve)
+        changed = Review(graph, scenario, store, template=data, regulation=curve, engine=engine)
     except ValueError as exc:
         # A load can move outside the bounded table after the output voltage changes.
         # Keep that case in the report instead of turning one matrix row into an HTTP error.
@@ -161,7 +161,10 @@ def run(graph, request, store=None):
         item, curve = selected(data, request.get('model'))
         from .ldo_bench import stand
         return dict(stand(item, curve.column, request.get('volts', 3.4)), revision=data['revision'])
-    if (mode != 'circuit' or request.keys()-base-{'scenario', 'matrix'}
+    allowed = base | {'scenario', 'matrix'}
+    if mode == 'sweep':
+        allowed.add('scan')
+    if (mode not in ('circuit', 'sweep') or request.keys()-allowed
             or ('scenario' in request) == ('matrix' in request)):
         raise ValueError('请选择一个原场景或一份工况清单，不接受外部计算结果。')
     if 'scenario' in request:
@@ -175,6 +178,9 @@ def run(graph, request, store=None):
             raise ValueError('只能基于原工况核对压差，请先移除选值或其他试算改动。')
         data, cases, targets, packet, _ = validated(graph, matrix)
         context = dict(matrix=packet)
+    if mode == 'sweep':
+        from .ldo_sweep import sweep
+        return sweep(graph, data, cases, targets, context, request.get('model'), request.get('scan'), store)
     item, curve = selected(data, request.get('model'))
     model = dict(part=curve.part, column=curve.column)
     label = item['ref']+' · '+('典型压差' if curve.column == 'typ' else '最大值列压差')+'模型'
@@ -190,6 +196,9 @@ def run(graph, request, store=None):
 
 
 def preview(data, offset):
+    if data['format'] == 'rc-lab-ldo-sweep-v1':
+        from .ldo_sweep import preview as sweep_preview
+        return sweep_preview(data, offset)
     if data['format']=='rc-lab-ldo-bench-v1':
         return dict(checks=[{k:v for k,v in row.items() if k not in ('trace_V','netlist','log')}
                             for row in data['checks']], volts=data['volts'],

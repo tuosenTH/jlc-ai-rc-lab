@@ -2,6 +2,8 @@
 
 在同一台电脑上保留图纸、工况和读数要求。关闭浏览器甚至停止 RC Lab 后，仍能重新计算。只有手动保存的项目进入本机项目库。
 
+如果已保存的工况接入了支持的线性稳压器，可从预览页的“电源扫描”进入[原图电源扫描](static-sweep.md)。扫描设置保存在导出的 JSON 中。重开同一项目后，选择“导入扫描记录并复算”可按原设置重新求解。
+
 ## 从教学电路开始
 
 1. 在 Windows 上双击根目录的 `start-static.cmd`，或运行 `python -X utf8 -B launch_studies.py`。使用 64 位 Python 3.14 和与其架构一致的 ngspice。当前默认库为 `E:\KiCad\bin\ngspice.dll`，其他安装位置可在启动前设置 `NGSPICE_DLL`。
