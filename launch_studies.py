@@ -61,6 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=DEFAULT_PORT)
     parser.add_argument('--no-open', action='store_true', help='Print the address without opening a browser.')
+    parser.add_argument('--network', action='store_true', help='Open the public two-rail power example.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('端口应在 0 至 65535 之间。')
@@ -71,7 +72,8 @@ def main():
     if not dll.is_file():
         print('未找到 ngspice。仍可预览图纸，复算前请设置 NGSPICE_DLL 并重新启动。', flush=True)
     server, port = bind(args.port, identity())
-    url = f'http://{HOST}:{port}/studies'
+    path = '/design?tab=static&example=network' if args.network else '/studies'
+    url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:
         print('已找到这份项目库的本机服务。', flush=True)

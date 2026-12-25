@@ -23,7 +23,7 @@ const RCProfiles=(()=>{
   }
   return labels.join('　·　')
  };
- function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample,regulation,study}){
+ function mount(host,{d,key,get,load,focus,valid,loads,example,protect,selectExample,regulation,network,study}){
   const storage='rc.matrix.v1.'+key,rev=d.revision;
   let cases=[],targets=[],generation=0,axes=[],dirtyDraft=false,searchTicket=null,compareTicket=null;
   let restored=false,open=example;
@@ -34,6 +34,10 @@ const RCProfiles=(()=>{
    }
   }catch{}
   let startMeter=study?query.get('meter'):null,ldoStart=study?query.get('ldo'):regulation?'U1':null;
+  let networkStart=network||!!(study&&query.get('view')==='network');
+  function runNetwork(){
+   if(cases.length>=2)RCNetwork.open(d,{matrix:{revision:rev,cases:copy(cases),targets:copy(targets)}},focus)
+  }
   const hasReg=typeof RCRegulation!=='undefined'&&d.ldos?.some(v=>v.sheet);
   function runReg(ref){
    if(!hasReg||cases.length<2)return;
@@ -45,6 +49,7 @@ const RCProfiles=(()=>{
    RCMeter.open(d,{matrix:RCMeter.matrix(r),focus_resistor},side)
   }
   function meterLink(r,auto){
+   if(auto&&networkStart&&!startMeter){networkStart=false;runNetwork();return}
    if(auto&&hasReg&&ldoStart&&!startMeter){
     const ref=ldoStart;ldoStart=null;runReg(ref)
    }
@@ -58,7 +63,7 @@ const RCProfiles=(()=>{
   host.innerHTML=`<section class="paper mxSetup">
    <div class="line"><div><h2>多工况对比 <span class="mxCount" data-mx-count></span></h2>
     <p>保存电源、负载、GPIO 和预期，比较同一改动在不同条件下的效果。</p></div>
-    <div class="row">${hasReg?'<button data-mx-reg>稳压与压差</button>':''}<button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
+    <div class="row">${hasReg?'<button data-mx-reg>稳压与压差</button>':''}<button data-mx-network>多路供电</button><button data-mx-edit>管理工况</button><button data-mx-choose aria-expanded="false">标准电阻选值</button><button class="primary" data-mx-run>运行全部工况</button></div></div>
    <div data-mx-prior class="studyPrior" ${previous?'':'hidden'}>上次编辑的工况清单与保存版本不同。<button data-mx-restore>载入上次草稿</button></div>
    <div data-mx-editor ${open?'':'hidden'}>
     <div class="mxDraft">
@@ -72,6 +77,8 @@ const RCProfiles=(()=>{
       ${d.probes?.length?'<button data-mx-protection>输入保护检查</button>':''}
       ${d.demo?'<a href="/design?tab=static&example=protection" target="_blank" rel="noopener">体验输入钳位 ↗</a>':''}
       ${d.demo?'<a href="/design?tab=static&example=regulation" target="_blank" rel="noopener">体验稳压与压差 ↗</a>':''}
+      ${d.demo?'<a href="/design?tab=static&example=network" target="_blank" rel="noopener">体验多路供电 ↗</a>':''}
+      ${d.network_demo?'<button data-mx-network-demo>载入双路示例</button>':''}
       ${d.regulation_demo?'<button data-mx-reg-demo>载入稳压示例</button>':''}
       ${d.demo?'<button data-mx-demo>加载四工况示例</button>':''}
      </div></div>
@@ -160,6 +167,7 @@ const RCProfiles=(()=>{
    finally{if(button&&button.isConnected)button.disabled=button===el('run')&&cases.length<2}
   };
   function showCases(){
+   el('network').disabled=cases.length<2;
    if(hasReg)el('reg').disabled=cases.length<2;
    el('count').textContent=cases.length+' / 16';el('run').disabled=cases.length<2;
    el('clear').disabled=!cases.length&&!targets.length;el('add').disabled=cases.length>=16;
@@ -220,9 +228,9 @@ const RCProfiles=(()=>{
   }
   async function generate(mode,extra={},auto=false){
    const seq=++generation;
-   const p=await api('static_profiles',{revision:rev,mode,...(['demo','regulation'].includes(mode)?{}:{scenario:copy(get())}),...extra});
+   const p=await api('static_profiles',{revision:rev,mode,...(['demo','regulation','network'].includes(mode)?{}:{scenario:copy(get())}),...extra});
    if(!alive(seq))return;
-   if(loadDraft(p,['demo','protection','regulation'].includes(mode))&&auto){toggle(false);await run(null,true)}
+   if(loadDraft(p,['demo','protection','regulation','network'].includes(mode))&&auto){toggle(false);await run(null,true)}
   }
   const probeDefaults=()=>({probe:d.probes[0].key,values:[0,3.3,5,-1.2],series_ohm:1000,limit_mA:1,include_float:true});
   function buildProtection(){
@@ -455,6 +463,8 @@ const RCProfiles=(()=>{
   el('sweep').onclick=invoke(buildSweep);el('modes').onclick=invoke(()=>generate('modes'));
   if(el('protection'))el('protection').onclick=invoke(buildProtection);
   if(el('demo'))el('demo').onclick=invoke(()=>generate('demo'));
+  el('network').onclick=runNetwork;
+  if(el('network-demo'))el('network-demo').onclick=invoke(()=>generate('network'));
   if(el('reg-demo'))el('reg-demo').onclick=invoke(()=>generate('regulation'));
   el('run').onclick=()=>run();
   if(hasReg)el('reg').onclick=()=>runReg();
@@ -473,11 +483,20 @@ const RCProfiles=(()=>{
    if(search)await runSearch(p.search,p);else await run(null,false,p)
   });
   showCases();showTargets();toggle(open);
-  if(study){
+  if(study&&networkStart){
+   // A power check uses the original case list without running a resistor search or trial.
+   networkStart=false;
+   if(original.search)renderConfig(original.search);
+   el('status').textContent='已载入原工况，多路供电未叠加试算或选值。';
+   runNetwork()
+  }
+  else if(study){
    if(original.search){
     renderConfig(original.search);openSearch(true);runSearch(original.search,copy(original),true)
    }else run(null,true,copy(original))
   }
+  else if(network&&!restored)invoke(()=>generate('network',{},true))();
+  else if(network&&cases.length>=2)run(null,true);
   else if(regulation&&!restored)invoke(()=>generate('regulation',{},true))();
   else if(regulation&&cases.length>=2)run(null,true);
   else if(selectExample&&!restored)invoke(loadSelection)();

@@ -99,6 +99,20 @@ def conditions(values, item, *, final):
     return errors
 
 
+def coupled_values(changed, item, values):
+    """Report the final bounded solve consistently for one or several regulators."""
+    values.update(changed.rows[item['id']]['ldo_result'])
+    values['missing_refs'] = [changed.rows[pid]['ref'] for pid in values['missing_ids']]
+    values['cautions'] = []
+    if values['missing_ids']:
+        values['cautions'].append('只计入已建模负载，压差可能随实际负载变化。')
+    if values['iq_mA'] is None:
+        values['cautions'].append('未提供静态电流，输入电流和器件耗散均未计入此项。')
+    if 'enable_high_V' in item['sheet'] and abs(values['enable_V']-values['vin_V']) > 1e-6:
+        values['cautions'].append('CE 达到高电平，但与手册测试时 CE 接 VIN 的条件不同。')
+    return values
+
+
 def evaluate(graph, data, case, targets, item, curve, store, *, engine=None):
     scenario = case['scenario']
     first = Review(graph, scenario, store, template=data, engine=engine)
@@ -128,15 +142,7 @@ def evaluate(graph, data, case, targets, item, curve, store, *, engine=None):
     errors = conditions(values, item, final=True)
     if errors:
         return dict(base, blocked=' '.join(errors))
-    values.update(changed.rows[item['id']]['ldo_result'])
-    values['missing_refs'] = [changed.rows[pid]['ref'] for pid in values['missing_ids']]
-    values['cautions'] = []
-    if values['missing_ids']:
-        values['cautions'].append('只计入已建模负载，压差可能随实际负载变化。')
-    if values['iq_mA'] is None:
-        values['cautions'].append('未提供静态电流，输入电流和器件耗散均未计入此项。')
-    if 'enable_high_V' in item['sheet'] and abs(values['enable_V']-values['vin_V']) > 1e-6:
-        values['cautions'].append('CE 达到高电平，但与手册测试时 CE 接 VIN 的条件不同。')
+    coupled_values(changed, item, values)
     after = point(changed, targets)
     after.update(partial=True, outcome='partial' if after['outcome'] == 'checked' else after['outcome'])
     values['changes'] = [dict(net=net, before_V=first.volts.get(net), after_V=changed.volts.get(net))
@@ -164,7 +170,11 @@ def run(graph, request, store=None):
     allowed = base | {'scenario', 'matrix'}
     if mode == 'sweep':
         allowed.add('scan')
-    if (mode not in ('circuit', 'sweep') or request.keys()-allowed
+    if mode == 'network':
+        allowed = (allowed - {'model'}) | {'models', 'scan'}
+        if 'scan' in request and not isinstance(request['scan'], dict):
+            raise ValueError('请提供多路供电扫描设置。')
+    if (mode not in ('circuit', 'sweep', 'network') or request.keys()-allowed
             or ('scenario' in request) == ('matrix' in request)):
         raise ValueError('请选择一个原场景或一份工况清单，不接受外部计算结果。')
     if 'scenario' in request:
@@ -178,6 +188,9 @@ def run(graph, request, store=None):
             raise ValueError('只能基于原工况核对压差，请先移除选值或其他试算改动。')
         data, cases, targets, packet, _ = validated(graph, matrix)
         context = dict(matrix=packet)
+    if mode == 'network':
+        from .power_network import network
+        return network(graph, data, cases, targets, context, request.get('models'), store, request.get('scan'))
     if mode == 'sweep':
         from .ldo_sweep import sweep
         return sweep(graph, data, cases, targets, context, request.get('model'), request.get('scan'), store)
@@ -196,6 +209,9 @@ def run(graph, request, store=None):
 
 
 def preview(data, offset):
+    if data['format'] == 'rc-lab-power-network-v1':
+        from .power_network import preview as network_preview
+        return network_preview(data, offset)
     if data['format'] == 'rc-lab-ldo-sweep-v1':
         from .ldo_sweep import preview as sweep_preview
         return sweep_preview(data, offset)

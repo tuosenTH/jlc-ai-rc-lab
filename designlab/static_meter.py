@@ -12,7 +12,7 @@ MAX_PROBES = 16
 SCOPE = ('差值为录入值减仿真值。绝对偏差不超过“绝对容差 + |仿真值| × 相对容差%”时记为偏差在限内。'
          '未设容差只列差值。零基准不计算相对偏差。浮空、未接入和停算保留为空。'
          '仅对照指定的简化直流工作点，不能据此判定整机通过。实物来源由录入者标注，软件不校准仪表。')
-SIDES = {'single': '单个场景', 'before': '原工况', 'after': '试算副本', 'ldo': '压差模型'}
+SIDES = {'single': '单个场景', 'before': '原工况', 'after': '试算副本', 'ldo': '压差模型', 'network': '多路供电'}
 
 
 def contexts(graph, data, request, store):
@@ -21,6 +21,23 @@ def contexts(graph, data, request, store):
     if single == ('matrix' in request):
         raise ValueError('请选择一个场景或一份工况清单。')
     side = request.get('side', 'single' if single else 'before')
+    if 'models' in request or side == 'network':
+        if side != 'network' or 'models' not in request or {'regulation','focus_resistor'} & request.keys():
+            raise ValueError('多路供电测点须确认模型清单，不能叠加其他试算。')
+        from .static_regulation import run
+        item = 'scenario' if single else 'matrix'
+        params = {item:request[item], 'mode':'network', 'models':request['models']}
+        if 'scan' in request:
+            params['scan'] = request['scan']
+        result = run(graph, params, store)
+        rows = [dict(scenario=request[item])] if single else result['request']['matrix']['cases']
+        if 'scan' in request:
+            from .network_scan import expand
+            rows, _ = expand(data, rows, request['scan'])
+        cases = [dict(name=c['name'], scenario=r['scenario'],
+                      point=c['point'] or dict(solved=False, blocked=c['blocked']))
+                 for c, r in zip(result['cases'], rows)]
+        return side, cases, result['targets'], result['change']
     if 'regulation' in request or side == 'ldo':
         if side != 'ldo' or 'regulation' not in request or 'focus_resistor' in request:
             raise ValueError('压差模型测点须指定位号和压差列，不能混合其他试算。')
@@ -112,6 +129,38 @@ def defaults(data, cases, targets, pads, focus=None):
     return proposed
 
 
+def network_probes(parts, cases, models, proposed):
+    """Prioritize rail voltages and CE even when the requested model is blocked."""
+    ground = cases[0]['scenario']['ground']
+    sources = [s for c in cases for s in c['scenario']['sources'] if s.get('role') != 'signal']
+    nets = {s['net'] for s in sources}
+    owners = list(dict.fromkeys([m['part'] for m in models] +
+                                 [s['owner'] for s in sources if s.get('owner') in parts]))
+    probes = []
+    def add(probe):
+        if probe not in probes:
+            probes.append(probe)
+    def voltage(a, b):
+        if a and b and a != b:
+            add(dict(kind='voltage', a=a, b=b))
+    for owner in owners:
+        q = parts[owner]['ports']
+        voltage(q.get('out'), q.get('return'))
+        voltage(q.get('enable'), q.get('return'))
+    for s in sources:
+        if not s.get('owner'):
+            voltage(s['net'], ground)
+    for owner in owners:
+        q = parts[owner]['ports']
+        voltage(q.get('supply'), q.get('return'))
+        voltage(q.get('supply'), q.get('out'))
+    for net in sorted(nets):
+        add(dict(kind='rail', net=net))
+    for probe in proposed:
+        add(probe)
+    return probes[:MAX_PROBES]
+
+
 def validate_probes(data, cases, items):
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_PROBES:
         raise ValueError(f'请指定 1 至 {MAX_PROBES} 个不同的测点。')
@@ -200,9 +249,13 @@ def reference(probe, case, parts, pads):
 
 
 def build(graph, request, store=None):
-    allowed = {'project', 'matrix', 'scenario', 'side', 'probes', 'origin', 'source', 'csv', 'records', 'sheet', 'focus_resistor', 'locate', 'regulation'}
+    allowed = {'project', 'matrix', 'scenario', 'side', 'probes', 'origin', 'source', 'csv', 'records', 'sheet', 'focus_resistor', 'locate', 'regulation', 'models', 'loop_tolerance', 'scan'}
     if not isinstance(request, dict) or request.keys() - allowed:
         raise ValueError('测点表存在未知字段，不能上传预设的仿真读数或求解结果。')
+    if 'scan' in request and request.get('side') != 'network':
+        raise ValueError('本测点表仅接受多路供电扫描。')
+    if 'loop_tolerance' in request and request.get('side') != 'network':
+        raise ValueError('三项电压互校只用于多路供电测点。')
     if type(request.get('locate', False)) is not bool:
         raise ValueError('请明确是否需要图纸定位。')
     data = plan(graph)
@@ -223,6 +276,8 @@ def build(graph, request, store=None):
         if any(s['net']==q['out'] for c in cases for s in c['scenario']['sources']):
             head.append(dict(kind='rail',net=q['out']))
         proposed = (head+[p for p in proposed if p not in head])[:10]
+    if side == 'network' and 'probes' not in request:
+        proposed = network_probes(parts, cases, change['models'], proposed)
     probes = validate_probes(data, cases, proposed)
     identity = dict(version=1, revision=data['revision'], side=side, change=change, probes=probes,
                     cases=[dict(name=c['name'], scenario=c['scenario']) for c in cases], targets=targets)
@@ -232,6 +287,8 @@ def build(graph, request, store=None):
     preferred = [p['id'] for p in probes if p['kind'] == 'resistor']
     if side == 'ldo':
         preferred.insert(0, change['part'])
+    if side == 'network':
+        preferred = [m['part'] for m in change['models']] + preferred
     records, states, nets = [], [], set()
     for i, case in enumerate(cases):
         point = case['point']
@@ -246,16 +303,26 @@ def build(graph, request, store=None):
                 nets.add(details['a'])
             nets.add(details['b'])
             tag = 'P-' + scenario_digest([key, i, j, details['a'], details['b'], details['unit']])[:24]
-            records.append(dict(sheet=key, id=tag, case=case['name'], side_label=change['label'] if side == 'ldo' else SIDES[side],
+            records.append(dict(sheet=key, id=tag, case=case['name'], side_label=change['label'] if side in ('ldo','network') else SIDES[side],
                                 case_index=i, probe_index=j, **details))
     actual = evaluate(records, request)
+    if side == 'network':
+        from . import voltage_checks
+        loops = voltage_checks.check(actual['rows'], data['ldos'], cases, change['models'],
+                                     request.get('loop_tolerance', ''))
+        actual['loops'] = loops
+        actual['loop_csv'] = voltage_checks.report(loops, key, actual['origin_label'], actual['source'])
     if request.get('locate'):
         actual['drawing'] = static_contacts.drawing(graph, contacts, nets)
     context = 'scenario' if 'scenario' in request else 'matrix'
     provenance = {context:request[context]}
     if side == 'ldo':
         provenance['regulation'] = request['regulation']
+    if side == 'network':
+        provenance['models'] = change['models']
+        if 'scan' in change:
+            provenance['scan'] = change['scan']
     return dict(format='rc-lab-dc-readings-v1', sheet=key, revision=data['revision'], side=side,
                 context=provenance, source_sha256=graph.get('source_sha256'),
-                side_label=change['label'] if side == 'ldo' else SIDES[side], change=change, probes=probes, cases=states, status='review',
+                side_label=change['label'] if side in ('ldo','network') else SIDES[side], change=change, probes=probes, cases=states, status='review',
                 scope=SCOPE, **actual)

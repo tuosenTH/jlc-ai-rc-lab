@@ -11,19 +11,19 @@ const RCMeter=(()=>{
   }
   return {...RCMatrix.replay(r),...(r.trial?{trial:r.trial}:{}),...(r.selection?{selection:r.selection}:{})}
  }
- function open(d,context,initialSide='before'){
+ function open(d,context,initialSide='before',initialCase=null){
   const input=copy(context),single=!!input.scenario,hasAfter=!!(input.matrix?.trial||input.matrix?.selection);
   const box=document.createElement('dialog');
   box.className='meterDialog';box.setAttribute('aria-labelledby','dcMeterHeading');
-  let data=null,drawing=null,seq=0,edited=false,hasResult=false,working=false,side=input.regulation?'ldo':single?'single':hasAfter&&initialSide==='after'?'after':'before',custom=false;
+  let data=null,drawing=null,seq=0,edited=false,hasResult=false,working=false,side=input.models?'network':input.regulation?'ldo':single?'single':hasAfter&&initialSide==='after'?'after':'before',custom=false;
   const sources=[...new Set((single?[input.scenario]:input.matrix.cases.map(c=>c.scenario)).flatMap(q=>q.sources.map(s=>s.net)))];
   const resistance=d.items.filter(x=>x.kind==='R'&&x.nets[0]!==x.nets[1]);
-  const nets=d.nets.map(n=>[n,n]),origin=single?'单个场景':input.matrix.cases.length+' 个工况';
+  const nets=d.nets.map(n=>[n,n]),origin=input.scan?input.scan.points+' 个扫描点':single?'单个场景':input.matrix.cases.length+' 个工况';
   const $m=s=>box.querySelector('[data-meter-'+s+']');
   box.innerHTML=`<div class="meterHead"><div><small>RC LAB　/　直流工作点　·　${esc(origin)}</small>
    <h2 id="dcMeterHeading">测点与实测对照</h2></div><button data-meter-close>关闭</button></div>
    <div class="meterBody">
-   <div class="meterTop"><label>对照版本<select data-meter-side ${hasAfter?'':'disabled'}>${input.regulation?'<option value="ldo">压差模型</option>':single?'<option value="single">当前场景</option>':
+   <div class="meterTop"><label>对照版本<select data-meter-side ${hasAfter?'':'disabled'}>${input.models?'<option value="network">多路供电</option>':input.regulation?'<option value="ldo">压差模型</option>':single?'<option value="single">当前场景</option>':
     '<option value="before">原工况</option>'+(hasAfter?'<option value="after">试算副本</option>':'')}</select></label>
     <button data-meter-adjust aria-expanded="false">选择测点</button><button data-meter-template>下载空白 CSV</button>
     <button data-meter-import>导入读数</button><input data-meter-file type="file" hidden accept=".csv,.json,text/csv,application/json"></div>
@@ -39,9 +39,18 @@ const RCMeter=(()=>{
     <label>来源说明（实物必填）<input data-meter-source maxlength="180" placeholder="仪器、记录编号或采集条件"></label>
     <button data-meter-calc class="primary">核对读数</button>
    </div>
+   ${input.models?`<div class="pnLoopInput" data-meter-loop-setting hidden>
+     <label>三项电压互校 · 绝对限值<input data-meter-loop-limit maxlength="80" placeholder="例 5 mV，留空只列差值"></label>
+     <small>输入对地 − 输出对地 − 端间直读。无单位时按 V，三项都录入后点“核对读数”。</small>
+    </div>`:''}
    <div data-meter-error role="alert" hidden></div>
    <div data-meter-progress role="status" aria-live="polite"></div>
    <div data-meter-summary></div>
+   <div class="pnMeterCase" data-meter-case-filter hidden>
+    <label>查看工况<select data-meter-case-select></select></label>
+    <small>按工况查看互校和测点。上方统计、核对和文件导出始终包含全部工况。</small>
+   </div>
+   <div data-meter-loops></div>
    <div data-meter-filter class="meterFilter">
     <input aria-label="筛选工况与测点" data-meter-find type="search" placeholder="搜索工况、位号或网络">
     <select aria-label="筛选测点判读" data-meter-result-select><option value="all">全部测点</option>
@@ -68,6 +77,8 @@ const RCMeter=(()=>{
    if(text)e.scrollIntoView({block:'nearest'})
   }
   function enable(){
+   if($m('loop-limit'))$m('loop-limit').disabled=working;
+   if($m('loop-download'))$m('loop-download').disabled=working||!hasResult;
    for(const n of ['template','adjust','import','calc','default','apply','add','side'])$m(n).disabled=working||!data||n==='side'&&!hasAfter||n==='add'&&custom?.length>=16;
    for(const n of ['raw','results','json'])$m(n).disabled=working||!data||!hasResult;
    for(const el of all('[data-meter-inputs] input,[data-meter-inputs] select,[data-meter-table] input,[data-meter-config] select',box))el.disabled=working
@@ -75,12 +86,16 @@ const RCMeter=(()=>{
   function stale(){
    if(!data)return;
    if(hasResult){
-    hasResult=false;$m('summary').replaceChildren();
+    hasResult=false;$m('summary').replaceChildren();$m('loops').replaceChildren();
     for(const cell of all('[data-reading-out]',box))cell.textContent='待核对';
     $m('result-select').value='all';$m('result-select').disabled=true;filter()
    }
    edited=true;error('');$m('progress').textContent='';
    $m('state').textContent='录入已变化，请重新核对。';enable()
+  }
+  function matchesCase(row){
+   const id=$m('case-select').value;
+   return id===''||row.case_index===Number(id)
   }
   function filter(){
    if(!data)return;
@@ -88,7 +103,7 @@ const RCMeter=(()=>{
    let shown=0;
    for(const tr of all('[data-reading-id]',box)){
     const r=data.rows[+tr.dataset.idx],pending=!tr.querySelector('[data-value="reading"]').value.trim();
-    tr.hidden=!([r.case,r.label,r.a,r.b,r.contact_a?.label,r.contact_b?.label,...r.pads_a,...r.pads_b].join(' ').toUpperCase().includes(word)&&
+    tr.hidden=!(matchesCase(r)&&[r.case,r.label,r.a,r.b,r.contact_a?.label,r.contact_b?.label,...r.pads_a,...r.pads_b].join(' ').toUpperCase().includes(word)&&
      (mode==='all'||mode==='pending'&&pending||mode==='no_model'&&r.model==null||mode==='unrated'&&
        ['absolute_needed','unrated'].includes(r.verdict)||mode===r.verdict));
     if(!tr.hidden)shown++
@@ -119,15 +134,46 @@ const RCMeter=(()=>{
     <td data-reading-out data-caption="差值与判读">${mark}${row.delta==null?'':`<small>差 ${fmt(row.delta)} ${esc(row.unit)}<br>相对 ${row.percent==null?'—':fmt(row.percent)+'%'}${row.allowed==null?'':'<br>允许 ±'+fmt(row.allowed)+' '+esc(row.unit)}</small>`}</td>
     </tr>`
   }
+  function loopPanel(r,opened=null){
+   const loops=r.loops;
+   if(!loops)return;
+   $m('loop-setting').hidden=!loops.rows.length;
+   $m('loop-limit').value=loops.tolerance;
+   const selected=loops.rows.filter(matchesCase);
+   $m('loops').replaceChildren();
+   if(!selected.length)return;
+   const done=selected.filter(x=>x.residual_V!=null).length;
+   const count=verdict=>selected.filter(x=>x.verdict===verdict).length;
+   const text='三项电压互校　已填齐 '+done+' / '+selected.length+'　超限 '+count('outside')+'　缺测点 '+count('missing');
+   const volts=x=>x==null?'—':num(x,8)+' V';
+   const rows=selected.map(x=>{
+    const missing=x.missing.map(([a,b])=>short(a)+' − '+short(b)).join('、');
+    const end=`<b class="meter-${x.verdict}">${esc(x.status)}</b>${missing?'<br>'+esc(missing):''}`;
+    return [esc(x.case),esc(x.ref),...x.terms.map(t=>volts(t.volts)),x.residual_V==null?'—':num(x.residual_V*1000,8)+' mV',end]
+   });
+   $m('loops').innerHTML=details(text,note(loops.scope)+
+    `<button data-meter-loop-download>导出互校 CSV</button>`+
+    table(['工况','位号','输入对地','输出对地','端间直读','差值','互校结果'],rows),opened??(done>0));
+   $m('loop-download').onclick=()=>csv('loop_csv','-电压互校')
+  }
   function paint(r,keepFilter=false){
+   const choice=$m('case-select');
+   if(!data&&r.side==='network'&&r.cases.length>1){
+    choice.innerHTML='<option value="">全部工况</option>'+r.cases.map((c,i)=>
+     `<option value="${i}">${esc(c.name)}${c.solved?'':' · 停算'}</option>`).join('');
+    if(Number.isInteger(initialCase)&&r.cases[initialCase])choice.value=String(initialCase);
+    $m('case-filter').hidden=false
+   }
    data=r;side=r.side;
+   loopPanel(r);
    $m('side').value=side;$m('origin').value=r.origin;$m('source').value=r.source;
    $m('hint').textContent=r.probes.length+' 项 × '+r.cases.length+' 个工况　'+r.sheet+'　'+(r.change?.label||'');
-   if(single&&r.side==='ldo'){
+   if(single&&!input.scan&&['ldo','network'].includes(r.side)){
     const supplies=r.cases[0].sources.filter(s=>!s.owner&&s.role!=='signal');
     $m('hint').textContent+='　'+supplies.map(s=>short(s.net)+' '+num(s.volts,9)+' V').join('、')
    }
    $m('info').innerHTML=`<p>电压为正端减负端，电流沿箭头方向为正。可填 3280 mV 或 450 µA，留空表示未测。导入有读数的 CSV 前请先选择来源。</p>
+    ${r.side==='network'?note('当前按'+r.change.label+'重算。停算工况的仿真值留空，可记录读数。更换模型清单后需重新下载空表。','problem'):''}
     ${r.side==='ldo'?note('当前按'+r.change.label+'重算。手册范围外和未接通的工况没有参考值。','problem'):''}
     ${r.side==='after'?note('当前对照试算副本。'+r.change.label+'。核对实物是否也做了相同改动，测点位号取自原图。','problem'):''}
     ${r.rows.some(x=>x.partial)?note('部分工作点含未建模支路或待核条件，边界电流仅覆盖已建模支路。','problem'):''}
@@ -186,7 +232,8 @@ const RCMeter=(()=>{
    working=true;enable();error('');$m('progress').textContent='按当前图纸重新计算，核对测点与单位…';
    try{
     const locate=!drawing||!keep;
-    const r=await api('static_meter',{...input,side,...q,locate});
+    const loop=side==='network'?{loop_tolerance:$m('loop-limit').value}:{};
+    const r=await api('static_meter',{...input,side,...loop,...q,locate});
     if(!valid())return;
     if(locate){drawing=r.drawing;delete r.drawing}
     paint(r,keep);edited=!!(r.counts.filled||r.rows.some(x=>Object.values(x.raw).some(Boolean)));
@@ -196,7 +243,12 @@ const RCMeter=(()=>{
    finally{if(valid()){working=false;enable();if(custom&&custom.length>=16)$m('add').disabled=true}}
   }
   $m('origin').onchange=$m('source').oninput=stale;
+  if($m('loop-limit'))$m('loop-limit').oninput=stale;
   $m('find').oninput=$m('result-select').onchange=filter;
+  $m('case-select').onchange=()=>{
+   if(hasResult)loopPanel(data,$m('loops').querySelector('details')?.open);
+   filter()
+  };
   $m('side').onchange=()=>{if(mayReplace())send({side:$m('side').value},'已切换对照版本。');else $m('side').value=side};
   $m('adjust').onclick=()=>config($m('config').hidden);
   $m('cancel').onclick=()=>config(false);
@@ -210,7 +262,7 @@ const RCMeter=(()=>{
   $m('raw').onclick=()=>csv('readings_csv','-回填表');
   $m('results').onclick=()=>csv('report_csv','-对照结果');
   $m('json').onclick=()=>{
-   const {template_csv,report_csv,readings_csv,...out}=data;
+   const {template_csv,report_csv,readings_csv,loop_csv,...out}=data;
    download(name()+'-对照记录.json',out);
    edited=false;$m('state').textContent='已生成完整记录，包含测点和读数来源。'
   };
@@ -227,11 +279,12 @@ const RCMeter=(()=>{
      const r=JSON.parse(text.replace(/^\ufeff/,''));
      if(r.format!=='rc-lab-dc-readings-v1'||r.revision!==d.revision||!Array.isArray(r.probes)||!Array.isArray(r.rows)||
         typeof r.sheet!=='string'||r.side!==side)throw Error('请使用当前图纸、同一工况版本的测点记录。');
-     const expected=r.probes.length*(single?1:input.matrix.cases.length);
+     const expected=r.probes.length*(input.scan?.points??(single?1:input.matrix.cases.length));
      if(r.rows.length!==expected||r.rows.some(x=>!x||typeof x.id!=='string'||
       !['reading','absolute','relative','note'].every(k=>typeof x.raw?.[k]==='string')))throw Error('完整记录缺少测点行或原始输入，请核对文件。');
      const rows=r.rows.map(x=>({id:x.id,reading:x.raw.reading,absolute:x.raw.absolute,relative:x.raw.relative,note:x.raw.note}));
-     await send({sheet:r.sheet,probes:r.probes,records:rows,origin:r.origin,source:r.source},'已读取文件标注的来源和原始输入，所有仿真值和判读均已重新生成。')
+     await send({sheet:r.sheet,probes:r.probes,records:rows,origin:r.origin,source:r.source,
+      ...(side==='network'?{loop_tolerance:r.loops?.tolerance??''}:{})},'已读取文件标注的来源和原始输入，所有仿真值和判读均已重新生成。')
     }else{
      await send({sheet:data.sheet,probes:data.probes,csv:text,origin:$m('origin').value,source:$m('source').value},'已按清单编号和测点编号匹配回填表。')
     }

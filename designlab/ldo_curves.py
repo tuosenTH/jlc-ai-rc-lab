@@ -74,6 +74,16 @@ def catalog(g, rows):
     return result
 
 
+def curves(regulation):
+    """Normalize one legacy curve or a validated simultaneous set, with unique owners."""
+    if regulation is None:
+        return ()
+    items = (regulation,) if isinstance(regulation, Curve) else tuple(regulation)
+    if len({item.part for item in items}) != len(items):
+        raise ValueError('同一稳压器只能选一条压差曲线。')
+    return items
+
+
 @dataclass(frozen=True)
 class Curve:
     part: str
@@ -109,13 +119,15 @@ class Curve:
             pieces.append(f'({(w-v)/(b-a):.15g})*min({b-a:.15g},max(0,-i({sense})-{a:.15g}))')
         return '+'.join(pieces)
 
-    def output_cards(self, sense, out, vin):
-        return [f'{sense} {out} regbuf 0',
-                f'Breg regbuf 0 V=min({self.target:.15g},v({vin})-({self.expression(sense)}))']
+    def output_cards(self, sense, out, vin, suffix=''):
+        # The compiler supplies numeric suffixes, never schematic names.
+        buf = 'regbuf' + suffix
+        return [f'{sense} {out} {buf} 0',
+                f'Breg{suffix} {buf} 0 V=min({self.target:.15g},v({vin})-({self.expression(sense)}))']
 
     @staticmethod
-    def input_card(sense, iq):
-        return 'Bfeed {a} {b} I='+f'-i({sense})+{iq:.15g}'
+    def input_card(sense, iq, suffix=''):
+        return 'Bfeed'+suffix+' {a} {b} I='+f'-i({sense})+{iq:.15g}'
 
     def check(self, vin, vout, amps, input_A, iq):
         drop, source, bracket = self.lookup(amps)

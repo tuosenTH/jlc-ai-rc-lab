@@ -156,7 +156,8 @@ def solve(payload):
                             task=preview(data,offset))
             if action=='static_meter':
                 return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
-                            task=dict(sheet=data['sheet'],origin=data['origin'],rows=data['rows'][offset:offset+12]))
+                            task=dict(sheet=data['sheet'],origin=data['origin'],rows=data['rows'][offset:offset+12],
+                                      **({'voltage_checks':data['loops']['counts']} if 'loops' in data else {})))
             if action=='static_supply':
                 return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(revision=data['revision'],blocked=data['blocked'],rows=data['rows'][offset:offset+6]))
@@ -299,7 +300,7 @@ class Lab:
     def catalog(self):
         self.files={p.relative_to(self.folder).as_posix():p for p in sorted(self.folder.rglob('*'))
                     if p.suffix.lower() in FORMATS and p.is_file() and p.resolve().is_relative_to(self.folder)}
-        return dict(files=list(self.files),examples=[*PROMPTS,'regulation'],api_enabled=self.allow_api)
+        return dict(files=list(self.files),examples=[*PROMPTS,'regulation','network'],api_enabled=self.allow_api)
 
     def call(self,name,args):
         if name=='catalog':
@@ -310,7 +311,10 @@ class Lab:
             group=args.get('group')
             if key.startswith('demo:'):
                 demo=key[5:]
-                if demo=='regulation':
+                if demo=='network':
+                    from designlab.network_example import demo as network_example
+                    graph=network_example()
+                elif demo=='regulation':
                     from designlab.ldo_example import demo as ldo_example
                     graph=ldo_example()
                 else:

@@ -212,6 +212,9 @@ def profiles(g, req, store=None):
     targets = []
     if mode == 'demo':
         cases, targets = demo_cases(data)
+    elif mode == 'network':
+        from .network_example import cases as network_cases
+        cases, targets = network_cases(data)
     elif mode == 'regulation':
         from .ldo_example import cases as regulation_cases
         cases, targets = regulation_cases(data)

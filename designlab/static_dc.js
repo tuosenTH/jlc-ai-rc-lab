@@ -51,12 +51,17 @@ async function renderStatic(loaded=null){
  const matrixExample=!study&&d.demo&&query.get('example')==='matrix';
  const selectExample=!study&&d.demo&&query.get('example')==='selection';
  const protectExample=!study&&d.protection_demo&&query.get('example')==='protection';
+ const networkExample=!study&&d.network_demo&&query.get('example')==='network';
  const regulationExample=!study&&d.regulation_demo&&query.get('example')==='regulation';
  const box=$('static'),key='rc.dc.v1.'+d.revision+(study?'.study.'+study.id:reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  if(d.protection_demo)scenario.edits.J1={open:true};
  if(d.regulation_demo)scenario.sources.push({net:'BAT',volts:3.4});
+ if(d.network_demo){
+  scenario.sources=[{net:'BAT',volts:3.4,limit_mA:260},...d.sources.filter(s=>s.owner)];
+  scenario.edits={U1:{params:{iq_mA:.0016}},U2:{params:{iq_mA:.0016}}}
+ }
  let restored=false;
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.revision===d.revision){scenario=saved;restored=true}}catch{}
  if(study&&!restored)scenario=structuredClone(study.request.cases[0].scenario);
@@ -106,7 +111,7 @@ async function renderStatic(loaded=null){
  <p>留空时只检查已知条件。LED 上限适用于本场景的指示灯，有原图电流额定值时取较小值。接收门限按与 GPIO 共地计算，仅用于审查。</p>
  <div class="row"><label>LED 正向电流上限 / mA<input id="dcLedLimit" type="number" min="0" step="any" placeholder="未指定" value="${esc(scenario.led_limit_mA??'')}"></label></div>
  <div id="dcLogic"></div></details>
- <div class="dcAction"><span>${esc(count())}</span><div class="row">${d.demo&&!reviewExample?'<a href="/design?tab=static&example=review" target="_blank" rel="noopener">体验 Q1 开关审查 ↗</a>':''}${d.ldos?.some(x=>x.sheet)?'<button id="dcLDO">稳压与压差</button>':''}<button id="dcMeter">测点与实测对照</button><button id="dcReview">审查电路</button><button id="dcRun" class="primary">求解直流工作点</button></div></div></section>
+ <div class="dcAction"><span>${esc(count())}</span><div class="row">${d.demo&&!reviewExample?'<a href="/design?tab=static&example=review" target="_blank" rel="noopener">体验 Q1 开关审查 ↗</a>':''}${d.ldos?.some(x=>x.sheet)?'<button id="dcLDO">稳压与压差</button>':''}<button id="dcNetwork">多路供电</button><button id="dcMeter">测点与实测对照</button><button id="dcReview">审查电路</button><button id="dcRun" class="primary">求解直流工作点</button></div></div></section>
  <div id="dcReviewResult" aria-live="polite"></div>
  <div id="dcResult" aria-live="polite"></div>
  <section class="paper"><div class="line"><h2>分区与器件假设</h2><input id="dcFind" type="search" placeholder="筛选位号、型号或分区" aria-label="筛选静态元件"></div>
@@ -301,7 +306,7 @@ async function renderStatic(loaded=null){
  function focus(id){
   active='';$('dcFind').value=names.get(id)||'';populate();
   const el=all('[data-dcid]',box).find(e=>e.dataset.dcid===id);
-  if(el){el.open=true;el.scrollIntoView({block:'center'})}
+  if(el){el.open=true;el.querySelector('summary')?.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
  }
  function editor(el,r){
   const e=edits(r.id),params=e.load?{load_mA:null}:r.params;
@@ -397,6 +402,7 @@ async function renderStatic(loaded=null){
    throw e
   }
  }
+ $('dcNetwork').onclick=()=>RCNetwork.open(d,{scenario},focus);
  if($('dcLDO'))$('dcLDO').onclick=()=>RCRegulation.open(d,{scenario});
  if(typeof RCMeter==='undefined')$('dcMeter').hidden=true;
  else $('dcMeter').onclick=()=>RCMeter.open(d,{scenario});
@@ -532,7 +538,7 @@ async function renderStatic(loaded=null){
  currentPanel();
  dcSidebar=dcNavigation(d,scenario,focus,loads);
  dcMatrix=RCProfiles.mount($('dcMatrix'),{
-  d,key,loads,focus,study,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,regulation:regulationExample&&!loaded,get:()=>scenario,
+  d,key,loads,focus,study,example:matrixExample&&!loaded,selectExample:selectExample&&!loaded,protect:protectExample&&!loaded,regulation:regulationExample&&!loaded,network:networkExample&&!loaded,get:()=>scenario,
   valid:()=>ticket===dcGeneration&&tab==='static',
   load:async q=>{
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;

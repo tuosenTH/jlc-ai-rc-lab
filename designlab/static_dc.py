@@ -134,18 +134,19 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
     check_cycles(rows,owners)
     gpio=drivers(data,rows,req,drives,ground)
     series=clamps.drives_with_resistance(req)
-    regulated=regulation.part if regulation else None
-    control=None
-    if regulation:
-        output=owners.get(regulated)
-        if not output or rows[regulated]['kind']!='LDO':
+    from .ldo_curves import curves
+    controlled={}
+    fixed=clamps.fixed_potentials(drives,ground,series)
+    for curve in curves(regulation):
+        output=owners.get(curve.part)
+        if not output or rows[curve.part]['kind']!='LDO':
             raise ValueError('请先选择该线性稳压器的输出并确认使能。')
-        control=rows[regulated]['ports']['supply']
+        row=rows[curve.part]
+        control=row['ports']['supply']
         if control==output or control==ground:
             raise ValueError('线性稳压器输入端与输出或地重合。')
-        rows[regulated]['ldo_curve']=regulation.column
-    fixed=clamps.fixed_potentials(drives,ground,series)
-    if regulation:
+        row['ldo_curve']=curve.column
+        controlled[output]=(curve,control,(row['params'].get('iq_mA') or 0.)/1000)
         fixed.pop(output,None)
     raw={p['id']:p for p in g['parts']}
     excluded={};used=[];reached=set(drives);links=defaultdict(set)
@@ -240,8 +241,9 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
     # Internal node names are generated, including when original net names contain Unicode.
     node={n:'n'+str(i) for i,n in enumerate(sorted(reached),1)}
     node[ground]='0'
-    if regulation and control not in node:
-        raise ValueError('没有接入稳压器输入，请设置上游供电。')
+    for curve,control,_ in controlled.values():
+        if control not in node:
+            raise ValueError(rows[curve.part]['ref']+' 没有接入稳压器输入，请设置上游供电。')
     states={};history=[];extra={}
     for r in used:
         k=r['kind']
@@ -263,11 +265,12 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
             return name
         for j,(n,v) in enumerate(drives.items()):
             terminal=f'src{j}' if n in series else node[n]
-            if regulation and n==output:
+            if n in controlled:
+                curve,control,iq=controlled[n]
                 sense=f'vs{j}'
-                deck.extend(regulation.output_cards(sense,terminal,node[control]))
-                iq=(rows[regulated]['params'].get('iq_mA') or 0.)/1000
-                branch(rows[regulated],control,ground,regulation.input_card(sense,iq),'上游回算')
+                suffix=str(j) if len(controlled)>1 else ''
+                deck.extend(curve.output_cards(sense,terminal,node[control],suffix))
+                branch(rows[curve.part],control,ground,curve.input_card(sense,iq,suffix),'上游回算')
             else:deck.append(f'vs{j} {terminal} 0 {v:.14g}')
             vectors.add(f'vs{j}#branch')
             if n in series:deck.append(f'Rsig{j} {terminal} {node[n]} {series[n]:.14g}')
@@ -315,7 +318,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
             branch(rows[pin['id']],a,b,'Rg{i} {a} {b} '+str(pin['ohm']),'GPIO:'+pin['key'])
         for pid,current in extra.items():
             branch(rows[pid],rows[pid]['ports']['supply'],ground,'I{i} {a} {b} '+str(current),'上游回算')
-        if regulation:
+        if controlled:
             from .ldo_curves import DC_OPTIONS
             deck.extend([DC_OPTIONS,'.temp 25'])
         deck.extend(['.op','.end'])
@@ -355,7 +358,7 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
             elif k=='REF':
                 states[pid]='regulate' if v(q['ref'])-v(q['a'])>p['reference'] else 'off'
         for pid,out in owners.items():
-            if pid==regulated:continue  # Already coupled through the controlled current source.
+            if out in controlled:continue  # Already coupled through the controlled current source.
             r=rows[pid];q=r['ports'];p=r['params'];vin=q.get('supply')
             if vin not in volts or volts[vin]<=0 or amps[out]<-1e-9:
                 extra.pop(pid,None)
@@ -368,11 +371,20 @@ def run_prepared(g,req,data,rows,ground,drives,owners,*,engine=None,regulation=N
             if abs(extra.get(pid,0)-current)>1e-9:extra[pid]=current
         if snapshot==(states,extra):break
     else:raise ValueError('工作区未在 32 轮内稳定，拒绝使用中间结果。')
-    if regulation:
-        extra[regulated]=currents[regulated]['上游回算']
-        if amps[output]<-1e-9:
-            raise ValueError('稳压输出发生反灌，正向压差模型不适用。')
-        rows[regulated]['ldo_result']=regulation.check(volts[control],volts[output],amps[output],extra[regulated],iq)
+    errors=[]
+    for output,(curve,control,iq) in controlled.items():
+        row=rows[curve.part]
+        extra[curve.part]=currents[curve.part]['上游回算']
+        try:
+            if amps[output]<-1e-9:
+                raise ValueError('稳压输出发生反灌，正向压差模型不适用。')
+            row['ldo_result']=curve.check(volts[control],volts[output],amps[output],extra[curve.part],iq)
+        except ValueError as exc:
+            if len(controlled)==1:
+                raise
+            errors.append(row['ref']+' · '+str(exc))
+    if errors:
+        raise ValueError(' '.join(errors))
     return summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flows,balance,
                      states,history,deck,log,node,extra)
 

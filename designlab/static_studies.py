@@ -26,7 +26,7 @@ MAX_BYTES = 32 << 20
 PAGE = 50
 GRAPH_FIELDS = frozenset(('sheet','nets','parts','wires','issues','erc','wire_named_anchors',
     'wire_power_anchors','board_evidence','source_sha256','simulation_sha256','quarantine',
-    'editorPageNames','editorDrawing','review_bindings','static_demo','protection_demo','teaching_fixture','regulation_demo'))
+    'editorPageNames','editorDrawing','review_bindings','static_demo','protection_demo','teaching_fixture','regulation_demo','network_demo'))
 
 
 def text(value, maximum, *, required=False):
