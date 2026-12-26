@@ -214,6 +214,19 @@ def verify_capture(info,stimulus):
                 scope='只核验已收到的固定采样数据区，未确认完整停止握手、上位机应用、传输上限或实板时序。')
 
 
+def verified_payload(info):
+    """CDC data bytes from a completed, cross-checked PIO/DMA run."""
+    record = info['capture']
+    data = record.get('payload', [])
+    host = record.get('host', [])
+    checked(record.get('status')=='pass' and record.get('bit_errors')==0 and host and
+            record.get('port')==record.get('buffer')==host and len(data)==2*len(host) and
+            all(type(v) is int and 128<=v<=255 for v in data) and all(v<=129 for v in data[1::2]),
+            'PIO、DMA 与 USB 数据区未通过核对')
+    checked([(a&127)|((b&1)<<7) for a,b in zip(data[::2],data[1::2])]==host, 'CDC 数据区解码不一致')
+    return bytes(data)
+
+
 def install_image(store,req):
     raw=base64.b64decode(req.get('file',''),validate=True)
     fmt=str(req.get('name','')).split('.')[-1].lower()

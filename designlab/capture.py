@@ -118,6 +118,20 @@ def capture(group,settings):
                     '只验证指定低速码型与缓存。没有模拟 USB 吞吐、PIO 最高采样率或原版上位机。'])
 
 
+def usb_traffic(result, endpoint, max_packet):
+    from .firmware import verified_payload
+    from .evidence import fingerprint
+    if result.get('status') != 'pass' or type(max_packet) is not int or not 1<=max_packet<=512:
+        raise ValueError('只接受已核对的固定采样与明确包长')
+    fw = result['firmware']
+    payload = verified_payload(fw)
+    sizes = [len(payload[k:k+max_packet]) for k in range(0, len(payload), max_packet)]
+    return dict(state='periodic', endpoint=endpoint, frames=len(sizes), packet_bytes=sizes,
+                capture=dict(firmware_sha256=fw['image']['sha256'], payload_sha256=fingerprint(payload),
+                             sample_rate_Hz=fw['capture']['actual_rate_Hz'],
+                             conditions='仅复用编码字节数。按指定包长重新分帧，不代表原始 USB 包时刻。'))
+
+
 def original(group,settings,raw):
     """Precompute the analog GPIO levels; the real PIO clock then samples their repeating pattern."""
     from .firmware import EXLINK_SHA,execute

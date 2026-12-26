@@ -7,6 +7,33 @@ from .inventory import identity, digest, target
 from .static_loads import MODES, milliamps, option
 from .static_plan import LOADS
 
+
+def usb_state(model, state):
+    """Map an explicitly characterized state to rail and upstream current, all in A."""
+    from .scenario_timeline import number, require
+    require(model, 'rail_V', 'bus_V', 'conversion', 'modes')
+    rail = number(model['rail_V'], 'rail_V', positive=True)
+    bus = number(model['bus_V'], 'bus_V', positive=True)
+    require(model['modes'], state)
+    row = model['modes'][state]
+    components = ('phy_A','cpu_A','dma_A','peripheral_A','external_A')
+    require(row, *components)
+    currents = {k:number(row[k], k, 0) for k in components}
+    total = sum(currents[k] for k in components[:-1])
+    kind = model['conversion']
+    if kind == 'buck' and rail <= bus:
+        eta = number(model.get('efficiency'), 'efficiency', high=1, positive=True)
+        upstream = total*rail/(bus*eta)
+    elif kind == 'ldo' and rail <= bus:
+        upstream = total+number(model.get('iq_A'), 'iq_A', 0)
+    elif kind == 'self':
+        upstream = 0.
+    elif kind == 'direct' and rail == bus:
+        upstream = total
+    else:
+        raise ValueError('USB 供电结构或电压不支持')
+    return currents | dict(rail_A=total, bus_A=upstream+currents['external_A'])
+
 # SKU, package, physical pins, control pin indices (one based), valid supply range,
 # low/high input levels, data sheet revision, page of thresholds and file fingerprint.
 TI = {
