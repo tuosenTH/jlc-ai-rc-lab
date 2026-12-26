@@ -20,7 +20,7 @@ DEFAULT_FILE = Path(os.environ.get('RC_LAB_STUDY_DIR') or ROOT/'work'/'static-st
 FORMAT = 'rc-lab-local-study-v1'
 PREFIX = 'study:'
 ACTIONS = {'study_save', 'study_list', 'study_open', 'study_peek', 'study_archive'}
-LOCAL = {'static_plan', 'static_run', 'static_loads', 'static_supply', 'static_meter', 'static_regulation', 'static_compare', 'static_review',
+LOCAL = {'static_plan', 'static_run', 'static_loads', 'static_coverage', 'static_record', 'static_extract', 'static_supply', 'static_meter', 'static_regulation', 'static_compare', 'static_review',
          'static_trial', 'static_profiles', 'static_select', 'static_matrix', 'study_save'}
 MAX_BYTES = 32 << 20
 PAGE = 50

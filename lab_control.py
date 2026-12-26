@@ -142,13 +142,20 @@ def solve(payload):
             offset=args.get('offset',0)
             return dict(status='review',task={**info,'rows':info['rows'][offset:offset+12],'total':len(info['rows'])},
                         scope='只返回耗流候选，不改变原图、场景或模型。')
-        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles','static_select','static_supply','static_meter','static_regulation'):
+        if action in ('static_plan','static_run','static_review','static_trial','static_matrix','static_profiles','static_select','static_coverage','static_supply','static_meter','static_regulation'):
             offset=args.get('offset',0)
             if action=='static_plan':
                 data=operate(action,graph,{})
                 return dict(status='review',task={**data,'items':data['items'][offset:offset+24],'total':len(data['items'])})
             scenario=json.loads(args.get('scenario','{}'))
             if not isinstance(scenario,dict):raise ValueError('需要静态场景对象。')
+            if action=='static_coverage':
+                if 'revision' in scenario and 'scenario' not in scenario:
+                    scenario=dict(scenario=scenario)
+                if 'mode' in args:
+                    if 'mode' in scenario and scenario['mode']!=args['mode']:
+                        raise ValueError('建议模式不一致，请核对场景和 mode。')
+                    scenario['mode']=args['mode']
             data=operate(action,graph,scenario)
             if action=='static_regulation':
                 from designlab.static_regulation import preview
@@ -158,6 +165,10 @@ def solve(payload):
                 return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(sheet=data['sheet'],origin=data['origin'],rows=data['rows'][offset:offset+12],
                                       **({'voltage_checks':data['loops']['counts']} if 'loops' in data else {})))
+            if action=='static_coverage':
+                return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
+                            task=dict(revision=data['revision'],blocked=data['blocked'],sheet=data['sheet'],mode=data['mode'],
+                                      rows=data['rows'][offset:offset+6],total=len(data['rows']),offset=offset))
             if action=='static_supply':
                 return dict(status='review',scope=data['scope'],metrics=data['counts'],static_result=data,
                             task=dict(revision=data['revision'],blocked=data['blocked'],rows=data['rows'][offset:offset+6]))

@@ -37,6 +37,11 @@ def catalog(part):
     if (part.get('review') or {}).get('replacement'):return []
     if mpn=='ESP32WROOM32D':mpn='ESP32-WROOM-32D'
     from .static_supply import SHEETS,extra_options
+    from .current_models import TI, ti_options, flash_options
+    if mpn=='W25Q128JVSIQ':
+        return flash_options(part)
+    if mpn in TI:
+        return ti_options(part)
     if mpn in SHEETS:
         items=extra_options(part)
         for item in items:item['key']='local-'+digest([ident,item])[:24]
@@ -269,12 +274,13 @@ def compare(g,req,store=None):
     original=edits.get(pid,{})
     if original.get('open') or original.get('load'):raise ValueError('请先核对原器件供电对，手动改接时不做自动对比。')
     keys=req.get('keys')
-    if not isinstance(keys,list) or not 2<=len(keys)<=10 or not all(isinstance(x,str) for x in keys) or len(set(keys))!=len(keys):
-        raise ValueError('请选择 2 至 10 个不同的工况。')
+    if not isinstance(keys,list) or not 2<=len(keys)<=16 or not all(isinstance(x,str) for x in keys) or len(set(keys))!=len(keys):
+        raise ValueError('请选择 2 至 16 个不同的工况。')
     part=target(g,pid)
     cases=[]
     for key in keys:
         evidence=resolve(part,key,store)
+        original.pop('load_record',None)
         edits[pid]=dict(original,params=dict(original.get('params',{}),load_mA=evidence['mA']),current_key=key)
         result=run(g,scenario,store=store)
         load=next((v for v in result['loads'] if v['id']==pid),None)

@@ -2,7 +2,7 @@
 from collections import defaultdict
 import math
 import re
-from .inventory import norm,digest
+from .inventory import norm,digest,identity
 from .operating_limits import profile
 
 MODES={'high':'推挽高','low':'推挽低','z':'高阻输入','od_low':'开漏拉低','release':'开漏释放'}
@@ -14,6 +14,19 @@ def gpio_pins(g,items):
         roles=[norm(v) for v in p.get('pin_roles',[])]
         # Some development boards expose labelled port banks instead of an MCU symbol.
         port_bank=sum(bool(re.fullmatch(r'P?[A-K]\d{1,2}',v)) for v in roles)>=6
+        # The numbered Pxx bank on this module is only a user-selectable hint.
+        # Never carry a supply across a second symbol just because its ref matches.
+        numbered = False
+        if r['mpn']=='LC-OPEN-BK7258-MOD':
+            ident=identity(p)
+            pinmap=dict(ident['pins'])
+            numbered=(ident['sku']=='C55863540' and pinmap.get('1')=='GND' and pinmap.get('2')=='3V3'
+                      and len(pinmap)==len(roles)==len(p['nets']) and not p.get('pending_roles')
+                      and not (p.get('review') or {}).get('replacement'))
+            if numbered:
+                from .current_models import pins_confirmed
+                numbered=pins_confirmed(p,('1','2'),check_names=True)
+                port_bank=port_bank or numbered
         if r['kind']!='MCU' and not port_bank:continue
         def nets(labels):
             return {n for role,n in zip(roles,p['nets']) if role in labels}
@@ -23,7 +36,9 @@ def gpio_pins(g,items):
         ret=next(iter(ground)) if len(ground)==1 else None
         for j,(role,net) in enumerate(zip(roles,p['nets'])):
             m=re.fullmatch(r'(?:GPIO|IO)(\d{1,2})(?:[_/].*)?',role)
-            if not m and not re.fullmatch(r'P?[A-K]\d{1,2}(?:[/_].*)?',role):continue
+            if numbered and re.fullmatch(r'P\d{1,2}',role):
+                if not pins_confirmed(p,[ident['pins'][j][0]],check_names=True):continue
+            elif not m and not re.fullmatch(r'P?[A-K]\d{1,2}(?:[/_].*)?',role):continue
             if net in io|ground or not net:continue
             input_only=bool(m and re.match(r'^ESP32(?:-?WROOM|-?WROVER|$)',r['mpn']) and 34<=int(m[1])<=39)
             no=(p.get('pin_numbers') or [])[j] if j<len(p.get('pin_numbers') or []) else str(j+1)

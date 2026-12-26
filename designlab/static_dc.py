@@ -30,7 +30,7 @@ def prepare_rows(g,req,store=None,*,template=None):
     if not isinstance(patches,dict) or patches.keys()-rows.keys():raise ValueError('存在未知实例。')
     for pid,patch in patches.items():
         row=rows[pid]
-        if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load','current_key'}:raise ValueError('未知实例设置。')
+        if not isinstance(patch,dict) or patch.keys()-{'params','group','open','load','current_key','load_record'}:raise ValueError('未知实例设置。')
         if 'open' in patch and type(patch['open']) is not bool:raise ValueError('开路状态必须明确选择。')
         if patch.get('open') and 'load' in patch:raise ValueError('开路和等效负载不能同时启用。')
         if 'group' in patch:
@@ -55,7 +55,16 @@ def prepare_rows(g,req,store=None,*,template=None):
                 x=number(x,lower,100 if key=='efficiency' else 1e12 if key=='ohm' else 1e7)
             row['params'][key]=x
         if row['kind']=='D_ARRAY':clamps.validate(row)
-        if 'current_key' in patch:
+        if 'load_record' in patch:
+            from .current_models import personal
+            if 'current_key' in patch or set(row['nets']).intersection(g.get('quarantine',{}).get('nets',[])):
+                raise ValueError('个人参数来源重复或含待核连线。')
+            proof=personal(originals[pid],row,patch['load_record'])
+            if row['params']['load_mA']!=proof['mA']:
+                raise ValueError('耗流已偏离个人记录，请清除来源或重新填写。')
+            row['current_evidence']=proof
+            row['source']=proof['source']+' · '+proof['label']
+        elif 'current_key' in patch:
             from .static_loads import resolve
             if row['kind'] not in LOADS or 'load' in patch or 'open' in patch:
                 raise ValueError('模式耗流只可绑定原器件的已识别供电对。')
@@ -466,13 +475,17 @@ def summarize(data,req,rows,gpio,ground,owners,excluded,used,raw,volts,amps,flow
             power=volts[q['supply']]-volts[q['return']]
             evidence=r.get('current_evidence')
             if evidence:
+                if evidence.get('ti_conditions') or evidence.get('supply_range_V'):
+                    from .current_models import condition_gaps
+                    for issue in condition_gaps(raw[r['id']],r,evidence,volts,rows):
+                        flag(r,issue,'unknown',code='load_condition',source=evidence['url'])
                 if evidence['caution']:flag(r,evidence['caution'],'unknown')
                 if evidence.get('required_prog_ohm'):
                     from .static_supply import neighbours,prog_warning
                     why=prog_warning(raw[r['id']],evidence,neighbours(rows),raw)
                     if why:flag(r,why,'unknown',code='load_condition',source=evidence['url'])
                 expected=evidence.get('test_V')
-                if expected is not None and abs(power-expected)>1e-6:
+                if not evidence.get('ti_conditions') and expected is not None and abs(power-expected)>1e-6:
                     flag(r,f'芯片端 {power:.5g} V 与耗流测试电压 {expected:g} V 不同，仅作近似估算。','unknown')
                 if evidence['column']=='max':flag(r,'按该工况的手册上限试算，不代表典型耗流。')
                 if evidence['column'] in ('lower','upper'):flag(r,'仅采用所列区间的一个端点，不能代表全部负载。')

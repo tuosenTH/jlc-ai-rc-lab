@@ -10,6 +10,9 @@ SHEETS = {
     'CH334F': ('WCH', 'CH334/335 V2.8 §4.2', 19,
                'https://atta.szlcsc.com/upload/public/pdf/source/20251203/8637D32ED47CF794A9A8B48356F899BC.pdf',
                '9e465af73c8572a1c0c774404b704953f1179d72fdfd817c0975d54ee2b73f08'),
+    'CH340C': ('WCH', 'CH340 V3C §6.3', 9,
+               'https://www.electrokit.com/upload/quick/5f/5e/6075_41035640.pdf',
+               '5cb6dc879dd59ee50464e45f9cda081fa675fbe34e443220d7d5acd2d7618967'),
     'CH224K': ('WCH', 'CH224 V2.1 §8.2.3', 14,
                'https://atta.szlcsc.com/upload/public/pdf/source/20250227/6D68A1393FFD6E9F0B2393231A5DDBA5.pdf',
                'df4f8a9f305df715b1c3617e89505faaa2223a0e4053b44373c5deb565b63c0d'),
@@ -27,10 +30,20 @@ SHEETS = {
                '32288d6569556cc8347a978b71af030f9e6d317f87f89f29b0c841cf016462c0'),
 }
 
+SHEETS['CH334P'] = SHEETS['CH334F']
+# For CH334P the package library numbers the exposed ground pad 17 (0 in Fig. 1-1).
+# Only qualify the verified package and full numbered role set, independent of import order.
+USB_PACKAGES = {
+    'CH334P': ('C5373042','QFN-16(3X3)','XO XI DM4 DP4 DM3 DP3 DM2 DP2 DM1 DP1 DMU DPU RESET#/CDP PGANG V5 VDD33 GND'),
+    'CH340C': ('C84681','SOP-16','GND TXD RXD V3 D+ D- NC. OUT# CTS# DSR# RI# DCD# DTR# RTS# R232 VP')
+}
+
 # Each group lists *all* the physical pins needed for the corresponding conclusion.
 # Supply names VDD, VCC and V+ may already be normalised to VP by the importer.
 PINS = {
     'CH334F': {'V5': (19,), 'VDD33': (20,), 'GND': (25,)},
+    'CH334P': {'V5': (15,), 'VDD33': (16,), 'GND': (17,)},
+    'CH340C': {'V3': (4,), 'VCC': (16,), 'GND': (1,)},
     'CH224K': {'VDD': (1,), 'VBUS': (8,), 'GND': (11,)},
     'MCP4017T-103E/LT': {'VDD': (1,), 'VSS': (2,), 'B': (5,), 'W': (6,)},
     'LTH7R.': {'VCC': (4,), 'GND': (2,), 'BAT': (3,), 'PROG': (5,)},
@@ -59,6 +72,12 @@ def sheet(part):
     maker = re.split(r'[(（]', ident['manufacturer'])[0].strip()
     if maker and maker != brand:
         return None
+    if code in USB_PACKAGES:
+        sku, package, roles = USB_PACKAGES[code]
+        expected = {str(i):r for i,r in enumerate(roles.split(),1)}
+        if (not maker or ident['sku'] != sku or ident['package'] != package
+                or len(ident['pins']) != len(expected) or dict(ident['pins']) != expected):
+            return None
     return dict(mpn=code, brand=brand, maker_known=bool(maker), title=title, url=url+'#page='+str(page),
                 page=page, sha256=checksum)
 
@@ -126,7 +145,7 @@ def extra_options(part):
             result.append(option(mode, label, token, column, condition, doc['url'], doc['page'],
                                  source=doc['title'], sha256=doc['sha256'], caution=warning,
                                  test_v=test_v, partial=True, **extra))
-    if code == 'CH334F' and pins['V5'] == pins['VDD33'] != pins['GND']:
+    if code in ('CH334F','CH334P') and pins['V5'] == pins['VDD33'] != pins['GND']:
         cond = '25 °C，V5 与 VDD33 同接外部 3.3 V。'
         caution = '仅计集线器芯片，需核对端口速率和设备数，下游供电另计。'
         for label, ma in [('高速上行 · 4 个高速设备', 85), ('高速上行 · 1 个高速设备', 42),
@@ -136,6 +155,10 @@ def extra_options(part):
         add('idle', '无下游设备', cond+'上行高速或全速，含 1.5 kΩ 上拉。', 3.3, caution, '0.3 mA')
         add('sleep', '深睡眠或未接主机', cond+'深睡眠不含 1.5 kΩ 上拉，或未接 USB 主机自行睡眠。',
             3.3, caution, '0.12 mA', '0.4 mA')
+    elif code == 'CH340C' and pins['VCC'] == pins['V3'] != pins['GND']:
+        cond = '25 °C，VCC 与 V3 同接 3.3 V，不含 USB 总线引脚负载。'
+        add('active', '串口工作', cond, 3.3, '', '4 mA', '12 mA')
+        add('sleep', 'USB 挂起', cond, 3.3, '', '0.04 mA', '0.15 mA')
     elif code == 'MCP4017T-103E/LT' and pins['VDD'] != pins['VSS']:
         caution = 'IDD 不含 B、W 端电阻网络电流，需单独核对。'
         add('active', 'I²C 写入', 'VDD 5.5 V，400 kHz，向滑动端写入全零。典型值为 25 °C。',
@@ -355,9 +378,12 @@ def describe_supply(part, graph, adj, raw, sources, drives, ground, uncertain):
         notes.append(prog_warning(part, {'required_prog_ohm': 10000.}, adj, raw)
                      or 'PROG 标称阻值与手册充电模式 ICC 的测试设置相符，仍须核实充电状态和输入条件。')
         notes.append('芯片 ICC 含 PROG 支路，不含流入电池的 BAT 电流。未据此推断实际充电电流或电池状态。')
-    elif code == 'CH334F':
+    elif code in ('CH334F','CH334P'):
         notes.append('V5 和 VDD33 同网。请按外接 3.3 V、主机状态和下游速率逐项核对。'
                      if pins['V5'] == pins['VDD33'] else 'V5 和 VDD33 异网，不套用外接 3.3 V 工况。')
+    elif code == 'CH340C':
+        notes.append('V3 与 VCC 同网，按 3.3 V 工况核对串口状态。' if pins['V3']==pins['VCC']
+                     else 'V3 与 VCC 异网，不套用外接 3.3 V 工况。')
     elif code == 'XD7660':
         notes.append('只列出 5 V 条件下的芯片自身电流。VOUT 的负载、电荷泵效率及启动未知。')
     elif code == 'MCP4017T-103E/LT':

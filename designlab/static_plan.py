@@ -76,6 +76,10 @@ def describe(p):
         if k=='INV' and 'out' not in q:q['out']=next((a for r,a in zip(p['pin_roles'],n) if norm(r)=='Y'),None)
     if k in ('CONN','TERMINAL','TESTPOINT') or p.get('kind')=='TERMINAL':k='unknown'
     if k not in TITLES:k='load' if 'supply' in q and 'return' in q else 'unknown'
+    # This boost converter exposes both VIN and VOUT. A generic linear stage would
+    # create a fictitious rail and incorrectly reflect the output current upstream.
+    boost = mpn == 'TPS61023DRLR'
+    if boost:k='unknown'
     if k in ('R','C','L','SW','D','LED','ZENER') and len(n)!=2:k='unknown'
     value=None
     if k=='R':
@@ -85,6 +89,7 @@ def describe(p):
     if k in ('Q','PNP') and not {'base','e','c'}<=q.keys():k='unknown'
     if k in ('M','PMOS') and not {'d','s','gate'}<=q.keys():k='unknown'
     params=dict(PARAMS.get(k,{}));source='简化模板假设'
+    if boost:source='升压转换器，需核对开关节点、反馈、效率和输入条件。'
     array=None
     if mpn=='BAV99S':
         from .static_clamps import recognize,ASSUMPTIONS
@@ -112,7 +117,7 @@ def describe(p):
         params['vz']=zener_voltage
         source='已有稳压管模型的反向电压，测试电流不作为最低工作电流'
     if k in ('R','C','L'):source='原图标称' if k!='L' else '直流内阻假设'
-    return dict(id=p['id'],ref=p['ref'],mpn=mpn,kind=k,function='零欧跳线' if jumper else TITLES[k],nets=n,ports=q,params=params,
+    return dict(id=p['id'],ref=p['ref'],mpn=mpn,kind=k,function='升压转换器 · 待建模' if boost else '零欧跳线' if jumper else TITLES[k],nets=n,ports=q,params=params,
                 value=value,source=source,page_id=p.get('pageId',''),datasheet=array['sheet']['url'] if array else spec.get('url',''),
                 **({'array':array} if array else {}))
 

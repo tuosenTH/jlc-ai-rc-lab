@@ -7,7 +7,7 @@ function dcNavigation(d,scenario,focus,loads){
  let mode='all',selected='',lastSearch=$('filter').value;
  const titles={missing:'待补充',reviewed:'有规则',all:'全部'};
  const idle={missing:'待处理',reviewed:'已审核',all:'全部'};
- const switchTitles=names=>all('[data-filter]').forEach(b=>b.textContent=names[b.dataset.filter]);
+ const switchTitles=names=>all('[data-filter]',$('filters')).forEach(b=>b.textContent=names[b.dataset.filter]);
  function summary(r){
   const e=scenario.edits?.[r.id]||{},p={...r.params,...e.params};
   if(e.open)return {title:'指定开路',missing:false};
@@ -55,6 +55,7 @@ async function renderStatic(loaded=null){
  const regulationExample=!study&&d.regulation_demo&&query.get('example')==='regulation';
  const box=$('static'),key='rc.dc.v1.'+d.revision+(study?'.study.'+study.id:reviewExample?'.review':matrixExample?'.matrix':selectExample?'.selection':'');
  let scenario={revision:d.revision,ground:d.ground||'',edits:{},sources:d.sources.slice(0,1).map(s=>({...s}))};
+ if(!study&&query.get('example')==='coverage')scenario.sources=structuredClone(d.sources);
  if(d.demo)scenario.edits.U2={params:{load_mA:8}};
  if(d.protection_demo)scenario.edits.J1={open:true};
  if(d.regulation_demo)scenario.sources.push({net:'BAT',volts:3.4});
@@ -71,7 +72,7 @@ async function renderStatic(loaded=null){
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
  if(ticket!==dcGeneration||tab!=='static')return;
- let active='',result=null,epoch=0,compareSeq=0,reviewSeq=0,supplySeq=0;
+ let active='',result=null,epoch=0,compareSeq=0,reviewSeq=0,supplySeq=0,coverageSeq=0;
  const names=new Map(d.items.map(r=>[r.id,r.ref]));
  const options=(values,current)=>values.map(n=>`<option value="${esc(n)}" ${n===current?'selected':''}>${esc(n)}</option>`).join('');
  const edits=id=>Object.hasOwn(scenario.edits,id)?scenario.edits[id]:{};
@@ -79,15 +80,17 @@ async function renderStatic(loaded=null){
  const count=()=>Object.entries(d.origins).map(([k,v])=>dcOrigins[k]+' '+v+' 件').join('　');
  function dirty(loaded=false){
   if(!loaded&&$('dcEditorState'))$('dcEditorState').textContent='单个场景有本机修改，工况清单和图纸副本未改变。';
+  coverageSeq++;show('dcCoverageReport','');
   dcMatrix?.changed(loaded);dcSidebar?.paint();dcClearOverlay();epoch++;compareSeq++;reviewSeq++;supplySeq++;show('dcSupplyReport','');show('dcReviewResult','');show('dcComparison','');result=null;$('dcExport').disabled=true;
   if($('dcLoadRows')?.childElementCount)queueMicrotask(currentPanel);
   show('dcResult',note('场景已更改，重新求解后查看结果。'));
   try{localStorage.setItem(key,JSON.stringify(scenario));$('dcSaving').textContent='已保存在本机浏览器 · 仅该图纸版本'}catch{$('dcSaving').textContent='仅当前页面保留'}
  }
  show('static',`<div class="lead"><div><h1>简化静态仿真</h1><p>按原图分区查看直流负载。切换分组不会切断跨区连接。</p></div>
- <div class="row"><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
+ <div class="row"><button id="dcCoverage">模型补全</button><button id="dcReviewTop" class="primary">审查电路</button><button id="dcReset">重置场景</button><button id="dcExport" disabled>导出结果</button></div></div>
  ${study?`<div class="studyInfo"><div class="line"><b>${esc(study.title)}</b><a href="/studies#view=${esc(study.id)}">回到项目预览</a></div>
  <p>${esc(study.description)}</p><small>按本机保存的图纸和工况复算。原文件后续更改不会自动更新到这个副本。<span id="dcEditorState">单个场景编辑区${restored?'使用本机草稿':'初始载入第一组工况'}。</span></small></div>`:''}
+ <div id="dcCoverageReport" aria-live="polite"></div>
  <div id="dcMatrix"></div>
  <section class="paper" id="dcBoundary"><div class="line"><h2>电源与信号边界</h2><label>参考地 <select id="dcGround">${options(['',...d.nets],scenario.ground)}</select></label></div>
  <p>电源按理想电压源计算，反馈分压按场景阻值重算，手动电压优先。外部信号可填开路电压和源内阻，内阻为 0 Ω 时按理想源计算。</p>
@@ -331,11 +334,11 @@ async function renderStatic(loaded=null){
    scenario.edits={...scenario.edits,[r.id]:{...(e.group?{group:e.group}:{}),...(mode==='open'?{open:true}:mode==='load'?{load:[r.ports.supply||'',r.ports.return||'']}: {})}};
    dirty();focus(r.id)
   };
-  all('[data-load]',el).forEach(s=>s.onchange=()=>{const load=[...edits(r.id).load];load[+s.dataset.load]=s.value;patch(r.id,{load})});
+  all('[data-load]',el).forEach(s=>s.onchange=()=>{const load=[...edits(r.id).load];load[+s.dataset.load]=s.value;delete edits(r.id).load_record;patch(r.id,{load})});
   all('[data-field]',el).forEach(f=>f.oninput=()=>{
    const k=f.dataset.field,ps={...edits(r.id).params};
    if(f.value==='')delete ps[k];else ps[k]=d.options[k]?f.value:Number(f.value);
-   if(k==='load_mA'){delete edits(r.id).current_key;pending.delete(r.id)}
+   if(k==='load_mA'){delete edits(r.id).current_key;delete edits(r.id).load_record;pending.delete(r.id)}
    patch(r.id,{params:ps});
    if(k==='target'){const src=scenario.sources.find(s=>s.owner===r.id);if(src){src.volts=ps[k]??r.params.target;src.manual=true;sources();dirty()}}
    if(k==='load_mA')el.previousElementSibling.querySelector('span').textContent=(edits(r.id).load?'自定负载':r.function)+(ps[k]!=null?' · '+ps[k]+' mA':'')
@@ -449,7 +452,7 @@ async function renderStatic(loaded=null){
    const x=opts.find(o=>o.key===key);
    const present=selected?opts.find(o=>o.key===selected):null;
    const inUse=edit.open?'已指定开路':edit.load?'手动指定供电对':edit.params?.load_mA!=null?
-    num(edit.params.load_mA,7)+' mA · '+(present?present.label:selected?'已选联网依据':'手填，已保留'):'尚未指定';
+    num(edit.params.load_mA,7)+' mA · '+(present?present.label:selected?'已选联网依据':edit.load_record?'个人参数 · '+edit.load_record.reference:'手填，已保留'):'尚未指定';
    const mismatch=x&&RCSupply.warning(ports,scenario,x,d);
    const boundWarning=coreConflict?'内核网络另有驱动、被选为地或输入为信号，分轨折算已停用。':'';
    const canBatch=!!(x&&!locked&&possible&&suggested.length===1&&suggested[0].key===key&&!mismatch);
@@ -485,7 +488,7 @@ async function renderStatic(loaded=null){
    };
    const compare=el.querySelector('[data-compare-load]');
    if(compare)compare.onclick=task(async()=>{
-    const seq=++compareSeq,keys=loads.get(id).options.filter(x=>!loads.get(id).binding||x.binding).slice(0,10).map(x=>x.key);
+    const seq=++compareSeq,keys=loads.get(id).options.filter(x=>!loads.get(id).binding||x.binding).slice(0,16).map(x=>x.key);
     show('dcComparison','');
     const res=await api('static_compare',{...scenario,id,keys});
     if(seq!==compareSeq||ticket!==dcGeneration)return;
@@ -507,9 +510,76 @@ async function renderStatic(loaded=null){
   })
  }
  function applyLoad(id,x){
+  delete edits(id).load_record;
   patch(id,{current_key:x.key,params:{...edits(id).params,load_mA:x.mA}});pending.delete(id)
  }
- $('dcMode').onchange=()=>{pending.clear();supplySeq++;show('dcSupplyReport','');currentPanel()};
+ function loadScenario(q,fromList=false){
+  const next=structuredClone(q);
+  for(const k of ['edits','gpio','purposes','logic'])next[k]??={};
+  for(const k of Object.keys(scenario))delete scenario[k];
+  Object.assign(scenario,next);
+  pending.clear();active='';aiRoles.clear();
+  $('dcGround').value=scenario.ground;$('dcLedLimit').value=scenario.led_limit_mA??'';
+  $('dcFind').value=$('dcPinFilter').value='';
+  purposePanel();drawPins();sources();populate();dirty(fromList);currentPanel()
+ }
+ async function coverage(word='',previous=null,computed=null){
+  const holder=$('dcCoverageReport'),seq=++coverageSeq;
+  const valid=()=>ticket===dcGeneration&&tab==='static'&&seq===coverageSeq;
+  holder.innerHTML=note('正在核对图纸实例、控制脚与当前场景…');
+  try{
+   const r=computed||await api('static_coverage',{scenario,mode:$('dcMode').value});
+   if(!valid())return;
+   async function replace(req,term='',ask=false,restore=false){
+    if(!valid())return;
+    const next=await api('static_coverage',req);
+    if(!valid())return;
+    if(ask&&!confirm('已按此图纸重新计算。将替换单个场景的边界和器件设置，工况清单保持不变。\n'+
+       next.sheet+' · '+next.scenario.sources.length+' 路边界 · '+next.counts.applied+' 项耗流已计入。'+
+       (next.blocked?'\n当前停算 · '+next.blocked:'')+'\n确认载入？'))return;
+    $('dcMode').value=next.mode;
+    loadScenario(next.scenario);
+    await coverage(term,restore?null:r,next)
+   }
+   RCCoverage.render(holder,r,{scenario,valid,focus,previous,cases:study?.request.cases||[],
+    openCase:index=>{
+     const q=study.request.cases[index].scenario,modes=new Set();
+     for(const [id,edit] of Object.entries(q.edits||{})){
+      const mode=edit.load_record?.mode||loads.get(id)?.options.find(v=>v.key===edit.current_key)?.mode;
+      if(mode)modes.add(mode)
+     }
+     return replace({scenario:q,mode:modes.size===1?[...modes][0]:r.mode},'',true)
+    },
+    pin:(net,pin)=>{
+     $('dcGPIO').open=true;$('dcPinFilter').value=net;drawPins();
+     const el=all('[data-pin-mode]',$('dcGPIO')).find(v=>v.dataset.pinMode===pin);
+     if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+    },
+    close:()=>{coverageSeq++;holder.replaceChildren()},
+    choose:id=>{
+     $('dcCurrents').open=true;
+     const row=all('[data-current]',loadBox).find(el=>el.dataset.current===id);
+     if(row){row.scrollIntoView({block:'center'});row.querySelector('select')?.focus({preventScroll:true})}
+     else focus(id)
+    },
+    mode:async mode=>{$('dcMode').value=mode;$('dcMode').onchange();await coverage()},
+    commit:(changes,term='')=>{
+     const copy=structuredClone(scenario);
+     for(const [id,edit] of changes){
+      const item={...edits(id)},params={...item.params,...edit.params};
+      delete item.load_record;delete item.current_key;
+      copy.edits={...copy.edits,[id]:{...item,...edit,params}}
+     }
+     return replace({scenario:copy,mode:r.mode},term)
+    },
+    replay:packet=>replace({replay:packet},'',true),
+    undo:()=>replace({scenario:previous.scenario,mode:previous.mode},'',false,true)
+   },word);
+   holder.scrollIntoView({block:'start'})
+  }catch(e){if(valid())holder.innerHTML=note(e.message,'critical');throw e}
+ }
+ $('dcCoverage').onclick=task(()=>coverage(),'核对模型覆盖…');
+ $('dcMode').onchange=()=>{coverageSeq++;show('dcCoverageReport','');pending.clear();supplySeq++;show('dcSupplyReport','');currentPanel()};
  $('dcInspectSupply').onclick=task(async()=>{
   const seq=++supplySeq,holder=$('dcSupplyReport'),valid=()=>seq===supplySeq&&ticket===dcGeneration&&tab==='static';
   holder.innerHTML=note('逐件检查供电路径、手册条件和直流接入状态…');
@@ -544,14 +614,7 @@ async function renderStatic(loaded=null){
    if(!confirm('将这个工况载入单个场景编辑区？原图、模型和工况清单保持不变。'))return;
    if(ticket!==dcGeneration)return;
    // Keep the case list, trial, comparison plots and pending browser draft intact.
-   const next=structuredClone(q);
-   for(const k of ['edits','gpio','purposes','logic'])next[k]??={};
-   for(const k of Object.keys(scenario))delete scenario[k];
-   Object.assign(scenario,next);
-   pending.clear();active='';aiRoles.clear();
-   $('dcGround').value=scenario.ground;$('dcLedLimit').value=scenario.led_limit_mA??'';
-   $('dcFind').value=$('dcPinFilter').value='';
-   purposePanel();drawPins();sources();populate();dirty(true);
+   loadScenario(q,true);
    if($('dcEditorState'))$('dcEditorState').textContent='单个场景已从工况清单载入，清单和结果未改变。';
    $('dcBoundary')?.scrollIntoView({block:'start'})
   }
@@ -561,5 +624,6 @@ async function renderStatic(loaded=null){
   const context={scenario:structuredClone(scenario)};
   queueMicrotask(()=>RCRegulation.open(d,context,{ref:requestedLdo,column:query.get('corner'),mode:query.get('view')}));
  }
+ if(!loaded&&query.get('view')==='coverage')await coverage();
  if(reviewExample&&!loaded)await reviewCircuit()
 }

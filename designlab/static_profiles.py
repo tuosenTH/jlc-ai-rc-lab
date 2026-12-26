@@ -24,7 +24,7 @@ def scenario_digest(value):
     return digest(canonical(value))
 
 
-def original(data, value):
+def original(data, value, *, allow_empty_sources=False):
     if not isinstance(value, dict) or value.keys() - set(FIELDS):
         raise ValueError('每个工况只能包含静态场景字段。')
     if value.get('revision') != data['revision']:
@@ -32,7 +32,7 @@ def original(data, value):
     if not isinstance(value.get('ground'), str) or value['ground'] not in data['nets']:
         raise ValueError('工况需要有效的参考地。')
     sources = value.get('sources')
-    if not isinstance(sources, list) or not 1 <= len(sources) <= 32 or not all(
+    if not isinstance(sources, list) or not (0 if allow_empty_sources else 1) <= len(sources) <= 32 or not all(
             isinstance(s, dict) and isinstance(s.get('net'), str) for s in sources):
         raise ValueError('每个工况需要 1 至 32 路边界源。')
     for s in sources:
@@ -199,6 +199,7 @@ def set_axis(scenario, axis, change):
                 if source.get('owner') == target:
                     source.update(volts=change['value'], manual=True, source='工况指定目标')
         if param == 'load_mA':
+            patch.pop('load_record', None)
             patch.pop('current_key', None)
             if 'current_key' in change:
                 patch['current_key'] = change['current_key']

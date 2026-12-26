@@ -104,9 +104,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in ('/schematic-view.js','/dc-overlay.js'):
             asset={'/schematic-view.js':'schematic_view.js','/dc-overlay.js':'dc_overlay.js'}[path]
             return self.reply(200,(ROOT/'designlab'/asset).read_bytes(),'text/javascript; charset=utf-8')
-        if path in ('/static-dc.js','/static-review.js','/static-matrix.js','/static-profiles.js','/static-supply.js','/static-meter.js','/static-regulation.js','/ldo-sweep.js','/power-network.js','/network-window.js','/workbench-format.js'):
+        if path in ('/static-coverage.js','/static-dc.js','/static-review.js','/static-matrix.js','/static-profiles.js','/static-supply.js','/static-meter.js','/static-regulation.js','/ldo-sweep.js','/power-network.js','/network-window.js','/workbench-format.js'):
             name=path[1:].replace('-','_')
             return self.reply(200,(ROOT/'designlab'/name).read_bytes(),'text/javascript; charset=utf-8')
+        if path=='/static-coverage.css':
+            return self.reply(200,(ROOT/'designlab'/'static_coverage.css').read_bytes(),'text/css; charset=utf-8')
         if path=='/power-network.css':
             return self.reply(200,(ROOT/'designlab'/'power_network.css').read_bytes(),'text/css; charset=utf-8')
         if path in ('/design','/design.js','/design.css'):
@@ -440,7 +442,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_reply(live_sessions.apply(graph,req))
         if action in ('demo','static_demo'):
             if action=='static_demo':
-                if req.get('example')=='protection':
+                if req.get('example')=='coverage':
+                    from designlab.static_coverage import demo
+                elif req.get('example')=='protection':
                     from designlab.static_clamps import demo
                 elif req.get('example')=='network':
                     from designlab.network_example import demo

@@ -57,6 +57,15 @@ def _operate(action,g,req,store):
     if action=='static_meter':
         from .static_meter import build
         return build(g,req,store)
+    if action=='static_coverage':
+        from .static_coverage import report
+        return report(g,req,store)
+    if action=='static_record':
+        from .current_models import make_record
+        return make_record(g,req,store)
+    if action=='static_extract':
+        from .current_models import extract
+        return extract(g,req)
     if action=='static_supply':
         from .static_supply import report
         return report(g,req,store)
