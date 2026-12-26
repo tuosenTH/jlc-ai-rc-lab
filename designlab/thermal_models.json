@@ -1,0 +1,14 @@
+{
+  "fixture-100mm2": {
+    "source": "RC Lab 合成热阶跃夹具",
+    "conditions": "仅验证数学解，禁止作为器件额定参数",
+    "package": "自建双节点夹具",
+    "copper_mm2": 100,
+    "pcb_factor": 1,
+    "Rtheta_JA": 40,
+    "Rtheta_JC": 5,
+    "Ctheta": 0.5,
+    "Ccase": 1,
+    "limit_C": 85
+  }
+}

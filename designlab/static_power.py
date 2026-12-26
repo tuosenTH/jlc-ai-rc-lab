@@ -8,6 +8,51 @@ from .operating_limits import profile
 MODES={'high':'推挽高','low':'推挽低','z':'高阻输入','od_low':'开漏拉低','release':'开漏释放'}
 
 
+def dissipation(kind, spec):
+    """Loss in W. Caller must specify all applicable losses in the same operating state."""
+    from .scenario_timeline import number
+    def value(key, maximum=None):
+        return number(spec.get(key), key, 0, maximum)
+    current = value('current_A')
+    if kind == 'ldo':
+        vin = value('vin_V')
+        power = (vin-value('vout_V', vin))*current + vin*value('iq_A')
+    elif kind == 'buck':
+        eta = number(spec.get('efficiency'), 'efficiency', high=1, positive=True)
+        power = value('vout_V')*current*(1/eta-1)
+    elif kind == 'mos':
+        power = current**2*value('on_ohm')*value('duty', 1)+value('switching_W')
+    elif kind == 'resistor':
+        power = current**2*value('ohm')
+    elif kind == 'led':
+        power = value('forward_V')*current-value('optical_W')
+    elif kind == 'chip':
+        power = value('voltage_V')*current
+    else:
+        raise ValueError('未知的热功率类型')
+    return number(power, '热功率', 0)
+
+
+def static_dissipation(graph, scenario, part):
+    """Take only an explicit, solved element, never the upstream total of a rail."""
+    from .static_dc import run
+    result = run(graph, scenario)
+    if not result.get('solved') or part not in result['included']:
+        raise ValueError('器件不在已求解的直流工作点中')
+    for row in result['loads']:
+        if row['id'] == part:
+            return dissipation('chip', dict(voltage_V=row['volts'], current_A=row['mA']/1000))
+    for row in result['power_tree']['stages']:
+        if row['id'] == part and row['loss_mW'] is not None:
+            return num(row['loss_mW'], 0, 1e9)/1000
+    component = next(x for x in result['applied'] if x['id']==part)
+    if component['kind'] == 'R':
+        flows = [f for f in result['flows'] if f['id']==part]
+        if len(flows) == 1 and flows[0]['mW'] >= 0:
+            return flows[0]['mW']/1000
+    raise ValueError('直流记录未给出可用的器件损耗，请显式指定工作模式和热功率')
+
+
 def gpio_pins(g,items):
     pins=[]
     for p,r in zip(g['parts'],items):
