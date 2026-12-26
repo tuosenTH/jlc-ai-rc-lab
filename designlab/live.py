@@ -15,10 +15,10 @@ from .review import Store
 
 
 class Worker:
-    def __init__(self,key,revision):
+    def __init__(self,key,revision,module='designlab.continuous'):
         self.project=key
         self.revision=revision
-        self.process=subprocess.Popen([sys.executable,'-B','-m','designlab.continuous'],
+        self.process=subprocess.Popen([sys.executable,'-B','-m',module],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,cwd=Path(__file__).resolve().parents[1])
         self.lock=threading.Lock()
         self.queue=queue.Queue(maxsize=2)

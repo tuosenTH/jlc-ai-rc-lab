@@ -29,10 +29,13 @@ archive_slot=threading.BoundedSemaphore(1)
 design_slots=threading.BoundedSemaphore(3)
 from designlab.live import Sessions
 live_sessions=Sessions()
+from designlab.bench_service import BenchSessions
+bench_sessions=BenchSessions()
 converted_documents=OrderedDict()
 
 MIB=1024*1024
 BODY_LIMITS={
+    '/bench/advance':512*1024,
     '/agent/run':16384, '/agent/context':2048,
     '/whole/v2-experiment':1000, '/whole/sample':1000,
     '/whole/context':200_000, '/whole/audit':200_000, '/whole/run':200_000,
@@ -95,6 +98,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/bench', '/bench.js', '/scope.js', '/bench.css'):
+            file = 'bench.html' if path=='/bench' else path[1:]
+            mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css'}[Path(file).suffix]
+            return self.reply(200,(ROOT/'designlab'/file).read_bytes(),mime+'; charset=utf-8')
         if path=='/dynamic':
             from designlab.dynamic_suite import local_page
             try:
@@ -247,6 +254,10 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path=='/bench/advance':
+                if self.headers.get('X-RC-Lab')!='bench' or self.headers.get_content_type()!='application/json':
+                    raise ValueError('请从本机连续实验台提交。')
+                return self.json_reply(bench_sessions.apply(json.loads(raw)))
             if self.path.startswith('/design/'):
                 return self.design(raw)
             if self.path.startswith('/api-settings/'):

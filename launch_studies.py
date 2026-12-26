@@ -65,6 +65,7 @@ def main():
     parser.add_argument('--window', action='store_true', help='Open the common voltage comparison.')
     parser.add_argument('--coverage', action='store_true', help='Open the static coverage example.')
     parser.add_argument('--dynamic', action='store_true', help='Open the dynamic validation workbench.')
+    parser.add_argument('--bench', action='store_true', help='Open the interactive RC bench.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('端口应在 0 至 65535 之间。')
@@ -82,6 +83,8 @@ def main():
         path = '/design?tab=static&example=coverage&view=coverage'
     if args.dynamic:
         path = '/dynamic'
+    if args.bench:
+        path = '/bench'
     url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:

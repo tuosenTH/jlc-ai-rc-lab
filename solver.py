@@ -48,7 +48,7 @@ _native_lock = Lock()
 _active_callback = None
 
 
-def _open_library():
+def _open_library(send_data=None, send_init=None):
     global _active_callback
     path=Path(os.environ.get('NGSPICE_DLL',r'E:\KiCad\bin\ngspice.dll')).resolve()
     if not path.is_file(): raise ValueError('请用 NGSPICE_DLL 指定 ngspice 动态库')
@@ -63,7 +63,7 @@ def _open_library():
     lib.ngSpice_Command.argtypes=[c.c_char_p]
     lib.ngGet_Vec_Info.argtypes=[c.c_char_p]
     lib.ngGet_Vec_Info.restype=c.POINTER(Vector)
-    if lib.ngSpice_Init(message,None,None,None,None,None,None): raise ValueError('ngspice 初始化失败')
+    if lib.ngSpice_Init(message,None,None,send_data,send_init,None,None): raise ValueError('ngspice 初始化失败')
     _active_callback=message
     return lib,logs,message
 
