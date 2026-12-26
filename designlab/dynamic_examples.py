@@ -72,6 +72,31 @@ def calibration(graph):
     return sc
 
 
+def usb_calibration(graph):
+    """Independent six-state fixture. Never use the waveform under test as capture data."""
+    from .inventory import digest
+    upstream = usb(graph)
+    sc = deepcopy(upstream)
+    states = sc['states']
+    # mA = 3.3 / (5 * 0.825) times the rail budget plus the external bus load.
+    currents = [7.6, 5.2, 10.2, 19.6, .24, 9.]
+    records = []
+    for idx in range(2):
+        rows = ['time_s,channel,current_A,state']
+        for ms, mode in enumerate((0, 0, 1, 2, 2, 3, 3, 3, 4, 4, 5)):
+            amps = (currents[mode] + idx * (-1)**ms * .05) / 1000
+            rows.append(f'{(ms + 25*idx)/1000:.6f},I,{amps:.9f},{states[mode]}')
+        raw = ('\n'.join(rows)+'\n').encode()
+        meta = dict(sample_rate_Hz=1000, range_A=.05, temperature_C=25, supply_V=5, probe='CH1',
+                    bandwidth_Hz=400, probe_gain=1, zero_A=0, noise_A=.00005, gain_uncertainty=.01,
+                    capture_id=f'usb-demo-{idx}', source='合成 CSV', conditions='USB 六状态软件测试，未连接仪器',
+                    channel='I', kind='synthetic', response='flat', sha256=sha256(raw).hexdigest())
+        records.append(dict(base64=b64encode(raw).decode(), metadata=meta))
+    prediction = dict(action='usb', scenario=upstream, scenario_revision=digest(upstream), signal='bus_A')
+    sc['calibration'] = dict(prediction=prediction, records=records)
+    return sc
+
+
 def examples():
     graph = demo()
     specs = []
@@ -123,4 +148,5 @@ def examples():
                     stackup=dict(kind='fixture',conditions='两个独立无反射衰减级'))
     add('s2p','Touchstone 两级级联','rf',rf)
     add('current','合成电流 · 训练与留出','current_calibration',calibration(graph))
+    add('usb-current','USB 总线预测 · 合成留出','current_calibration',usb_calibration(graph))
     return specs
