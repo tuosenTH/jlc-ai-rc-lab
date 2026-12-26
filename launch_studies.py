@@ -67,6 +67,7 @@ def main():
     parser.add_argument('--dynamic', action='store_true', help='Open the dynamic validation workbench.')
     parser.add_argument('--bench', action='store_true', help='Open the interactive RC bench.')
     parser.add_argument('--u5', action='store_true', help='Open the schematic scope bench.')
+    parser.add_argument('--power', action='store_true', help='Open the dual-LDO thermal bench.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('端口应在 0 至 65535 之间。')
@@ -74,7 +75,7 @@ def main():
         os.environ['RC_LAB_STUDY_DIR'] = str(Path(os.environ['RC_LAB_STUDY_DIR']).resolve())
     os.chdir(ROOT)
     dll = Path(os.environ.get('NGSPICE_DLL', r'E:\KiCad\bin\ngspice.dll'))
-    if not dll.is_file():
+    if not dll.is_file() and not args.power:
         print('未找到 ngspice。仍可预览图纸，复算前请设置 NGSPICE_DLL 并重新启动。', flush=True)
     server, port = bind(args.port, identity())
     path = '/design?tab=static&example=network' if args.network else '/studies'
@@ -88,6 +89,8 @@ def main():
         path = '/bench'
     if args.u5:
         path = '/u5'
+    if args.power:
+        path = '/power'
     url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:

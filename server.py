@@ -36,6 +36,7 @@ converted_documents=OrderedDict()
 MIB=1024*1024
 BODY_LIMITS={
     '/u5/sheet':512, '/u5/run':2048, '/u5/import':4*MIB, '/u5/save':12*MIB, '/u5/open':12*MIB,
+    '/power/default':512, '/power/run':16384, '/power/scan':16384, '/power/replay':4*MIB,
     '/bench/advance':512*1024,
     '/agent/run':16384, '/agent/context':2048,
     '/whole/v2-experiment':1000, '/whole/sample':1000,
@@ -106,8 +107,8 @@ class Handler(BaseHTTPRequestHandler):
                 if hashlib.sha256(data).hexdigest()=='4a6f24866df939d78037687478b05b0b78b3aab28476fc3bb1951768e04f1699':
                     return self.reply(200,data,'image/svg+xml')
             return self.reply(204,b'','image/svg+xml')
-        if path in ('/u5', '/u5.js', '/u5.css', '/bench', '/bench.js', '/scope.js', '/bench.css'):
-            file = path[1:]+'.html' if path in ('/u5','/bench') else path[1:]
+        if path in ('/power','/power.js','/power.css','/u5', '/u5.js', '/u5.css', '/bench', '/bench.js', '/scope.js', '/bench.css'):
+            file = path[1:]+'.html' if path in ('/power','/u5','/bench') else path[1:]
             mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css'}[Path(file).suffix]
             return self.reply(200,(ROOT/'designlab'/file).read_bytes(),mime+'; charset=utf-8')
         if path=='/dynamic':
@@ -262,6 +263,17 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path.startswith('/power/'):
+                if self.headers.get('X-RC-Lab')!='power' or self.headers.get_content_type()!='application/json':
+                    raise ValueError('请从本机电源与热实验台提交。')
+                from designlab.power_lab import handle
+                if not sweep_slots.acquire(blocking=False):
+                    raise ValueError('扫描任务繁忙，请稍后再试')
+                try:
+                    result=handle(self.path[7:],json.loads(raw))
+                finally:
+                    sweep_slots.release()
+                return self.json_reply(result)
             if self.path.startswith('/u5/'):
                 if self.headers.get('X-RC-Lab')!='u5':
                     raise ValueError('请通过原图实验台提交')

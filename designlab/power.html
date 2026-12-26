@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/power.css">
+<title>电源与热 · RC Lab</title>
+<script type="module" src="/power.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="/"><svg width="32" height="28" viewBox="0 0 38 28"><path stroke="currentColor" fill="none" stroke-width="2.8" d="M1 15H9l4-12 7 21 5-14 3 5h9"/></svg>RC Lab</a>
+<h1>电源与热</h1>
+<nav><a href="/bench">连续实验台</a><a href="/u5">原图实验</a><a href="/design?tab=static&amp;example=network">多路直流</a></nav>
+<div class="actions"><button id="open">打开复算</button><input type="file" hidden id="file" accept=".json">
+<button id="csv">原始 CSV ↓</button><button id="save">保存实验 ↓</button></div>
+</header>
+<div id="message" role="status">正在准备双路实验…</div>
+<main>
+<aside>
+<div class="toolbar"><h2>实验条件</h2><button id="reset">恢复示例</button></div>
+<div class="controls">
+<div id="common"></div>
+<div class="presets"><button data-load="100">轻载</button><button data-load="440">运行</button><button data-load="800">过载</button></div>
+<details><summary>上电、负载时刻与时间步</summary><div id="timing"></div></details>
+<details id="thermal"><summary>热网络与判据</summary><div id="limits"></div>
+<p>热容留空只算稳态。热阻留空时该路结温未知。判据留空不作通过判断。</p></details>
+<details><summary>U1 电气模型与温度系数</summary><div id="coeffs"></div>
+<p>系数相对 25 °C。缺任一温度系数时，仅估算单向温升。</p>
+<label class="check"><input type="checkbox" id="embedded">模型已含自热，禁止重复计算</label></details>
+<div class="section"><h2>负载边界扫描</h2><span>递增</span></div>
+<label class="line">输入序列 / V<input id="inputs" type="text"></label>
+<label class="line">环境序列 / °C<input id="temperatures" type="text"></label>
+<div id="range"></div>
+<p>每组输入和温度从相同初态起算。扫描负载为额定电压下的电流，实际电流随电压变化。</p>
+</div>
+<div class="buttons"><button id="run" class="primary">▶　运行单点</button><button id="scan">扫描边界</button></div>
+</aside>
+<article>
+<section id="readings">
+<div class="toolbar"><h2>双路 LDO <small>／ 共用输入串阻</small></h2><span id="badge"></span></div>
+<div id="rails"></div>
+<div id="notice"></div>
+</section>
+<section class="scope">
+<div class="scopehead"><h2>时域波形</h2><div id="views">
+<button data-view="all" class="active">全程</button><button data-view="start">上电</button><button data-view="event">负载切换</button></div>
+<select id="plot" aria-label="波形类型"><option value="vt">电压 / 结温</option><option value="ip">电流 / 损耗</option></select></div>
+<div id="cursor"></div>
+<canvas id="graph" aria-label="原始解波形，移动鼠标读取样点"></canvas>
+<div id="stats"></div>
+</section>
+<section id="results">
+<div class="toolbar"><h2>负载边界 <small id="count"></small></h2><button id="gridCSV" hidden>全部扫描点 CSV ↓</button></div>
+<div id="matrix"><p>点击左侧「扫描边界」，逐组查看最后通过点、相邻越界点和原因。</p></div>
+<div id="points"></div>
+</section>
+<details class="method"><summary>求解与功率平衡　·　模型范围</summary>
+<div id="evidence"></div>
+<p>合成参数，仅用于算法验证。输入从零线性上升，经公共串阻驱动两路单向 LDO。U1 为 3.3 V、0.12 Ω、47 µF，U2 为 1.8 V、0.18 Ω、22 µF。负载为等效电阻。U2 固定压差 160 mV、静态电流 1 mA、限流 250 mA（25 °C），温度每升高 1 K 分别变化 +1 mV、+0.3%、−0.2%。</p>
+<p>从 50 ms 起按两路最低输出电压判定，全程按结温峰值判定。电压低于下限或结温达到上限计为越界。范围 −20 至 175 °C。未建模热关断、反灌、芯片之间的热耦合、PCB 温度分布和开关纹波。不能作为器件或实板保证值。</p>
+<p>后向欧拉求解输出电容，热 RC 按步末功耗指数推进，迭代至电压、电流和结温收敛。上电与负载跳变自动加密。细分一半后，公共样点最大电压差 ≤ 5 mV、温差 ≤ 0.1 °C 且判定和原因一致才接受。仅适用于本算例。扫描先取有限网格，再细分相邻异号区间，目标宽度 ≤ 5 mA，最多 150 点，不保证找到全部窄失效区。</p>
+</details>
+</article>
+</main>
+</body></html>
