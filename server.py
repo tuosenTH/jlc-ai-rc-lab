@@ -95,6 +95,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/pins','/pins.js','/pins.css'):
+            name,mime={'/pins':('pins.html','text/html'),'/pins.js':('pins.js','text/javascript'),
+                       '/pins.css':('pins.css','text/css')}[path]
+            return self.reply(200,(ROOT/'designlab'/name).read_bytes(),mime+'; charset=utf-8')
         if path=='/dynamic':
             from designlab.dynamic_suite import local_page
             try:

@@ -600,6 +600,7 @@ async function init(){
   document.body.classList.add('studyMode');
   const out=await api('study_open',{id:links.get('study')});
   project=out.project;study=out.study;
+  $('pinLab').href='/pins#project='+encodeURIComponent(project);
   document.title=study.title+' · RC Lab';
   $('projectName').textContent=study.title+'　/　保存时的图纸副本　'+study.revision.slice(0,10);
   $('export').hidden=true;
@@ -607,6 +608,7 @@ async function init(){
   await go('static');return
  }
  if(!project){project=(await api(query.get('tab')==='static'?'static_demo':'demo',{example:query.get('example')})).project}
+ $('pinLab').href='/pins#project='+encodeURIComponent(project);
  await refresh(query.get('part'));
  const requested=query.get('tab');
  if(['static','audit','experiments','history'].includes(requested))await go(requested);

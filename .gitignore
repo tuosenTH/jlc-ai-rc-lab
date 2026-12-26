@@ -32,3 +32,18 @@ Thumbs.db
 /examples/*
 /editor_examples/*
 /pcb_samples/*
+
+# Local engineering files and interactive session exports
+/output/
+*.eprj
+*.eprj2
+*.eprj3
+*.epro
+*.epro2
+*.epcb
+*.esch
+*.sqlite
+*.sqlite3
+*.db
+**/复算记录/
+RC-Lab-*.json

@@ -69,6 +69,12 @@ async function renderStatic(loaded=null){
  if(loaded?.revision===d.revision){scenario=structuredClone(loaded);restored=true}
  scenario.edits??={};scenario.gpio??={};scenario.purposes??={};scenario.logic??={};
  if(reviewExample&&!restored)scenario.purposes.Q1={role:'switch',expect:'on'};
+ // Fragment stays local. Carry only explicit boundaries, never the schematic or other edits.
+ $('pinLab').onclick=()=>{
+  const base='/pins#project='+encodeURIComponent(project);
+  const {revision,ground,sources,gpio}=scenario;
+  $('pinLab').href=tab==='static'?base+'&static='+encodeURIComponent(JSON.stringify({revision,ground,sources,gpio})):base
+ };
  const selectedKeys=Object.fromEntries(Object.entries(scenario.edits).filter(([,e])=>e.current_key?.startsWith('web-')).map(([id,e])=>[id,e.current_key]));
  const loadCatalog=await api('static_loads',{revision:d.revision,mode:'active',selected:selectedKeys});
  if(ticket!==dcGeneration||tab!=='static')return;

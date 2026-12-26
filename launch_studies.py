@@ -64,6 +64,7 @@ def main():
     parser.add_argument('--network', action='store_true', help='Open the public two-rail power example.')
     parser.add_argument('--window', action='store_true', help='Open the common voltage comparison.')
     parser.add_argument('--coverage', action='store_true', help='Open the static coverage example.')
+    parser.add_argument('--pins', action='store_true', help='Open pin behavior workbench.')
     parser.add_argument('--dynamic', action='store_true', help='Open the dynamic validation workbench.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
@@ -82,6 +83,8 @@ def main():
         path = '/design?tab=static&example=coverage&view=coverage'
     if args.dynamic:
         path = '/dynamic'
+    if args.pins:
+        path = '/pins'
     url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:

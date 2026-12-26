@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>引脚仿真 · RC Lab V2.9</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/pins.css"><script src="/pins.js" defer></script></head>
+<body>
+<header><nav><a href="/" class="brand"><svg width="36" height="27" viewBox="0 0 36 27"><path d="M1 14H9L13 4L19 23L24 11L27 14H35" fill="none" stroke="currentColor" stroke-width="3"/></svg>RC Lab</a><a href="/studies">复算项目</a><a href="/pins" aria-current="page">引脚仿真</a><a href="/dynamic">动态验证</a><a href="/">导入原理图</a></nav></header>
+<main>
+<div class="row title"><div><h1>引脚行为仿真</h1><p>根据手册规则、当前输入和外围电阻，求解局部直流工作点。</p></div>
+<div class="row"><button id="restore">导入记录</button><input id="record" type="file" accept=".json" hidden><button id="save" disabled>导出复算记录</button></div></div>
+<div class="grid">
+<aside>
+<section id="projectPanel" hidden><h2>原理图支路</h2><p id="sheet"></p><select aria-label="图纸元件" id="parts"></select>
+<label id="inherited" hidden><input type="checkbox" id="useStatic" checked>提取时沿用静态场景的供电和 GPIO</label>
+<button id="fromFile"  class="wide">从复算记录接入模型</button><input type="file" id="savedModel" hidden accept=".json">
+<button id="bind" class="wide">提取内置模型与电阻</button><p>仅取图纸副本。电源、外部驱动和未接入的负载需单独指定。</p></section>
+<section><h2>选择模型</h2><select id="examples" aria-label="载入示例"><option value="buffer">SN74AHCT1G125 · 三态缓冲</option>
+<option value="bus">SN74LVC541A · 八路缓冲</option><option value="switch">TPS22918 · 电源开关</option>
+<option value="open">教学 · 开集比较器</option><option value="gpio">教学 · GPIO 工作模式</option></select>
+<button id="load" class="wide">重载示例</button>
+<details id="generate"><summary>从数据手册生成 AI 模型</summary>
+<label>手册型号<input id="mpn" placeholder="SN74AHCT1G125"></label>
+<label>PDF 文件（可选）<input id="pdf" type="file" accept=".pdf"></label>
+<label>PDF 页码（留空自动选择）<input id="pages" placeholder="1,3,4,8"></label>
+<label>或粘贴手册原文<textarea id="text" rows="4" placeholder="型号、引脚表、电气参数和真值表"></textarea></label>
+<button id="preview" class="wide">在本机预览所选文字</button>
+<details id="previewBox" hidden><summary>发送内容</summary><pre id="excerpt"></pre></details>
+<label>模型服务<select id="provider"><option value="codex">Codex · 默认登录</option><option value="configured">Codex · 本机配置</option><option value="api">已配置的兼容 API</option></select></label>
+<p>只向所选模型发送型号与所选手册文字，会使用模型额度。原理图留在本机。</p>
+<button id="read" class="wide primary">确认发送并生成草稿</button>
+<div hidden id="draft"><p>请核对脚序、测试条件、单位与逻辑极性。页码与引文匹配仍可能存在语义错误。</p>
+<textarea aria-label="模型草稿" id="model" rows="12"></textarea>
+<button id="bench" class="wide">采用草稿并建立独立台架</button><button id="attach" class="wide" hidden>采用草稿并接入所选支路</button></div>
+</details></section>
+<section id="controls"><h2>工作条件</h2><div id="chip"></div>
+<h3>网络电压 · V</h3><p>留空表示无外加理想电压源。地设为 0 V。</p>
+<div id="sources"></div>
+<div class="row"><h3>外围电阻 · Ω</h3><button id="plus">＋ 添加</button></div>
+<div id="rs"></div><datalist id="netNames"></datalist>
+<button id="run" class="primary wide">计算引脚输出</button>
+</section>
+</aside>
+<article>
+<div id="msg" role="status" aria-live="polite"></div>
+<section id="result" hidden><div class="row"><h2 id="name"></h2><span id="badge"></span></div>
+<div id="summary"></div>
+<div class="row"><h3>逐引脚结果</h3><label class="inline"><input type="checkbox" id="only">仅看输出</label></div>
+<div class="scroll"><table><thead><tr><th>脚号</th><th>引脚 / 网络</th><th>作用</th><th>驱动</th><th>电压 V</th><th>输出 mA</th><th>判断依据</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details id="branchPanel"><summary>外围电阻的端电压与支路电流</summary>
+<div class="scroll"><table><thead><tr><th>首端</th><th>末端</th><th>Ω</th><th>首端 V</th><th>末端 V</th><th>首 → 末 mA</th></tr></thead><tbody id="branches"></tbody></table></div></details>
+<p id="scope"></p><div id="warnings"></div></section>
+<section><h2>模型与计算依据</h2><div id="info"></div>
+<details><summary>编辑完整场景 · 多芯片、网络与规则</summary>
+<p>可复制 chips 中的模型并修改位号，网络同名即相连。所有参数只用于当前副本。</p>
+<textarea id="json" rows="14" spellcheck="false" aria-label="完整场景 JSON"></textarea>
+<button id="apply" class="wide">应用场景并计算</button></details></section>
+</article></div></main></body></html>
