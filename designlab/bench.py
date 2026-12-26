@@ -42,6 +42,10 @@ def deck(p):
     """The source is connected to zero when muted, so neither storage element floats."""
     lines = ['RC Lab live ' + p['kind'], f"Vlevel level 0 {p['input_V'] if p['enabled'] else 0:.15g}"]
     signal = 'V(level)'
+    # Small time constants and large R changes magnify state error in the voltage
+    # across L. Refine isolated steps without exploding dense periodic waveforms.
+    tolerance = ('reltol=1e-9 abstol=1e-13 vntol=1e-10' if p['source']=='step'
+                 else 'reltol=1e-7 abstol=1e-12 vntol=1e-9')
     if p['source'] == 'sine':
         lines += [f"Vfreq freq 0 {p['freq_Hz']:.15g}", 'Vphase phase 0 0']
         signal += '*sin(6.283185307179586*time*V(freq)+V(phase))'
@@ -50,7 +54,7 @@ def deck(p):
         signal += '*V(gate)'
     lines += ['Bdrive src 0 V=' + signal, f"R1 src out {p['r_ohm']:.15g}",
               (f"C1 out 0 {p['c_F']:.15g} IC=0" if p['kind']=='RC' else f"L1 out 0 {p['l_H']:.15g} IC=0"),
-              '.options reltol=1e-7 abstol=1e-12 vntol=1e-9 method=gear maxord=2',
+              f'.options {tolerance} method=gear maxord=2',
               f".tran {p['step_ns']}n {END_NS}n 0 {p['step_ns']}n uic", '.end']
     return lines
 

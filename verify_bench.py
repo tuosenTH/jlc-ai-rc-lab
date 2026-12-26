@@ -1,5 +1,6 @@
 """Independent checks of the four acceptance points and live experiment controls."""
 import math
+import random
 import unittest
 
 from designlab.bench import settings
@@ -88,6 +89,43 @@ class LiveNumerics(unittest.TestCase):
         data = self.start({'source': 'pulse', 'pulse_us': 1})(3000000)
         self.assertAlmostEqual(max(row[1] for row in data['rows']), 1, delta=1e-8)
         self.assertLess(max(row[2] for row in data['rows']), .01)
+
+    def test_repeated_switches_against_piecewise_equations(self):
+        for kind, size in [('RC', 1e-7), ('RC', 1e-6), ('RC', 1e-5), ('RL', .1), ('RL', 1), ('RL', 10)]:
+            with self.subTest(kind=kind, storage=size):
+                rng = random.Random(37)
+                events, t_ns = [], 0
+                for n in range(96):
+                    t_ns += rng.randrange(8000, 80000)
+                    change = {'r_ohm': rng.choice([100,470,820,1000,2200,4700,10000])}
+                    if n%5==0:
+                        change['enabled'] = n%10==5
+                    if n%3==0:
+                        change['input_V'] = rng.choice([.25,1,1.5,-1,-.75,3.3])
+                    events.append(dict(at_ns=t_ns, change=change))
+                cfg = {'kind':kind, ('c_F' if kind=='RC' else 'l_H'):size}
+                data = self.start(cfg)(5000000, events)
+                p = data['settings'].copy()
+                state = previous = 0.
+                seen = 0
+                for index, (t, vin, vout, amps, drop) in enumerate(data['rows']):
+                    if index and t==previous:
+                        self.assertAlmostEqual(t, events[seen]['at_ns']/1e9, delta=1e-13)
+                        p.update(events[seen]['change'])
+                        seen += 1
+                    r = p['r_ohm']
+                    x = p['input_V'] if p['enabled'] else 0
+                    self.assertAlmostEqual(vin, x, delta=1e-10)
+                    if kind=='RC':
+                        state = x+(state-x)*math.exp(-(t-previous)/(r*size))
+                        expected_v, expected_i = state, (x-state)/r
+                    else:
+                        state = x/r+(state-x/r)*math.exp(-(t-previous)/(size/r))
+                        expected_v, expected_i = x-r*state, state
+                    self.assertAlmostEqual(vout, expected_v, delta=.001)
+                    self.assertAlmostEqual(amps, expected_i, delta=1e-6)
+                    previous = t
+                self.assertEqual(seen,len(events))
 
     def test_block_unsafe_parameters_and_invalid_time(self):
         for bad in ({'kind':'foo'}, {'r_ohm':0}, {'c_F':False}, {'l_H':float('inf')},
