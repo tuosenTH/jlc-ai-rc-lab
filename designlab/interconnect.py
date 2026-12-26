@@ -9,6 +9,30 @@ from .board_link import route,length_mm
 from .capture import inputs
 
 
+def rf_line(stackup, length_mm, width_mm, highest_hz):
+    """Microstrip pi sections. At least twenty sections per shortest wavelength."""
+    from .scenario_timeline import number
+    if stackup.get('kind')!='microstrip' or stackup.get('return_model')!='ideal_plane':
+        raise ValueError('须明确微带结构并指定连续参考面假设')
+    h = number(stackup.get('height_mm'), 'height_mm', .001, 10)
+    er = number(stackup.get('er'), 'er', 1, 30)
+    cu = number(stackup.get('copper_um'), 'copper_um', 1, 200)
+    length = number(length_mm, 'length_mm', .001, 3000)*1e-3
+    width = number(width_mm, 'width_mm', .001, 50)
+    z, speed = microstrip(width, h, er)
+    delay = length/speed
+    n = max(4, math.ceil(20*delay*highest_hz))
+    if n>256:
+        raise ValueError('走线分段超出当前频率范围')
+    r = COPPER_RHO*length/(width*1e-3*cu*1e-6)
+    line = dict(r_ohm=r, l_H=z*delay, c_F=delay/z, impedance_ohm=z, delay_s=delay, segments=n)
+    deck = []
+    for j in range(n):
+        deck.extend([f'Ca{j} n{j} 0 {delay/(2*z*n)}', f'Rt{j} n{j} l{j} {r/n}',
+                     f'Lt{j} l{j} n{j+1} {z*delay/n}', f'Cb{j} n{j+1} 0 {delay/(2*z*n)}'])
+    return line, deck, f'n{n}'
+
+
 def pad_index(board):
     by_id=defaultdict(list)
     for pad in board['pads']:

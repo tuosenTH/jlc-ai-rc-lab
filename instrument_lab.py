@@ -167,6 +167,12 @@ def network(task, cfg, graph):
     n1,n2 = (built['nodes'][n] for n in (p1,p2))
     if not re.match(r'^Vtest\s',source[1],re.I) or not source[-2].lower().startswith('.ac ') or source[-1].lower()!='.end':
         raise ValueError('当前求解器网表格式不支持双端口夹具')
+    return two_port(source[2:-2], n1, n2, z0, lo, hi, ppd, p1, p2, g, bias1, bias2)
+
+
+def two_port(elements, n1, n2, z0, lo, hi, ppd, p1, p2, g, bias1=0., bias2=0.):
+    """Run the same terminated fixture on an internally produced circuit or trace ladder."""
+    from solver import solve_deck
     data = []
     decks = []
     for excitation in (1,2):
@@ -174,7 +180,7 @@ def network(task, cfg, graph):
                  f'Vport1 psrc1 0 DC {bias1:.16g} AC {int(excitation==1)}',
                  f'Vport2 psrc2 0 DC {bias2:.16g} AC {int(excitation==2)}',
                  f'Rport1 psrc1 {n1} {z0:.16g}',f'Rport2 psrc2 {n2} {z0:.16g}',
-                 *source[2:-2],f'.ac dec {ppd} {lo:.16g} {hi:.16g}', '.end']
+                 *elements,f'.ac dec {ppd} {lo:.16g} {hi:.16g}', '.end']
         names = ('frequency',n1,n2)
         vec,_ = solve_deck(lines,names)
         check_vectors(vec,names)
