@@ -18,6 +18,9 @@ def operate(action,g,req,store=None):
 
 
 def _operate(action,g,req,store):
+    if action in ('board_scan','board_run','board_extract'):
+        from .board_dc import action as board_action
+        return board_action(action,g,req)
     if action.startswith('pin_') and action in ('pin_example','pin_parts','pin_pages','pin_ai','pin_bind','pin_solve'):
         from .pin_lab import action as pin_action
         return pin_action(action,g,req)

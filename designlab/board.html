@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>整板联算 · RC Lab V2.10</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/pins.css"><link rel="stylesheet" href="/board.css">
+<script src="/schematic-picker.js" defer></script><script src="/board.js" defer></script></head>
+<body>
+<header><nav><a href="/" class="brand"><svg width="36" height="27" viewBox="0 0 36 27"><path d="M1 14H9L13 4L19 23L24 11L27 14H35" fill="none" stroke="currentColor" stroke-width="3"/></svg>RC Lab</a><a href="/board" aria-current="page">整板联算</a><a href="/studies">复算项目</a><a href="/pins" id="pins">引脚仿真</a><a href="/dynamic">动态验证</a></nav></header>
+<main>
+<div class="row title"><div><h1 id="sheet">整板直流联合仿真</h1><p id="caption">选择原理图版本，检查模型并设置输入条件。</p></div>
+<div class="row"><button id="open">导入 .eprj2</button><input type="file" hidden id="file" accept=".eprj2"><button id="restore">导入记录</button><input type="file" hidden id="record" accept=".json"><button id="save" disabled>导出记录</button></div></div>
+<div id="msg" role="status"></div>
+<div class="grid"><aside>
+<section><h2>图纸与模型</h2><button id="listLocal">列出本机复算项目</button><select id="library" aria-label="复算项目"></select>
+<p id="coverage"></p><p id="onlineHint"></p><button class="wide" id="extract" hidden>查找手册并用 AI 建模</button>
+<p id="log"></p><button id="goModels" type="button" class="link">查看脚表与手册依据 ↓</button></section>
+<section id="form" hidden><h2>输入工况</h2><select id="cases" aria-label="工况"></select>
+<div id="quick"></div>
+<details id="advanced"><summary>完整工况与附加负载</summary>
+<p>sources 为独立电源，loads_mA 按网络添加额外耗流。closed 填闭合开关位号。GPIO 设为 H、L 或 Z。</p>
+<textarea id="cfg" rows="18" aria-label="完整工况" spellcheck="false"></textarea></details>
+<button id="run" class="primary wide">联合求解</button>
+<button id="batch" class="wide">比较全部预设工况</button>
+</section>
+</aside>
+<div class="maincol">
+<section id="comparison" hidden><h2>预设对比</h2><p>各工况独立复算，点击名称查看详情。临时修改只用于单次求解。</p><div id="matrix"></div></section>
+<section id="result" hidden>
+<div class="row"><h2>直流工作点</h2><span id="badge"></span></div>
+<div id="summary"></div><p id="scope"></p>
+<div id="warnings"></div>
+<div id="path"></div>
+<details><summary id="pinTitle"></summary>
+<input type="search" id="filter" placeholder="搜索位号、引脚或网络，例如 U1、OUT" aria-label="搜索引脚">
+<div id="pinTable"></div></details>
+<details><summary>器件工作状态</summary><div id="states"></div></details>
+<details><summary>稳压器、负载与支路电流</summary><p>支路正值从起点流向终点。稳压器输入已含折算负载，不能与输出侧重复相加。</p>
+<div id="currents"></div></details>
+<details><summary>全部网络与未计入项</summary><div id="unresolved"></div><div id="nets"></div></details>
+</section>
+<section id="models"><h2>器件模型与依据</h2><p>同型号、封装和脚表只查一次。点击型号可查看参数、引用页和接线。</p><div id="list"></div></section>
+</div></div></main></body></html>

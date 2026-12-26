@@ -95,6 +95,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path in ('/board','/board.js','/board.css'):
+            name,mime={'/board':('board.html','text/html'),'/board.js':('board.js','text/javascript'),
+                       '/board.css':('board.css','text/css')}[path]
+            return self.reply(200,(ROOT/'designlab'/name).read_bytes(),mime+'; charset=utf-8')
         if path in ('/pins','/pins.js','/pins.css'):
             name,mime={'/pins':('pins.html','text/html'),'/pins.js':('pins.js','text/javascript'),
                        '/pins.css':('pins.css','text/css')}[path]
@@ -453,7 +457,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_reply(live_sessions.apply(graph,req))
         if action in ('demo','static_demo'):
             if action=='static_demo':
-                if req.get('example')=='coverage':
+                if req.get('example')=='board':
+                    from designlab.board_dc import demo
+                elif req.get('example')=='coverage':
                     from designlab.static_coverage import demo
                 elif req.get('example')=='protection':
                     from designlab.static_clamps import demo
@@ -540,7 +546,14 @@ class Handler(BaseHTTPRequestHandler):
     def import_schematic(self, raw):
         from native_eda import import_web_document
         editor = self.path.startswith('/editor/')
-        doc = import_web_document(self.path[-5:], raw, editor=editor)
+        if self.path=='/import-native-eprj2' and 'X-RC-Schematic' in self.headers:
+            from import_eprj2 import import_eprj2
+            from urllib.parse import unquote
+            if len(raw)>20*MIB:
+                raise ValueError('请选择 20 MB 以内的 .eprj2 文件')
+            doc=import_eprj2(raw,selection=unquote(self.headers['X-RC-Schematic']))
+        else:
+            doc = import_web_document(self.path[-5:], raw, editor=editor)
         if 'schematicGroups' in doc:
             return self.json_reply(doc)
         if editor:

@@ -211,7 +211,7 @@ class _Records:
         return out.getvalue()
 
 
-def _read(c):
+def _read(c, structure=None):
     for table in ("projects", "branches", "project_structures", "history_data"):
         _table(c, table)
     projects = c.execute("SELECT name,uuid,branch_uuid FROM projects LIMIT 2").fetchall()
@@ -227,6 +227,8 @@ def _read(c):
     sheets = manifest.get("sheets") if isinstance(manifest, dict) else None
     if not isinstance(sheets, dict) or not sheets or len(sheets) > 128:
         raise ValueError("EPRJ2 当前项目没有原理图页或页数超限")
+    if structure is not None:
+        structure.update(manifest)
     records = _Records(set(sheets))
     remaining = MAX_EXPANDED
     for uid, key, num in _history(c, branch):
@@ -242,7 +244,7 @@ def _read(c):
     return str(name or "EPRJ2 工程")[:160], records.pack()
 
 
-def unpack_eprj2(data: bytes):
+def unpack_eprj2(data: bytes, *, structure=None):
     """Return (project name, consolidated SCH_PAGE + SYMBOL + DEVICE V3 bytes)."""
     if not isinstance(data, bytes) or not data.startswith(b"SQLite format 3\x00"):
         raise ValueError("不是 SQLite 格式的 EPRJ2 项目文件")
@@ -266,15 +268,38 @@ def unpack_eprj2(data: bytes):
             c.set_progress_handler(progress, 1000)
             c.set_authorizer(lambda op, *_: sqlite3.SQLITE_OK
                              if op in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ) else sqlite3.SQLITE_DENY)
-            return _read(c)
+            return _read(c, structure)
     except sqlite3.DatabaseError as e:
         raise ValueError("无法读取 EPRJ2 SQLite 项目表或查询已超限") from e
 
 
-def import_eprj2(data: bytes) -> dict:
+def import_eprj2(data: bytes, *, selection=None) -> dict:
     from import_eprj3 import convert_esch2, make_document
-    name, atoms = unpack_eprj2(data)
+    manifest = {}
+    name, atoms = unpack_eprj2(data, structure=manifest)
     doc = make_document(name, convert_esch2(atoms, name=name, default_y_direction='down'))
+    if selection is not None:
+        schematics = manifest.get('schematics') or {}
+        if len(schematics) > 1:
+            groups = {}
+            for page in doc['pages']:
+                owner = manifest['sheets'][page['id'][2:]].get('schematic_uuid')
+                if owner not in schematics:
+                    raise ValueError('图页缺少可核对的原理图归属，已停止合并')
+                groups.setdefault(owner, []).append(page)
+            labels = {k: v.get('name') or k for k,v in schematics.items() if k in groups}
+            if len(set(labels.values())) != len(labels):
+                labels = {k: f'{v} · {k}' for k,v in labels.items()}
+            if not selection:
+                return dict(schematicGroups=[dict(name=labels[k], pages=[p['name'] for p in pages])
+                                             for k,pages in groups.items()])
+            owner = next((k for k,v in labels.items() if v==selection), None)
+            if not owner:
+                raise ValueError('所选原理图组已不存在')
+            doc = make_document(selection, groups[owner])
+            doc['schematicGroup'] = selection
+            doc['importWarnings'].append('仅载入所选版本的原理图，未关联 PCB。')
+            return doc
     # The schematic remains authoritative. An optional board supplies separate evidence.
     from pcb_native import from_database
     from designlab.board_link import compact

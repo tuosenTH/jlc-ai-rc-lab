@@ -41,3 +41,13 @@ async function importSchematicFolder(post, path, folder) {
   if (!selected) throw Error('已取消选择原理图组。');
   return post(path, {...folder, schematicGroup: selected});
 }
+
+async function importVersionedFile(file) {
+  return importSchematicFolder(async (path, body) => {
+    const response = await fetch(path, {method:'POST', body:file,
+      headers:{'X-RC-Schematic':encodeURIComponent(body.schematicGroup || '')}});
+    const result = await response.json();
+    if (!response.ok || result.error) throw Error(result.error || '图纸导入失败');
+    return result;
+  }, '/import-native-eprj2', {});
+}

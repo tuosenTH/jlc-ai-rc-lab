@@ -119,7 +119,7 @@ def decide(chip,no,volts):
     return 'H','导通'
 
 
-def linear(fixed,edges,blocked):
+def linear(fixed,edges,blocked,injections=None):
     """Stamp conductance equations only for anchored islands. Never add a fictitious leakage path."""
     import numpy as np
     adj=defaultdict(list)
@@ -151,7 +151,7 @@ def linear(fixed,edges,blocked):
         size=len(island)
         check(size<=384,'单个电阻网络过大，请缩小范围')
         matrix=np.zeros((size,size))
-        rhs=np.zeros(size)
+        rhs=np.array([(injections or {}).get(n,0.) for n in island],dtype=float)
         for a,i in island.items():
             for b,g in adj[a]:
                 matrix[i,i]+=g

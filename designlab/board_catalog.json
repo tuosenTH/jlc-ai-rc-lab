@@ -1,0 +1,345 @@
+{
+  "AO3400": {
+    "kind": "nmos",
+    "sku": "C181090",
+    "manufacturer": "HKT(合科泰)",
+    "package": "SOT-23",
+    "pins": {
+      "1": "G",
+      "2": "S",
+      "3": "D"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20220427/6A3871894567E8883DB64081D5FF8011.pdf",
+    "sha256": "20da6818195bc3dbc1c6e039671901b88573c5096b86d17b1f4fe4f71797a55f",
+    "pages": [
+      1
+    ],
+    "description": "以 VGS=2.5 V 的典型导通电阻近似，未建模亚阈值和体二极管。",
+    "params": {
+      "ron_typ_mohm_at_2_5V": 24
+    }
+  },
+  "CH334P": {
+    "kind": "hub",
+    "sku": "C5373042",
+    "manufacturer": "WCH(沁恒)",
+    "package": "QFN-16(3X3)",
+    "pins": {
+      "8": "DP2",
+      "6": "DP3",
+      "7": "DM2",
+      "4": "DP4",
+      "5": "DM3",
+      "3": "DM4",
+      "2": "XI",
+      "1": "XO",
+      "17": "GND",
+      "16": "VDD33",
+      "15": "V5",
+      "14": "PGANG",
+      "13": "RESET#/CDP",
+      "12": "DPU",
+      "11": "DMU",
+      "10": "DP1",
+      "9": "DM1"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20251203/8637D32ED47CF794A9A8B48356F899BC.pdf",
+    "sha256": "9e465af73c8572a1c0c774404b704953f1179d72fdfd817c0975d54ee2b73f08",
+    "pages": [
+      2,
+      4,
+      19
+    ],
+    "description": "外接 3.3 V，使用 25 ℃ 高速上行典型负载。EP 记为 17 脚。未求 USB 事务和晶振。",
+    "params": {
+      "no_device_mA": 0.3,
+      "one_fs_mA": 21,
+      "one_hs_mA": 42,
+      "four_hs_mA": 85
+    }
+  },
+  "CH343P": {
+    "kind": "uart",
+    "sku": "C2846043",
+    "manufacturer": "WCH(沁恒)",
+    "package": "TQFN-16-EP(3X3)",
+    "pins": {
+      "1": "VIO",
+      "2": "GND",
+      "3": "VDD5",
+      "4": "TXD",
+      "5": "RXD",
+      "6": "V3",
+      "7": "UD+",
+      "8": "UD-",
+      "9": "VBUS",
+      "10": "ACT#",
+      "11": "DCD",
+      "12": "DTRTNOW",
+      "13": "RTS",
+      "14": "DSR",
+      "15": "CTS",
+      "16": "RI",
+      "17": "EP"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20250526/E5D5661F81329277E82D637D359EA112.pdf",
+    "sha256": "656a3a7bd49d78a412744b91b269e4908b51ee1c0e7a27ca1cff76c8ace65196",
+    "pages": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "description": "VDD5 工作典型电流与 VIO 分开。TXD 按指定电平，未计算 UART 串行时序。",
+    "params": {
+      "ivdd_typ_mA": 3,
+      "vil_max_3v3": 0.9,
+      "vih_min_3v3": 1.9
+    }
+  },
+  "LC-OPEN-BK7258-MOD": {
+    "kind": "module",
+    "sku": "C55863540",
+    "manufacturer": "立创开发板",
+    "package": "-",
+    "pins": {
+      "1": "GND",
+      "2": "3V3",
+      "3": "RST",
+      "4": "P20",
+      "5": "P21",
+      "6": "P22",
+      "7": "P23",
+      "8": "P24",
+      "9": "P25",
+      "10": "P28",
+      "11": "P1",
+      "12": "P0",
+      "13": "P9",
+      "14": "P8",
+      "27": "P2",
+      "28": "P14",
+      "29": "P15",
+      "30": "P16",
+      "31": "P17",
+      "32": "P18",
+      "33": "P19",
+      "34": "P43",
+      "35": "P42",
+      "36": "P10/RXD",
+      "37": "P11/TXD",
+      "38": "P41",
+      "39": "P40",
+      "40": "GND",
+      "15": "AUDLN",
+      "16": "AUDLP",
+      "17": "MICP1",
+      "18": "MICN1",
+      "19": "MICP2",
+      "20": "MICN2",
+      "21": "MICBIAS",
+      "22": "P7",
+      "23": "P6",
+      "24": "P5",
+      "25": "P4",
+      "26": "P3",
+      "74": "USB_DN",
+      "73": "USB_DP",
+      "47": "P26",
+      "51": "P27",
+      "57": "P29",
+      "56": "P30",
+      "61": "P31",
+      "58": "P32",
+      "53": "P33",
+      "62": "P34",
+      "66": "P35",
+      "71": "P36",
+      "63": "P37",
+      "72": "P38",
+      "67": "P39",
+      "45": "P44",
+      "50": "P45",
+      "43": "P46",
+      "49": "P47",
+      "41": "P48",
+      "42": "P49",
+      "46": "P50",
+      "48": "P51",
+      "52": "P52",
+      "60": "P53",
+      "54": "P54",
+      "55": "P55",
+      "75": "GND",
+      "68": "GND",
+      "64": "GND",
+      "59": "GND",
+      "44": "GND",
+      "65": "VDDGPIO",
+      "70": "P13",
+      "69": "P12"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20261125/3CF30FC72F5AABA93B7C08F47F3DCABE.pdf",
+    "sha256": "7c63d784a9cf406d44933a3c6b2730de0704c0a85b94e9b2b9fad997636b7ff5",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "description": "图片资料第 3 页为底视图。GPIO 按用户给定状态，耗流、复位释放、VDDGPIO 条件与驱动能力待实测。",
+    "params": {}
+  },
+  "SMD0603-050C-12V": {
+    "kind": "ptc",
+    "sku": "C2760256",
+    "manufacturer": "BNSTAR(比诺星)",
+    "package": "0603",
+    "pins": {
+      "1": "1",
+      "2": "2"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20210322/C2760256_27B4D274130C7D8CDE84C12D1BFDB3A2.pdf",
+    "sha256": "b847c5126e6abe4f5e8cdba94d10717b9804db350c0e2a337f25b42c9a236206",
+    "pages": [
+      1
+    ],
+    "description": "25 ℃ 保持电流。电阻低端取 Rmin，高端为 R1max 情景，不预测动作时间。",
+    "params": {
+      "rmin": 0.1,
+      "r1max": 0.8,
+      "hold_A": 0.5
+    }
+  },
+  "SMD0805-100C-12V": {
+    "kind": "ptc",
+    "sku": "C2760264",
+    "manufacturer": "BNSTAR(比诺星)",
+    "package": "0805",
+    "pins": {
+      "2": "2",
+      "1": "1"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20210322/C2760264_48B11D5B6CDD791D8AFCC2B2A7331627.pdf",
+    "sha256": "9c4930e880c12cbe785546e2cef9b259bfe90c1ba28f1717b2f392b6dd152cd2",
+    "pages": [
+      1
+    ],
+    "description": "25 ℃ 保持电流。电阻低端取 Rmin，高端为 R1max 情景，不预测动作时间。",
+    "params": {
+      "rmin": 0.04,
+      "r1max": 0.27,
+      "hold_A": 1
+    }
+  },
+  "SN74AHCT1G125DBVR": {
+    "kind": "buffer",
+    "sku": "C7484",
+    "manufacturer": "TI(德州仪器)",
+    "package": "SOT-23-5",
+    "pins": {
+      "1": "OE#",
+      "2": "A",
+      "3": "GND",
+      "4": "Y",
+      "5": "VP"
+    },
+    "url": "https://www.ti.com/lit/ds/symlink/sn74ahct1g125.pdf",
+    "sha256": "564b239f73ff629f960832fa7e1c64f6a651eea28f64115ecefcdb7af22ca416",
+    "pages": [
+      3,
+      4,
+      8
+    ],
+    "description": "低使能三态缓冲器。驱动时用工况等效电阻，释放时由外围决定。",
+    "params": {
+      "vil": 0.8,
+      "vih": 2,
+      "vcc_min_V": 4.5,
+      "vcc_max_V": 5.5,
+      "drive_mA": 8
+    }
+  },
+  "TLV62569DBVR": {
+    "kind": "buck",
+    "sku": "C141836",
+    "manufacturer": "TI(德州仪器)",
+    "package": "SOT-23-5",
+    "pins": {
+      "1": "EN",
+      "2": "GND",
+      "3": "SW",
+      "4": "VIN",
+      "5": "FB"
+    },
+    "url": "https://www.ti.com/lit/ds/symlink/tlv62569.pdf",
+    "sha256": "09b7433e90311c1814d60cae392ea1f18cd93f4a355d7d6c10ca41187af9f93f",
+    "pages": [
+      3,
+      4,
+      8,
+      9
+    ],
+    "description": "降压稳态平均模型，按反馈分压和工况效率回算输入电流。SW 电压仅表示周期平均。",
+    "params": {
+      "vfb_typ_V": 0.6,
+      "vin_min_V": 2.5,
+      "vin_max_V": 5.5,
+      "iout_max_A": 2
+    }
+  },
+  "TPS22918DBVR": {
+    "kind": "switch",
+    "sku": "C131941",
+    "manufacturer": "TI(德州仪器)",
+    "package": "SOT-23-6",
+    "pins": {
+      "1": "VIN",
+      "2": "GND",
+      "3": "ON",
+      "4": "CT",
+      "5": "QOD",
+      "6": "VOUT"
+    },
+    "url": "https://www.ti.com/lit/ds/symlink/tps22918.pdf",
+    "sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+    "pages": [
+      3,
+      4,
+      5
+    ],
+    "description": "导通开关，5 V 附近采用 25 ℃、200 mA 典型导通电阻。关断忽略漏电，QOD 悬空。",
+    "params": {
+      "vil": 0.5,
+      "vih": 1,
+      "ron_mohm_at_5V": 52,
+      "ron_mohm_at_4_2V": 52,
+      "iq_uA_at_5V": 8.7
+    }
+  },
+  "WS2812B-2020-V6": {
+    "kind": "pixel",
+    "sku": "C52917434",
+    "manufacturer": "WORLDSEMI",
+    "package": "SMD2020-4P",
+    "pins": {
+      "1": "DO",
+      "2": "GND",
+      "3": "DI",
+      "4": "VP"
+    },
+    "url": "https://atta.szlcsc.com/upload/public/pdf/source/20251224/F76EF7A26414D3FF610A18D48FF0E420.pdf",
+    "sha256": "a3ead5d0a7811589e099bc6239fe7dec13f4aab394fb5f4e0db7d6a3f57f01c0",
+    "pages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "description": "按锁存亮度估算平均耗流。静态 DI 不决定锁存状态或 DO，未模拟串行数据。",
+    "params": {
+      "per_channel_mA": 12,
+      "vih_ratio": 0.55,
+      "vil_max_V": 0.7
+    }
+  }
+}

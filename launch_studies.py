@@ -64,6 +64,7 @@ def main():
     parser.add_argument('--network', action='store_true', help='Open the public two-rail power example.')
     parser.add_argument('--window', action='store_true', help='Open the common voltage comparison.')
     parser.add_argument('--coverage', action='store_true', help='Open the static coverage example.')
+    parser.add_argument('--board', action='store_true', help='Open board DC simulation.')
     parser.add_argument('--pins', action='store_true', help='Open pin behavior workbench.')
     parser.add_argument('--dynamic', action='store_true', help='Open the dynamic validation workbench.')
     args = parser.parse_args()
@@ -85,6 +86,8 @@ def main():
         path = '/dynamic'
     if args.pins:
         path = '/pins'
+    if args.board:
+        path = '/board'
     url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:
