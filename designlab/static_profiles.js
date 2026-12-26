@@ -34,9 +34,12 @@ const RCProfiles=(()=>{
    }
   }catch{}
   let startMeter=study?query.get('meter'):null,ldoStart=study?query.get('ldo'):regulation?'U1':null;
-  let networkStart=network||!!(study&&query.get('view')==='network');
-  function runNetwork(){
-   if(cases.length>=2)RCNetwork.open(d,{matrix:{revision:rev,cases:copy(cases),targets:copy(targets)}},focus)
+  let networkStart=network||!!(study&&['network','window'].includes(query.get('view')));
+  function runNetwork(auto=false){
+   if(cases.length<2)return;
+   const input={matrix:{revision:rev,cases:copy(cases),targets:copy(targets)}};
+   if(auto===true&&query.get('view')==='window')RCWindow.open(d,input);
+   else RCNetwork.open(d,input,focus)
   }
   const hasReg=typeof RCRegulation!=='undefined'&&d.ldos?.some(v=>v.sheet);
   function runReg(ref){
@@ -49,7 +52,11 @@ const RCProfiles=(()=>{
    RCMeter.open(d,{matrix:RCMeter.matrix(r),focus_resistor},side)
   }
   function meterLink(r,auto){
-   if(auto&&networkStart&&!startMeter){networkStart=false;runNetwork();return}
+   if(auto&&networkStart&&!startMeter){
+    networkStart=false;
+    runNetwork(true);
+    return
+   }
    if(auto&&hasReg&&ldoStart&&!startMeter){
     const ref=ldoStart;ldoStart=null;runReg(ref)
    }
@@ -488,7 +495,7 @@ const RCProfiles=(()=>{
    networkStart=false;
    if(original.search)renderConfig(original.search);
    el('status').textContent='已载入原工况，多路供电未叠加试算或选值。';
-   runNetwork()
+   runNetwork(true)
   }
   else if(study){
    if(original.search){

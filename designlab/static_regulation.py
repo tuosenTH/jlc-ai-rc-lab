@@ -170,11 +170,13 @@ def run(graph, request, store=None):
     allowed = base | {'scenario', 'matrix'}
     if mode == 'sweep':
         allowed.add('scan')
+    if mode == 'window':
+        allowed = {'project', 'mode', 'matrix', 'scenario', 'models', 'alternate', 'scan'}
     if mode == 'network':
         allowed = (allowed - {'model'}) | {'models', 'scan'}
         if 'scan' in request and not isinstance(request['scan'], dict):
             raise ValueError('请提供多路供电扫描设置。')
-    if (mode not in ('circuit', 'sweep', 'network') or request.keys()-allowed
+    if (mode not in ('circuit', 'sweep', 'network', 'window') or request.keys()-allowed
             or ('scenario' in request) == ('matrix' in request)):
         raise ValueError('请选择一个原场景或一份工况清单，不接受外部计算结果。')
     if 'scenario' in request:
@@ -188,6 +190,9 @@ def run(graph, request, store=None):
             raise ValueError('只能基于原工况核对压差，请先移除选值或其他试算改动。')
         data, cases, targets, packet, _ = validated(graph, matrix)
         context = dict(matrix=packet)
+    if mode == 'window':
+        from .network_window import analyze
+        return analyze(graph, data, cases, targets, context, request, store)
     if mode == 'network':
         from .power_network import network
         return network(graph, data, cases, targets, context, request.get('models'), store, request.get('scan'))
@@ -209,6 +214,9 @@ def run(graph, request, store=None):
 
 
 def preview(data, offset):
+    if data['format'] == 'rc-lab-network-window-v1':
+        from .network_window import preview as window_preview
+        return window_preview(data, offset)
     if data['format'] == 'rc-lab-power-network-v1':
         from .power_network import preview as network_preview
         return network_preview(data, offset)

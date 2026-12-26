@@ -144,7 +144,7 @@ dialog.pnPanel::backdrop{background:#122d41a1}
 .pnGrid{padding:0 0 17px;border-bottom:1px solid var(--rule);margin:0 0 14px}
 .pnGrid .pnLine>span{font-size:13px;color:var(--dim)}
 .pnMatrix{max-width:100%;overflow:auto;margin:6px 0}
-.pnMatrix>div{display:grid;grid-template-columns:110px repeat(var(--samples),minmax(72px,1fr));gap:3px}
+.pnMatrix>div{display:grid;min-width:calc(110px + var(--samples)*75px);grid-template-columns:110px repeat(var(--samples),minmax(72px,1fr));gap:3px}
 .pnMatrix>div>span{display:flex;align-items:center;position:sticky;left:0;background:#fff;z-index:1;font-size:12px;font-weight:600}
 .pnMatrix .pnSample{font-size:12px;border:1px solid transparent;min-height:32px;padding:3px 2px;border-radius:4px;color:var(--blue);background:#eef3f5}
 .pnMatrix .pn-inside{background:#e2f3ed;color:#096555}
@@ -156,7 +156,7 @@ dialog.pnPanel::backdrop{background:#122d41a1}
 @media(max-width:810px){
  .pnScanFields:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
  .pnScanFields label:first-child{grid-column:span 2}
- .pnMatrix>div{grid-template-columns:82px repeat(var(--samples),minmax(68px,1fr))}
+ .pnMatrix>div{min-width:calc(82px + var(--samples)*71px);grid-template-columns:82px repeat(var(--samples),minmax(68px,1fr))}
 }
 body:has(dialog.pnPanel[open]){overflow:hidden}
 @media print{
@@ -166,3 +166,87 @@ body:has(dialog.pnPanel[open]){overflow:hidden}
  .pnPanel .pnButtons{flex-wrap:wrap;overflow:visible}
  .pnPanel .pnRail,.pnPanel .pnStage{break-inside:avoid}
 }
+
+/* Shared voltage axis. Rows are operating conditions, never assumed voltage intervals. */
+main.nwPanel{display:block}
+.nwPanel .nwConfig{margin:0 0 14px;border:1px solid var(--rule);padding:9px 14px;background:var(--light);border-radius:6px}
+.nwConfig fieldset{min-width:0;margin:12px 0;border:0;border-block:1px solid var(--rule);padding:8px 0 12px}
+.nwConfig legend{padding:0 10px 0 0;font-weight:650}
+.nwConfig label,.nwPanel [data-nw-compare] label{font-weight:500;margin:0}
+.nwConfig fieldset label{display:inline-flex;align-items:center;gap:5px;margin:3px 15px 4px 0}
+.nwConfig input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:var(--green);flex-shrink:0}
+.nwConfig fieldset [hidden]{display:none}
+.nwCases{margin-bottom:6px}
+.nwInputs{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(3,minmax(0,1fr));gap:10px}
+.nwInputs>*{min-width:0}
+.nwModel{display:grid;align-items:center;grid-template-columns:minmax(120px,240px) repeat(2,165px)}
+.nwModel select{min-width:0}
+.nwLimits{margin:12px 0;padding:10px 12px;background:white;border-left:3px solid var(--green)}
+.nwLimits small{margin:3px 0}
+.nwPanel .nwCompare .nwDelta{display:block;color:var(--green);font-size:11px}
+.nwPanel [data-nw-compare] label{display:flex;gap:8px;align-items:center;max-width:100%;min-width:0}
+.nwPanel [data-nw-compare] select{min-width:0;max-width:min(45vw,305px)}
+[data-nw-status]:not(:empty){color:var(--green);padding:14px 0}
+.nwPanel .nwRange{font-size:22px;font-weight:680;line-height:1.4;color:var(--green);margin:4px 0}
+.nwIntro>p:not(.nwRange){font-size:13px;margin:4px 0}
+.nwEdge{padding:8px 0 2px;border-top:1px solid var(--rule);margin-top:9px}
+.nwEdge>div,.nwNav,.nwLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nwEdge p{font-size:13px;margin-top:4px;color:#923819}
+.nwEdge button{border:1px solid currentColor;padding:3px 8px;min-height:30px}
+.nwPanel .nw-inside{background:#def2eb;color:#075f52}
+.nwPanel .nw-outside{background:#ffe7dc;color:#9b3517}
+.nwPanel .nw-unknown{background:#fff2d2;color:#814e08}
+.nwPanel .nw-blocked{background:#e6e9f0;color:#48556b}
+.nwPanel .nwEdge button:hover:enabled,.nwPanel .nwMatrix button:hover:enabled{border-color:var(--blue);color:var(--blue)}
+.nwMark{font-weight:560;font-size:12px;border-radius:4px;display:inline-block;min-width:55px;text-align:center;padding:2px 4px;white-space:nowrap}
+.nwLegend{font-size:13px;margin:19px 0 4px}
+.nwLegend small{margin-left:auto}
+.nwMatrix{position:relative;overflow:auto;max-height:45vh}
+.nwMatrix>div{display:grid;min-width:calc(165px + var(--n)*65px);grid-template-columns:minmax(142px,16%) repeat(var(--n),minmax(62px,1fr));gap:3px;align-items:stretch}
+.nwMatrix button{min-height:29px;padding:2px 3px;border:1px solid transparent;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwMatrix button:focus-visible{outline-offset:-3px}
+.nwMatrix .nwRow{position:sticky;left:0;z-index:1;display:flex;align-items:center;background:white;font-size:12px;padding:3px 5px}
+.nwMatrix .nwChosen{background:var(--light);box-shadow:inset 3px 0 var(--green);font-weight:650}
+.nwMatrix .nwAxis{font-size:12px;background:var(--light);position:sticky;top:0}
+.nwMatrix .nwRow:first-child{top:0;z-index:2}
+.nwMatrix [data-cursor]{box-shadow:inset 0 0 0 1px #34546c}
+.nwMatrix button[aria-pressed=true],.nwMatrix .nwAxis[data-cursor]{background:var(--blue);color:white}
+.nwNav{background:var(--light);justify-content:space-between;margin:12px 0 16px;padding:8px 12px;scroll-margin:10px}
+.nwNav strong{font-size:16px}
+.nwNav select,.nwPanel [data-nw-compare] select{width:auto;max-width:100%}
+.nwNav button{font-size:21px;padding:0;width:34px}
+.nwCompare{margin:7px 0 16px}
+.nwCompare>div,.nwCompare>button{display:grid;grid-template-columns:minmax(145px,1.4fr) repeat(2,minmax(90px,.75fr)) 72px minmax(140px,2fr);width:100%;gap:8px;align-items:center;text-align:left;border:none;border-radius:0;border-bottom:1px solid var(--rule);padding:7px 10px;font-weight:450}
+.nwCompare>div{background:var(--light);font-size:12px;color:var(--dim)}
+.nwCompare>button[aria-pressed=true]{box-shadow:inset 3px 0 var(--green);background:#edf8f5}
+.nwPoint{padding:14px 0 4px;border-top:2px solid var(--blue)}
+.nwPoint p,.nwPoint small{margin:5px 0}
+.nwPoint .scroll{overflow:auto;margin:8px 0}
+.nwPoint table{min-width:660px}
+.nwChecks>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.nwPanel .pnFoot h3{margin-top:12px}
+.nwPanel pre{max-width:100%;overflow:auto;max-height:340px;white-space:pre-wrap;font-size:12px}
+@media(max-width:810px){
+ .nwModel{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,145px))}
+ .nwInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nwCompare>div,.nwCompare>button{grid-template-columns:1.3fr 1fr 1fr 60px;padding:6px;gap:4px;font-size:12px}
+ .nwCompare>div span:last-child{display:none}
+ .nwCompare small{grid-column:1/-1}
+ .nwMatrix>div{min-width:calc(112px + var(--n)*67px);grid-template-columns:112px repeat(var(--n),minmax(64px,1fr))}
+}
+@media(max-width:540px){
+ .nwModel{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nwModel b{grid-column:span 2}
+ .nwConfig fieldset label{margin-right:5px}
+ .nwNav{padding:8px}
+ .nwNav .pnTools{display:grid;grid-template-columns:auto minmax(0,1fr) auto;width:100%;gap:4px}
+ .nwPanel .nwNav select{font-size:12px;padding-inline:2px}
+ .nwChecks>div{grid-template-columns:1fr auto}
+ .nwChecks span:first-child{grid-column:span 2}
+ .nwPanel .nwRange{font-size:18px}
+ .nwMatrix>div{min-width:calc(90px + var(--n)*69px);grid-template-columns:90px repeat(var(--n),minmax(66px,1fr))}
+ .nwMatrix .nwRow{line-height:1.25}
+ .nwEdge>div{gap:4px}
+ .nwPanel .nwEdge button{font-size:12px;padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){.nwPanel button{transition:none}}

@@ -46,7 +46,7 @@ h1{font-size:21px}h2{font-size:26px}h3{font-size:16px}
 .sideFooter{border-top:1px solid var(--line);padding:10px 19px;background:#fafcfd;font-size:13px;color:var(--dim)}
 #detail{padding:24px 28px;min-height:505px;overflow-wrap:anywhere}
 #detail[aria-busy=true]{color:var(--dim)}
-.heading{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.heading{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
 .eyeline{font-size:13px;color:var(--dim);margin-top:6px}
 .launch{border:none;justify-content:center;gap:8px;background:#057269;color:white;text-decoration:none;border-radius:6px;font-size:15px;font-weight:600;padding:11px 18px;white-space:nowrap;flex-shrink:0;min-height:44px}
 .launch svg{width:16px;stroke:currentColor;fill:none;stroke-width:1.8}

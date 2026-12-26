@@ -12,6 +12,8 @@
 
 ## 简化静态仿真预览
 
+双击 `start-window.cmd` 打开[多工况电压对照](http://127.0.0.1:8845/design?tab=static&example=network&view=window)。在同一个电池电压下比较各工况和两套稳压器手册列，定位哪一路先越界，查看边界两端的实算值。支持单点网表、测点表、离线报告、逐点 CSV 及 JSON 复算。参见[操作示例、手算与适用范围](docs/static-window.md)。
+
 双击 `start-static.cmd` 进入[本机复算项目](http://127.0.0.1:8845/studies)。可按位号、网络预览图纸，保存工况、试算或标准电阻选值，重启后从图纸副本重新求解。端口如有占用，以启动窗口显示的地址为准。参见[保存、重开与本机备份](docs/static-studies.md)。
 
 双击 `start-network.cmd` 打开[多路供电联算](http://127.0.0.1:8845/design?tab=static&example=network)。查看两路稳压器共用输入时的压降、负载和余量。扫描电池电压，点选越界单元，按工况核对输入对地、输出对地和端间直读。可在已有项目中打开，并导出离线记录。参见[示例手算、模型边界和复验](docs/static-network.md)。

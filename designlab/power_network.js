@@ -340,6 +340,7 @@ const RCNetwork=(()=>{
   const el=k=>box.querySelector('[data-pn-'+k+']');
   box.innerHTML=`<div class="pnHeader"><div><small>RC LAB　/　直流分析　·　${scenarios.length} 个工况</small>
      <h2 id="pnTitle">多路供电联算</h2></div><div class="pnTools">
+     <button data-pn-window>多工况电压对照</button>
      <button data-pn-import>导入记录并复算</button><input hidden data-pn-file type="file" accept=".json,application/json">
      <button class="pnClose" data-pn-close aria-label="关闭多路供电">×</button></div></div>
     <div class="pnInner"><div class="pnSettings">
@@ -375,7 +376,7 @@ const RCNetwork=(()=>{
   function busy(working){
    for(const s of selectors)s.disabled=working||!options[+s.dataset.pnModel].sheet;
    for(const s of box.querySelectorAll('.pnToggle input,.pnToggle select'))s.disabled=working;
-   el('run').disabled=el('import').disabled=working;
+   el('window').disabled=el('run').disabled=el('import').disabled=working;
    for(const btn of buttons)btn.disabled=working||!result
   }
   function invalidate(){
@@ -400,6 +401,10 @@ const RCNetwork=(()=>{
     if(seq===ticket){el('state').textContent='';message(e.message)}
    }finally{if(seq===ticket)busy(false)}
   }
+  el('window').onclick=()=>{
+   const models=selectors.filter(s=>s.value).map(s=>({part:options[+s.dataset.pnModel].id,column:s.value}));
+   RCWindow.open(d,snapshot,models,result?.request.scan)
+  };
   el('close').onclick=()=>box.close();
   box.onclose=()=>{ticket++;box.remove()};
   for(const s of selectors)s.onchange=invalidate;
