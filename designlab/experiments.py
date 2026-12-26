@@ -16,6 +16,7 @@ from .measurements import probe_bench,fault_bench
 
 PASSIVE={'input_V','probe_ohm','probe_pF','initial_V','load_ohm'}
 WAVE={'wave','amplitude_V','bias_V','hz','probe_pF','coupling','scale'}
+DYNAMIC = {'timeline'}
 
 
 def tasks(g):
@@ -110,6 +111,11 @@ def run(g,key,params=None,*,current=None,store=None):
     current=current or g
     mode,_,item=key.partition('/')
     params=dict(params or {})
+    if key in DYNAMIC:
+        from .scenario_timeline import prepare, report
+        sc = prepare(current, params.get('scenario'))
+        if key == 'timeline':
+            return report(sc, key, '动态场景时间线', dict(status='ready', diagnosis='已核验时间线，尚未执行电路求解。'))
     if mode in ('chain','trigger','gd32'):
         chain=select(scope_chain.paths(g),item)
         choice=params.pop('models','ideal')
@@ -299,7 +305,7 @@ def operate(action,g,req,store):
     if action=='run':
         key=req['key']
         params=req.get('params',{})
-        if not isinstance(params,dict) or key not in {t['key'] for t in tasks(original)}|{'replay'}:
+        if not isinstance(params,dict) or (key not in DYNAMIC and key not in {t['key'] for t in tasks(original)}|{'replay'}):
             raise ValueError('没有识别到所选的可运行任务')
         result=run(original,key,params,current=g,store=store)
         if key.startswith(('probe/','trigger/','chain/')):
@@ -310,6 +316,9 @@ def operate(action,g,req,store):
         return summary(result)
     if action in ('result','diagnosis'):
         result=read_record(store,base,req['run'])
+        if 'scenario_revision' in result:
+            from .scenario_timeline import verify_report
+            verify_report(result, source_revision(g), req.get('scenario_revision'))
         if action=='diagnosis':
             return diagnosis(result,str(req.get('question','')),req.get('ai') is True)
         if 'case' in req:

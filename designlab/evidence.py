@@ -5,11 +5,32 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import math
+from pathlib import Path
 import re
 
 from chip_models import LIB
 from .inventory import identity,infer,family_name,norm,digest
 from .templates import TYPES,parameters
+
+
+def fingerprint(path_or_bytes):
+    """Hash exact input bytes. Only trusted local importers may supply paths."""
+    if isinstance(path_or_bytes, (bytes, bytearray, memoryview)):
+        return sha256(path_or_bytes).hexdigest()
+    h = sha256()
+    with Path(path_or_bytes).open('rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def provenance(data, source, conditions, expected=None):
+    if any(not isinstance(x, str) or not x.strip() for x in (source, conditions)):
+        raise ValueError('须给出文件来源和适用条件')
+    actual = fingerprint(data)
+    if expected is not None and actual != expected:
+        raise ValueError('输入文件 SHA-256 不一致')
+    return dict(sha256=actual, source=source, conditions=conditions)
 
 SCALE={'':1,'k':1e3,'K':1e3,'M':1e6,'G':1e9,'m':1e-3,'u':1e-6,'n':1e-9,'p':1e-12,'f':1e-15,'meg':1e6}
 NUMBER=r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?'

@@ -467,5 +467,3 @@ class Records(unittest.TestCase):
         result=operate('static_extract',self.g,dict(id='U3',pdf=b64encode(data).decode()))
         self.assertEqual(result['rows'][0]['token'],'190 uA')
         self.assertEqual(result['rows'][0]['page'],1)
-
-\n

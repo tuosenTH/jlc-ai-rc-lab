@@ -30,6 +30,9 @@ def _operate(action,g,req,store):
         return feature(req['feature'],ai=req.get('ai') is True)
     if not g or g.get('pcb') or 'parts' not in g:
         raise ValueError('请回到主工作台导入原理图，再打开设计验证。')
+    if action == 'timeline':
+        from .experiments import run
+        return run(g, action, req)
     if isinstance(req.get('project'),str) and req['project'].startswith('study:'):
         from .static_studies import StudyEvidence
         store=StudyEvidence(g)
