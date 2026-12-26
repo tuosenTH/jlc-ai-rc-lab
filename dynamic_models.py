@@ -44,14 +44,18 @@ def enhanced(model, name, params, pins=None):
     return lines,extra
 
 
-def solve_case(title,deck,names,stop,step):
+def solve_case(title,deck,names,stop,step,*,initial=False):
     from solver import solve_deck
+    if not (math.isfinite(stop) and math.isfinite(step) and 0 < step <= stop and stop/step <= 180000):
+        raise ValueError('瞬态步长、时窗或样本预算无效')
     deck=['RC Lab transient fixture','.options reltol=1e-5 method=gear maxord=2',*deck,
           '.save '+ ' '.join(n if '#' in n else 'v('+n+')' for n in names),
-          f'.tran {step:.14g} {stop:.14g} 0 {step:.14g}', '.end']
+          f'.tran {step:.14g} {stop:.14g} 0 {step:.14g}'+(' uic' if initial else ''), '.end']
     keys=['time',*names]
     raw,log=solve_deck(deck,keys)
-    if len({len(raw[k]) for k in keys})!=1 or len(raw['time'])<8 or raw['time'][-1].real<stop*.999:
+    if (len({len(raw[k]) for k in keys})!=1 or len(raw['time'])<8
+            or not math.isclose(raw['time'][-1].real,stop,rel_tol=1e-7)
+            or any('timestep too small' in s.lower() for s in log)):
         raise ValueError('仿真未到达终止时间')
     rows=[[v.real for v in values] for values in zip(*(raw[k] for k in keys))]
     if not all(math.isfinite(x) for r in rows for x in r):

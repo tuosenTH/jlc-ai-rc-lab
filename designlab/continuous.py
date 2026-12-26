@@ -11,6 +11,18 @@ from solver import Vector
 from .measurements import wave,sample
 
 
+def _annotate(case):
+    """ngspice counts current *into* a voltage source. Report delivered charge."""
+    from .transient import metrics
+    wf = case['waveform']
+    rows = wf['rows']
+    if wf['columns'][-1] == 'source_A':
+        rows = [[t, x, y, -i] for t, x, y, i in rows]
+    case['signal_metrics'] = metrics(rows, ['input_V', 'output_V', 'current_A'],
+                                     {'current_A': {'voltage': 'input_V'}})
+    return case
+
+
 class Continuous:
     def __init__(self,settings=None):
         p=settings or {}
@@ -101,10 +113,10 @@ class Continuous:
         triggered=level is not None and t[-1]<until-self.step/10
         self.history.append(dict(until_s=until,time_s=self.time,input_V=self.v,trigger_V=trigger,
                                  triggered=triggered,output_V=y[-1]))
-        return dict(name='连续积分',waveform=dict(columns=['time_s','input_V','output_V','current_A'],rows=rows),
+        return _annotate(dict(name='连续积分',waveform=dict(columns=['time_s','input_V','output_V','current_A'],rows=rows),
                     metrics=dict(time_s=self.time,output_V=y[-1],samples=len(t),triggered=triggered),
                     settings=self.settings,events=[v[:] for v in self.events],history=self.history[:],
-                    log=self.log[:],netlist='\n'.join(self.lines),done=self.time>=self.end*(1-1e-10))
+                    log=self.log[:],netlist='\n'.join(self.lines),done=self.time>=self.end*(1-1e-10)))
 
 
 def replay(settings,events):
@@ -128,8 +140,8 @@ def replay(settings,events):
         pairs.append([t,v])
         last=v
     pts=' '.join(f'{t:.15g} {v:.15g}' for t,v in pairs)
-    return wave([f'Vin src 0 PWL({pts})',f'R1 src out {r}',f'C1 out 0 {cap} IC={initial}'],
-                {'src':'input_V','out':'output_V','vin#branch':'source_A'},end,step,initial=True,name='事件重放')
+    return _annotate(wave([f'Vin src 0 PWL({pts})',f'R1 src out {r}',f'C1 out 0 {cap} IC={initial}'],
+                {'src':'input_V','out':'output_V','vin#branch':'source_A'},end,step,initial=True,name='事件重放'))
 
 
 def score(live,replayed):
@@ -153,6 +165,7 @@ def continuity(settings):
     baseline=wave([f"Vin src 0 PULSE({p.get('input_V',1)} {after} {until} {live.step/1000} {live.step/1000} {live.end} {live.end*3})",
                    f'R1 src out {live.r}',f'C1 out 0 {live.cap} IC={live.ic}'],
                   {'src':'input_V','out':'output_V','vin#branch':'source_A'},live.end,live.step,initial=True,name='一次性网表')
+    _annotate(baseline)
     replayed=replay(live.settings,final['events'])
     err=score(final,replayed)
     delta=score(final,baseline)
