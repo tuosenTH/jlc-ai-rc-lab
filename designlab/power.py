@@ -14,6 +14,32 @@ AMP='https://atta.szlcsc.com/upload/public/pdf/source/20240709/1354AC44A684F9BAD
 ES='https://gitee.com/Lichengjiez/ESP32-Ink-Screen-MP3/blob/78d6fbc052f9bfb00c27741a5748bb8769ab4614/参考资料/ES8311.PDF'
 
 
+def startup_stage(i, src, row, command, demand, enabled):
+    """One-way, current-limited series regulator or averaged buck, internal node IDs only."""
+    out = f'r{i}'
+    drive = f'd{i}'
+    sense = f'vsense{i}'
+    path = '0' if row['kind']=='buck' else src
+    ceiling = f"min(v(cmd{i}),max(0,v({src})-{row['dropout_V']}))"
+    control = f"min({row['limit_A']},max(0,({ceiling}-v({out}))/{row['output_ohm']}))"
+    lines = [f'Vcmd{i} cmd{i} 0 {command}', f'Vload{i} load{i} 0 {demand}',
+             f'Ven{i} en{i} 0 {enabled}', f'Bpass{i} {path} {drive} I={control}',
+             f'{sense} {drive} {out} 0',
+             f"Biq{i} {src} 0 I=v(en{i})*{row['iq_A']}*min(1,max(0,v({src})/0.01))",
+             f"Bload{i} {out} 0 I=v(load{i})*min(1,max(0,v({out})/{row['floor_V']}))"]
+    if row['kind']=='buck':
+        lines.append(f"Bref{i} {src} 0 I=max(0,v({out}))*i({sense})/({row['efficiency']}*max(0.01,v({src})))")
+    cap = f'c{i}'
+    mid = f'j{i}' if row['esl_H'] else cap
+    lines.append(f"Resr{i} {out} {mid} {row['esr_ohm']}")
+    if row['esl_H']:
+        lines.append(f"Lesl{i} {mid} {cap} {row['esl_H']} IC=0")
+    if row['pin_F']:
+        lines.append(f"Cpin{i} {out} 0 {row['pin_F']} IC={row['initial_V']}")
+    lines += [f"Cout{i} {cap} 0 {row['cap_F']} IC={row['initial_V']}", f'Rleak{i} {out} 0 1e12']
+    return lines
+
+
 def step_metrics(rows,j,when,steady,/,*,band=.01):
     before=[r[j] for r in rows if .75*when<=r[0]<when]
     post=[r for r in rows if when<=r[0]]

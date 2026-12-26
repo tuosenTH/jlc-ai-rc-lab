@@ -16,7 +16,7 @@ from .measurements import probe_bench,fault_bench
 
 PASSIVE={'input_V','probe_ohm','probe_pF','initial_V','load_ohm'}
 WAVE={'wave','amplitude_V','bias_V','hz','probe_pF','coupling','scale'}
-DYNAMIC = {'timeline', 'transient', 'firmware_timing'}
+DYNAMIC = {'timeline', 'transient', 'firmware_timing', 'startup'}
 
 
 def tasks(g):
@@ -122,6 +122,9 @@ def run(g,key,params=None,*,current=None,store=None):
         if key == 'firmware_timing':
             from .firmware_timing import experiment
             return report(sc, key, 'RP2040 功能级时序', experiment(sc, store))
+        if key == 'startup':
+            from .startup import run as startup
+            return startup(current, sc)
     if mode in ('chain','trigger','gd32'):
         chain=select(scope_chain.paths(g),item)
         choice=params.pop('models','ideal')

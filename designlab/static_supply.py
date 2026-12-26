@@ -426,6 +426,19 @@ def trace(net, stop, rows, raw, uncertain):
     return paths
 
 
+def initial_point(graph, scenario, ground):
+    """Recompute DC voltages rather than accepting a client-supplied voltage table."""
+    from .inventory import digest
+    from .static_dc import run
+    if scenario.get('ground') != ground:
+        raise ValueError('直流与瞬态参考地不一致')
+    data = run(graph, scenario)
+    if not data.get('solved'):
+        raise ValueError('指定直流工作点未求解，不能作为初态')
+    return dict(kind='static', revision=scenario['revision'], scenario_revision=digest(scenario),
+                volts=data['volts'], rails=data['rails'], missing=data['missing'], complete=data['complete'])
+
+
 def report(graph, request, store=None):
     """Audit current coverage on one immutable scenario, including unsolved and disconnected loads."""
     from .static_plan import LOADS, plan
