@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--coverage', action='store_true', help='Open the static coverage example.')
     parser.add_argument('--dynamic', action='store_true', help='Open the dynamic validation workbench.')
     parser.add_argument('--bench', action='store_true', help='Open the interactive RC bench.')
+    parser.add_argument('--u5', action='store_true', help='Open the schematic scope bench.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('端口应在 0 至 65535 之间。')
@@ -85,6 +86,8 @@ def main():
         path = '/dynamic'
     if args.bench:
         path = '/bench'
+    if args.u5:
+        path = '/u5'
     url = f'http://{HOST}:{port}'+path
     print('RC Lab  ' + url, flush=True)
     if server is None:

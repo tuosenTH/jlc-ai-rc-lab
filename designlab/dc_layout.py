@@ -1,6 +1,6 @@
 """Read drawing annotations without creating or cutting electrical connections."""
 from collections import defaultdict
-from math import isfinite
+from math import isfinite, cos, sin, radians
 import re
 
 from .inventory import digest
@@ -13,9 +13,16 @@ def native_shapes(records, point):
             shapes.append(dict(id=rid,points=pts))
     for rid,r in records.get('RECT',{}).items():
         try:
-            if r.get('rotation',0):continue
-            x,y=point(r['dotX1'],r['dotY1']);a,b=point(r['dotX2'],r['dotY2'])
-            add(rid,[(x,y),(a,y),(a,b),(x,b)])
+            x,y,a,b=(r[k] for k in ('dotX1','dotY1','dotX2','dotY2'))
+            angle=radians(r.get('rotation') or 0)
+            # Rotate before the native-to-editor Y transformation.
+            if not angle:
+                corners=[point(x,y),point(a,y),point(a,b),point(x,b)]
+            else:
+                c,s=cos(angle),sin(angle)
+                corners=[point(round(x+dx*c-dy*s,8),round(y+dx*s+dy*c,8))
+                         for dx,dy in ((0,0),(a-x,0),(a-x,b-y),(0,b-y))]
+            add(rid,corners)
         except (ValueError,KeyError,TypeError):continue
     edges=defaultdict(set)
     for kind in ('POLY','POLYGON','LINE'):

@@ -211,7 +211,7 @@ class _Records:
         return out.getvalue()
 
 
-def _read(c):
+def _read(c, evidence=None):
     for table in ("projects", "branches", "project_structures", "history_data"):
         _table(c, table)
     projects = c.execute("SELECT name,uuid,branch_uuid FROM projects LIMIT 2").fetchall()
@@ -227,6 +227,8 @@ def _read(c):
     sheets = manifest.get("sheets") if isinstance(manifest, dict) else None
     if not isinstance(sheets, dict) or not sheets or len(sheets) > 128:
         raise ValueError("EPRJ2 当前项目没有原理图页或页数超限")
+    if evidence is not None:
+        evidence["structure"] = manifest
     records = _Records(set(sheets))
     remaining = MAX_EXPANDED
     for uid, key, num in _history(c, branch):
@@ -238,11 +240,16 @@ def _read(c):
                 raise ValueError("EPRJ2 历史数据缺块，不会返回残缺原理图")
             data = _expand(row[0], key, uid, remaining)
             remaining -= len(data)
+            if evidence is not None:
+                for line in data.splitlines():
+                    if line.startswith(b'{"type":"BLOB"'):
+                        header, _, body = line.partition(b"||")
+                        evidence.setdefault("images", {})[_json(header)["id"]] = _json(body.rstrip(b"|")).get("content")
             records.add(data)
     return str(name or "EPRJ2 工程")[:160], records.pack()
 
 
-def unpack_eprj2(data: bytes):
+def unpack_eprj2(data: bytes, *, evidence=None):
     """Return (project name, consolidated SCH_PAGE + SYMBOL + DEVICE V3 bytes)."""
     if not isinstance(data, bytes) or not data.startswith(b"SQLite format 3\x00"):
         raise ValueError("不是 SQLite 格式的 EPRJ2 项目文件")
@@ -266,7 +273,7 @@ def unpack_eprj2(data: bytes):
             c.set_progress_handler(progress, 1000)
             c.set_authorizer(lambda op, *_: sqlite3.SQLITE_OK
                              if op in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ) else sqlite3.SQLITE_DENY)
-            return _read(c)
+            return _read(c, evidence)
     except sqlite3.DatabaseError as e:
         raise ValueError("无法读取 EPRJ2 SQLite 项目表或查询已超限") from e
 

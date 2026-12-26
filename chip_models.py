@@ -43,11 +43,11 @@ def positive(x,minimum,maximum):
     return x
 
 
-def opamp(name):
+def opamp(name, *, margins=None):
     p=LIB[name]
     gm=2*math.pi*p['gbw_MHz']*.001
     limit=p['slew_V_us']*.001
-    lo,hi=p['assumed_margin_V']
+    lo,hi=p['assumed_margin_V'] if margins is None else margins
     return ['.subckt amp pos neg vp vn out',
             'Rp pos vn 1e12','Rn neg vn 1e12',
             f'Bgm vn dom I={limit:.12g}*tanh({gm/limit:.12g}*v(pos,neg))',

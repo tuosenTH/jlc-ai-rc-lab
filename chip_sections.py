@@ -188,7 +188,7 @@ def divider_bias(m):
         return sum(rail(x['to'])/x['value'] for x in d)/sum(1/x['value'] for x in d)
 
 
-def stage(m,settings):
+def stage(m,settings,*,fixture_margin=None):
     """Simulate a local stage, declaring every cut or substituted boundary."""
     mode=m['mode'];model=m['model']
     scope=['按芯片系列近似，型号和脚号用于匹配，不代表原厂模型。仅包含列出的支路，外接器件及未列负载断开，电源为理想源。']
@@ -289,12 +289,19 @@ def stage(m,settings):
                     lines.extend([f'Vb{i} b{i} 0 {rail(d["to"])}',f'Rb{i} b{i} pos {d["value"]}'])
                 scope.append('同相端保留图中分压，两电源电压按网络名解释。'+('输入电阻的远端改接正弦源。' if mode!='cascade' else ''))
             if m['omitted']:scope.append('未计入的支路：'+'、'.join(m['omitted']))
-        lines+=opamp(model)
+        if fixture_margin is None:
+            lines+=opamp(model)
+        else:
+            margins=[positive(fixture_margin,.5,2)]*2
+            task['model']={**LIB[model],'assumed_margin_V':margins}
+            lines+=opamp(model,margins=margins)
         tau=0 if mode=='follower' else rf*sum(x['value'] for x in m['caps'])
         cycles=max(4,2+math.ceil(7*tau*freq))
         if cycles>90:raise ValueError('当前频率需要更长的反馈建立时间，请降低检查频率。')
         probes={'out':'output_V','src':'input_V'}
         if mode=='cascade':probes['inter']='stage1_V'
+        if fixture_margin is not None:
+            probes.update({'x1.buf':'buffer_V','x1.dom':'internal_V'})
         c=solve_case('局部输出',lines,probes,cycles/freq,1/(freq*300))
         vals=[r[1] for r in c['waveform']['rows'] if r[0]>=(cycles-2)/freq]
         gain=(max(vals)-min(vals))/(2*amp)

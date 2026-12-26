@@ -44,7 +44,7 @@ def group_attrs(records):
             a[p][key]=r.get('value')
     return a
 
-def parse_native_records(data):
+def parse_native_records(data, *, graphics=False):
     """[(native doc type, uuid, {record type: {id: current payload}})].
 
     Empty bodies are native tombstones. Tickets are per document, not global.
@@ -73,8 +73,8 @@ def parse_native_records(data):
                     seen.add((dt,u));current=defaultdict(dict);out.append((dt,u,current))
                 continue
             if dt is None:raise ValueError('记录前缺少 DOCHEAD')
-            if current is None or (KEEP[dt] is not None and t not in KEEP[dt]):continue
-            if t in IGNORED_GRAPHICS and t!='META' and not (dt=='SYMBOL' and t=='RECT') and not (dt=='SCH_PAGE' and t in ('RECT','POLY','POLYGON','GROUP')):continue
+            if current is None or (not (graphics and dt=='SYMBOL') and KEEP[dt] is not None and t not in KEEP[dt]):continue
+            if not graphics and t in IGNORED_GRAPHICS and t!='META' and not (dt=='SYMBOL' and t=='RECT') and not (dt=='SCH_PAGE' and t in ('RECT','POLY','POLYGON','GROUP')):continue
             key=h.get('id')
             if key is None and t=='META':key='META'
             if not isinstance(key,str) or len(key)>2048:raise ValueError('记录 ID 无效')

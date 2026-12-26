@@ -35,6 +35,7 @@ converted_documents=OrderedDict()
 
 MIB=1024*1024
 BODY_LIMITS={
+    '/u5/sheet':512, '/u5/run':2048, '/u5/import':4*MIB, '/u5/save':12*MIB, '/u5/open':12*MIB,
     '/bench/advance':512*1024,
     '/agent/run':16384, '/agent/context':2048,
     '/whole/v2-experiment':1000, '/whole/sample':1000,
@@ -98,8 +99,15 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
-        if path in ('/bench', '/bench.js', '/scope.js', '/bench.css'):
-            file = 'bench.html' if path=='/bench' else path[1:]
+        if path=='/u5-source.svg':
+            file=ROOT/'work'/'scope-official.svg'
+            if file.is_file():
+                data=file.read_bytes()
+                if hashlib.sha256(data).hexdigest()=='4a6f24866df939d78037687478b05b0b78b3aab28476fc3bb1951768e04f1699':
+                    return self.reply(200,data,'image/svg+xml')
+            return self.reply(204,b'','image/svg+xml')
+        if path in ('/u5', '/u5.js', '/u5.css', '/bench', '/bench.js', '/scope.js', '/bench.css'):
+            file = path[1:]+'.html' if path in ('/u5','/bench') else path[1:]
             mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css'}[Path(file).suffix]
             return self.reply(200,(ROOT/'designlab'/file).read_bytes(),mime+'; charset=utf-8')
         if path=='/dynamic':
@@ -254,6 +262,14 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw)!=size:raise ValueError('请求正文不完整')
             if self.path in ('/model-lab/source','/model-lab/build','/model-lab/manual','/model-lab/reuse'):
                 return self.model_lab(raw)
+            if self.path.startswith('/u5/'):
+                if self.headers.get('X-RC-Lab')!='u5':
+                    raise ValueError('请通过原图实验台提交')
+                from designlab.scope_lab import handle
+                result=handle(self.path[4:],raw)
+                if isinstance(result,bytes):
+                    return self.reply(200,result,'application/zip')
+                return self.json_reply(result)
             if self.path=='/bench/advance':
                 if self.headers.get('X-RC-Lab')!='bench' or self.headers.get_content_type()!='application/json':
                     raise ValueError('请从本机连续实验台提交。')

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/u5.css">
+<title>示波器原图实验 · RC Lab</title>
+<script type="module" src="/u5.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="/"><svg width="28" height="24" viewBox="0 0 28 24"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M0 13h6l3-10 6 18 4-13 3 5h6"/></svg>RC Lab</a>
+<h1>示波器原图实验</h1><a href="/bench" target="_blank" rel="noopener">连续实验台 ↗</a>
+<nav><button id="import">导入原图</button><button id="open">打开复算包</button><button id="save">保存工程 ↓</button></nav>
+<input type="file" hidden id="picker">
+</header>
+<main>
+<section id="sheet">
+<div class="tools">
+<b id="page">P1</b><button id="home">定位 U5</button><button id="full">整页</button><button id="reference" hidden>官方原图</button>
+<button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+<button id="drag" draggable="true" title="拖至图上，或单击放置">⠿ 拖入示波器</button>
+<button id="hide" hidden>隐藏接线</button><button id="audit">逐脚核对</button>
+</div>
+<svg id="paper" xmlns="http://www.w3.org/2000/svg" aria-label="可平移和缩放的原生图纸">
+<g id="original"></g><image id="sourceSvg" x="-10.5" y="-835.5" width="1191" height="846" visibility="hidden"/><g id="markers"></g><g id="leads"></g></svg>
+<div class="hint" id="hint">点 TP6、TP7、TP8 测量，双击电阻改值。滚轮缩放，拖动空白处平移。</div>
+</section>
+<aside>
+<div class="title"><h2 title="U5.2 · 引脚 3→1，U5.1 · 引脚 5/6→7">U5.A → U5.B</h2><span>局部瞬态</span></div>
+<p id="project"></p>
+<label class="model">模型<select id="model"><option value="TL072">TL072 系列近似 · 轨余量 1.5 V</option><option value="test">假设对照 · 轨余量 1.0 V</option></select></label>
+<div class="fixed">±5 V　1 kHz 正弦　0.50 Vpp　偏置 0 V<br>27 °C　直流工作点起算　4 ms　参考 AGND</div>
+<label class="condition"><input type="checkbox" id="load" checked>TP8 接 100 kΩ 至 AGND</label>
+<details id="boundary"><summary>断开支路与未算范围</summary><div id="cuts"></div></details>
+<div class="divider"></div>
+<div class="presets"><button data-case="A">A 原值</button><button data-case="B">B 增益</button><button data-case="C">C 削顶</button><button data-case="D">D 调偏</button></div>
+<div class="values"><label>R15 反馈<input type="number" id="R15" min="1" max="100" step=".001" value="10"> kΩ</label>
+<label>R4 分压<input type="number" id="R4" min="1" max="100" step=".001" value="20"> kΩ</label></div>
+<div class="actions"><button class="primary" id="run">▶　运行并保留</button><button id="undo">撤回</button><button id="redo">重做</button></div>
+<div id="status" role="status">读取本机原图…</div>
+<div id="metrics"></div>
+<div class="title"><h3>采集记录</h3><button id="evidence">网表与日志</button></div>
+<div id="history"></div>
+</aside>
+<section id="scope">
+<div class="scopebar"><strong>示波器</strong><button id="probe">点测</button><button id="wire">接线</button>
+<select id="trace" aria-label="波形"><option value="TP8">TP8 · 历史叠加</option><option value="TP7">TP7 · 历史叠加</option><option value="TP6">TP6 · 历史叠加</option><option value="all">当前 · 多通道</option></select>
+<span id="time"></span></div>
+<canvas id="plot" aria-label="ngspice 原始采样波形，点击读取游标"></canvas>
+<div id="channels"></div>
+</section>
+</main>
+<footer><span id="info"></span><span>理想电压探头 · DC 耦合 · 无附加负载</span></footer>
+<dialog id="dialog"><form method="dialog"><b id="heading"></b><button>关闭 ×</button></form><pre id="details"></pre></dialog>
+</body></html>

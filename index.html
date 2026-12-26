@@ -4293,7 +4293,7 @@ if(mode==='editor'){
  menu.append(navMenu('放置',[{label:'打开元件库',action:()=>document.dispatchEvent(new CustomEvent('rc-eda-dock',{detail:'components'}))},{label:'选择布线工具',action:()=>{$('eTool')?.focus();$('eTool')?.showPicker?.();}}]));
  menu.append(navMenu('设计',actions([['电气规则检查','eCheck'],['辅助接线','eAutoRoute'],['送入仿真','eSim']])));
 }else if(mode==='workbench'){
- menu.append(navMenu('仿真',actions([['运行当前分析','run'],['高级分析','openCAnalysis'],['波形与后处理','openDGrapher']]).concat([{label:'RC 连续实验台',href:'/bench'}])));
+ menu.append(navMenu('仿真',actions([['运行当前分析','run'],['高级分析','openCAnalysis'],['波形与后处理','openDGrapher']]).concat([{label:'RC 连续实验台',href:'/bench'},{label:'示波器原图实验',href:'/u5'}])));
  menu.append(navMenu('测量',[...actions([['虚拟仪器','benchOpen'],['电压表笔','meterQuickProbe'],['电流表笔','meterQuickCurrent']]),{label:'打开测量仪表',action:()=>document.querySelector('#meterJump')?.click()}].filter(x=>!x.id||$(x.id))));
 }else{
  menu.append(navMenu('工具',mode==='model'?actions([['查找器件资料','findSource'],['生成候选并验证','build'],['下载 SPICE 模型','save'],['下载测试台','saveDeck']]):[{label:'打开立创元件样例',href:'/editor/examples#stock-samples'}]));

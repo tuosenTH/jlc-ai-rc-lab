@@ -132,6 +132,8 @@ def board(ds,fmt):
         p=xy(c,'x','y');ang=num(c.get('angle',0));back=c.get('layerId')==2
         fp=label(foot.get('META',{}).get('META',{}).get('title') or props.get('Supplier Footprint') or fid or '')
         f=dict(ref=ref,value=v,footprint=fp,at=p,angle=ang,layer=lyr(c.get('layerId')),props=fprops,value_origin=value_origin,dnp=False,pad_count=0)
+        if isinstance(c.get('attrs'),dict) and c['attrs'].get('Unique ID'):
+            f['native_uid']=label(c['attrs']['Unique ID'])
         b['footprints'].append(f)
         if c.get('pinSwap'):raise ValueError(ref+' 带原生换脚记录，暂不能验证焊盘映射')
         paddefs=foot.get('PAD',{})
