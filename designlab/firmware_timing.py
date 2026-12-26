@@ -51,6 +51,7 @@ def configure(settings, port_map, timeline, port):
     checked(isinstance(opt['breakpoints'], list) and all(
         type(i) is int and 0 <= i < raw.get('samples', 32) for i in opt['breakpoints']), '断点样本越界')
     irq = []
+    released = False
     previous = -1
     for event in timeline or []:
         t = number(event.get('time_s'), 'time_s', 0)
@@ -63,9 +64,12 @@ def configure(settings, port_map, timeline, port):
             if kind == 'firmware':
                 checked(target == 'IRQ0' and value == 'trigger', '未支持的固件事件')
                 irq.append(t)
-            if kind == 'reset':
-                checked(value == 1 and release in (0, t), '仅支持首次释放复位')
+            elif kind == 'reset':
+                checked(not released and value == 1 and release in (0, t), '仅支持首次释放复位')
+                released = True
                 release = t
+            else:
+                raise ValueError('该闭环仅支持 IRQ0 和首次释放复位，其他激励需要对应外设或电路模型')
     checked(len(irq) <= 256 and all(t >= release for t in irq), '中断超出预算或位于复位期间')
     opt.update(irq_ns=[(t-release)*1e9 for t in irq], reset_release_s=release)
     return raw, opt

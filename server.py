@@ -95,6 +95,13 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/':
             return self.reply(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if path=='/dynamic':
+            from designlab.dynamic_suite import local_page
+            try:
+                page=local_page()
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                return self.reply(409,('动态报告校验失败，请重新生成。'+str(exc)[:180]).encode(),'text/plain; charset=utf-8')
+            return self.reply(200,page.encode('utf-8'),'text/html; charset=utf-8')
         if path=='/studies/instance':
             return self.json_reply(dict(study_server=getattr(self.server,'study_server',None)))
         if path in ('/studies','/studies.js','/studies.css'):

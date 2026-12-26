@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>动态验证 · RC Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;--ink:#153546;--muted:#526a78;--line:#d4e0e5;--teal:#006e68;--warn:#964600;--pale:#e6f5f2;--navy:#153447;--code:"Cascadia Mono",Consolas,monospace;color:var(--ink);background:#f1f5f7;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,ul,dl,dd{margin:0}h1{font-size:23px;line-height:1.45}h2{font-size:16px}h3{font-size:14px}small,.note{color:var(--muted);font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit;min-width:0}
+button,select{background:#fff;border:1px solid #b6cbd4;border-radius:5px;cursor:pointer;min-height:35px;padding:5px 10px}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);color:var(--teal);background:#f5fffc}
+button:disabled{opacity:.5;cursor:default}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #d78312;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--navy);color:white}
+.head,main{max-width:1540px;margin:auto}
+.head,.inline,.between,.tools,.actions,.logo,.stat,.itemLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.head{padding:0 26px;gap:26px;min-height:58px}
+.logo{font-size:20px;font-weight:650;gap:6px;letter-spacing:-.4px}
+.logo svg{color:#6cd8c9}
+.head strong{border-bottom:3px solid #6cd8c9;align-self:stretch;display:grid;align-items:center;padding-top:3px}
+.head small{color:#d5e7ed;margin-left:auto}.head a{color:#d5e7ed}
+main{display:grid;grid-template-columns:286px minmax(0,1fr);gap:20px;padding:20px 26px 32px}
+aside,article,details{background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0}
+aside{position:sticky;top:12px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;align-self:start;overflow:hidden}
+.asideHead{padding:15px 16px 12px}.asideHead select{width:100%;margin-top:10px}
+#list{overflow:auto;border-top:1px solid var(--line);scrollbar-width:thin}
+.group{background:#f1f6f8;padding:6px 15px;font-size:12px;color:#4b6877;font-weight:600}
+.pick{display:block;width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid #edf1f3;border-left:3px solid transparent;padding:10px 14px;line-height:1.5;overflow-wrap:anywhere}
+.pick[aria-current=true]{background:var(--pale);border-left-color:var(--teal)}
+.pick b{display:block;font-size:14px;font-weight:600}
+.itemLine{font-size:12px;gap:7px;color:var(--muted);margin-top:3px}
+.itemLine span:last-child{margin-left:auto}
+[data-state=good]{color:#007568}
+[data-state=bad]{color:#994805}
+[data-state=review]{color:#805908}
+#coverage{margin-top:14px}
+summary{padding:13px 18px;cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+summary::marker{color:var(--teal)}
+.between{justify-content:space-between}
+article{overflow:hidden}
+.intro,.data,.panel{padding:18px 22px}
+.intro{padding-bottom:14px}
+#status{font-weight:500;font-size:13px;letter-spacing:.5px}
+#title{margin-top:4px;overflow-wrap:anywhere}
+#basis{font-size:14px;margin-top:8px;max-width:90ch;overflow-wrap:anywhere;color:#405d6d}
+.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:600}
+#notice{color:var(--warn);margin:6px 0;overflow-wrap:anywhere}
+#notice:empty{display:none}
+.stat{border-block:1px solid var(--line);padding:14px 0;gap:0;background:#f7fafb;align-items:stretch}
+.stat>div{flex:1 1 120px;padding:0 20px;border-left:1px solid var(--line);overflow-wrap:anywhere}
+.stat>div:first-child{border-left:0}
+.stat strong{display:block;font:600 23px/1.5 var(--code);letter-spacing:-.5px}
+.stat>div:first-child strong{color:var(--teal)}
+.stat em{font:500 14px/1.4 var(--code);letter-spacing:0;margin-left:4px}
+.data{padding-top:14px;padding-bottom:12px}
+#diag{color:var(--muted);padding:0 0 10px}
+.tools{gap:8px;margin-bottom:10px}
+.tools label{min-width:0;max-width:100%;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted);font-size:13px}
+.tools select{max-width:235px;text-overflow:ellipsis;color:var(--ink)}
+#sampleCount{margin-left:auto;font-size:12px}
+#wave{display:block;width:100%;height:clamp(244px,32vh,390px);touch-action:pan-y;cursor:crosshair;border:1px solid var(--line);border-radius:5px;background:#fbfdfd}
+#cursor{accent-color:var(--teal);margin:0;width:100%;height:22px}
+#readout{font:600 14px/1.6 var(--code);color:var(--teal);overflow-wrap:anywhere}
+#extrema{font-size:12px}
+#tabs{display:flex;padding:0 18px;border-block:1px solid var(--line);gap:18px;overflow:auto}
+#tabs button{border:0;border-bottom:3px solid transparent;white-space:nowrap;border-radius:0;padding:10px 3px 8px}
+#tabs button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);font-weight:bold}
+.panel{padding-top:14px;overflow-wrap:anywhere}
+.panel h3{margin:0 0 8px}.panel h3:not(:first-child){margin-top:16px}
+ul{padding-left:20px}.panel li+li{margin-top:4px}
+.wrap{overflow:auto;max-width:100%}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:8px 12px;border-bottom:1px solid #dee8ec}
+th{background:#f1f6f8;color:#425f6e;font-weight:500}
+td{font-variant-numeric:tabular-nums}td:last-child{white-space:normal;min-width:80px;overflow-wrap:anywhere}
+.warning{background:#fff6e7;border-left:3px solid #ca750d;padding:11px 14px;color:#794211}
+#binding{font:12px/1.7 var(--code);overflow-wrap:anywhere;color:var(--muted);padding:10px 2px}
+#inputs{width:100%;display:block;resize:vertical;height:330px;white-space:pre;font:13px/1.55 var(--code);padding:12px;margin:10px 0;background:#f9fcfd;border:1px solid #bfd2dc;border-radius:5px}
+#uploads label{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+#uploads input{max-width:100%}
+#coverage .panel{padding-top:0}#coverage table{white-space:nowrap}
+#coverage summary{color:var(--teal)}
+#coverage td:last-child{min-width:50px}
+select{max-width:100%}
+@media(max-width:1020px){main{grid-template-columns:225px minmax(0,1fr);padding:12px;gap:12px}.stat>div{padding:0 12px}.stat strong{font-size:20px}.intro,.data,.panel{padding-inline:15px}.tools select{max-width:168px}}
+@media(max-width:820px){main{grid-template-columns:1fr}aside{position:static;max-height:none}.asideHead{padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.asideHead select{max-width:50%;margin:0}#list{max-height:146px}.pick{padding:6px 12px}.group{padding:3px 12px}.head{padding:0 14px;gap:16px;min-height:50px}}
+@media(max-width:570px){main{padding:8px;gap:10px}.head{gap:12px;font-size:13px}.logo{font-size:17px}.logo svg{width:28px}.head a{display:none}.head small{font-size:11px}.intro,.data,.panel{padding:12px}.actions{gap:6px}h1{font-size:19px}.stat{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;row-gap:8px}.stat>div:nth-child(odd){border:0}.stat strong{font-size:19px}#tabs{padding:0 10px;justify-content:space-between;gap:6px}#tabs button{font-size:13px;padding-inline:1px}.tools label{width:100%}.tools select{max-width:none;flex:1}.tools{gap:6px}#sampleCount{display:none}td,th{padding:6px 8px}#wave{height:246px}#list{max-height:124px}.asideHead h2{font-size:14px}.asideHead select{font-size:13px}#status{font-size:12px}.stat em{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="head">
+ <span class="logo"><svg width="38" viewBox="0 0 38 28" aria-hidden="true"><path d="M1 15H9L13 4L20 24L25 10L28 15H37" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>RC Lab</span>
+ <strong>动态验证</strong><a href="/studies" id="library" hidden>复算项目</a><small id="mode"></small>
+</div></header>
+<main>
+ <aside>
+  <div class="asideHead"><div class="between"><h2>场景目录</h2><small id="total"></small></div><select id="project" aria-label="按工程筛选"></select></div>
+  <div id="list" aria-label="验证场景"></div>
+ </aside>
+ <div style="min-width:0">
+  <article>
+   <section class="intro">
+    <div class="between"><span id="status"></span><div class="actions">
+     <button id="save" disabled>导出 JSON</button><button id="csv" disabled>波形 CSV</button>
+     <button id="run" class="primary" hidden>本机复算</button>
+    </div></div>
+    <h1 id="title"></h1>
+    <p id="basis"></p><p id="notice" role="status" aria-live="polite"></p>
+   </section>
+   <div id="metrics" class="stat" hidden></div>
+   <section class="data">
+    <p id="diag"></p>
+    <div id="plot" hidden>
+     <div class="tools">
+      <label>波形<select id="case"></select></label><label>信号<select id="signal"></select></label>
+      <small id="sampleCount"></small>
+     </div>
+     <canvas id="wave" role="img" aria-label="所选信号波形，下方滑块可以逐点读数"></canvas>
+     <input type="range" id="cursor" value="0" min="0" max="1" aria-label="逐点查看数值">
+     <div class="between"><output id="readout" for="cursor"></output><small id="extrema"></small></div>
+    </div>
+   </section>
+   <div id="tabs" aria-label="报告内容">
+    <button data-pane="results">关键结果</button><button data-pane="events">事件</button>
+    <button data-pane="proof">证据与缺项</button><button data-pane="params">场景参数</button>
+   </div>
+   <section id="results" class="panel"></section><section id="events" class="panel" hidden></section>
+   <section id="proof" class="panel" hidden></section>
+   <section id="params" class="panel" hidden>
+    <p class="note" id="help"></p><div id="uploads"></div>
+    <textarea id="inputs" aria-label="场景 JSON" spellcheck="false" readonly></textarea>
+    <div class="inline"><button id="saveScene">保存场景 JSON</button><button id="reset" hidden>恢复原场景</button><button id="apply" class="primary" hidden>按当前参数复算</button></div>
+   </section>
+  </article>
+  <details id="coverage" hidden><summary>工程汇总与未完成项</summary><div class="panel" id="counts"></div></details>
+  <footer id="binding"></footer>
+ </div>
+</main>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const $ = id=>document.getElementById(id);
+const bundle=JSON.parse($('payload').textContent), items=bundle.items;
+const local=location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname);
+$('mode').textContent=local?'本机计算 · 临时修改':'离线报告 · 只读';
+$('run').hidden=$('library').hidden=!local;
+const types={startup:'启动浪涌',transient:'RC 瞬态',operating_point:'原图直流',thermal:'热 RC',rf:'射频与信号',routed_edge:'走线边沿',usb:'USB 取电',firmware_timing:'固件时序',original_capture:'原始固件',current_calibration:'电流对照',timeline:'场景'};
+const states={simulated:'已仿真',compared:'已对照',blocked:'停算或超限',insufficient:'条件不足',review:'有结果 · 待核',ready:'未计算',fail:'未通过',peripheral_gap:'外设缺失'};
+const labels={input_A:'输入电流',input_V:'输入电压',output_V:'输出电压',battery_V:'电池电压',VIN_V:'VIN 电压',source_A:'电源支路电流',Tj_C:'结温',Tcase_C:'壳温',power_W:'热功率',rail_A:'电源轨电流',bus_A:'总线电流',phy_A:'PHY 电流',cpu_A:'CPU 电流',dma_A:'DMA 电流',external_A:'外部负载',peripheral_A:'外设电流',input_norm:'归一化输入',output_norm:'归一化输出',insertion_loss_dB:'插入损耗',return_loss_dB:'回波损耗',group_delay_s:'群时延',simulation_A:'仿真电流',adjusted_A:'拟合后电流',observed_A:'留出电流',residual_A:'留出残差',uncertainty_A:'标准不确定度',dut_V:'器件端电压',receive_V:'接收端电压',drive_V:'激励电压'};
+const modeNames={enumeration:'枚举',idle:'空闲',periodic:'周期传输',full:'满载',suspend:'挂起',resume:'恢复',startup:'启动',active:'工作',usb:'USB 传输',sleep:'睡眠'};
+const phase=s=>Object.hasOwn(modeNames,s)?modeNames[s]:s;
+const short=s=>String(s).replace(/^s_[0-9a-f]+:/i,'');
+const val=(x,n=5)=>Number.isFinite(x)?String(Number(x.toPrecision(n))):'—';
+function format(x,unit='',p=5){
+ if(!Number.isFinite(x))return ['—',''];
+ let a=Math.abs(x);
+ if(['s','A','C','Hz','V','W','J','Ω','F'].includes(unit)&&a>0){
+  const units=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+  const [scale,prefix]=units.find(([n])=>a>=n-1e-14*n)||[1,''];
+  return [val(x/scale,p),prefix+unit];
+ }
+ return [val(x,p),unit];
+}
+const fmt=(x,u,p)=>format(x,u,p).join(' ').trim();
+const units=k=>k.endsWith('_C')?'°C':k.match(/_(Hz|s|A|V|W|dB)$/)?.[1]||'';
+const txt=(id,t)=>$(id).textContent=t;
+function node(tag,value,cls){
+ const n=document.createElement(tag);
+ if(value!==undefined)n.textContent=value;
+ if(cls)n.className=cls;
+ return n;
+}
+function options(sel,values){
+ sel.replaceChildren(...values.map(([v,t])=>{const o=node('option',t);o.value=v;return o}));
+}
+function table(root,headers,rows){
+ if(!rows.length)return;
+ const wrap=node('div',undefined,'wrap'),t=node('table');
+ for(const [i,row] of [headers,...rows].entries()){
+  let tr=node('tr'); for(const cell of row)tr.append(node(i?'td':'th',cell??'—'));
+  t.append(tr);
+ }
+ wrap.append(t);root.append(wrap);
+}
+function section(root,title,lines){
+ if(!lines?.length)return;
+ const ul=node('ul');
+ for(const line of lines)ul.append(node('li',typeof line==='string'?line:JSON.stringify(line)));
+ root.append(node('h3',title),ul);
+}
+function show(pane){
+ document.querySelectorAll('#tabs button').forEach(b=>{
+  const selected=b.dataset.pane===pane;
+  b.setAttribute('aria-pressed',String(selected));$(b.dataset.pane).hidden=!selected;
+ });
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.pane));
+function download(name,data,type){
+ const a=node('a'),url=URL.createObjectURL(new Blob([data],{type}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function saveCSV(w){
+ const esc=x=>{
+  let t=x==null?'':String(x);
+  if(typeof x==='string'&&/^\s*[=+\-@]/.test(t))t="'"+t;
+  return '"'+t.replace(/"/g,'""')+'"';
+ };
+ const body=[w.columns,...w.rows].map(r=>r.map(esc).join(',')).join('\r\n');
+ download(active.id+'-'+(Number($('case').value)+1)+'.csv','\ufeff'+body+'\r\n','text/csv;charset=utf-8');
+}
+let active, result, wave, chart, busy=false;
+const colors=state=>({review:'review',simulated:'good',compared:'good',ready:'ready'})[state]||'bad';
+function list(){
+ let group='',count=0;
+ $('list').replaceChildren();
+ for(const item of items){
+  if($('project').value && $('project').value!==item.project)continue;
+  count++;
+  if(group!==item.project){group=item.project;$('list').append(node('div',group,'group'))}
+  const b=node('button',undefined,'pick'),line=node('span',undefined,'itemLine'),tag=node('span',states[item.status]);
+  tag.dataset.state=colors(item.status);
+  line.append(node('span',types[item.action]),tag);
+  b.dataset.id=item.id;b.append(node('b',item.title),line);
+  b.setAttribute('aria-current',String(item===active));b.onclick=()=>select(item);
+  $('list').append(b);
+ }
+ txt('total',count+' 项');
+}
+function status(r){
+ const v=r?r.status:'ready';
+ txt('status',active.project+'  /  '+types[active.action]+'  /  '+(states[v]||v));
+ $('status').dataset.state=colors(v);
+}
+function stats(r){
+ let a=[];
+ const values=o=>Object.values(o||{})[0];
+ if(r.peak_input_current!=null)a=[['输入电流峰值',r.peak_input_current,'A'],['首轨上升时间',values(r.rail_rise_time),'s'],['首次释放复位',values(r.reset_time),'s'],['启动输入电荷',r.inrush_charge,'C']];
+ else if(r.kind==='thermal')a=[['结温峰值',r.Tj_peak,'°C'],['壳温峰值',r.Tcase_peak,'°C'],['热余量',r.thermal_margin_C,'K'],['末值稳态',r.steady_state_C,'°C']];
+ else if(r.kind==='operating_point'&&r.selected_load){const l=r.selected_load;a=[['器件电流',l.mA/1000,'A'],['器件端电压',l.volts,'V'],['输入功率',l.volts*l.mA/1000,'W'],['排除项',r.dc.missing.length,'项']]}
+ else if(r.kind==='original_capture'){const m=r.cases.at(-1)?.metrics||{};a=[['原固件指令数',r.instruction_count.toLocaleString('zh-CN'),''],['模拟采样率',m.actual_rate_Hz/1000,'kS/s'],['样本数',m.samples,''],['差异位',m.bit_errors,'bit']]}
+ else if(r.kind==='firmware_timing')a=[['指令数',r.instruction_count,''],['GPIO 边沿',r.gpio_edges.length,'次'],['ADC 采样',r.adc_samples.length,'次'],['执行时间',r.elapsed_s,'s']];
+ else if(r.kind==='usb'&&r.peak_A!=null)a=[['总线峰值',r.peak_A,'A'],['平均电流',r.mean_A,'A'],['传输量',r.transferred_bytes,'B'],['输入电荷',r.charge_C,'C']];
+ else if(r.kind==='current_calibration'&&r.rmse_A!=null)a=[['留出 RMSE',r.rmse_A,'A'],['最大绝对误差',r.max_error_A,'A'],['留出均值',r.mean_A,'A'],['留出峰值',r.peak_A,'A']];
+ else if(r.kind==='rf'&&r.frequency_Hz)a=[['首频点插损',r.insertion_loss_dB[0],'dB'],['首频点回损',r.return_loss_dB[0],'dB'],['源阻抗',r.impedance_assumption.source_Z,'Ω'],['输出上升时间',r.rise_time,'s']];
+ else if(r.kind==='routed_edge')a=[['铜线总长',r.totals.length_mm,'mm'],['线阻估算',r.totals.r_ohm,'Ω'],['接收端上升时间',r.cases[1].metrics.rise_s,'s'],['零寄生偏差',r.limit_error_V,'V']];
+ else if(r.kind==='transient'){const m=r.cases[0].metrics.output_V;a=[['输出峰值',m.peak,'V'],['上升时间',m.rise_time_s,'s'],['稳定时间',m.settling_time_s,'s'],['结束电压',m.last,'V']]}
+ $('metrics').hidden=!a.length;$('metrics').replaceChildren();
+ for(const [title,x,unit] of a){
+  const [v,u]=typeof x==='string'?[x,unit]:format(x,unit);
+  const wrap=node('div'),n=node('strong',v);n.append(node('em',u));wrap.append(node('small',title),n);$('metrics').append(wrap);
+ }
+}
+function details(r){
+ const root=$('results'),ev=$('events'),pr=$('proof');
+ root.replaceChildren();ev.replaceChildren();pr.replaceChildren();
+ const gaps=active.needs;
+ if(r?.status==='blocked')root.append(node('p',r.unresolved?.join(' ')||r.diagnosis,'warning'));
+ if(r?.rail_rise_time){
+  const entries=Object.keys(r.rail_rise_time);
+  table(root,['电源轨','10% 至 90%','达到 90%','稳定至 ±2%','首次复位释放','欠压区间'],
+   entries.map(k=>[short(k),fmt(r.rail_rise_time[k],'s'),fmt(r.ready_time_s[k],'s'),fmt(r.settling_time[k],'s'),fmt(r.reset_time[k],'s'),
+   r.brownout_window[k].map(w=>fmt(w.start_s,'s')+' 至 '+fmt(w.end_s,'s')+(w.open?'（未恢复）':'')).join('，')||'无']));
+  section(root,'上电顺序',['按 90% 交越排列为 '+(r.ready_order.map(short).join(' → ')||'尚无交越')+'。峰值时刻为 '+fmt(r.peak_time_s,'s')+'，末端电流为 '+fmt(r.final_input_current_A,'A')+'。']);
+ }
+ if(r?.dc){
+  table(root,['原图电源轨','电压','所含支路电流','功率','KCL 残差'],r.dc.rails.map(v=>[short(v.net),fmt(v.volts,'V'),fmt(v.mA/1000,'A'),fmt(v.mW/1000,'W'),fmt(v.kcl_A,'A')]));
+  section(pr,'原图排除项',r.dc.missing.map(m=>(m.ref||m.id||'支路')+'  '+(m.reason||m.status||JSON.stringify(m))));
+ }
+ if(r?.kind==='thermal'&&r.cases.length){
+  table(root,['环境温度','结温峰值','发生时刻','热余量','首次达限'],r.cases.map((c,i)=>[fmt(i?r.worst.ambient_C:r.ambient_C,'°C'),fmt(c.metrics.Tj_peak,'°C'),fmt(c.metrics.Tj_peak_s,'s'),fmt(c.metrics.thermal_margin_C,'K'),c.metrics.time_to_limit==null?'时窗内未达到':fmt(c.metrics.time_to_limit,'s')]));
+ }
+ if(r?.kind==='usb'&&r.state_current_A){
+  table(root,['状态','PHY','CPU','DMA','外设','外接','电源轨','总线'],Object.entries(r.state_current_A).map(([k,v])=>[phase(k),...['phy_A','cpu_A','dma_A','peripheral_A','external_A','rail_A','bus_A'].map(j=>fmt(v[j],'A'))]));
+  table(ev,['帧','端点','响应','有效载荷'],r.endpoint_events.map(e=>[e.frame,e.endpoint,e.response,e.bytes+' B']));
+ }
+ if(r?.state_metrics){
+  root.append(node('p',r.physical?'按用户声明的实测记录计算。':'合成数据 · 仅验证算法，未采集实物电流。','warning'));
+  table(root,['状态','预测均值','留出均值','预测峰值','留出峰值','校准后 RMSE'],Object.entries(r.state_metrics).map(([k,m])=>[phase(k),...['simulation_mean_A','mean_A','simulation_peak_A','peak_A','rmse_A'].map(j=>fmt(m[j],'A'))]));
+  section(root,'仅使用训练记录拟合',['增益 '+val(r.fit.gain)+'，偏移 '+fmt(r.fit.offset_A,'A')+'。留出记录原始 RMSE 为 '+fmt(r.raw_rmse_A,'A')+'。']);
+ }
+ if(r?.kind==='firmware_timing'){
+  const worst=r.worst_events?.[0];
+  table(root,['时钟频率','时钟周期','最长采样间隔','超时','看门狗'],[[fmt(r.clock_Hz,'Hz'),fmt(r.cycle_time,'s'),fmt(worst?.period_s,'s'),r.timeout?'是':'否',!r.watchdog?.interval_s?'未设置':r.watchdog.expired?'超时':'未超时']]);
+  if(r.interrupts?.length)table(root,['中断入口时刻','响应延迟'],r.interrupts.map(i=>[fmt(i.time_s,'s'),fmt(i.latency_s,'s')]));
+  table(ev,['GPIO','边沿时刻','电平'],r.gpio_edges.map(x=>['GP'+x.pin,fmt(x.time_s,'s'),x.level]));
+  table(ev,['ADC','采样时刻','完成时刻','采样值'],r.adc_samples.map((x,i)=>[i+1,fmt(x.time_s,'s'),fmt(x.complete_s,'s'),fmt(x.analog_before_V,'V')]));
+ }
+ if(r?.frequency_Hz){
+  const n=r.frequency_Hz.length;
+  table(root,['频率','插损','回损','群时延','输入阻抗'],[...new Set([0,Math.floor(n/2),n-1])].map(i=>[fmt(r.frequency_Hz[i],'Hz'),fmt(r.insertion_loss_dB[i],'dB'),fmt(r.return_loss_dB[i],'dB'),fmt(r.group_delay[i],'s'),r.input_Z[i]?val(r.input_Z[i][0])+' '+(r.input_Z[i][1]<0?'−':'+')+' j'+val(Math.abs(r.input_Z[i][1]))+' Ω':'—']));
+  if(r.stackup)section(root,'参考条件',[r.stackup.conditions||JSON.stringify(r.stackup),'源端 '+fmt(r.impedance_assumption.source_Z,'Ω')+'，负载 '+fmt(r.impedance_assumption.load_Z,'Ω')+'。']);
+ }
+ if(r?.checks)table(root,['核对内容','结果','说明'],r.checks.map(x=>[x.name,x.status,x.detail]));
+ if(!r)root.append(node('p','选择“本机复算”运行本场景。可在场景参数中检查边界、工况和模型。','note'));
+ if(r?.kind==='original_capture')section(root,'采集范围',r.unresolved);
+ if(r?.kind==='transient')section(root,'模型',r.assumptions);
+ section(root,'适用范围',r?.scope);
+ const events=r?.events||JSON.parse(active.scenario_json).events;
+ ev.prepend(node('h3','输入时间线'));
+ const timeline=node('div');
+ table(timeline,['时刻','状态','变化','来源'],events.map(e=>[fmt(e.time_s,'s'),phase(e.state),(e.changes||[]).map(c=>short(c.target)+' = '+(typeof c.value==='number'?fmt(c.value,c.unit):c.value)).join('，')||'—',e.source]));
+ ev.firstChild.after(timeline);
+ section(pr,'缺少模型',gaps.models);section(pr,'缺少测量',gaps.measurements);section(pr,'超出适用范围',gaps.outside);
+ section(pr,'其他待核',r?.unresolved);section(pr,'计算假设',r?.assumptions);
+ const evidence=[...(r?.evidence||[]),...(r?.files||[])];
+ for(const proof of evidence){
+  pr.append(node('h3',proof.source),node('p',proof.conditions),node('p','SHA-256  '+proof.sha256,'note'));
+  if(Array.isArray(proof.parameters))section(pr,'原图器件',proof.parameters.map(p=>p.ref+'  '+p.value));
+ }
+ if(r?.part_evidence)section(pr,'原图支路',[r.part_evidence.ref+'  '+r.part_evidence.value+'  '+r.part_evidence.nets.join(' → ')]);
+ section(pr,'版本绑定',['工程 '+(r?.sheet||active.project),'原文件 SHA-256  '+(r?.source_sha256||'公开算例'),'原图版本  '+active.revision,'场景版本  '+(r?.scenario_revision||'尚未运行'),'记录摘要  '+(r?.spec_sha256||active.spec_sha256)]);
+}
+
+function loadCase(){
+ wave=result.cases[Number($('case').value)].waveform;
+ const targets=['input_A','Tj_C','bus_A','adjusted_A','insertion_loss_dB','output_norm','receive_V','output_V','ADC0_V','USB_word'];
+ const columns=wave.columns.slice(1);
+ options($('signal'),columns.map((k,i)=>[i+1,(labels[k]||short(k))]));
+ const ideal=targets.find(k=>columns.includes(k));
+ $('signal').value=String(ideal?columns.indexOf(ideal)+1:1);
+ txt('sampleCount',wave.rows.length.toLocaleString('zh-CN')+' 个采样点');
+ loadSignal();
+}
+function loadSignal(){
+ const col=Number($('signal').value),key=wave.columns[col],rows=wave.rows;
+ let low=Infinity,high=-Infinity,peak=0;
+ rows.forEach((r,i)=>{const y=r[col];if(Number.isFinite(y)){
+  low=Math.min(y,low);if(y>high){high=y;peak=i}
+ }});
+ const log=wave.columns[0]==='frequency_Hz',u=units(key);
+ $('signal').title=key;
+ $('cursor').max=rows.length-1;$('cursor').value=peak;
+ const first=rows[0][0],last=rows.at(-1)[0];
+ chart={col,rows,low,high,u,log,first,last,xunit:log?'Hz':'s',hold:wave.interpolation==='hold'||key.endsWith('_logic')};
+ txt('extrema',Number.isFinite(low)?'最小 '+fmt(low,u)+'  ·  最大 '+fmt(high,u):'当前信号无定义');
+ draw();
+}
+function draw(){
+ if(!chart||$('plot').hidden)return;
+ const {col,rows,low,high,u,log,first,last,xunit,hold}=chart;
+ const canvas=$('wave'),ctx=canvas.getContext('2d'),W=canvas.clientWidth,H=canvas.clientHeight;
+ const scale=Math.min(2,devicePixelRatio||1);
+ canvas.width=W*scale;canvas.height=H*scale;ctx.scale(scale,scale);
+ const L=W<420?58:80,R=W-14,T=18,B=H-36;
+ const begin=log?Math.log10(first):first,end=log?Math.log10(last):last;
+ const X=x=>L+(R-L)*((log?Math.log10(x):x)-begin)/(end-begin||1);
+ const gap=high-low,constant=gap<=Math.max(1e-15,Math.abs(high)*1e-9);
+ const pad=constant?Math.max(1e-9,Math.abs(high)*.1):gap*.06;
+ const Y=y=>B-(B-T)*(y-low+pad)/(gap+2*pad);
+ chart.at=px=>{const x=begin+(end-begin)*Math.max(0,Math.min(1,(px-L)/(R-L)));return log?10**x:x};
+ function line(x,y,a,b,color,width=1){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();
+ }
+ ctx.font=(W<420?10:12)+'px Consolas, monospace';ctx.fillStyle='#4c6675';
+ if(!Number.isFinite(low)){ctx.fillText('无有效采样点',L,H/2);txt('readout','—');return}
+ ctx.textAlign='right';ctx.textBaseline='middle';
+ for(let i=0;i<=4;i++){
+  const y=T+i*(B-T)/4;
+  line(L,y,R,y,'#dae6e9');ctx.fillText(fmt(high+pad-(gap+2*pad)*i/4,u,3),L-7,y,L-9);
+ }
+ ctx.textBaseline='top';
+ const ticks=Math.max(2,Math.min(9,Math.floor((R-L)/85)));
+ for(let i=0;i<=ticks;i++){
+  const x=L+(R-L)*i/ticks;
+  line(x,T,x,B,'#dbe7eb');ctx.textAlign=i===0?'left':i===ticks?'right':'center';
+  ctx.fillText(fmt(chart.at(x),xunit,3),x,B+10);
+ }
+ ctx.beginPath();ctx.strokeStyle='#007c74';ctx.lineWidth=2;ctx.lineJoin='round';
+ let prev=null;
+ for(const r of rows){
+  if(!Number.isFinite(r[col])){prev=null;continue}
+  const x=X(r[0]),y=Y(r[col]);
+  if(prev===null)ctx.moveTo(x,y);else{if(hold)ctx.lineTo(x,prev);ctx.lineTo(x,y)}
+  prev=y;
+ }
+ ctx.stroke();
+ const point=rows[Number($('cursor').value)],x=X(point[0]);
+ line(x,T,x,B,'#ba620e',1.25);
+ if(Number.isFinite(point[col])){
+  ctx.fillStyle='#d67619';ctx.beginPath();ctx.arc(x,Y(point[col]),4.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke();
+ }
+ const detail=fmt(point[0],xunit,6)+'   ·   '+fmt(point[col],u,6);
+ txt('readout',detail);$('cursor').setAttribute('aria-valuetext',detail);
+}
+function nearest(e){
+ if(!chart?.at)return;
+ const t=chart.at(e.clientX-$('wave').getBoundingClientRect().left),r=chart.rows;
+ let i=0,j=r.length-1;
+ while(i<j){let m=(i+j)>>1;if(r[m][0]<t)i=m+1;else j=m}
+ if(i>0&&r[i][0]>t&&(chart.hold||t-r[i-1][0]<r[i][0]-t))i--;
+ $('cursor').value=i;draw();
+}
+$('wave').onpointermove=e=>{if(e.buttons===1)nearest(e)};
+$('wave').onpointerdown=nearest;
+$('cursor').oninput=draw;
+$('case').onchange=loadCase;$('signal').onchange=loadSignal;
+new ResizeObserver(()=>draw()).observe($('wave'));
+function display(r){
+ result=r;chart=null;wave=null;status(r);
+ const meta=r?.record||active;
+ txt('title',meta.title);txt('basis',meta.basis);
+ txt('diag',r?.diagnosis||'当前场景尚未求解。');
+ $('diag').className=(r?.status==='blocked'?'warning':'note');
+ $('save').disabled=!r;
+ $('metrics').hidden=true;
+ if(r)stats(r);
+ const cases=(r?.cases||[]).map((c,i)=>[i,c.name||'波形 '+(i+1),c.waveform]).filter(c=>c[2]?.rows.length);
+ $('csv').disabled=$('plot').hidden=!cases.length;
+ if(cases.length){
+  options($('case'),cases);
+  if(r.kind==='original_capture')$('case').value=String(cases.at(-1)[0]);
+  if(r.kind==='routed_edge')$('case').value='1';
+  loadCase();
+ }
+ details(r);
+ txt('binding',active.id+'   /   原图 '+active.revision.slice(0,12)+'   /   场景 '+(r?.scenario_revision?.slice(0,12)||'待运行')+'   /   结果限于所列模型及边界');
+}
+function select(item){
+ if(busy)return;
+ active=item;
+ list();
+ $('inputs').value=active.draft??active.scenario_json;
+ $('inputs').readOnly=!local||['operating_point','original_capture','routed_edge'].includes(active.action);
+ $('apply').hidden=$('reset').hidden=$('inputs').readOnly;
+ txt('help',!local?'离线副本仅供检查。运行启动动态验证.cmd 后可在本机修改场景并复算。':$('inputs').readOnly?'版本绑定的项目对照只允许原条件重放。':'可修改下方 JSON，时间单位为秒。修改只在本页保留，复算后可导出新结果。');
+ txt('notice',active.dirty?'参数已修改，下方保留上一次结果，尚未按新参数复算。':'');
+ uploads();
+ display(active.report_json?JSON.parse(active.report_json):null);
+ show('results');
+}
+function setBusy(flag){
+ busy=flag;$('run').disabled=$('apply').disabled=$('reset').disabled=$('project').disabled=flag;
+ $('list').inert=flag;$('params').inert=flag;
+ txt('run',flag?'计算中…':'本机复算');
+}
+async function execute(){
+ if(busy||!local)return;
+ setBusy(true);txt('notice','正在本机核对版本并计算…');
+ try{
+  const body={id:active.id,expected:active.spec_sha256,scenario_json:$('inputs').value};
+  const response=await fetch('/design/dynamic_replay',{method:'POST',headers:{'Content-Type':'application/json','X-RC-Lab':'design'},body:JSON.stringify(body)});
+  const raw=await response.text(),data=JSON.parse(raw);
+  if(data.error||!response.ok)throw Error(data.error||'复算失败');
+  if(data.revision!==active.revision||data.record.id!==active.id)throw Error('结果与当前原图或场景不符');
+  active.report_json=raw;active.status=data.status;active.dirty=false;active.draft=body.scenario_json;
+  display(data);list();show('results');txt('notice','已按当前条件复算。原始报告和工程保持不变。');
+  $('title').scrollIntoView({block:'nearest'});
+ }catch(e){txt('notice','复算未完成，保留此前结果。'+e.message)}
+ finally{setBusy(false)}
+}
+function dirty(){
+ active.dirty=true;active.draft=$('inputs').value;
+ txt('notice','参数已修改，下方保留上一次结果，尚未按新参数复算。');
+}
+function uploads(){
+ const root=$('uploads');root.replaceChildren();
+ if(!local)return;
+ const cal=active.action==='current_calibration';
+ if(!cal&&active.id!=='s2p')return;
+ root.append(node('p',cal?'导入后请逐份填写采样率、量程、增益、零点、温度、供电和数据性质。只有确认是实测才填写 measurement。':'导入后请填写文件来源、参考面和条件。两级按次序级联，频点必须相同。','note'));
+ for(let i=0;i<2;i++){
+  const inp=node('input');inp.type='file';inp.accept=cal?'.csv':'.s2p';
+  const line=node('label',cal?(i?'独立留出 CSV':'拟合 CSV'):'第 '+(i+1)+' 级 S2P');line.append(inp);root.append(line);
+  inp.onchange=async()=>{
+   const file=inp.files[0];if(!file)return;
+   const id=active.id;
+   try{
+    if(file.size>4*1024*1024)throw Error('本页单个文件限制 4 MiB，大文件请使用 Python 接口');
+    const raw=new Uint8Array(await file.arrayBuffer());
+    const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    let text='';for(let k=0;k<raw.length;k+=8192)text+=String.fromCharCode(...raw.subarray(k,k+8192));
+    const base64=btoa(text);if(active.id!==id)return;
+    const s=JSON.parse($('inputs').value);
+    if(cal){
+     const meta={source:file.name,capture_id:file.name,sha256,conditions:'',kind:'',channel:'',probe:'',response:'',sample_rate_Hz:null,range_A:null,temperature_C:null,supply_V:null,probe_gain:null,bandwidth_Hz:null,zero_A:null,noise_A:null,gain_uncertainty:null};
+     if(text.split('\n',1)[0].includes('shunt_V')){delete meta.zero_A;delete meta.noise_A;Object.assign(meta,{shunt_ohm:null,shunt_tolerance:null,zero_V:null,noise_V:null})}
+     s.calibration.records[i]={metadata:meta,base64};
+    }else s.rf.files[i]={source:file.name,sha256,conditions:'',origin:'unknown',base64};
+    $('inputs').value=JSON.stringify(s,null,2);dirty();
+   }catch(e){txt('notice','文件未载入。'+e.message)}
+  };
+ }
+}
+$('inputs').oninput=dirty;
+$('run').onclick=$('apply').onclick=execute;
+$('reset').onclick=()=>{$('inputs').value=active.scenario_json;dirty();uploads()};
+$('save').onclick=()=>download(active.id+'.json',active.report_json,'application/json');
+$('saveScene').onclick=()=>download(active.id+'-scenario.json',$('inputs').value,'application/json');
+$('csv').onclick=()=>saveCSV(wave);
+options($('project'),[['','所有工程'],...Array.from(new Set(items.map(i=>i.project)),p=>[p,p])]);
+$('project').onchange=()=>{select(items.find(s=>!$('project').value||s.project===$('project').value));$('list').scrollTop=0};
+if(Object.keys(bundle.summary).length){
+ $('coverage').hidden=false;
+ const rows=Object.entries(bundle.summary).map(([k,s])=>[k,s.total,s.solved,s.blocked,s.models,s.measurements,s.outside]);
+ table($('counts'),['工程','总数','已求解','停算或超限','缺模型','缺测量','范围外'],rows);
+ $('counts').append(node('p','按原报告场景计数。有局部结果且仍待核的场景计入已求解，三类缺项允许重叠。临时复算不改动原始统计。','note'));
+ const gaps=items.filter(i=>Object.values(i.needs).some(a=>a.length));
+ table($('counts'),['工程','场景','待核内容'],gaps.map(i=>[i.project,i.title,Object.values(i.needs).flat().join('，')]));
+}
+select(items.find(i=>i.id===location.hash.slice(1))||items[0]);
+</script>
+</body>
+</html>

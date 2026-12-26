@@ -214,7 +214,7 @@ def ac_sweep(graph, scenario):
         if stack['kind']!='fixture':
             raise ValueError('离散网络须说明理想夹具边界')
         label(stack.get('conditions'), '参考面假设')
-    geometry = None
+    geometry = part = None
     if kind=='network':
         bench = instrument_lab.network({}, dict(p1=p1,p2=p2,ground=g,z0=z,start=lo,stop=hi,ppd=ppd,
                   dc1=next(x['volts'] for x in sc['sources'] if x['net']==p1),dc2=rf.get('dc2',0)), graph)
@@ -223,6 +223,14 @@ def ac_sweep(graph, scenario):
             geometry, deck, end = rf_line(stack, rf.get('length_mm'), rf.get('width_mm'), hi)
         elif kind=='ladder':
             deck, end = _ladder(rf.get('elements'))
+        elif kind=='series_part':
+            from circuit import magnitude
+            rows = [p for p in graph['parts'] if p.get('id')==label(rf.get('part'), '串联器件 ID')]
+            if len(rows)!=1 or rows[0]['kind']!='R' or sorted(rows[0]['nets'])!=sorted([p1,p2]):
+                raise ValueError('原图串联电阻、器件 ID 或端口不匹配')
+            part = {k:rows[0][k] for k in ('id','ref','nets','value')}
+            part['resistance_ohm'] = magnitude(part['value'], 'R')
+            deck, end = _ladder([dict(kind='series_R', value=part['resistance_ohm'])])
         elif kind=='through':
             deck, end = [], 'n0'
         else:
@@ -237,4 +245,7 @@ def ac_sweep(graph, scenario):
     result.update(line=geometry, stackup=stack, measured_S=False, netlists=bench['netlists'],
                   assumptions=[bench['note'],'理想公共参考，未计入连接器、过孔、耦合、趋肤及辐射损耗。'])
     result['impedance_assumption']['fixture_Z'] = z
+    if part:
+        result['part_evidence'] = part
+        result['scope'].append('只保留原图所选串联电阻和两端参考阻抗，未计入真实收发器及相邻支路。')
     return report(sc, 'rf', '交流小信号与边沿', result)

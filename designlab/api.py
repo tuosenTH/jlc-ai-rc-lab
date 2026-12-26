@@ -18,6 +18,9 @@ def operate(action,g,req,store=None):
 
 
 def _operate(action,g,req,store):
+    if action=='dynamic_replay':
+        from .dynamic_suite import run_registered
+        return run_registered(req)
     if action=='catalog':
         return dict(types=catalog())
     if action=='fixture':

@@ -136,7 +136,7 @@ def run(g,key,params=None,*,current=None,store=None):
             return ac_sweep(current, sc)
         if key == 'current_calibration':
             from .current_calibration import experiment
-            return report(sc, key, '电流拟合与独立留出对照', experiment(sc))
+            return report(sc, key, '电流拟合与独立留出对照', experiment(sc, current))
     if mode in ('chain','trigger','gd32'):
         chain=select(scope_chain.paths(g),item)
         choice=params.pop('models','ideal')

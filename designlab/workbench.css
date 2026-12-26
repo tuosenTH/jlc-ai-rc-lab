@@ -401,7 +401,8 @@ dialog::backdrop{background:#142e4380}
 .selRule:last-of-type{margin-bottom:8px}
 @media(max-width:680px){.selRule{grid-template-columns:1fr;gap:5px}}
 
-#studyHome{color:#ddf6f1;text-decoration:none;border-bottom:1px solid #6ca5a7;white-space:nowrap}
+#studyHome,.dynamicLink{color:#ddf6f1;text-decoration:none;border-bottom:1px solid #6ca5a7;white-space:nowrap}
+@media(max-width:1200px){header{flex-wrap:wrap;gap:10px;padding-block:8px}.dynamicLink{font-size:12px}}
 .studyMode [data-ai],.studyMode [data-check-role],.studyMode [data-lookup-load],.studyMode [data-locate],.studyMode [data-ai-check],.studyMode .dcOnline,.studyMode #batchSearch{display:none!important}
 .studyInfo,.studyPrior{background:#e1f2ef;border-left:3px solid #08766f;padding:12px 16px;margin-bottom:14px;overflow-wrap:anywhere}
 .studyPrior{background:#fff4db;border-color:#c08d25}.studyInfo p{margin:3px 0}.studyPrior button{margin-left:8px}

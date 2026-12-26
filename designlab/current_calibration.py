@@ -204,9 +204,48 @@ def compare(simulation, measurement, holdout=None, *, interpolation='linear'):
                 scope=['不确定度不含模型偏差、拟合参数协方差和触发抖动。实测标记由数据提供者声明。'])
 
 
-def experiment(sc):
+def predicted_trace(graph, sc, config):
+    """Recompute a bound input current. Never accept prior output rows as solver evidence."""
+    from .scenario_timeline import prepare
+    from .experiments import run
+    require(config,'action','scenario','scenario_revision','signal')
+    key, col = config['action'],config['signal']
+    if (key,col) not in (('startup','input_A'),('usb','bus_A')):
+        raise ValueError('仅支持上电输入电流或 USB 总线电流预测')
+    source = prepare(graph,config['scenario'])
+    if source['scenario_revision']!=config['scenario_revision'] or any(
+            sc.get(k)!=source.get(k) for k in ('revision','ground','states','events','sources','loads','stop_s')):
+        raise ValueError('电流预测的原图、工况、时间线或版本与采集边界不匹配')
+    result = run(graph,key,dict(scenario=source))
+    if result['status']!='simulated':
+        raise ValueError('上游工况停算或未满足判据，不能作为校准基准')
+    wf = result['cases'][0]['waveform']
+    index = wf['columns'].index(col)
+    series = [dict(time_s=r[0],current_A=r[index]) for r in wf['rows']]
+    method = wf.get('interpolation','linear')
+    volts = source['usb']['current_model']['bus_V'] if key=='usb' else source['sources'][0]['volts']
+    receipt = dict(scenario_revision=source['scenario_revision'],revision=source['revision'],
+                   action=key,signal=col,interpolation=method,supply_V=volts,
+                   samples=len(series),series_sha256=digest(series),
+                   assumptions=result['assumptions'],scope=result['scope'],unresolved=result['unresolved'])
+    return series, receipt
+
+
+def experiment(sc, graph=None):
     cfg = sc.get('calibration')
-    require(cfg, 'simulation', 'records')
+    require(cfg, 'records')
+    if ('prediction' in cfg)==('simulation' in cfg):
+        raise ValueError('需唯一指定显式电流序列或待重算的预测场景')
+    prediction = None
+    if 'prediction' in cfg:
+        if graph is None:
+            raise ValueError('需提供原图以重新求解电流预测')
+        series, prediction = predicted_trace(graph,sc,cfg['prediction'])
+        method = prediction['interpolation']
+        if cfg.get('interpolation',method)!=method:
+            raise ValueError('不能修改源波形的采样方式')
+    else:
+        series, method = cfg['simulation'],cfg.get('interpolation','linear')
     if not 1<=len(cfg['records'])<=2:
         raise ValueError('请提供拟合记录及独立留出记录')
     collected = []
@@ -216,5 +255,12 @@ def experiment(sc):
         if meta.get('revision', sc['revision']) != sc['revision']:
             raise ValueError('测量原理图版本不符')
         raw = b64decode(item['base64'], validate=True)
-        collected.append(align(read_csv(raw, meta), sc['events']))
-    return compare(cfg['simulation'], *collected, interpolation=cfg.get('interpolation','linear'))
+        parsed = read_csv(raw, meta)
+        if prediction and parsed['meta']['supply_V']!=prediction['supply_V']:
+            raise ValueError('预测场景和采集记录中的名义供电不一致')
+        collected.append(align(parsed, sc['events']))
+    result = compare(series, *collected, interpolation=method)
+    if prediction:
+        result['prediction'] = prediction
+        result.setdefault('unresolved',[]).extend(prediction['unresolved'])
+    return result

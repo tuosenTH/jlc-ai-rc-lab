@@ -94,7 +94,9 @@ def build_case(graph, scenario):
             parent = parents[parent]
         if row['kind'] not in ('rc', 'ldo', 'buck'):
             raise ValueError('仅支持 RC、LDO、平均降压模型')
-        require(row, 'initial_V')
+        require(row, 'initial_V', 'esl_H', 'dropout_V', 'iq_A', 'en_V', 'reset_delay_s',
+                'target_V', 'cap_F', 'esr_ohm', 'output_ohm', 'soft_start_s', 'limit_A',
+                'en_threshold_V', 'brownout_V')
         if row['initial_V'] == 'static':
             if dc is None or net not in dc['volts']:
                 raise ValueError('缺少可复算的直流初压 '+net)

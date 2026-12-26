@@ -158,6 +158,8 @@ def rc_experiment(sc):
     require(sc, 'rc', 'stop_s', 'step_s')
     if len(sc['sources']) != 1 or len(sc['loads']) != 1:
         raise ValueError('RC 台架需要一条电源和一条负载')
+    if any(c['kind'] not in ('source','load') for e in sc['events'] for c in e.get('changes',[])):
+        raise ValueError('RC 台架仅接收电源与负载变化')
     p = sc['rc']
     require(p, 'r_ohm', 'c_F', 'initial_V')
     r = number(p['r_ohm'], 'R', positive=True)
