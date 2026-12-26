@@ -16,7 +16,7 @@ from .measurements import probe_bench,fault_bench
 
 PASSIVE={'input_V','probe_ohm','probe_pF','initial_V','load_ohm'}
 WAVE={'wave','amplitude_V','bias_V','hz','probe_pF','coupling','scale'}
-DYNAMIC = {'timeline', 'transient', 'firmware_timing', 'startup', 'thermal', 'usb', 'rf'}
+DYNAMIC = {'timeline', 'transient', 'firmware_timing', 'startup', 'thermal', 'usb', 'rf', 'current_calibration'}
 
 
 def tasks(g):
@@ -134,6 +134,9 @@ def run(g,key,params=None,*,current=None,store=None):
         if key == 'rf':
             from .rf_lab import ac_sweep
             return ac_sweep(current, sc)
+        if key == 'current_calibration':
+            from .current_calibration import experiment
+            return report(sc, key, '电流拟合与独立留出对照', experiment(sc))
     if mode in ('chain','trigger','gd32'):
         chain=select(scope_chain.paths(g),item)
         choice=params.pop('models','ideal')

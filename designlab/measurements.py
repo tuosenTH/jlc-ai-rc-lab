@@ -35,6 +35,46 @@ def sample(rows,t,j=1):
     return a[j]+(t-a[0])/(b[0]-a[0])*(b[j]-a[j])
 
 
+def resample_current(trace, times, *, bandwidth_Hz=None, interpolation='linear'):
+    """Resample a prediction onto observations. Optional causal single-pole probe."""
+    from .scenario_timeline import number
+    from .transient import check_rows
+    rows = [[number(x.get('time_s'),'time_s'), number(x.get('current_A'),'current_A')] for x in trace]
+    check_rows(rows)
+    if interpolation not in ('linear', 'hold'):
+        raise ValueError('未声明的采样插值方式')
+    rate = 2*math.pi*number(bandwidth_Hz, 'bandwidth_Hz', positive=True) if bandwidth_Hz is not None else None
+    out = []
+    index, last, filtered = 0, rows[0][0], rows[0][1]
+
+    def step(t, y, t0, k):
+        a, b = rows[k:k+2]
+        slope = (b[1]-a[1])/(b[0]-a[0]) if interpolation=='linear' else 0.
+        x = a[1]+slope*(t0-a[0])
+        dt = t-t0
+        if rate is None:
+            return x+slope*dt
+        return y+slope*dt+(x-y-slope/rate)*(-math.expm1(-rate*dt))
+
+    for t in times:
+        number(t,'time_s')
+        if t < last-1e-14 or t > rows[-1][0]+1e-14:
+            raise ValueError('采样时刻逆序或超出仿真时间范围')
+        t = max(last, min(t, rows[-1][0]))
+        while index+1 < len(rows) and rows[index+1][0] <= t:
+            end = rows[index+1][0]
+            filtered = step(end, filtered, last, index)
+            index += 1
+            last = end
+            if rate is None:
+                filtered = rows[index][1]
+        if t > last:
+            filtered = step(t, filtered, last, index)
+            last = t
+        out.append(filtered)
+    return out
+
+
 def edges(rows,j,level,*,after=0,before=math.inf):
     out=[]
     for a,b in zip(rows,rows[1:]):

@@ -82,11 +82,15 @@ def upload(store,req):
     return dict(id=key,preview=measurement['rows'][:4],**{k:v for k,v in measurement.items() if k!='rows'})
 
 
-def separate(a,b):
+def independent_records(a, b):
     if not a or not b:
         raise ValueError('缺少独立验收记录。')
     if a['raw_sha256']==b['raw_sha256'] or a['series_sha256']==b['series_sha256']:
         raise ValueError('拟合和验收不能复用同一份数据。只改文件名、时间起点或格式也不构成独立测量。')
+
+
+def separate(a,b):
+    independent_records(a,b)
     if a['meta']['node']!=b['meta']['node'] or a['meta']['reference']!=b['meta']['reference']:
         raise ValueError('测点或参考端不一致，请先核对两份记录。')
     if a['meta']['value_unit']=='logic' or b['meta']['value_unit']=='logic':
