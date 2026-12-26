@@ -131,7 +131,7 @@ def load(raw,fmt,target,base=None):
     return image
 
 
-def execute(raw,fmt,settings=None):
+def execute(raw,fmt,settings=None,*,adc_codes=None):
     options=settings or {}
     image=load(raw,fmt,options.get('target'),options.get('base'))
     steps=integer(options.get('steps',200000),1,8000000)
@@ -146,6 +146,10 @@ def execute(raw,fmt,settings=None):
                  speed=speed,count=count,pin=pin,stop=stop,identify=image['sha256']==EXLINK_SHA,
                  rom=base64.b64encode(rom).decode() if rom else None,
                  segments=[[a,base64.b64encode(b).decode()] for a,b in image['segments']])
+    if adc_codes is not None:
+        checked(len(adc_codes)<=80 and all(type(x) is int and 0<=x<=4095 for x in adc_codes),
+                'ADC 回放序列不合法')
+        payload['timing']=dict(codes=adc_codes)
     if image['sha256']==EXLINK_SHA and options.get('capture'):
         words=options.get('words',[0,1,2,4,8,16,32,64,128,255,85,170,129,126,195,60])
         checked(isinstance(words,list) and 1<=len(words)<=256 and all(type(w)==int and 0<=w<=255 for w in words),
@@ -166,6 +170,15 @@ def execute(raw,fmt,settings=None):
     if 'stimulus' in payload:
         info['capture']=verify_capture(info,payload['stimulus'])
     return info
+
+
+def verified_image(ref):
+    from .evidence import provenance
+    from .scenario_timeline import require
+    require(ref, 'raw', 'target', 'sha256', 'source', 'conditions', 'format')
+    checked(isinstance(ref['raw'], bytes) and ref['target']=='RP2040', '需要 RP2040 原始固件字节')
+    checked(ref['format'] in ('uf2', 'elf', 'bin'), '未知固件格式')
+    return provenance(ref['raw'], ref['source'], ref['conditions'], ref['sha256'])
 
 
 def verify_capture(info,stimulus):

@@ -134,6 +134,14 @@ def solve(payload):
         if graph.get('pcb'):
             raise ValueError('设计验证仅接收原理图')
         action=args['action']
+        if action=='firmware_timing':
+            data=run(graph,action,dict(scenario=json.loads(args['scenario'])))
+            keys=('instruction_count','cycle_time','elapsed_s','timeout','over_budget','watchdog','worst_events')
+            return dict(status=data['status'],scope=data['scope'],
+                        task=dict(revision=data['revision'],scenario_revision=data['scenario_revision'],
+                                  firmware=data['firmware_evidence']),
+                        metrics={k:data[k] for k in keys} | dict(gpio_edges=len(data['gpio_edges']),
+                                adc_samples=len(data['adc_samples'])))
         if action=='static_loads':
             d=operate('static_plan',graph,{})
             online=bool(args.get('public_search'))

@@ -5,6 +5,29 @@ const fs=require('node:fs');
 function emulate(q){
  const {clock,rp2040:chip}=new Simulator();let cpu=chip.core;
  const warnings=[],pins=[],access=[],steps=[],recent=[];
+ const adc=[],irqEntries=[];
+ let needSample=false;
+ if(q.timing){
+  const start=chip.adc.onADCRead;
+  const finish=chip.adc.completeADCRead.bind(chip.adc);
+  chip.adc.onADCRead=ch=>{
+   if(adc.length>=256)throw Error('ADC trace limit');
+   const code=q.timing.codes[adc.length];
+   adc.push({channel:ch,at_ns:clock.nanos,code:code??null});
+   if(code===undefined){needSample=true;return}
+   chip.adc.channelValues[ch]=code;
+   start(ch);
+  };
+  chip.adc.completeADCRead=(value,error)=>{
+   if(adc.length)adc.at(-1).complete_ns=clock.nanos;
+   return finish(value,error);
+  };
+  const enter=cpu.exceptionEntry.bind(cpu);
+  cpu.exceptionEntry=n=>{
+   if(irqEntries.length<256)irqEntries.push({exception:n,entry_ns:clock.nanos});
+   return enter(n);
+  };
+ }
  let state='budget',reason='到达指令预算，不能据此认定应用初始化完成。',total=0;
  const warned=new Set(),usb={connected:false,rx:[],time_ns:null},serial=new USBCDC(chip.usbCtrl);
  serial.onDeviceConnected=()=>{usb.connected=true;usb.time_ns=clock.nanos};
@@ -95,6 +118,7 @@ function emulate(q){
    const n=cpu.executeInstruction();
    if(!Number.isFinite(n)||n<0)throw Error('Invalid cycle count');
    dual.advance(n,q.speed,chip.readUint16(pc)===0xbf40);total++;
+   if(needSample){state='adc_wait';reason='等待外部电路采样值。';break}
    if(total%256===0){recent.push(pc);if(recent.length>32)recent.shift()}
    if(stopped){state='gpio_break';reason='指定 GPIO 发生输出边沿。';break}
    if(q.stimulus&&serialRequests.length===12&&usb.rx.length>=serialRequests.at(-1).rxOffset+2*q.stimulus.limit){
@@ -103,7 +127,7 @@ function emulate(q){
   }
  }catch(e){state='unsupported';reason=String(e.message).slice(0,220)}
  if(warningCount&&state==='budget'){state='peripheral_gap';reason='运行到预算上限。存在未覆盖的外设访问，不能判定应用完整功能。'}
- return {state,reason,counter,dual:dual.info(),serialRequests,uart,pio:pioStatus(),transfers,executed:total,steps,recent,pins,access,warnings,warningCount,waits,usb,last:snap(),clock_Hz:q.speed,
+ return {state,reason,counter,dual:dual.info(),serialRequests,uart,pio:pioStatus(),transfers,executed:total,steps,recent,pins,adc,irqEntries,access,warnings,warningCount,waits,usb,last:snap(),clock_Hz:q.speed,
   peripherals:[...touchedPeripherals],scope:'RP2040 应用入口执行。双核启动握手等效，内核指令时间按指定频率近似，未认证实时性和全外设。'};
 }
 try{process.stdout.write(JSON.stringify(emulate(JSON.parse(fs.readFileSync(0,'utf8')))))}

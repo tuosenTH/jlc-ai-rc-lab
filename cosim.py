@@ -36,7 +36,19 @@ def plant(t,edges,end_ns,series,refine=1):
                       end_ns*1e-9,min(100,end_ns/100)*1e-9/refine)
 
 
-def run(settings=None,port=None,*,standalone=False):
+def run(settings=None,firmware_ref=None,port_map=None,timeline=None,*,standalone=False,port=None):
+    from designlab.firmware_timing import configure, external, timings
+    # Preserve run(settings, port) for the existing mixed-signal workbench.
+    if isinstance(firmware_ref,dict) and firmware_ref.get('mode')=='gpio' and 'raw' not in firmware_ref:
+        port,firmware_ref=firmware_ref,None
+    settings,options=configure(settings,port_map,timeline,port)
+    if firmware_ref is not None:
+        return external(firmware_ref,settings,options,plant)
+    result=_control(settings,port,standalone,options)
+    return timings(result,options)
+
+
+def _control(settings,port,standalone,options):
     if settings is None:settings={}
     if not isinstance(settings,dict) or set(settings)-DEFAULT.keys():raise ValueError('不支持的固件设置')
     t=DEFAULT|settings
@@ -56,7 +68,7 @@ def run(settings=None,port=None,*,standalone=False):
     node=shutil.which('node')
     if not node or not (ROOT/'firmware/node_modules/rp2040js/package.json').is_file():
         raise ValueError('需要 Node.js 18+ 和 rp2040js，请在仓库执行 npm ci --prefix firmware --ignore-scripts')
-    events=[];conversions=[]
+    events=[];conversions=[];snapshots=[]
     with subprocess.Popen([node,str(ROOT/'firmware/cpu.cjs')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL,cwd=ROOT/'firmware',
                           creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
@@ -69,9 +81,10 @@ def run(settings=None,port=None,*,standalone=False):
             events.extend(answer['edges'])
             return answer
         try:
-            state=exchange({k:t[k] for k in ('pin','lower','upper','wait')})
+            state=exchange({k:t[k] for k in ('pin','lower','upper','wait')} |
+                           dict(clock_Hz=options['clock_Hz'],irq_ns=options['irq_ns']))
             for i in range(t['samples']):
-                when=state['time_ns']
+                when=state['sample_ns']
                 before=state['level']
                 if standalone:
                     seq=[0,512,2048,3500,4095,3100,2048,1024]
@@ -81,11 +94,16 @@ def run(settings=None,port=None,*,standalone=False):
                     v=case['waveform']['rows'][-1][-1]
                 if not -.001<=v<=3.301:raise ValueError('ADC 输入超出 0–3.3 V 量程')
                 code=min(4095,max(0,round(v*4095/3.3)))
+                if i in options['breakpoints']:
+                    snapshot=exchange(dict(checkpoint=True))
+                    if any(snapshot[k]!=state[k] for k in ('time_ns','pc','level','instructions')):
+                        raise ValueError('断点改变了处理器状态')
+                    snapshots.append(dict(index=i,adc=code,analog_V=v,**snapshot))
                 state=exchange(dict(adc=code,finish=i+1==t['samples']))
                 expected=0 if code>=t['upper'] else 1 if code<=t['lower'] else before
                 if (state['conversions']!=i+1 or state['readback']!=code or state['level']!=expected):
                     raise ValueError('固件 ADC 回读或 GPIO 决策与阈值不符')
-                conversions.append(dict(time_ns=when,voltage_V=v,adc=code,readback=state['readback'],
+                conversions.append(dict(time_ns=when,complete_ns=state['complete_ns'],voltage_V=v,adc=code,readback=state['readback'],
                                         gpio_before=before,gpio_after=state['level'],pc=state['pc']))
         finally:
             proc.stdin.close()
@@ -121,7 +139,7 @@ def run(settings=None,port=None,*,standalone=False):
         rows=[[r['time_ns']*1e-9,r['voltage_V'],r['adc'],r['gpio_before'],r['gpio_after']] for r in conversions])))
     label='RP2040 固件独立执行' if standalone else 'RP2040 与模拟电路闭环'
     text=f"GPIO{t['pin']}，执行 {state['instructions']} 条指令，ADC0 回读 {len(conversions)} 次，输出翻转 {len(events)-1} 次。"
-    scope=['运行随附 C 固件的 ARM Thumb 机器码。单核、125 MHz 仿真时钟，时序为模拟器估算。未启动目标工程的原始固件，未仿真板载时钟、USB 或第二内核。']
+    scope=[f"运行随附 C 固件的 ARM Thumb 机器码。单核、{options['clock_Hz']/1e6:g} MHz 仿真时钟，时序为模拟器估算。未启动目标工程的原始固件，未仿真板载时钟、USB 或第二内核。"]
     if standalone:
         scope.append('ADC0 输入来自预设码序列，用于复核 ADC 寄存器和 GPIO 行为。')
     else:
@@ -133,5 +151,6 @@ def run(settings=None,port=None,*,standalone=False):
     if not data['above'] or not data['below']:
         text+=' 当前窗口未覆盖上下两个阈值，'+('请核对输入码和阈值。' if standalone else '请检查时间常数和负载。')
     return dict(kind='mcu' if standalone else 'joint',title=label,status='measured' if data['above'] and data['below'] else 'attention',
-        diagnosis=text,scope=scope,changes=[],cases=cases,task=dict(settings=t,port=port,events_ns=events,adc=conversions,
+        diagnosis=text,scope=scope,changes=[],cases=cases,breakpoints=snapshots,
+        irq_trace=state['interrupts'],elapsed_ns=state['time_ns'],task=dict(settings=t,port=port,events_ns=events,adc=conversions,
         metrics=data,source=SOURCE,emulator='rp2040js 1.4.3',firmware='firmware/control.c'))
